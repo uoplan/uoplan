@@ -461,7 +461,7 @@
         2417639
       ],
       "rating": 3.1,
-      "numRatings": 72,
+      "numRatings": 75,
       "aliases": []
     },
     {
@@ -634,6 +634,8 @@
       "legacyIds": [
         5055074
       ],
+      "rating": 3,
+      "numRatings": 2,
       "aliases": []
     },
     {
@@ -1373,8 +1375,8 @@
       "legacyIds": [
         1790298
       ],
-      "rating": 4.5,
-      "numRatings": 17,
+      "rating": 4.3,
+      "numRatings": 18,
       "aliases": []
     },
     {
@@ -1671,8 +1673,8 @@
       "legacyIds": [
         2915625
       ],
-      "rating": 4.5,
-      "numRatings": 6,
+      "rating": 4.3,
+      "numRatings": 8,
       "aliases": []
     },
     {
@@ -2088,7 +2090,7 @@
         2941680
       ],
       "rating": 1,
-      "numRatings": 2,
+      "numRatings": 3,
       "aliases": []
     },
     {
@@ -2723,7 +2725,7 @@
         1452844
       ],
       "rating": 4.7,
-      "numRatings": 32,
+      "numRatings": 34,
       "aliases": []
     },
     {
@@ -4703,8 +4705,8 @@
       "legacyIds": [
         351731
       ],
-      "rating": 3.9,
-      "numRatings": 62,
+      "rating": 4,
+      "numRatings": 63,
       "aliases": []
     },
     {
@@ -4724,7 +4726,7 @@
         12428
       ],
       "rating": 2.4,
-      "numRatings": 326,
+      "numRatings": 328,
       "aliases": []
     },
     {
@@ -5212,7 +5214,7 @@
         1051142
       ],
       "rating": 2.5,
-      "numRatings": 23,
+      "numRatings": 25,
       "aliases": []
     },
     {
@@ -7297,8 +7299,8 @@
       "legacyIds": [
         3127791
       ],
-      "rating": 4.8,
-      "numRatings": 4,
+      "rating": 4.2,
+      "numRatings": 5,
       "aliases": []
     },
     {
@@ -8106,6 +8108,12 @@
       "aliases": []
     },
     {
+      "slug": "david-kemdirim",
+      "name": "David Kemdirim",
+      "legacyIds": [],
+      "aliases": []
+    },
+    {
       "slug": "david-lau",
       "name": "David Lau",
       "legacyIds": [
@@ -8657,7 +8665,7 @@
         2508158
       ],
       "rating": 4.7,
-      "numRatings": 26,
+      "numRatings": 28,
       "aliases": []
     },
     {
@@ -8913,6 +8921,12 @@
       "aliases": []
     },
     {
+      "slug": "diego-tuesta-reategui",
+      "name": "Diego Tuesta Reategui",
+      "legacyIds": [],
+      "aliases": []
+    },
+    {
       "slug": "dijana-apostolski",
       "name": "Dijana Apostolski",
       "legacyIds": [],
@@ -8924,8 +8938,8 @@
       "legacyIds": [
         2956499
       ],
-      "rating": 2.3,
-      "numRatings": 15,
+      "rating": 2.2,
+      "numRatings": 17,
       "aliases": []
     },
     {
@@ -9498,8 +9512,8 @@
       "legacyIds": [
         2686790
       ],
-      "rating": 3.8,
-      "numRatings": 103,
+      "rating": 3.7,
+      "numRatings": 106,
       "aliases": []
     },
     {
@@ -10023,7 +10037,7 @@
         2760382
       ],
       "rating": 3.9,
-      "numRatings": 29,
+      "numRatings": 30,
       "aliases": []
     },
     {
@@ -10431,7 +10445,9 @@
     {
       "slug": "eugene-fletcher",
       "name": "Eugene Fletcher",
-      "legacyIds": [],
+      "legacyIds": [
+        5176159
+      ],
       "aliases": []
     },
     {
@@ -10508,8 +10524,8 @@
       "legacyIds": [
         35410
       ],
-      "rating": 2.2,
-      "numRatings": 50,
+      "rating": 2.1,
+      "numRatings": 52,
       "aliases": []
     },
     {
@@ -10728,12 +10744,6 @@
       "legacyIds": [
         2884399
       ],
-      "aliases": []
-    },
-    {
-      "slug": "faysal-tabbarah",
-      "name": "Faysal Tabbarah",
-      "legacyIds": [],
       "aliases": []
     },
     {
@@ -13961,7 +13971,11 @@
     {
       "slug": "jaime-snow",
       "name": "Jaime Snow",
-      "legacyIds": [],
+      "legacyIds": [
+        5175922
+      ],
+      "rating": 5,
+      "numRatings": 1,
       "aliases": []
     },
     {
@@ -15679,7 +15693,7 @@
         1612123
       ],
       "rating": 3.5,
-      "numRatings": 289,
+      "numRatings": 290,
       "aliases": []
     },
     {
@@ -16367,7 +16381,7 @@
         1102870
       ],
       "rating": 3.9,
-      "numRatings": 116,
+      "numRatings": 117,
       "aliases": []
     },
     {
@@ -16568,8 +16582,8 @@
       "legacyIds": [
         2218103
       ],
-      "rating": 3.8,
-      "numRatings": 12,
+      "rating": 3.7,
+      "numRatings": 13,
       "aliases": []
     },
     {
@@ -17338,7 +17352,7 @@
         2480929
       ],
       "rating": 2.7,
-      "numRatings": 112,
+      "numRatings": 114,
       "aliases": []
     },
     {
@@ -18601,8 +18615,8 @@
       "legacyIds": [
         1877765
       ],
-      "rating": 2.2,
-      "numRatings": 18,
+      "rating": 2.1,
+      "numRatings": 19,
       "aliases": []
     },
     {
@@ -19814,7 +19828,7 @@
         1617893
       ],
       "rating": 3.9,
-      "numRatings": 198,
+      "numRatings": 200,
       "aliases": []
     },
     {
@@ -20333,8 +20347,8 @@
       "legacyIds": [
         2575893
       ],
-      "rating": 1.7,
-      "numRatings": 30,
+      "rating": 1.9,
+      "numRatings": 31,
       "aliases": []
     },
     {
@@ -20482,7 +20496,9 @@
     {
       "slug": "marc-avramov",
       "name": "Marc Avramov",
-      "legacyIds": [],
+      "legacyIds": [
+        5175896
+      ],
       "aliases": []
     },
     {
@@ -21339,6 +21355,12 @@
       "aliases": []
     },
     {
+      "slug": "mary-sisson",
+      "name": "Mary Sisson",
+      "legacyIds": [],
+      "aliases": []
+    },
+    {
       "slug": "mary-trudeau",
       "name": "Mary Trudeau",
       "legacyIds": [
@@ -21549,7 +21571,7 @@
         1504253
       ],
       "rating": 3.3,
-      "numRatings": 105,
+      "numRatings": 106,
       "aliases": []
     },
     {
@@ -21946,12 +21968,6 @@
       ],
       "rating": 3.3,
       "numRatings": 16,
-      "aliases": []
-    },
-    {
-      "slug": "maya-shopova",
-      "name": "Maya Shopova",
-      "legacyIds": [],
       "aliases": []
     },
     {
@@ -23306,7 +23322,7 @@
         257126
       ],
       "rating": 3.4,
-      "numRatings": 90,
+      "numRatings": 92,
       "aliases": []
     },
     {
@@ -24983,8 +24999,8 @@
       "legacyIds": [
         790346
       ],
-      "rating": 2.2,
-      "numRatings": 167,
+      "rating": 2.3,
+      "numRatings": 165,
       "aliases": []
     },
     {
@@ -25134,7 +25150,7 @@
         3067556
       ],
       "rating": 4.8,
-      "numRatings": 21,
+      "numRatings": 22,
       "aliases": []
     },
     {
@@ -25538,7 +25554,7 @@
         2388391
       ],
       "rating": 4.1,
-      "numRatings": 13,
+      "numRatings": 14,
       "aliases": []
     },
     {
@@ -25961,7 +25977,7 @@
       "legacyIds": [
         574073
       ],
-      "rating": 3.7,
+      "rating": 3.8,
       "numRatings": 58,
       "aliases": []
     },
@@ -26112,7 +26128,7 @@
         258365
       ],
       "rating": 2.6,
-      "numRatings": 37,
+      "numRatings": 39,
       "aliases": []
     },
     {
@@ -27155,8 +27171,8 @@
       "legacyIds": [
         1794843
       ],
-      "rating": 4,
-      "numRatings": 99,
+      "rating": 3.9,
+      "numRatings": 100,
       "aliases": []
     },
     {
@@ -29443,7 +29459,7 @@
         2741839
       ],
       "rating": 3.7,
-      "numRatings": 37,
+      "numRatings": 38,
       "aliases": []
     },
     {
@@ -29982,8 +29998,8 @@
       "legacyIds": [
         3044361
       ],
-      "rating": 4.9,
-      "numRatings": 31,
+      "rating": 5,
+      "numRatings": 30,
       "aliases": []
     },
     {
@@ -29992,8 +30008,8 @@
       "legacyIds": [
         2271623
       ],
-      "rating": 3.4,
-      "numRatings": 32,
+      "rating": 3.3,
+      "numRatings": 33,
       "aliases": []
     },
     {
@@ -30011,7 +30027,7 @@
         2699149
       ],
       "rating": 2.9,
-      "numRatings": 33,
+      "numRatings": 34,
       "aliases": []
     },
     {
@@ -30238,8 +30254,8 @@
       "legacyIds": [
         3142416
       ],
-      "rating": 1.5,
-      "numRatings": 8,
+      "rating": 1.8,
+      "numRatings": 9,
       "aliases": []
     },
     {
@@ -30506,8 +30522,8 @@
       "legacyIds": [
         2994566
       ],
-      "rating": 1.2,
-      "numRatings": 54,
+      "rating": 1.1,
+      "numRatings": 56,
       "aliases": []
     },
     {
@@ -32973,7 +32989,7 @@
         2218342
       ],
       "rating": 2.5,
-      "numRatings": 134,
+      "numRatings": 135,
       "aliases": []
     },
     {
@@ -33577,7 +33593,7 @@
         762811
       ],
       "rating": 4.7,
-      "numRatings": 116,
+      "numRatings": 117,
       "aliases": []
     },
     {

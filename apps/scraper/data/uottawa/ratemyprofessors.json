@@ -1,5 +1,5 @@
 {
-  "resultCount": 4605,
+  "resultCount": 4608,
   "professors": [
     {
       "id": "VGVhY2hlci04Nzk2OTM=",
@@ -1349,8 +1349,8 @@
       "id": "VGVhY2hlci0xNTUwMDE1",
       "legacyId": 1550015,
       "name": "Ali Abbas",
-      "rating": 3.4,
-      "numRatings": 20
+      "rating": 3.5,
+      "numRatings": 21
     },
     {
       "id": "VGVhY2hlci0yNjYwNDQz",
@@ -1720,8 +1720,8 @@
       "id": "VGVhY2hlci0xOTM5Njc2",
       "legacyId": 1939676,
       "name": "Amanda Vandyk",
-      "rating": 4.6,
-      "numRatings": 7
+      "rating": 4.7,
+      "numRatings": 8
     },
     {
       "id": "VGVhY2hlci0yMzQ4NDUw",
@@ -2610,7 +2610,7 @@
       "legacyId": 443370,
       "name": "Anne Devlin",
       "rating": 2.4,
-      "numRatings": 27
+      "numRatings": 28
     },
     {
       "id": "VGVhY2hlci02MTEyNQ==",
@@ -2813,7 +2813,7 @@
       "legacyId": 1253066,
       "name": "Anthony Daimsis",
       "rating": 4,
-      "numRatings": 39
+      "numRatings": 40
     },
     {
       "id": "VGVhY2hlci0xODM5NTY5",
@@ -2847,8 +2847,8 @@
       "id": "VGVhY2hlci0yMTQ4MTE1",
       "legacyId": 2148115,
       "name": "Antoine Côté",
-      "rating": 2.9,
-      "numRatings": 27
+      "rating": 3,
+      "numRatings": 29
     },
     {
       "id": "VGVhY2hlci0zMTE5NjMx",
@@ -3150,6 +3150,13 @@
       "name": "Ashley Amson",
       "rating": 4.4,
       "numRatings": 8
+    },
+    {
+      "id": "VGVhY2hlci01MTc1MDMz",
+      "legacyId": 5175033,
+      "name": "Ashley Poon",
+      "rating": 0,
+      "numRatings": 0
     },
     {
       "id": "VGVhY2hlci0yNzAwOTM0",
@@ -4843,7 +4850,7 @@
       "legacyId": 1564096,
       "name": "Catherine Mavriplis",
       "rating": 2.2,
-      "numRatings": 34
+      "numRatings": 35
     },
     {
       "id": "VGVhY2hlci0yNzA2MTUx",
@@ -6922,7 +6929,7 @@
       "legacyId": 1626030,
       "name": "Dave Miranda",
       "rating": 2.5,
-      "numRatings": 62
+      "numRatings": 63
     },
     {
       "id": "VGVhY2hlci0yMTI0OTI0",
@@ -6991,8 +6998,8 @@
       "id": "VGVhY2hlci0zMTYyNjU3",
       "legacyId": 3162657,
       "name": "David Cook",
-      "rating": 4,
-      "numRatings": 2
+      "rating": 4.3,
+      "numRatings": 3
     },
     {
       "id": "VGVhY2hlci0yMDUwMjU3",
@@ -9539,8 +9546,8 @@
       "id": "VGVhY2hlci0zMTI5Mjg1",
       "legacyId": 3129285,
       "name": "Fernanda Scussiato Lago",
-      "rating": 5,
-      "numRatings": 3
+      "rating": 4.5,
+      "numRatings": 4
     },
     {
       "id": "VGVhY2hlci02MjA5Ng==",
@@ -9742,8 +9749,8 @@
       "id": "VGVhY2hlci0yOTUzNDc2",
       "legacyId": 2953476,
       "name": "Francesco Gentile",
-      "rating": 3.2,
-      "numRatings": 6
+      "rating": 3.3,
+      "numRatings": 7
     },
     {
       "id": "VGVhY2hlci0yMTM3MQ==",
@@ -9819,8 +9826,8 @@
       "id": "VGVhY2hlci0xMTY0MTE0",
       "legacyId": 1164114,
       "name": "Franco Pagotto",
-      "rating": 4.8,
-      "numRatings": 112
+      "rating": 4.7,
+      "numRatings": 113
     },
     {
       "id": "VGVhY2hlci0xNTY4OQ==",
@@ -11521,7 +11528,7 @@
       "legacyId": 1329500,
       "name": "Heather Poole",
       "rating": 2.8,
-      "numRatings": 212
+      "numRatings": 213
     },
     {
       "id": "VGVhY2hlci0xMzc2MDc1",
@@ -11983,7 +11990,7 @@
       "legacyId": 2399361,
       "name": "Hung-Chang Liao",
       "rating": 4.6,
-      "numRatings": 89
+      "numRatings": 90
     },
     {
       "id": "VGVhY2hlci0xODM1Njky",
@@ -13243,7 +13250,7 @@
       "legacyId": 926841,
       "name": "Jean-Francois Aubert",
       "rating": 4.2,
-      "numRatings": 255
+      "numRatings": 257
     },
     {
       "id": "VGVhY2hlci0xMTcxMDc1",
@@ -13313,7 +13320,7 @@
       "legacyId": 3019521,
       "name": "Jean-François Thibodeau",
       "rating": 4.8,
-      "numRatings": 42
+      "numRatings": 43
     },
     {
       "id": "VGVhY2hlci0zNTU2Mjg=",
@@ -13635,7 +13642,7 @@
       "legacyId": 2287569,
       "name": "Jeffry Quan",
       "rating": 4.1,
-      "numRatings": 36
+      "numRatings": 37
     },
     {
       "id": "VGVhY2hlci0xNjQ5OTQw",
@@ -14300,7 +14307,7 @@
       "legacyId": 1434617,
       "name": "Joanne Savory",
       "rating": 3.1,
-      "numRatings": 191
+      "numRatings": 193
     },
     {
       "id": "VGVhY2hlci0xNjg3MzE2",
@@ -14657,7 +14664,7 @@
       "legacyId": 1743406,
       "name": "John Palmer",
       "rating": 2.8,
-      "numRatings": 292
+      "numRatings": 293
     },
     {
       "id": "VGVhY2hlci03ODY3MQ==",
@@ -15084,7 +15091,7 @@
       "legacyId": 2955711,
       "name": "Josée Beaudry",
       "rating": 5,
-      "numRatings": 2
+      "numRatings": 3
     },
     {
       "id": "VGVhY2hlci0yNTIyMzcx",
@@ -15476,7 +15483,7 @@
       "legacyId": 1599400,
       "name": "Julie Desjardins",
       "rating": 4.8,
-      "numRatings": 47
+      "numRatings": 49
     },
     {
       "id": "VGVhY2hlci03MDQ5NDI=",
@@ -15825,8 +15832,8 @@
       "id": "VGVhY2hlci0yNzE4NDc0",
       "legacyId": 2718474,
       "name": "Kara Cybanski",
-      "rating": 3.6,
-      "numRatings": 11
+      "rating": 3.4,
+      "numRatings": 12
     },
     {
       "id": "VGVhY2hlci0xMDgwMjAz",
@@ -17016,7 +17023,7 @@
       "legacyId": 2461214,
       "name": "Larisa Kurtovic",
       "rating": 4.1,
-      "numRatings": 25
+      "numRatings": 26
     },
     {
       "id": "VGVhY2hlci00NTcyOTM=",
@@ -17232,8 +17239,8 @@
       "id": "VGVhY2hlci0zMDU3OTE5",
       "legacyId": 3057919,
       "name": "Laurent Frerebeau",
-      "rating": 2.5,
-      "numRatings": 4
+      "rating": 2.2,
+      "numRatings": 5
     },
     {
       "id": "VGVhY2hlci0zNzMyMzA=",
@@ -17303,7 +17310,7 @@
       "legacyId": 2486950,
       "name": "Lawrence David",
       "rating": 3.8,
-      "numRatings": 35
+      "numRatings": 36
     },
     {
       "id": "VGVhY2hlci00MDczNA==",
@@ -17443,7 +17450,7 @@
       "legacyId": 2890216,
       "name": "Leonard Droppo-Crites",
       "rating": 4.8,
-      "numRatings": 27
+      "numRatings": 28
     },
     {
       "id": "VGVhY2hlci0zMDAxMTQz",
@@ -17820,8 +17827,8 @@
       "id": "VGVhY2hlci0zMDcyNjg3",
       "legacyId": 3072687,
       "name": "Lorena Ruci",
-      "rating": 4.4,
-      "numRatings": 48
+      "rating": 4.3,
+      "numRatings": 50
     },
     {
       "id": "VGVhY2hlci0xNTU4NA==",
@@ -17912,7 +17919,7 @@
       "legacyId": 596765,
       "name": "Lotfi Ben Rejeb",
       "rating": 4.7,
-      "numRatings": 81
+      "numRatings": 83
     },
     {
       "id": "VGVhY2hlci05NjY0Nw==",
@@ -18457,8 +18464,8 @@
       "id": "VGVhY2hlci0yODg4OTMy",
       "legacyId": 2888932,
       "name": "Magalie Civil",
-      "rating": 1.5,
-      "numRatings": 10
+      "rating": 1.6,
+      "numRatings": 11
     },
     {
       "id": "VGVhY2hlci0yMDY0MjYw",
@@ -18514,7 +18521,7 @@
       "legacyId": 1751641,
       "name": "Mahamoud Houssein",
       "rating": 1.7,
-      "numRatings": 87
+      "numRatings": 88
     },
     {
       "id": "VGVhY2hlci0yODkwOTY5",
@@ -18541,8 +18548,8 @@
       "id": "VGVhY2hlci0zMDgzODEy",
       "legacyId": 3083812,
       "name": "Mahmood Shahabi",
-      "rating": 2.5,
-      "numRatings": 4
+      "rating": 2.2,
+      "numRatings": 5
     },
     {
       "id": "VGVhY2hlci0xOTA2NjAw",
@@ -18683,6 +18690,13 @@
       "name": "Mamadou Fall",
       "rating": 5,
       "numRatings": 6
+    },
+    {
+      "id": "VGVhY2hlci01MTc2MTA1",
+      "legacyId": 5176105,
+      "name": "Mamaye Idriss",
+      "rating": 0,
+      "numRatings": 0
     },
     {
       "id": "VGVhY2hlci0xNzc0NjU1",
@@ -18920,7 +18934,7 @@
       "legacyId": 1181410,
       "name": "Marcel Jesensky",
       "rating": 2.2,
-      "numRatings": 78
+      "numRatings": 79
     },
     {
       "id": "VGVhY2hlci0yMzczNDgy",
@@ -20278,7 +20292,7 @@
       "legacyId": 2110824,
       "name": "Mathieu Lemire",
       "rating": 2.7,
-      "numRatings": 83
+      "numRatings": 84
     },
     {
       "id": "VGVhY2hlci0zMDQ4OTQ4",
@@ -20984,8 +20998,8 @@
       "id": "VGVhY2hlci0yNDI3NzY4",
       "legacyId": 2427768,
       "name": "Michael Downey",
-      "rating": 4.4,
-      "numRatings": 50
+      "rating": 4.5,
+      "numRatings": 51
     },
     {
       "id": "VGVhY2hlci0xMTY1OTk=",
@@ -21013,7 +21027,7 @@
       "legacyId": 424908,
       "name": "Michael Kempa",
       "rating": 4,
-      "numRatings": 179
+      "numRatings": 180
     },
     {
       "id": "VGVhY2hlci0zMDYzMjE3",
@@ -22048,8 +22062,8 @@
       "id": "VGVhY2hlci0xOTg4Njg2",
       "legacyId": 1988686,
       "name": "Mohammad-Ali Shirdel",
-      "rating": 1.8,
-      "numRatings": 102
+      "rating": 1.9,
+      "numRatings": 103
     },
     {
       "id": "VGVhY2hlci0zMDMyNzk1",
@@ -22196,7 +22210,7 @@
       "legacyId": 2737337,
       "name": "Monia Brahim",
       "rating": 2.6,
-      "numRatings": 48
+      "numRatings": 49
     },
     {
       "id": "VGVhY2hlci0zMjYyMzY=",
@@ -22482,8 +22496,8 @@
       "id": "VGVhY2hlci01MDYwODQ3",
       "legacyId": 5060847,
       "name": "Na Lin",
-      "rating": 3,
-      "numRatings": 2
+      "rating": 2.3,
+      "numRatings": 3
     },
     {
       "id": "VGVhY2hlci0yMzQwMTU0",
@@ -23974,7 +23988,7 @@
       "legacyId": 2029066,
       "name": "Parvin Movassat",
       "rating": 4.9,
-      "numRatings": 39
+      "numRatings": 40
     },
     {
       "id": "VGVhY2hlci02NzEwMTk=",
@@ -24225,8 +24239,8 @@
       "id": "VGVhY2hlci0zMjE3ODM5",
       "legacyId": 3217839,
       "name": "Patricia Sorya",
-      "rating": 0,
-      "numRatings": 0
+      "rating": 5,
+      "numRatings": 1
     },
     {
       "id": "VGVhY2hlci05NzE5MTY=",
@@ -24422,7 +24436,7 @@
       "legacyId": 1438322,
       "name": "Patti Lenard",
       "rating": 4.3,
-      "numRatings": 49
+      "numRatings": 50
     },
     {
       "id": "VGVhY2hlci00NDIwMg==",
@@ -24513,7 +24527,7 @@
       "legacyId": 1669913,
       "name": "Paul Graves",
       "rating": 3.7,
-      "numRatings": 100
+      "numRatings": 102
     },
     {
       "id": "VGVhY2hlci05MzkxNDE=",
@@ -25409,7 +25423,7 @@
       "legacyId": 1332353,
       "name": "Prashan Ranasinghe",
       "rating": 1.9,
-      "numRatings": 243
+      "numRatings": 244
     },
     {
       "id": "VGVhY2hlci0zMDY4Mjk5",
@@ -26312,7 +26326,7 @@
       "legacyId": 836348,
       "name": "Richard Dube",
       "rating": 4.5,
-      "numRatings": 80
+      "numRatings": 81
     },
     {
       "id": "VGVhY2hlci0yMTQ4MDkz",
@@ -27165,8 +27179,8 @@
       "id": "VGVhY2hlci0zMDI4NzU5",
       "legacyId": 3028759,
       "name": "Roxanne Brosseau",
-      "rating": 3.5,
-      "numRatings": 19
+      "rating": 3.6,
+      "numRatings": 20
     },
     {
       "id": "VGVhY2hlci0yODczNjMz",
@@ -27229,7 +27243,7 @@
       "legacyId": 786140,
       "name": "Rumaisa Shaukat",
       "rating": 4.3,
-      "numRatings": 249
+      "numRatings": 250
     },
     {
       "id": "VGVhY2hlci0yODg0NTE4",
@@ -27299,7 +27313,7 @@
       "legacyId": 2515531,
       "name": "Rylee Oram",
       "rating": 4.6,
-      "numRatings": 64
+      "numRatings": 66
     },
     {
       "id": "VGVhY2hlci04MDYzODg=",
@@ -27529,8 +27543,8 @@
       "id": "VGVhY2hlci0xMjkxMA==",
       "legacyId": 12910,
       "name": "Sam Alvaro",
-      "rating": 2.8379396984924625,
-      "numRatings": 398
+      "rating": 2.8384039900249376,
+      "numRatings": 401
     },
     {
       "id": "VGVhY2hlci0yOTY5MDUw",
@@ -27921,8 +27935,8 @@
       "id": "VGVhY2hlci0zMTU3NDY5",
       "legacyId": 3157469,
       "name": "Sarah-Jane Mathieu",
-      "rating": 3.7,
-      "numRatings": 3
+      "rating": 4,
+      "numRatings": 4
     },
     {
       "id": "VGVhY2hlci0xOTczMzU3",
@@ -27950,7 +27964,7 @@
       "legacyId": 876501,
       "name": "Sascha Maicher",
       "rating": 2.9,
-      "numRatings": 294
+      "numRatings": 297
     },
     {
       "id": "VGVhY2hlci0xNDc4MjUy",
@@ -28439,8 +28453,8 @@
       "id": "VGVhY2hlci0yMDEwMzM4",
       "legacyId": 2010338,
       "name": "Sharon Lee",
-      "rating": 3.5,
-      "numRatings": 100
+      "rating": 3.6,
+      "numRatings": 101
     },
     {
       "id": "VGVhY2hlci00NDE3NDQ=",
@@ -28790,7 +28804,7 @@
       "legacyId": 2521060,
       "name": "Slavka Antonova",
       "rating": 1.9,
-      "numRatings": 12
+      "numRatings": 13
     },
     {
       "id": "VGVhY2hlci0yNjk1NjYw",
@@ -29105,7 +29119,7 @@
       "legacyId": 1061337,
       "name": "Stephan Larose",
       "rating": 4.5,
-      "numRatings": 318
+      "numRatings": 319
     },
     {
       "id": "VGVhY2hlci0xOTY0MTgw",
@@ -29927,6 +29941,13 @@
       "numRatings": 4
     },
     {
+      "id": "VGVhY2hlci01MTc2MjEw",
+      "legacyId": 5176210,
+      "name": "Syrine Sassi",
+      "rating": 0,
+      "numRatings": 0
+    },
+    {
       "id": "VGVhY2hlci0xMzk1ODA3",
       "legacyId": 1395807,
       "name": "Tamara Kotar",
@@ -29973,7 +29994,7 @@
       "legacyId": 1972236,
       "name": "Tansy Etro-Beko",
       "rating": 4.2,
-      "numRatings": 122
+      "numRatings": 125
     },
     {
       "id": "VGVhY2hlci0yNTc1MzQ4",
@@ -30861,8 +30882,8 @@
       "id": "VGVhY2hlci0xMjMyMzM3",
       "legacyId": 1232337,
       "name": "Vance Trudeau",
-      "rating": 3.9,
-      "numRatings": 20
+      "rating": 3.8,
+      "numRatings": 21
     },
     {
       "id": "VGVhY2hlci0yOTg1MjI2",
@@ -31072,7 +31093,7 @@
       "legacyId": 1688740,
       "name": "Victor Emerson",
       "rating": 3,
-      "numRatings": 233
+      "numRatings": 235
     },
     {
       "id": "VGVhY2hlci0yODAzODgx",
@@ -31358,8 +31379,8 @@
       "id": "VGVhY2hlci0yOTM4ODA1",
       "legacyId": 2938805,
       "name": "walid mottawea",
-      "rating": 3.2,
-      "numRatings": 36
+      "rating": 3.3,
+      "numRatings": 37
     },
     {
       "id": "VGVhY2hlci0yODI3MTIw",
