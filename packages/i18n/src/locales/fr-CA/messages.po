@@ -942,7 +942,7 @@ msgid "compare.cta"
 msgstr "Comparer ({count})"
 
 msgid "compare.disclaimer"
-msgstr "Comparatif fondé sur l'information publique en date de juillet 2026. uoPlan n'est pas affilié à ces outils et leurs fonctionnalités peuvent changer."
+msgstr "D'après l'information publique disponible en juillet 2026. Nous ne sommes pas affiliés à ces outils, et ils ont pu changer depuis."
 
 msgid "compare.empty.body"
 msgstr "Ajoutez des cours depuis l'explorateur pour les comparer côte à côte."
@@ -951,7 +951,7 @@ msgid "compare.empty.title"
 msgstr "Choisissez au moins 2 éléments à comparer"
 
 msgid "compare.feature.ad-free.desc"
-msgstr "Aucune publicité ni traceur pour encombrer l'expérience."
+msgstr "Aucune publicité."
 
 msgid "compare.feature.ad-free.name"
 msgstr "Sans publicité"
@@ -1256,7 +1256,7 @@ msgid "compare.feature.swap-course.name"
 msgstr "Remplacer un cours"
 
 msgid "compare.feature.themes.desc"
-msgstr "Changez l'apparence selon vos préférences."
+msgstr "Choisissez une apparence claire ou sombre."
 
 msgid "compare.feature.themes.name"
 msgstr "Thèmes clair et sombre"
@@ -1285,14 +1285,11 @@ msgstr "Fonctionne dans tout navigateur moderne, sans installation."
 msgid "compare.feature.web-app.name"
 msgstr "Application Web"
 
-msgid "compare.hero.eyebrow"
-msgstr "comparatif"
-
 msgid "compare.hero.subtitle"
-msgstr "Comment uoPlan se compare à uEnroll, uSchedule et UO Grades, fonctionnalité par fonctionnalité."
+msgstr "uEnroll, uSchedule et UO Grades ont chacun leurs forces. Voici ce que fait chaque outil, côte à côte."
 
 msgid "compare.hero.title"
-msgstr "uoPlan vs les autres outils de l'Université d'Ottawa"
+msgstr "Comment uoPlan se compare aux autres outils de l'Université d'Ottawa"
 
 msgid "compare.kind.course"
 msgstr "Cours"
@@ -1307,16 +1304,16 @@ msgid "compare.page.title"
 msgstr "Comparer les cours"
 
 msgid "compare.product.uenroll.tagline"
-msgstr "Un générateur d'horaires sans conflit rapide pour l'Université d'Ottawa."
+msgstr "Un générateur d'horaires rapide pour l'Université d'Ottawa."
 
 msgid "compare.product.uo-grades.tagline"
-msgstr "Historique détaillé des notes et évaluations des professeurs."
+msgstr "Historique des notes et évaluations officielles des cours."
 
 msgid "compare.product.uoplan.tagline"
-msgstr "Planifiez tout votre diplôme à l'Université d'Ottawa, puis créez l'horaire."
+msgstr "Planifiez tout votre diplôme, puis créez votre horaire."
 
 msgid "compare.product.uschedule.tagline"
-msgstr "Génération d'horaires avec évaluations des professeurs intégrées."
+msgstr "Un générateur d'horaires avec évaluations des professeurs intégrées."
 
 msgid "compare.remove"
 msgstr "Retirer"
@@ -1379,7 +1376,7 @@ msgid "compare.vsLinks.cta"
 msgstr "uoPlan vs {name}"
 
 msgid "compare.vsLinks.title"
-msgstr "Vous préférez un face-à-face?"
+msgstr "Envie de regarder un outil de plus près?"
 
 msgid "completedCourses.description"
 msgstr "Cours que vous avez terminés ou que vous suivez. Vous pouvez aussi téléverser votre relevé à l'étape 1."
@@ -2096,13 +2093,13 @@ msgid "explore.title"
 msgstr "Explorateur de cours"
 
 msgid "features.compareCallout.body"
-msgstr "Un comparatif de uoPlan et des autres outils de cours de l'Université d'Ottawa."
+msgstr "Voyez comment uoPlan se compare à uEnroll, uSchedule et UO Grades."
 
 msgid "features.compareCallout.cta"
 msgstr "Comparer tous les outils"
 
 msgid "features.compareCallout.title"
-msgstr "Voyez comment uoPlan se compare"
+msgstr "Et par rapport aux autres?"
 
 msgid "features.hero.ctaCompare"
 msgstr "Comparer les outils"
@@ -2110,23 +2107,20 @@ msgstr "Comparer les outils"
 msgid "features.hero.ctaPlan"
 msgstr "Créer un horaire rapidement"
 
-msgid "features.hero.eyebrow"
-msgstr "fonctionnalités"
-
 msgid "features.hero.subtitle"
-msgstr "Ajoutez des cours et générez un horaire immédiatement, ou cartographiez les exigences de tout votre diplôme : {count} fonctionnalités pour planifier votre semaine et la suite."
+msgstr "Ajoutez quelques cours pour obtenir un horaire, ou configurez votre programme pour planifier tout le diplôme. {count} fonctionnalités, classées selon ce qu'elles vous aident à faire."
 
 msgid "features.hero.title"
-msgstr "Un seul outil pour tout votre diplôme à l'Université d'Ottawa"
+msgstr "Ce que fait uoPlan"
 
 msgid "features.vs.body"
-msgstr "Voyez précisément comment uoPlan se mesure à chaque outil, fonctionnalité par fonctionnalité."
+msgstr "Choisissez un outil pour voir où il devance uoPlan, et où uoPlan le devance."
 
 msgid "features.vs.cardCta"
 msgstr "uoPlan vs {name}"
 
 msgid "features.vs.title"
-msgstr "Comparaisons individuelles"
+msgstr "Comparaisons face-à-face"
 
 #: apps/web/src/components/shared/FeedbackSurveyModal.tsx:42
 msgid "feedbackSurvey.description"
@@ -4528,13 +4522,10 @@ msgid "vs.backToCompare"
 msgstr "Voir le comparatif complet"
 
 msgid "vs.gaps.empty"
-msgstr "{name} ne fait rien que uoPlan ne fasse pas."
+msgstr "{name} ne fait rien que uoPlan ne fait pas."
 
 msgid "vs.gaps.title"
-msgstr "Là où {name} en fait plus"
-
-msgid "vs.hero.eyebrow"
-msgstr "Face-à-face"
+msgstr "Là où {name} devance uoPlan"
 
 msgid "vs.hero.title"
 msgstr "uoPlan vs {name}"
@@ -4543,22 +4534,22 @@ msgid "vs.hero.visit"
 msgstr "Visiter {name}"
 
 msgid "vs.intro.uenroll"
-msgstr "uEnroll est un générateur d'horaires rapide et à code ouvert pour l'Université d'Ottawa, et il est excellent. uoPlan offre la même génération sans conflit, puis va plus loin : il cartographie vos exigences de programme, importe votre relevé de notes et ajoute les notes et les évaluations des professeurs pour planifier tout votre programme, pas seulement la prochaine session."
+msgstr "uEnroll est un générateur d'horaires rapide et à code source ouvert pour l'Université d'Ottawa, et il le fait bien. uoPlan crée aussi des horaires sans conflit, mais part de votre diplôme : il suit les exigences de votre programme, importe votre relevé de notes et affiche les notes et les évaluations des professeurs, pour planifier au-delà de la prochaine session."
 
 msgid "vs.intro.uo-grades"
-msgstr "UO Grades est la référence pour l'historique détaillé des notes et les évaluations officielles de l'Université d'Ottawa. uoPlan présente le même type de données sur les notes et les professeurs, mais l'intègre à un planificateur complet qui cartographie votre diplôme et crée des horaires sans conflit."
+msgstr "UO Grades est la meilleure ressource pour l'historique des notes sur plusieurs années et les évaluations officielles des cours à l'Université d'Ottawa. uoPlan présente des données semblables sur les notes et les professeurs dans un planificateur qui connaît votre diplôme et crée votre horaire."
 
 msgid "vs.intro.uschedule"
-msgstr "uSchedule génère des horaires notés et affiche les évaluations des professeurs. uoPlan offre la même planification tenant compte des évaluations et y ajoute la planification du diplôme, l'importation du relevé de notes, les tendances des notes et le réseau des professeurs, le tout sans publicité et entièrement à code ouvert."
+msgstr "uSchedule génère des horaires notés et affiche les évaluations des professeurs en cours de route. uoPlan fait la même chose, et ajoute la planification du diplôme, l'importation du relevé de notes, les tendances des notes et le réseau des professeurs. Il est aussi sans publicité et à code source ouvert."
 
 msgid "vs.stats.competitorWins"
-msgstr "{name} en fait plus"
+msgstr "{name} devance"
 
 msgid "vs.stats.ties"
 msgstr "À égalité"
 
 msgid "vs.stats.uoplanWins"
-msgstr "uoPlan en fait plus"
+msgstr "uoPlan devance"
 
 msgid "vs.table.title"
 msgstr "uoPlan vs {name}, fonctionnalité par fonctionnalité"
@@ -4567,7 +4558,7 @@ msgid "vs.ties.title"
 msgstr "À égalité avec {name}"
 
 msgid "vs.wins.title"
-msgstr "Là où uoPlan en fait plus"
+msgstr "Là où uoPlan devance"
 
 msgid "explore.browseByDiscipline"
 msgstr "Parcourir par discipline"

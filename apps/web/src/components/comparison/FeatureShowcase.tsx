@@ -42,19 +42,6 @@ const CATEGORY_ICON: Record<string, IconComponent> = {
   data: IconDatabase,
 };
 
-function Eyebrow({ children }: { children: string }) {
-  return (
-    <Text
-      span
-      ff="monospace"
-      fz="xs"
-      style={{ letterSpacing: "0.12em", textTransform: "uppercase", color: "var(--app-accent)" }}
-    >
-      {children}
-    </Text>
-  );
-}
-
 /**
  * `/features` — the complete, categorized uoPlan feature set (the marketing hub
  * that links out to `/compare` and each `/vs/<slug>` for internal SEO). Reads
@@ -70,7 +57,6 @@ export function FeatureShowcase() {
       <PageContainer>
         <Stack gap={40}>
           <Stack gap="md" maw={640}>
-            <Eyebrow>{tr("features.hero.eyebrow")}</Eyebrow>
             <Title
               order={1}
               ff="var(--app-font-heading)"

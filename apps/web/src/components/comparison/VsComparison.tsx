@@ -41,18 +41,6 @@ export function VsComparison({ competitor }: { competitor: Product }) {
         <Stack gap={36}>
           <Stack gap="md">
             <BackButton fallbackTo="/compare" fallbackLabel={tr("vs.backToCompare")} />
-            <Text
-              span
-              ff="monospace"
-              fz="xs"
-              style={{
-                letterSpacing: "0.12em",
-                textTransform: "uppercase",
-                color: "var(--app-accent)",
-              }}
-            >
-              {tr("vs.hero.eyebrow")}
-            </Text>
             <Title
               order={1}
               ff="var(--app-font-heading)"

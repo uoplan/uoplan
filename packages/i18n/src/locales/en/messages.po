@@ -942,7 +942,7 @@ msgid "compare.cta"
 msgstr "Compare ({count})"
 
 msgid "compare.disclaimer"
-msgstr "Comparison based on publicly available information as of July 2026. uoPlan is not affiliated with these tools, and their feature sets may change."
+msgstr "Based on what was publicly available in July 2026. We are not affiliated with these tools, and they may have changed since."
 
 msgid "compare.empty.body"
 msgstr "Add courses from the explorer to see them side by side."
@@ -951,7 +951,7 @@ msgid "compare.empty.title"
 msgstr "Pick at least 2 to compare"
 
 msgid "compare.feature.ad-free.desc"
-msgstr "No ads or trackers cluttering the experience."
+msgstr "No ads."
 
 msgid "compare.feature.ad-free.name"
 msgstr "Ad-free"
@@ -1256,7 +1256,7 @@ msgid "compare.feature.swap-course.name"
 msgstr "Swap a course"
 
 msgid "compare.feature.themes.desc"
-msgstr "Switch appearance to suit your eyes."
+msgstr "Choose a light or dark appearance."
 
 msgid "compare.feature.themes.name"
 msgstr "Light and dark themes"
@@ -1285,14 +1285,11 @@ msgstr "Runs in any modern browser, no install needed."
 msgid "compare.feature.web-app.name"
 msgstr "Web app"
 
-msgid "compare.hero.eyebrow"
-msgstr "Comparison"
-
 msgid "compare.hero.subtitle"
-msgstr "How uoPlan compares to uEnroll, uSchedule, and UO Grades, feature by feature."
+msgstr "uEnroll, uSchedule and UO Grades each do some things well. Here is what each one does, side by side."
 
 msgid "compare.hero.title"
-msgstr "uoPlan vs other uOttawa tools"
+msgstr "How uoPlan compares to other uOttawa tools"
 
 msgid "compare.kind.course"
 msgstr "Courses"
@@ -1307,16 +1304,16 @@ msgid "compare.page.title"
 msgstr "Compare courses"
 
 msgid "compare.product.uenroll.tagline"
-msgstr "A fast, conflict-free schedule generator for uOttawa."
+msgstr "A fast schedule generator for uOttawa."
 
 msgid "compare.product.uo-grades.tagline"
-msgstr "Deep grade history and professor evaluations."
+msgstr "Grade history and official course evaluations."
 
 msgid "compare.product.uoplan.tagline"
-msgstr "Plan your whole uOttawa degree, then build the timetable."
+msgstr "Plan your whole degree, then build the timetable."
 
 msgid "compare.product.uschedule.tagline"
-msgstr "Schedule generation with professor ratings built in."
+msgstr "A schedule generator with professor ratings built in."
 
 msgid "compare.remove"
 msgstr "Remove"
@@ -1379,7 +1376,7 @@ msgid "compare.vsLinks.cta"
 msgstr "uoPlan vs {name}"
 
 msgid "compare.vsLinks.title"
-msgstr "Prefer a head-to-head?"
+msgstr "Want a closer look at one?"
 
 msgid "completedCourses.description"
 msgstr "Courses you have completed or are taking. You can also upload your transcript in Step 1."
@@ -2096,13 +2093,13 @@ msgid "explore.title"
 msgstr "Course explorer"
 
 msgid "features.compareCallout.body"
-msgstr "A side-by-side look at uoPlan and other uOttawa course tools."
+msgstr "See how uoPlan lines up against uEnroll, uSchedule and UO Grades."
 
 msgid "features.compareCallout.cta"
 msgstr "Compare all tools"
 
 msgid "features.compareCallout.title"
-msgstr "See how uoPlan compares"
+msgstr "How does it compare?"
 
 msgid "features.hero.ctaCompare"
 msgstr "Compare tools"
@@ -2110,17 +2107,14 @@ msgstr "Compare tools"
 msgid "features.hero.ctaPlan"
 msgstr "Build a quick schedule"
 
-msgid "features.hero.eyebrow"
-msgstr "features"
-
 msgid "features.hero.subtitle"
-msgstr "Add courses and generate right away, or map requirements across your whole degree: {count} features for planning your week and what comes next."
+msgstr "Add a few courses and get a timetable, or set up your program and plan the whole degree. {count} features, listed by what they help with."
 
 msgid "features.hero.title"
-msgstr "One tool for your whole uOttawa degree"
+msgstr "What uoPlan does"
 
 msgid "features.vs.body"
-msgstr "See exactly how uoPlan stacks up against each tool, feature by feature."
+msgstr "Pick a tool to see where it is ahead and where uoPlan is."
 
 msgid "features.vs.cardCta"
 msgstr "uoPlan vs {name}"
@@ -4528,13 +4522,10 @@ msgid "vs.backToCompare"
 msgstr "See the full comparison"
 
 msgid "vs.gaps.empty"
-msgstr "There's nothing {name} does that uoPlan doesn't."
+msgstr "{name} does not do anything uoPlan does not."
 
 msgid "vs.gaps.title"
-msgstr "Where {name} does more"
-
-msgid "vs.hero.eyebrow"
-msgstr "Head-to-head"
+msgstr "Where {name} is ahead"
 
 msgid "vs.hero.title"
 msgstr "uoPlan vs {name}"
@@ -4543,31 +4534,31 @@ msgid "vs.hero.visit"
 msgstr "Visit {name}"
 
 msgid "vs.intro.uenroll"
-msgstr "uEnroll is a fast, open-source schedule generator for uOttawa, and a great one. uoPlan does the same conflict-free generation, then goes further: it maps your degree requirements, imports your transcript, and layers in grades and professor ratings so you plan your whole program, not just next term."
+msgstr "uEnroll is a fast, open-source schedule generator for uOttawa, and it does that job well. uoPlan also builds conflict-free timetables, but it starts from your degree: it tracks your program requirements, imports your transcript, and shows grades and professor ratings, so you can plan beyond next term."
 
 msgid "vs.intro.uo-grades"
-msgstr "UO Grades is the go-to for deep uOttawa grade history and official evaluations. uoPlan surfaces the same kind of grade and professor data, but wraps it in a full planner that maps your degree and builds conflict-free schedules around it."
+msgstr "UO Grades is the best place for long-running uOttawa grade history and official course evaluations. uoPlan shows similar grade and professor data inside a planner that knows your degree and builds your timetable."
 
 msgid "vs.intro.uschedule"
-msgstr "uSchedule generates scored timetables and shows professor ratings inline. uoPlan matches the ratings-aware scheduling and adds degree planning, transcript import, grade trends, and the professor network, all with no ads and fully open source."
+msgstr "uSchedule builds scored timetables and shows professor ratings as you go. uoPlan does that too, and adds degree planning, transcript import, grade trends and a professor network. It is also ad-free and open source."
 
 msgid "vs.stats.competitorWins"
-msgstr "{name} does more"
+msgstr "{name} is ahead"
 
 msgid "vs.stats.ties"
-msgstr "Evenly matched"
+msgstr "Tied"
 
 msgid "vs.stats.uoplanWins"
-msgstr "uoPlan does more"
+msgstr "uoPlan is ahead"
 
 msgid "vs.table.title"
 msgstr "uoPlan vs {name}, feature by feature"
 
 msgid "vs.ties.title"
-msgstr "Evenly matched with {name}"
+msgstr "Tied with {name}"
 
 msgid "vs.wins.title"
-msgstr "Where uoPlan does more"
+msgstr "Where uoPlan is ahead"
 
 msgid "explore.browseByDiscipline"
 msgstr "Browse by discipline"

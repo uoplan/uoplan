@@ -18,18 +18,6 @@ export function ComparisonPage() {
       <PageContainer>
         <Stack gap={32}>
           <Stack gap="md" maw={680}>
-            <Text
-              span
-              ff="monospace"
-              fz="xs"
-              style={{
-                letterSpacing: "0.12em",
-                textTransform: "uppercase",
-                color: "var(--app-accent)",
-              }}
-            >
-              {tr("compare.hero.eyebrow")}
-            </Text>
             <Title
               order={1}
               ff="var(--app-font-heading)"
