@@ -20,13 +20,13 @@ under the MIT License (see `LICENSE`).
 
 ## Required attribution
 
-Anyone who uses, redistributes, or builds on the grade data must credit **uoplan**,
-the **University of Ottawa**, and **Matthew Polak**, and link to <https://uoplan.party>.
-Use this wording, or something equivalent that names all three:
+Anyone who uses, redistributes, or builds on the grade data must credit **uoplan**
+and the **University of Ottawa**, and link to <https://uoplan.party>.
+Use this wording, or something equivalent that names both:
 
 > Grade data compiled by [uoplan](https://uoplan.party). Originally obtained from the
 > University of Ottawa through a Freedom of Information and Protection of Privacy Act
-> (FIPPA) request by Matthew Polak.
+> (FIPPA) request.
 
 For a web page or app, place the credit somewhere users can see it (for example a
 footer or about/credits page). For a paper or dataset, put it in the citation or
