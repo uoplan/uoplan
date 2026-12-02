@@ -34,3 +34,5 @@ The Cloudflare Worker does not need the key at runtime: the web key is baked int
 ### Grade data
 
 Historical grade data in this repository (for example `apps/scraper/data/uottawa/grades.json` and data derived from it) was obtained through an access to information request under Ontario's _Freedom of Information and Protection of Privacy Act_.
+
+The grade data is licensed under [CC BY 4.0 with required attribution](./DATA_LICENSE.md): anyone using it must credit uoplan, the University of Ottawa, and Matthew Polak. Other datasets (catalogue, schedules, ratings, feedback) come from third parties and are not covered by that license.
