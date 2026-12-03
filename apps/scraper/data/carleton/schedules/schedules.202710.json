@@ -1,7 +1,7 @@
 {
   "termId": "202710",
-  "totalCourses": 2068,
-  "totalWithSchedules": 2068,
+  "totalCourses": 2060,
+  "totalWithSchedules": 2060,
   "schedules": [
     {
       "subject": "ACSE",
@@ -562,7 +562,7 @@
                 ]
               }
             ],
-            "status": "Full, No Waitlist"
+            "status": "Open"
           },
           {
             "section": "L2-LAB",
@@ -1188,7 +1188,7 @@
                 ]
               }
             ],
-            "status": "Full, No Waitlist"
+            "status": "Open"
           },
           {
             "section": "A02-DG",
@@ -1208,7 +1208,7 @@
                 ]
               }
             ],
-            "status": "Full, No Waitlist"
+            "status": "Open"
           },
           {
             "section": "A03-DG",
@@ -1228,7 +1228,7 @@
                 ]
               }
             ],
-            "status": "Full, No Waitlist"
+            "status": "Open"
           },
           {
             "section": "A04-DG",
@@ -1248,7 +1248,7 @@
                 ]
               }
             ],
-            "status": "Full, No Waitlist"
+            "status": "Open"
           },
           {
             "section": "A05-DG",
@@ -1381,7 +1381,7 @@
                 ]
               }
             ],
-            "status": "Open"
+            "status": "Full, No Waitlist"
           }
         ]
       }
@@ -1472,7 +1472,7 @@
                 ]
               }
             ],
-            "status": "Open"
+            "status": "Full, No Waitlist"
           }
         ]
       }
@@ -2199,7 +2199,7 @@
                 ]
               }
             ],
-            "status": "Open"
+            "status": "Full, No Waitlist"
           }
         ]
       }
@@ -2392,7 +2392,7 @@
                 ]
               }
             ],
-            "status": "Open"
+            "status": "Full, No Waitlist"
           }
         ]
       }
@@ -2671,7 +2671,7 @@
                 ]
               }
             ],
-            "status": "Open"
+            "status": "Full, No Waitlist"
           }
         ],
         "DG": [
@@ -2793,7 +2793,7 @@
                 ]
               }
             ],
-            "status": "Open"
+            "status": "Full, No Waitlist"
           }
         ]
       }
@@ -3043,7 +3043,7 @@
                 "startMinutes": 605,
                 "endMinutes": 685,
                 "virtual": true,
-                "instructor": null,
+                "instructor": "Connor Steele",
                 "meetingDates": [
                   "2027-01-06",
                   "2027-04-09"
@@ -3054,7 +3054,7 @@
                 "startMinutes": 605,
                 "endMinutes": 685,
                 "virtual": true,
-                "instructor": null,
+                "instructor": "Connor Steele",
                 "meetingDates": [
                   "2027-01-06",
                   "2027-04-09"
@@ -3165,7 +3165,7 @@
                 ]
               }
             ],
-            "status": "Open"
+            "status": "Full, No Waitlist"
           }
         ]
       }
@@ -3227,7 +3227,7 @@
                 ]
               }
             ],
-            "status": "Open"
+            "status": "Full, No Waitlist"
           }
         ]
       }
@@ -3634,7 +3634,7 @@
                 ]
               }
             ],
-            "status": "Open"
+            "status": "Full, No Waitlist"
           }
         ]
       }
@@ -3761,6 +3761,37 @@
     },
     {
       "subject": "ANTH",
+      "catalogNumber": "5101",
+      "courseCode": "ANTH 5101",
+      "title": "Ethnographic Field Course",
+      "timeZone": "America/Toronto",
+      "components": {
+        "FC": [
+          {
+            "section": "W-FC",
+            "sectionCode": "W",
+            "component": "FC",
+            "session": null,
+            "times": [
+              {
+                "day": "Tu",
+                "startMinutes": 875,
+                "endMinutes": 1045,
+                "virtual": false,
+                "instructor": "Carolyn Ramzy",
+                "meetingDates": [
+                  "2027-01-06",
+                  "2027-04-09"
+                ]
+              }
+            ],
+            "status": "Open"
+          }
+        ]
+      }
+    },
+    {
+      "subject": "ANTH",
       "catalogNumber": "5209",
       "courseCode": "ANTH 5209",
       "title": "Ethnopolitics Sub-Saharan Afri",
@@ -3785,7 +3816,7 @@
                 ]
               }
             ],
-            "status": "Open"
+            "status": "Full, No Waitlist"
           }
         ]
       }
@@ -4287,7 +4318,7 @@
                 ]
               }
             ],
-            "status": "Open"
+            "status": "Full, No Waitlist"
           }
         ]
       }
@@ -4353,7 +4384,7 @@
                 "startMinutes": 515,
                 "endMinutes": 685,
                 "virtual": false,
-                "instructor": null,
+                "instructor": "Lumi Dumitrascu",
                 "meetingDates": [
                   "2027-01-06",
                   "2027-04-09"
@@ -4384,7 +4415,7 @@
                 "startMinutes": 695,
                 "endMinutes": 865,
                 "virtual": false,
-                "instructor": null,
+                "instructor": "Cailen Pybus",
                 "meetingDates": [
                   "2027-01-06",
                   "2027-04-09"
@@ -5867,6 +5898,130 @@
               }
             ],
             "status": "Open"
+          },
+          {
+            "section": "B-STG",
+            "sectionCode": "B",
+            "component": "STG",
+            "session": null,
+            "times": [
+              {
+                "day": "Tu",
+                "startMinutes": 725,
+                "endMinutes": 955,
+                "virtual": false,
+                "instructor": "Ange Sauvage",
+                "meetingDates": [
+                  "2027-01-06",
+                  "2027-04-09"
+                ]
+              },
+              {
+                "day": "Fr",
+                "startMinutes": 725,
+                "endMinutes": 955,
+                "virtual": false,
+                "instructor": "Ange Sauvage",
+                "meetingDates": [
+                  "2027-01-06",
+                  "2027-04-09"
+                ]
+              }
+            ],
+            "status": "Open"
+          },
+          {
+            "section": "C-STG",
+            "sectionCode": "C",
+            "component": "STG",
+            "session": null,
+            "times": [
+              {
+                "day": "Tu",
+                "startMinutes": 725,
+                "endMinutes": 955,
+                "virtual": false,
+                "instructor": "Johan Voordouw",
+                "meetingDates": [
+                  "2027-01-06",
+                  "2027-04-09"
+                ]
+              },
+              {
+                "day": "Fr",
+                "startMinutes": 725,
+                "endMinutes": 955,
+                "virtual": false,
+                "instructor": "Johan Voordouw",
+                "meetingDates": [
+                  "2027-01-06",
+                  "2027-04-09"
+                ]
+              }
+            ],
+            "status": "Open"
+          },
+          {
+            "section": "D-STG",
+            "sectionCode": "D",
+            "component": "STG",
+            "session": null,
+            "times": [
+              {
+                "day": "Tu",
+                "startMinutes": 725,
+                "endMinutes": 955,
+                "virtual": false,
+                "instructor": "Steve Fai",
+                "meetingDates": [
+                  "2027-01-06",
+                  "2027-04-09"
+                ]
+              },
+              {
+                "day": "Fr",
+                "startMinutes": 725,
+                "endMinutes": 955,
+                "virtual": false,
+                "instructor": "Steve Fai",
+                "meetingDates": [
+                  "2027-01-06",
+                  "2027-04-09"
+                ]
+              }
+            ],
+            "status": "Open"
+          },
+          {
+            "section": "F-STG",
+            "sectionCode": "F",
+            "component": "STG",
+            "session": null,
+            "times": [
+              {
+                "day": "Tu",
+                "startMinutes": 725,
+                "endMinutes": 955,
+                "virtual": false,
+                "instructor": "Damiano Aiello",
+                "meetingDates": [
+                  "2027-01-06",
+                  "2027-04-09"
+                ]
+              },
+              {
+                "day": "Fr",
+                "startMinutes": 725,
+                "endMinutes": 955,
+                "virtual": false,
+                "instructor": "Damiano Aiello",
+                "meetingDates": [
+                  "2027-01-06",
+                  "2027-04-09"
+                ]
+              }
+            ],
+            "status": "Open"
           }
         ]
       }
@@ -6032,7 +6187,7 @@
                 ]
               }
             ],
-            "status": "Open"
+            "status": "Full, No Waitlist"
           }
         ],
         "TUT": [
@@ -6174,7 +6329,7 @@
                 ]
               }
             ],
-            "status": "Open"
+            "status": "Full, No Waitlist"
           },
           {
             "section": "B08-TUT",
@@ -6214,7 +6369,7 @@
                 ]
               }
             ],
-            "status": "Open"
+            "status": "Full, No Waitlist"
           },
           {
             "section": "B10-TUT",
@@ -6234,7 +6389,7 @@
                 ]
               }
             ],
-            "status": "Open"
+            "status": "Full, No Waitlist"
           }
         ]
       }
@@ -6265,7 +6420,7 @@
                 ]
               }
             ],
-            "status": "Open"
+            "status": "Full, No Waitlist"
           }
         ],
         "TUT": [
@@ -6367,7 +6522,7 @@
                 ]
               }
             ],
-            "status": "Full, No Waitlist"
+            "status": "Open"
           },
           {
             "section": "B06-TUT",
@@ -6387,7 +6542,7 @@
                 ]
               }
             ],
-            "status": "Open"
+            "status": "Full, No Waitlist"
           },
           {
             "section": "B07-TUT",
@@ -6427,7 +6582,7 @@
                 ]
               }
             ],
-            "status": "Open"
+            "status": "Full, No Waitlist"
           },
           {
             "section": "B09-TUT",
@@ -6498,7 +6653,7 @@
                 ]
               }
             ],
-            "status": "Open"
+            "status": "Full, No Waitlist"
           }
         ]
       }
@@ -6529,7 +6684,7 @@
                 ]
               }
             ],
-            "status": "Open"
+            "status": "Waitlist Open"
           }
         ]
       }
@@ -7182,7 +7337,7 @@
                 ]
               }
             ],
-            "status": "Open"
+            "status": "Full, No Waitlist"
           }
         ]
       }
@@ -7244,7 +7399,7 @@
                 ]
               }
             ],
-            "status": "Full, No Waitlist"
+            "status": "Open"
           }
         ]
       }
@@ -7374,7 +7529,7 @@
                 ]
               }
             ],
-            "status": "Full, No Waitlist"
+            "status": "Open"
           },
           {
             "section": "B-SEM",
@@ -7405,7 +7560,7 @@
                 ]
               }
             ],
-            "status": "Full, No Waitlist"
+            "status": "Open"
           },
           {
             "section": "C-SEM",
@@ -7498,7 +7653,7 @@
                 ]
               }
             ],
-            "status": "Open"
+            "status": "Full, No Waitlist"
           },
           {
             "section": "F-SEM",
@@ -7699,14 +7854,14 @@
                 "startMinutes": 695,
                 "endMinutes": 865,
                 "virtual": false,
-                "instructor": "Kyle Biggar",
+                "instructor": "Nour Nissan",
                 "meetingDates": [
                   "2027-01-06",
                   "2027-04-09"
                 ]
               }
             ],
-            "status": "Open"
+            "status": "Waitlist Open"
           }
         ]
       }
@@ -7763,7 +7918,7 @@
                 "startMinutes": 815,
                 "endMinutes": 1045,
                 "virtual": false,
-                "instructor": null,
+                "instructor": "Shannon Newlands",
                 "meetingDates": [
                   "2027-01-06",
                   "2027-04-09"
@@ -7783,7 +7938,7 @@
                 "startMinutes": 815,
                 "endMinutes": 1045,
                 "virtual": false,
-                "instructor": null,
+                "instructor": "Shannon Newlands",
                 "meetingDates": [
                   "2027-01-06",
                   "2027-04-09"
@@ -8040,7 +8195,7 @@
                 "startMinutes": 815,
                 "endMinutes": 1045,
                 "virtual": false,
-                "instructor": null,
+                "instructor": "Shannon Newlands",
                 "meetingDates": [
                   "2027-01-06",
                   "2027-04-09"
@@ -8151,7 +8306,7 @@
                 ]
               }
             ],
-            "status": "Full, No Waitlist"
+            "status": "Open"
           }
         ],
         "LAB": [
@@ -8193,7 +8348,7 @@
                 ]
               }
             ],
-            "status": "Full, No Waitlist"
+            "status": "Open"
           }
         ]
       }
@@ -8671,7 +8826,7 @@
                 "startMinutes": 695,
                 "endMinutes": 775,
                 "virtual": false,
-                "instructor": "Heath MacMillan",
+                "instructor": "Marc Avramov",
                 "meetingDates": [
                   "2027-01-06",
                   "2027-04-09"
@@ -8682,7 +8837,7 @@
                 "startMinutes": 695,
                 "endMinutes": 775,
                 "virtual": false,
-                "instructor": "Heath MacMillan",
+                "instructor": "Marc Avramov",
                 "meetingDates": [
                   "2027-01-06",
                   "2027-04-09"
@@ -8731,7 +8886,7 @@
                 ]
               }
             ],
-            "status": "Open"
+            "status": "Full, No Waitlist"
           },
           {
             "section": "A03-LAB",
@@ -8851,7 +9006,7 @@
                 ]
               }
             ],
-            "status": "Open"
+            "status": "Full, No Waitlist"
           }
         ]
       }
@@ -9194,7 +9349,7 @@
                 "startMinutes": 815,
                 "endMinutes": 1045,
                 "virtual": false,
-                "instructor": null,
+                "instructor": "Shannon Newlands",
                 "meetingDates": [
                   "2027-01-06",
                   "2027-04-09"
@@ -9214,7 +9369,7 @@
                 "startMinutes": 815,
                 "endMinutes": 1045,
                 "virtual": false,
-                "instructor": null,
+                "instructor": "Shannon Newlands",
                 "meetingDates": [
                   "2027-01-06",
                   "2027-04-09"
@@ -9347,7 +9502,7 @@
                 ]
               }
             ],
-            "status": "Waitlist Full"
+            "status": "Waitlist Open"
           }
         ]
       }
@@ -9484,7 +9639,7 @@
                 ]
               }
             ],
-            "status": "Waitlist Full"
+            "status": "Waitlist Open"
           }
         ]
       }
@@ -9526,7 +9681,7 @@
                 ]
               }
             ],
-            "status": "Full, No Waitlist"
+            "status": "Open"
           }
         ],
         "LAB": [
@@ -9548,7 +9703,7 @@
                 ]
               }
             ],
-            "status": "Full, No Waitlist"
+            "status": "Open"
           },
           {
             "section": "A02-LAB",
@@ -9568,7 +9723,7 @@
                 ]
               }
             ],
-            "status": "Full, No Waitlist"
+            "status": "Open"
           },
           {
             "section": "A03-LAB",
@@ -9977,7 +10132,7 @@
                 ]
               }
             ],
-            "status": "Full, No Waitlist"
+            "status": "Open"
           }
         ],
         "LAB": [
@@ -10019,7 +10174,7 @@
                 ]
               }
             ],
-            "status": "Full, No Waitlist"
+            "status": "Open"
           }
         ]
       }
@@ -10138,7 +10293,7 @@
                 "startMinutes": 1085,
                 "endMinutes": 1255,
                 "virtual": true,
-                "instructor": null,
+                "instructor": "Chris Askew",
                 "meetingDates": [
                   "2027-01-06",
                   "2027-04-09"
@@ -10369,6 +10524,26 @@
             "session": null,
             "times": [],
             "status": "Full, No Waitlist"
+          },
+          {
+            "section": "W-SEM",
+            "sectionCode": "W",
+            "component": "SEM",
+            "session": null,
+            "times": [
+              {
+                "day": "Fr",
+                "startMinutes": 515,
+                "endMinutes": 685,
+                "virtual": false,
+                "instructor": "Roslyn Dakin",
+                "meetingDates": [
+                  "2027-01-06",
+                  "2027-04-09"
+                ]
+              }
+            ],
+            "status": "Open"
           }
         ],
         "LEC": [
@@ -10506,7 +10681,7 @@
                 ]
               }
             ],
-            "status": "Open"
+            "status": "Full, No Waitlist"
           }
         ]
       }
@@ -11404,7 +11579,7 @@
                 ]
               }
             ],
-            "status": "Open"
+            "status": "Full, No Waitlist"
           },
           {
             "section": "A6-LAB",
@@ -11424,7 +11599,7 @@
                 ]
               }
             ],
-            "status": "Open"
+            "status": "Full, No Waitlist"
           }
         ]
       }
@@ -12098,7 +12273,7 @@
                 ]
               }
             ],
-            "status": "Full, No Waitlist"
+            "status": "Open"
           },
           {
             "section": "T10-TUT",
@@ -12118,7 +12293,7 @@
                 ]
               }
             ],
-            "status": "Full, No Waitlist"
+            "status": "Open"
           },
           {
             "section": "T11-TUT",
@@ -12198,7 +12373,7 @@
                 ]
               }
             ],
-            "status": "Open"
+            "status": "Full, No Waitlist"
           },
           {
             "section": "T15-TUT",
@@ -12218,7 +12393,7 @@
                 ]
               }
             ],
-            "status": "Open"
+            "status": "Full, No Waitlist"
           }
         ]
       }
@@ -12391,7 +12566,7 @@
                 ]
               }
             ],
-            "status": "Full, No Waitlist"
+            "status": "Open"
           },
           {
             "section": "C03-TUT",
@@ -12411,7 +12586,7 @@
                 ]
               }
             ],
-            "status": "Open"
+            "status": "Full, No Waitlist"
           },
           {
             "section": "D01-TUT",
@@ -12471,7 +12646,7 @@
                 ]
               }
             ],
-            "status": "Open"
+            "status": "Full, No Waitlist"
           }
         ]
       }
@@ -12675,7 +12850,7 @@
                 ]
               }
             ],
-            "status": "Open"
+            "status": "Full, No Waitlist"
           },
           {
             "section": "D08-TUT",
@@ -12806,7 +12981,7 @@
                 ]
               }
             ],
-            "status": "Waitlist Open"
+            "status": "Waitlist Full"
           }
         ]
       }
@@ -13121,7 +13296,7 @@
                 ]
               }
             ],
-            "status": "Full, No Waitlist"
+            "status": "Open"
           },
           {
             "section": "B06-TUT",
@@ -13161,7 +13336,7 @@
                 ]
               }
             ],
-            "status": "Full, No Waitlist"
+            "status": "Open"
           },
           {
             "section": "B08-TUT",
@@ -13445,7 +13620,7 @@
                 ]
               }
             ],
-            "status": "Open"
+            "status": "Waitlist Open"
           }
         ]
       }
@@ -13761,7 +13936,7 @@
                 ]
               }
             ],
-            "status": "Open"
+            "status": "Waitlist Open"
           },
           {
             "section": "E-LEC",
@@ -13825,7 +14000,7 @@
                 "startMinutes": 695,
                 "endMinutes": 865,
                 "virtual": false,
-                "instructor": null,
+                "instructor": "Hadiseh Alhoda Mohammad Zadeh",
                 "meetingDates": [
                   "2027-01-06",
                   "2027-04-09"
@@ -13916,7 +14091,7 @@
                 ]
               }
             ],
-            "status": "Full, No Waitlist"
+            "status": "Open"
           }
         ]
       }
@@ -14049,7 +14224,7 @@
                 ]
               }
             ],
-            "status": "Open"
+            "status": "Waitlist Open"
           }
         ]
       }
@@ -14080,7 +14255,7 @@
                 ]
               }
             ],
-            "status": "Waitlist Full"
+            "status": "Waitlist Open"
           }
         ]
       }
@@ -14099,7 +14274,7 @@
             "component": "LEC",
             "session": null,
             "times": [],
-            "status": "Waitlist Full"
+            "status": "Waitlist Open"
           }
         ],
         "TUT": [
@@ -14121,7 +14296,7 @@
                 ]
               }
             ],
-            "status": "Waitlist Open"
+            "status": "Open"
           },
           {
             "section": "R2-TUT",
@@ -14141,7 +14316,7 @@
                 ]
               }
             ],
-            "status": "Open"
+            "status": "Waitlist Open"
           },
           {
             "section": "R3-TUT",
@@ -14199,7 +14374,7 @@
             "component": "LEC",
             "session": null,
             "times": [],
-            "status": "Waitlist Full"
+            "status": "Waitlist Open"
           }
         ]
       }
@@ -14325,7 +14500,7 @@
                 "startMinutes": 875,
                 "endMinutes": 1045,
                 "virtual": false,
-                "instructor": null,
+                "instructor": "Miguel Mejicano Quintana",
                 "meetingDates": [
                   "2027-01-06",
                   "2027-04-09"
@@ -14719,7 +14894,7 @@
                 ]
               }
             ],
-            "status": "Open"
+            "status": "Full, No Waitlist"
           },
           {
             "section": "B13-TUT",
@@ -14792,7 +14967,7 @@
                 ]
               }
             ],
-            "status": "Open"
+            "status": "Full, No Waitlist"
           },
           {
             "section": "A2-TUT",
@@ -15048,7 +15223,7 @@
                 "startMinutes": 695,
                 "endMinutes": 865,
                 "virtual": false,
-                "instructor": null,
+                "instructor": "Jessica-Ann Buchta",
                 "meetingDates": [
                   "2027-01-06",
                   "2027-04-09"
@@ -15268,7 +15443,7 @@
                 ]
               }
             ],
-            "status": "Open"
+            "status": "Waitlist Open"
           }
         ]
       }
@@ -15408,37 +15583,6 @@
     },
     {
       "subject": "BUSI",
-      "catalogNumber": "4120",
-      "courseCode": "BUSI 4120",
-      "title": "Enviro Sustainability Mgmt",
-      "timeZone": "America/Toronto",
-      "components": {
-        "LEC": [
-          {
-            "section": "A-LEC",
-            "sectionCode": "A",
-            "component": "LEC",
-            "session": null,
-            "times": [
-              {
-                "day": "Th",
-                "startMinutes": 695,
-                "endMinutes": 865,
-                "virtual": false,
-                "instructor": null,
-                "meetingDates": [
-                  "2027-01-06",
-                  "2027-04-09"
-                ]
-              }
-            ],
-            "status": "Full, No Waitlist"
-          }
-        ]
-      }
-    },
-    {
-      "subject": "BUSI",
       "catalogNumber": "4205",
       "courseCode": "BUSI 4205",
       "title": "International Marketing Strat",
@@ -15456,7 +15600,7 @@
                 "startMinutes": 875,
                 "endMinutes": 1045,
                 "virtual": false,
-                "instructor": null,
+                "instructor": "Lei Li",
                 "meetingDates": [
                   "2027-01-06",
                   "2027-04-09"
@@ -15957,7 +16101,7 @@
                 ]
               }
             ],
-            "status": "Waitlist Open"
+            "status": "Open"
           },
           {
             "section": "G-LEC",
@@ -16001,7 +16145,7 @@
                 "startMinutes": 1085,
                 "endMinutes": 1255,
                 "virtual": false,
-                "instructor": "Adam Prokop",
+                "instructor": "Julian Cupillari",
                 "meetingDates": [
                   "2027-01-06",
                   "2027-04-09"
@@ -16061,7 +16205,7 @@
                 "startMinutes": 875,
                 "endMinutes": 1045,
                 "virtual": false,
-                "instructor": "Adam Prokop",
+                "instructor": "Carmen Crinjala",
                 "meetingDates": [
                   "2027-01-06",
                   "2027-04-09"
@@ -16456,43 +16600,12 @@
       "components": {
         "SEM": [
           {
-            "section": "K-SEM",
-            "sectionCode": "K",
-            "component": "SEM",
-            "session": null,
-            "times": [
-              {
-                "day": "Fr",
-                "startMinutes": 515,
-                "endMinutes": 1045,
-                "virtual": false,
-                "instructor": "Ernest Kwan",
-                "meetingDates": [
-                  "2027-02-19",
-                  "2027-02-20"
-                ]
-              },
-              {
-                "day": "Sa",
-                "startMinutes": 515,
-                "endMinutes": 1045,
-                "virtual": false,
-                "instructor": "Ernest Kwan",
-                "meetingDates": [
-                  "2027-02-19",
-                  "2027-02-20"
-                ]
-              }
-            ],
-            "status": "Open"
-          },
-          {
             "section": "N-SEM",
             "sectionCode": "N",
             "component": "SEM",
             "session": null,
             "times": [],
-            "status": "Open"
+            "status": "Full, No Waitlist"
           },
           {
             "section": "V-SEM",
@@ -16600,7 +16713,7 @@
             "component": "SEM",
             "session": null,
             "times": [],
-            "status": "Open"
+            "status": "Full, No Waitlist"
           },
           {
             "section": "S-SEM",
@@ -16806,26 +16919,6 @@
       "timeZone": "America/Toronto",
       "components": {
         "W": [
-          {
-            "section": "K-W",
-            "sectionCode": "K",
-            "component": "W",
-            "session": null,
-            "times": [
-              {
-                "day": "Sa",
-                "startMinutes": 515,
-                "endMinutes": 1045,
-                "virtual": false,
-                "instructor": "Tara Angnakak",
-                "meetingDates": [
-                  "2027-01-09",
-                  "2027-01-09"
-                ]
-              }
-            ],
-            "status": "Open"
-          },
           {
             "section": "T-W",
             "sectionCode": "T",
@@ -17406,7 +17499,7 @@
                 ]
               }
             ],
-            "status": "Open"
+            "status": "Full, No Waitlist"
           }
         ]
       }
@@ -17510,7 +17603,7 @@
                 ]
               }
             ],
-            "status": "Full, No Waitlist"
+            "status": "Open"
           },
           {
             "section": "A3-DG",
@@ -17530,7 +17623,7 @@
                 ]
               }
             ],
-            "status": "Open"
+            "status": "Full, No Waitlist"
           },
           {
             "section": "A4-DG",
@@ -17720,7 +17813,7 @@
                 ]
               }
             ],
-            "status": "Open"
+            "status": "Full, No Waitlist"
           },
           {
             "section": "W-SEM",
@@ -17864,7 +17957,7 @@
                 ]
               }
             ],
-            "status": "Open"
+            "status": "Full, No Waitlist"
           }
         ]
       }
@@ -18220,7 +18313,7 @@
                 ]
               }
             ],
-            "status": "Open"
+            "status": "Waitlist Open"
           }
         ]
       }
@@ -18284,7 +18377,7 @@
                 ]
               }
             ],
-            "status": "Full, No Waitlist"
+            "status": "Open"
           },
           {
             "section": "B2-TUT",
@@ -18563,7 +18656,7 @@
                 ]
               }
             ],
-            "status": "Open"
+            "status": "Full, No Waitlist"
           }
         ]
       }
@@ -18917,7 +19010,7 @@
                 ]
               }
             ],
-            "status": "Open"
+            "status": "Full, No Waitlist"
           }
         ]
       }
@@ -19235,7 +19328,7 @@
                 ]
               }
             ],
-            "status": "Open"
+            "status": "Waitlist Open"
           }
         ],
         "LAB": [
@@ -19257,7 +19350,7 @@
                 ]
               }
             ],
-            "status": "Open"
+            "status": "Full, No Waitlist"
           },
           {
             "section": "A2-LAB",
@@ -19297,7 +19390,7 @@
                 ]
               }
             ],
-            "status": "Full, No Waitlist"
+            "status": "Open"
           },
           {
             "section": "A4-LAB",
@@ -19397,7 +19490,7 @@
                 ]
               }
             ],
-            "status": "Open"
+            "status": "Full, No Waitlist"
           },
           {
             "section": "B2-LAB",
@@ -19437,7 +19530,7 @@
                 ]
               }
             ],
-            "status": "Full, No Waitlist"
+            "status": "Open"
           },
           {
             "section": "B4-LAB",
@@ -19575,7 +19668,7 @@
                 ]
               }
             ],
-            "status": "Open"
+            "status": "Full, No Waitlist"
           }
         ]
       }
@@ -19764,7 +19857,7 @@
                 "startMinutes": 695,
                 "endMinutes": 775,
                 "virtual": false,
-                "instructor": "David Brock",
+                "instructor": "Peter Gordon",
                 "meetingDates": [
                   "2027-01-06",
                   "2027-04-09"
@@ -19775,7 +19868,7 @@
                 "startMinutes": 695,
                 "endMinutes": 775,
                 "virtual": false,
-                "instructor": "David Brock",
+                "instructor": "Peter Gordon",
                 "meetingDates": [
                   "2027-01-06",
                   "2027-04-09"
@@ -19863,7 +19956,7 @@
                 ]
               }
             ],
-            "status": "Full, No Waitlist"
+            "status": "Open"
           },
           {
             "section": "L3-LAB",
@@ -19916,14 +20009,14 @@
                 "startMinutes": 515,
                 "endMinutes": 685,
                 "virtual": false,
-                "instructor": "Natalie Mesnic",
+                "instructor": "Gabriela Campos Espinosa",
                 "meetingDates": [
                   "2027-01-06",
                   "2027-04-09"
                 ]
               }
             ],
-            "status": "Open"
+            "status": "Full, No Waitlist"
           },
           {
             "section": "L6-LAB",
@@ -20153,7 +20246,7 @@
                 ]
               }
             ],
-            "status": "Full, No Waitlist"
+            "status": "Open"
           },
           {
             "section": "A5-LAB",
@@ -20327,7 +20420,7 @@
                 ]
               }
             ],
-            "status": "Full, No Waitlist"
+            "status": "Open"
           },
           {
             "section": "A3-LAB",
@@ -21330,7 +21423,7 @@
                 ]
               }
             ],
-            "status": "Full, No Waitlist"
+            "status": "Open"
           }
         ],
         "DG": [
@@ -21372,7 +21465,7 @@
                 ]
               }
             ],
-            "status": "Full, No Waitlist"
+            "status": "Open"
           },
           {
             "section": "A03-DG",
@@ -21392,7 +21485,7 @@
                 ]
               }
             ],
-            "status": "Full, No Waitlist"
+            "status": "Open"
           },
           {
             "section": "A04-DG",
@@ -21549,7 +21642,7 @@
                 "startMinutes": 695,
                 "endMinutes": 775,
                 "virtual": false,
-                "instructor": null,
+                "instructor": "Sara Jamieson",
                 "meetingDates": [
                   "2027-01-06",
                   "2027-04-09"
@@ -21560,7 +21653,7 @@
                 "startMinutes": 695,
                 "endMinutes": 775,
                 "virtual": false,
-                "instructor": null,
+                "instructor": "Sara Jamieson",
                 "meetingDates": [
                   "2027-01-06",
                   "2027-04-09"
@@ -21629,7 +21722,7 @@
                 ]
               }
             ],
-            "status": "Full, No Waitlist"
+            "status": "Open"
           }
         ]
       }
@@ -21784,7 +21877,7 @@
                 ]
               }
             ],
-            "status": "Full, No Waitlist"
+            "status": "Open"
           }
         ]
       }
@@ -21812,7 +21905,7 @@
       "subject": "CHST",
       "catalogNumber": "4001",
       "courseCode": "CHST 4001",
-      "title": "Advancd Special Topics in CHST",
+      "title": "Legacies of Resistance in Educ",
       "timeZone": "America/Toronto",
       "components": {
         "LEC": [
@@ -22070,7 +22163,7 @@
                 ]
               }
             ],
-            "status": "Open"
+            "status": "Full, No Waitlist"
           },
           {
             "section": "L4-LAB",
@@ -22090,7 +22183,7 @@
                 ]
               }
             ],
-            "status": "Full, No Waitlist"
+            "status": "Open"
           },
           {
             "section": "L5-LAB",
@@ -22110,7 +22203,7 @@
                 ]
               }
             ],
-            "status": "Full, No Waitlist"
+            "status": "Open"
           },
           {
             "section": "L6-LAB",
@@ -22294,7 +22387,7 @@
                 ]
               }
             ],
-            "status": "Full, No Waitlist"
+            "status": "Open"
           },
           {
             "section": "B-LEC",
@@ -22612,7 +22705,7 @@
                 ]
               }
             ],
-            "status": "Full, No Waitlist"
+            "status": "Open"
           }
         ],
         "PA": [
@@ -22634,7 +22727,7 @@
                 ]
               }
             ],
-            "status": "Full, No Waitlist"
+            "status": "Open"
           }
         ]
       }
@@ -22850,7 +22943,7 @@
                 "startMinutes": 1055,
                 "endMinutes": 1135,
                 "virtual": false,
-                "instructor": null,
+                "instructor": "Zlatko Krstulic",
                 "meetingDates": [
                   "2027-01-06",
                   "2027-04-09"
@@ -22861,7 +22954,7 @@
                 "startMinutes": 1055,
                 "endMinutes": 1135,
                 "virtual": false,
-                "instructor": null,
+                "instructor": "Zlatko Krstulic",
                 "meetingDates": [
                   "2027-01-06",
                   "2027-04-09"
@@ -22883,7 +22976,7 @@
                 "startMinutes": 515,
                 "endMinutes": 685,
                 "virtual": false,
-                "instructor": null,
+                "instructor": "Zlatko Krstulic",
                 "meetingDates": [
                   "2027-01-11",
                   "2027-04-09"
@@ -23791,7 +23884,7 @@
                 ]
               }
             ],
-            "status": "Full, No Waitlist"
+            "status": "Open"
           }
         ]
       }
@@ -24154,7 +24247,7 @@
                 ]
               }
             ],
-            "status": "Full, No Waitlist"
+            "status": "Open"
           },
           {
             "section": "B1-TUT",
@@ -24174,7 +24267,7 @@
                 ]
               }
             ],
-            "status": "Open"
+            "status": "Full, No Waitlist"
           },
           {
             "section": "B2-TUT",
@@ -24535,7 +24628,7 @@
                 ]
               }
             ],
-            "status": "Full, No Waitlist"
+            "status": "Open"
           },
           {
             "section": "B1-TUT",
@@ -24555,7 +24648,7 @@
                 ]
               }
             ],
-            "status": "Open"
+            "status": "Full, No Waitlist"
           },
           {
             "section": "B2-TUT",
@@ -24865,7 +24958,7 @@
                 ]
               }
             ],
-            "status": "Open"
+            "status": "Full, No Waitlist"
           },
           {
             "section": "A2-TUT",
@@ -25405,7 +25498,7 @@
                 ]
               }
             ],
-            "status": "Full, No Waitlist"
+            "status": "Open"
           },
           {
             "section": "C-LEC",
@@ -25458,7 +25551,7 @@
                 ]
               }
             ],
-            "status": "Full, No Waitlist"
+            "status": "Open"
           },
           {
             "section": "A2-TUT",
@@ -25877,7 +25970,7 @@
                 ]
               }
             ],
-            "status": "Open"
+            "status": "Full, No Waitlist"
           },
           {
             "section": "A4-TUT",
@@ -25897,7 +25990,7 @@
                 ]
               }
             ],
-            "status": "Full, No Waitlist"
+            "status": "Open"
           }
         ]
       }
@@ -26012,7 +26105,7 @@
                 ]
               }
             ],
-            "status": "Waitlist Open"
+            "status": "Open"
           }
         ]
       }
@@ -26174,7 +26267,7 @@
                 ]
               }
             ],
-            "status": "Full, No Waitlist"
+            "status": "Open"
           },
           {
             "section": "A4-TUT",
@@ -26274,7 +26367,7 @@
                 ]
               }
             ],
-            "status": "Open"
+            "status": "Full, No Waitlist"
           },
           {
             "section": "B3-TUT",
@@ -27077,7 +27170,7 @@
                 "startMinutes": 965,
                 "endMinutes": 1045,
                 "virtual": false,
-                "instructor": null,
+                "instructor": "Maryam Salamatmoghadasi",
                 "meetingDates": [
                   "2027-01-06",
                   "2027-04-09"
@@ -27088,7 +27181,7 @@
                 "startMinutes": 965,
                 "endMinutes": 1045,
                 "virtual": false,
-                "instructor": null,
+                "instructor": "Maryam Salamatmoghadasi",
                 "meetingDates": [
                   "2027-01-06",
                   "2027-04-09"
@@ -27270,48 +27363,6 @@
     },
     {
       "subject": "COMP",
-      "catalogNumber": "4806",
-      "courseCode": "COMP 4806",
-      "title": "Scientific Computing II",
-      "timeZone": "America/Toronto",
-      "components": {
-        "LEC": [
-          {
-            "section": "A-LEC",
-            "sectionCode": "A",
-            "component": "LEC",
-            "session": null,
-            "times": [
-              {
-                "day": "Tu",
-                "startMinutes": 515,
-                "endMinutes": 595,
-                "virtual": false,
-                "instructor": "Emmanuel Lorin de la Grandmaison",
-                "meetingDates": [
-                  "2027-01-06",
-                  "2027-04-09"
-                ]
-              },
-              {
-                "day": "Th",
-                "startMinutes": 515,
-                "endMinutes": 595,
-                "virtual": false,
-                "instructor": "Emmanuel Lorin de la Grandmaison",
-                "meetingDates": [
-                  "2027-01-06",
-                  "2027-04-09"
-                ]
-              }
-            ],
-            "status": "Open"
-          }
-        ]
-      }
-    },
-    {
-      "subject": "COMP",
       "catalogNumber": "4900",
       "courseCode": "COMP 4900",
       "title": "Gen AI and Lrg Language Models",
@@ -27347,7 +27398,7 @@
                 ]
               }
             ],
-            "status": "Open"
+            "status": "Full, No Waitlist"
           }
         ],
         "LEC": [
@@ -28218,7 +28269,7 @@
                 ]
               }
             ],
-            "status": "Open"
+            "status": "Waitlist Open"
           }
         ],
         "LAB": [
@@ -28548,7 +28599,7 @@
                 ]
               }
             ],
-            "status": "Waitlist Open"
+            "status": "Open"
           }
         ]
       }
@@ -28579,7 +28630,7 @@
                 ]
               }
             ],
-            "status": "Waitlist Open"
+            "status": "Open"
           }
         ]
       }
@@ -28672,7 +28723,7 @@
                 ]
               }
             ],
-            "status": "Waitlist Open"
+            "status": "Open"
           }
         ]
       }
@@ -28836,7 +28887,7 @@
                 ]
               }
             ],
-            "status": "Open"
+            "status": "Full, No Waitlist"
           },
           {
             "section": "B06-DG",
@@ -29135,7 +29186,7 @@
                 ]
               }
             ],
-            "status": "Full, No Waitlist"
+            "status": "Open"
           }
         ]
       }
@@ -29690,7 +29741,7 @@
                 ]
               }
             ],
-            "status": "Full, No Waitlist"
+            "status": "Open"
           },
           {
             "section": "B03-TUT",
@@ -29750,7 +29801,7 @@
                 ]
               }
             ],
-            "status": "Open"
+            "status": "Full, No Waitlist"
           },
           {
             "section": "B06-TUT",
@@ -29871,7 +29922,7 @@
             "component": "LEC",
             "session": null,
             "times": [],
-            "status": "Open"
+            "status": "Full, No Waitlist"
           }
         ]
       }
@@ -29982,19 +30033,7 @@
             "sectionCode": "A",
             "component": "LEC",
             "session": null,
-            "times": [
-              {
-                "day": "Fr",
-                "startMinutes": 875,
-                "endMinutes": 1045,
-                "virtual": true,
-                "instructor": "Erin McCuaig-Lambrinakos",
-                "meetingDates": [
-                  "2027-01-06",
-                  "2027-04-09"
-                ]
-              }
-            ],
+            "times": [],
             "status": "Open"
           }
         ]
@@ -30076,7 +30115,7 @@
                 ]
               }
             ],
-            "status": "Full, No Waitlist"
+            "status": "Open"
           },
           {
             "section": "B-SEM",
@@ -30810,7 +30849,7 @@
                 ]
               }
             ],
-            "status": "Full, No Waitlist"
+            "status": "Open"
           },
           {
             "section": "A2-DG",
@@ -30870,7 +30909,7 @@
                 ]
               }
             ],
-            "status": "Open"
+            "status": "Full, No Waitlist"
           }
         ]
       }
@@ -31024,7 +31063,7 @@
                 ]
               }
             ],
-            "status": "Full, No Waitlist"
+            "status": "Open"
           }
         ]
       }
@@ -31189,7 +31228,7 @@
                 ]
               }
             ],
-            "status": "Open"
+            "status": "Full, No Waitlist"
           },
           {
             "section": "W03-DG",
@@ -31209,7 +31248,7 @@
                 ]
               }
             ],
-            "status": "Open"
+            "status": "Full, No Waitlist"
           },
           {
             "section": "W04-DG",
@@ -31229,7 +31268,7 @@
                 ]
               }
             ],
-            "status": "Open"
+            "status": "Full, No Waitlist"
           },
           {
             "section": "W05-DG",
@@ -31309,7 +31348,7 @@
                 ]
               }
             ],
-            "status": "Open"
+            "status": "Full, No Waitlist"
           },
           {
             "section": "W09-DG",
@@ -31329,7 +31368,7 @@
                 ]
               }
             ],
-            "status": "Open"
+            "status": "Full, No Waitlist"
           }
         ]
       }
@@ -31464,7 +31503,7 @@
                 ]
               }
             ],
-            "status": "Open"
+            "status": "Full, No Waitlist"
           },
           {
             "section": "A02-DG",
@@ -31584,7 +31623,7 @@
                 ]
               }
             ],
-            "status": "Open"
+            "status": "Full, No Waitlist"
           },
           {
             "section": "A08-DG",
@@ -31684,7 +31723,7 @@
                 ]
               }
             ],
-            "status": "Open"
+            "status": "Full, No Waitlist"
           },
           {
             "section": "B05-DG",
@@ -31744,7 +31783,7 @@
                 ]
               }
             ],
-            "status": "Open"
+            "status": "Full, No Waitlist"
           },
           {
             "section": "B08-DG",
@@ -31884,7 +31923,7 @@
                 ]
               }
             ],
-            "status": "Full, No Waitlist"
+            "status": "Open"
           },
           {
             "section": "D05-DG",
@@ -31904,7 +31943,7 @@
                 ]
               }
             ],
-            "status": "Full, No Waitlist"
+            "status": "Open"
           },
           {
             "section": "D06-DG",
@@ -32017,7 +32056,7 @@
                 ]
               }
             ],
-            "status": "Open"
+            "status": "Full, No Waitlist"
           },
           {
             "section": "B02-TUT",
@@ -32192,7 +32231,7 @@
                 ]
               }
             ],
-            "status": "Open"
+            "status": "Full, No Waitlist"
           }
         ],
         "TUT": [
@@ -32202,7 +32241,7 @@
             "component": "TUT",
             "session": null,
             "times": [],
-            "status": "Full, No Waitlist"
+            "status": "Open"
           },
           {
             "section": "G02-TUT",
@@ -32672,7 +32711,7 @@
                 ]
               }
             ],
-            "status": "Full, No Waitlist"
+            "status": "Open"
           },
           {
             "section": "A02-TUT",
@@ -32723,7 +32762,7 @@
                 ]
               }
             ],
-            "status": "Open"
+            "status": "Full, No Waitlist"
           }
         ],
         "TUT": [
@@ -32745,7 +32784,7 @@
                 ]
               }
             ],
-            "status": "Open"
+            "status": "Full, No Waitlist"
           },
           {
             "section": "A02-TUT",
@@ -32765,7 +32804,7 @@
                 ]
               }
             ],
-            "status": "Open"
+            "status": "Full, No Waitlist"
           }
         ]
       }
@@ -32880,7 +32919,7 @@
                 ]
               }
             ],
-            "status": "Full, No Waitlist"
+            "status": "Open"
           }
         ]
       }
@@ -32911,7 +32950,7 @@
                 ]
               }
             ],
-            "status": "Full, No Waitlist"
+            "status": "Open"
           }
         ]
       }
@@ -32942,7 +32981,7 @@
                 ]
               }
             ],
-            "status": "Full, No Waitlist"
+            "status": "Open"
           }
         ]
       }
@@ -33287,7 +33326,7 @@
                 ]
               }
             ],
-            "status": "Full, No Waitlist"
+            "status": "Open"
           }
         ]
       }
@@ -33349,7 +33388,7 @@
                 ]
               }
             ],
-            "status": "Full, No Waitlist"
+            "status": "Open"
           }
         ]
       }
@@ -33579,7 +33618,7 @@
                 ]
               }
             ],
-            "status": "Waitlist Open"
+            "status": "Waitlist Full"
           }
         ]
       }
@@ -34353,7 +34392,7 @@
                 ]
               }
             ],
-            "status": "Open"
+            "status": "Full, No Waitlist"
           },
           {
             "section": "D-LEC",
@@ -34426,7 +34465,7 @@
                 ]
               }
             ],
-            "status": "Open"
+            "status": "Full, No Waitlist"
           },
           {
             "section": "C3-LAB",
@@ -34586,7 +34625,7 @@
                 ]
               }
             ],
-            "status": "Open"
+            "status": "Full, No Waitlist"
           }
         ]
       }
@@ -34610,7 +34649,7 @@
                 "startMinutes": 875,
                 "endMinutes": 955,
                 "virtual": false,
-                "instructor": "Tashfeen Karamat",
+                "instructor": "Michael Feuerherm",
                 "meetingDates": [
                   "2027-01-06",
                   "2027-04-09"
@@ -34621,7 +34660,7 @@
                 "startMinutes": 875,
                 "endMinutes": 955,
                 "virtual": false,
-                "instructor": "Tashfeen Karamat",
+                "instructor": "Michael Feuerherm",
                 "meetingDates": [
                   "2027-01-06",
                   "2027-04-09"
@@ -34674,14 +34713,14 @@
                 "startMinutes": 695,
                 "endMinutes": 865,
                 "virtual": false,
-                "instructor": "Tashfeen Karamat",
+                "instructor": "Michael Feuerherm",
                 "meetingDates": [
                   "2027-01-06",
                   "2027-04-09"
                 ]
               }
             ],
-            "status": "Full, No Waitlist"
+            "status": "Open"
           },
           {
             "section": "L2-LAB",
@@ -34694,7 +34733,7 @@
                 "startMinutes": 875,
                 "endMinutes": 1045,
                 "virtual": false,
-                "instructor": "Tashfeen Karamat",
+                "instructor": "Michael Feuerherm",
                 "meetingDates": [
                   "2027-01-06",
                   "2027-04-09"
@@ -34714,14 +34753,14 @@
                 "startMinutes": 515,
                 "endMinutes": 685,
                 "virtual": false,
-                "instructor": "Tashfeen Karamat",
+                "instructor": "Michael Feuerherm",
                 "meetingDates": [
                   "2027-01-06",
                   "2027-04-09"
                 ]
               }
             ],
-            "status": "Full, No Waitlist"
+            "status": "Open"
           },
           {
             "section": "L4-LAB",
@@ -34734,14 +34773,14 @@
                 "startMinutes": 695,
                 "endMinutes": 865,
                 "virtual": false,
-                "instructor": "Tashfeen Karamat",
+                "instructor": "Michael Feuerherm",
                 "meetingDates": [
                   "2027-01-06",
                   "2027-04-09"
                 ]
               }
             ],
-            "status": "Open"
+            "status": "Full, No Waitlist"
           },
           {
             "section": "L5-LAB",
@@ -34754,7 +34793,7 @@
                 "startMinutes": 695,
                 "endMinutes": 865,
                 "virtual": false,
-                "instructor": "Tashfeen Karamat",
+                "instructor": "Michael Feuerherm",
                 "meetingDates": [
                   "2027-01-06",
                   "2027-04-09"
@@ -34794,7 +34833,7 @@
                 "startMinutes": 875,
                 "endMinutes": 1045,
                 "virtual": false,
-                "instructor": "Tashfeen Karamat",
+                "instructor": "Michael Feuerherm",
                 "meetingDates": [
                   "2027-01-06",
                   "2027-04-09"
@@ -34814,7 +34853,7 @@
                 "startMinutes": 515,
                 "endMinutes": 685,
                 "virtual": false,
-                "instructor": "Tashfeen Karamat",
+                "instructor": "Michael Feuerherm",
                 "meetingDates": [
                   "2027-01-06",
                   "2027-04-09"
@@ -34834,7 +34873,7 @@
                 "startMinutes": 515,
                 "endMinutes": 685,
                 "virtual": false,
-                "instructor": "Tashfeen Karamat",
+                "instructor": "Michael Feuerherm",
                 "meetingDates": [
                   "2027-01-06",
                   "2027-04-09"
@@ -34854,7 +34893,7 @@
                 "startMinutes": 515,
                 "endMinutes": 685,
                 "virtual": false,
-                "instructor": "Tashfeen Karamat",
+                "instructor": "Michael Feuerherm",
                 "meetingDates": [
                   "2027-01-06",
                   "2027-04-09"
@@ -34874,7 +34913,7 @@
                 "startMinutes": 695,
                 "endMinutes": 865,
                 "virtual": false,
-                "instructor": "Tashfeen Karamat",
+                "instructor": "Michael Feuerherm",
                 "meetingDates": [
                   "2027-01-06",
                   "2027-04-09"
@@ -35187,7 +35226,7 @@
                 ]
               }
             ],
-            "status": "Open"
+            "status": "Full, No Waitlist"
           },
           {
             "section": "F3-LAB",
@@ -35300,7 +35339,7 @@
                 ]
               }
             ],
-            "status": "Open"
+            "status": "Full, No Waitlist"
           }
         ],
         "LAB": [
@@ -35814,7 +35853,7 @@
                 "startMinutes": 875,
                 "endMinutes": 955,
                 "virtual": false,
-                "instructor": null,
+                "instructor": "Syed Hamza Mustafa",
                 "meetingDates": [
                   "2027-01-06",
                   "2027-04-09"
@@ -35825,7 +35864,7 @@
                 "startMinutes": 875,
                 "endMinutes": 955,
                 "virtual": false,
-                "instructor": null,
+                "instructor": "Syed Hamza Mustafa",
                 "meetingDates": [
                   "2027-01-06",
                   "2027-04-09"
@@ -36014,7 +36053,7 @@
                 ]
               }
             ],
-            "status": "Full, No Waitlist"
+            "status": "Open"
           },
           {
             "section": "L5-LAB",
@@ -36094,7 +36133,7 @@
                 ]
               }
             ],
-            "status": "Full, No Waitlist"
+            "status": "Open"
           },
           {
             "section": "L9-LAB",
@@ -36138,7 +36177,7 @@
                 "startMinutes": 875,
                 "endMinutes": 955,
                 "virtual": false,
-                "instructor": "Saber Fadul",
+                "instructor": null,
                 "meetingDates": [
                   "2027-01-06",
                   "2027-04-09"
@@ -36149,7 +36188,7 @@
                 "startMinutes": 875,
                 "endMinutes": 955,
                 "virtual": false,
-                "instructor": "Saber Fadul",
+                "instructor": null,
                 "meetingDates": [
                   "2027-01-06",
                   "2027-04-09"
@@ -36329,7 +36368,7 @@
                 ]
               }
             ],
-            "status": "Open"
+            "status": "Full, No Waitlist"
           }
         ]
       }
@@ -36517,7 +36556,7 @@
                 ]
               }
             ],
-            "status": "Full, No Waitlist"
+            "status": "Open"
           }
         ]
       }
@@ -36756,7 +36795,7 @@
                 ]
               }
             ],
-            "status": "Open"
+            "status": "Full, No Waitlist"
           },
           {
             "section": "L4-PA",
@@ -36836,7 +36875,7 @@
                 ]
               }
             ],
-            "status": "Open"
+            "status": "Full, No Waitlist"
           }
         ]
       }
@@ -36878,7 +36917,7 @@
                 ]
               }
             ],
-            "status": "Open"
+            "status": "Full, No Waitlist"
           }
         ],
         "LAB": [
@@ -36942,7 +36981,7 @@
                 ]
               }
             ],
-            "status": "Open"
+            "status": "Full, No Waitlist"
           }
         ]
       }
@@ -37050,7 +37089,7 @@
                 "startMinutes": 1085,
                 "endMinutes": 1165,
                 "virtual": false,
-                "instructor": "Connor Kupchak",
+                "instructor": "Khaled Mnaymneh",
                 "meetingDates": [
                   "2027-01-06",
                   "2027-04-09"
@@ -37061,7 +37100,7 @@
                 "startMinutes": 1085,
                 "endMinutes": 1165,
                 "virtual": false,
-                "instructor": "Connor Kupchak",
+                "instructor": "Khaled Mnaymneh",
                 "meetingDates": [
                   "2027-01-06",
                   "2027-04-09"
@@ -37083,7 +37122,7 @@
                 "startMinutes": 1085,
                 "endMinutes": 1255,
                 "virtual": false,
-                "instructor": "Connor Kupchak",
+                "instructor": "Khaled Mnaymneh",
                 "meetingDates": [
                   "2027-01-11",
                   "2027-04-09"
@@ -37103,7 +37142,7 @@
                 "startMinutes": 1085,
                 "endMinutes": 1255,
                 "virtual": false,
-                "instructor": "Connor Kupchak",
+                "instructor": "Khaled Mnaymneh",
                 "meetingDates": [
                   "2027-01-18",
                   "2027-04-09"
@@ -37123,7 +37162,7 @@
                 "startMinutes": 875,
                 "endMinutes": 1045,
                 "virtual": false,
-                "instructor": "Connor Kupchak",
+                "instructor": "Khaled Mnaymneh",
                 "meetingDates": [
                   "2027-01-11",
                   "2027-04-09"
@@ -37673,7 +37712,7 @@
                 ]
               }
             ],
-            "status": "Open"
+            "status": "Full, No Waitlist"
           }
         ],
         "LAB": [
@@ -38971,7 +39010,7 @@
                 ]
               }
             ],
-            "status": "Open"
+            "status": "Full, No Waitlist"
           }
         ]
       }
@@ -39013,7 +39052,7 @@
                 ]
               }
             ],
-            "status": "Waitlist Open"
+            "status": "Waitlist Full"
           }
         ]
       }
@@ -39086,7 +39125,7 @@
                 ]
               }
             ],
-            "status": "Waitlist Open"
+            "status": "Waitlist Full"
           },
           {
             "section": "C-LEC",
@@ -39230,7 +39269,7 @@
                 ]
               }
             ],
-            "status": "Full, No Waitlist"
+            "status": "Open"
           }
         ]
       }
@@ -39973,7 +40012,7 @@
                 ]
               }
             ],
-            "status": "Full, No Waitlist"
+            "status": "Open"
           }
         ]
       }
@@ -40004,7 +40043,7 @@
                 ]
               }
             ],
-            "status": "Full, No Waitlist"
+            "status": "Open"
           }
         ]
       }
@@ -40088,7 +40127,7 @@
                 ]
               }
             ],
-            "status": "Full, No Waitlist"
+            "status": "Open"
           }
         ]
       }
@@ -40281,37 +40320,6 @@
     },
     {
       "subject": "ENGL",
-      "catalogNumber": "4609",
-      "courseCode": "ENGL 4609",
-      "title": "Global Stages and Theories",
-      "timeZone": "America/Toronto",
-      "components": {
-        "SEM": [
-          {
-            "section": "A-SEM",
-            "sectionCode": "A",
-            "component": "SEM",
-            "session": null,
-            "times": [
-              {
-                "day": "Tu",
-                "startMinutes": 875,
-                "endMinutes": 1045,
-                "virtual": false,
-                "instructor": "Brenda Vellino",
-                "meetingDates": [
-                  "2027-01-06",
-                  "2027-04-09"
-                ]
-              }
-            ],
-            "status": "Full, No Waitlist"
-          }
-        ]
-      }
-    },
-    {
-      "subject": "ENGL",
       "catalogNumber": "4708",
       "courseCode": "ENGL 4708",
       "title": "The Harlem Renaissance",
@@ -40429,7 +40437,7 @@
                 ]
               }
             ],
-            "status": "Open"
+            "status": "Full, No Waitlist"
           }
         ]
       }
@@ -40492,26 +40500,6 @@
               }
             ],
             "status": "Open"
-          },
-          {
-            "section": "X-SEM",
-            "sectionCode": "X",
-            "component": "SEM",
-            "session": null,
-            "times": [
-              {
-                "day": "Tu",
-                "startMinutes": 875,
-                "endMinutes": 1045,
-                "virtual": false,
-                "instructor": "Brenda Vellino",
-                "meetingDates": [
-                  "2027-01-06",
-                  "2027-04-09"
-                ]
-              }
-            ],
-            "status": "Full, No Waitlist"
           }
         ]
       }
@@ -40787,7 +40775,7 @@
                 "startMinutes": 695,
                 "endMinutes": 775,
                 "virtual": false,
-                "instructor": null,
+                "instructor": "Lucas Haddaway",
                 "meetingDates": [
                   "2027-01-06",
                   "2027-04-09"
@@ -40798,14 +40786,14 @@
                 "startMinutes": 695,
                 "endMinutes": 775,
                 "virtual": false,
-                "instructor": null,
+                "instructor": "Lucas Haddaway",
                 "meetingDates": [
                   "2027-01-06",
                   "2027-04-09"
                 ]
               }
             ],
-            "status": "Full, No Waitlist"
+            "status": "Open"
           }
         ]
       }
@@ -41011,7 +40999,7 @@
                 ]
               }
             ],
-            "status": "Open"
+            "status": "Full, No Waitlist"
           },
           {
             "section": "B02-TUT",
@@ -41091,7 +41079,7 @@
                 ]
               }
             ],
-            "status": "Open"
+            "status": "Full, No Waitlist"
           },
           {
             "section": "B06-TUT",
@@ -41131,7 +41119,7 @@
                 ]
               }
             ],
-            "status": "Full, No Waitlist"
+            "status": "Open"
           }
         ]
       }
@@ -41988,14 +41976,14 @@
                 "startMinutes": 695,
                 "endMinutes": 865,
                 "virtual": false,
-                "instructor": null,
+                "instructor": "Wameed Alghazali",
                 "meetingDates": [
                   "2027-01-06",
                   "2027-04-09"
                 ]
               }
             ],
-            "status": "Full, No Waitlist"
+            "status": "Open"
           }
         ],
         "TUT": [
@@ -42010,14 +41998,14 @@
                 "startMinutes": 695,
                 "endMinutes": 745,
                 "virtual": false,
-                "instructor": null,
+                "instructor": "Wameed Alghazali",
                 "meetingDates": [
                   "2027-01-06",
                   "2027-04-09"
                 ]
               }
             ],
-            "status": "Full, No Waitlist"
+            "status": "Open"
           }
         ]
       }
@@ -42112,7 +42100,7 @@
                 ]
               }
             ],
-            "status": "Open"
+            "status": "Full, No Waitlist"
           }
         ],
         "PA": [
@@ -42134,7 +42122,7 @@
                 ]
               }
             ],
-            "status": "Open"
+            "status": "Full, No Waitlist"
           }
         ]
       }
@@ -42302,14 +42290,14 @@
                 "startMinutes": 695,
                 "endMinutes": 865,
                 "virtual": false,
-                "instructor": null,
+                "instructor": "Wameed Alghazali",
                 "meetingDates": [
                   "2027-01-06",
                   "2027-04-09"
                 ]
               }
             ],
-            "status": "Full, No Waitlist"
+            "status": "Open"
           }
         ]
       }
@@ -42565,7 +42553,7 @@
                 ]
               }
             ],
-            "status": "Full, No Waitlist"
+            "status": "Open"
           }
         ]
       }
@@ -43131,7 +43119,7 @@
                 "startMinutes": 785,
                 "endMinutes": 865,
                 "virtual": false,
-                "instructor": "James Mungall",
+                "instructor": "Karim El Ghawi",
                 "meetingDates": [
                   "2027-01-06",
                   "2027-04-09"
@@ -43142,7 +43130,7 @@
                 "startMinutes": 785,
                 "endMinutes": 865,
                 "virtual": false,
-                "instructor": "James Mungall",
+                "instructor": "Karim El Ghawi",
                 "meetingDates": [
                   "2027-01-06",
                   "2027-04-09"
@@ -43164,7 +43152,7 @@
                 "startMinutes": 875,
                 "endMinutes": 1045,
                 "virtual": false,
-                "instructor": "James Mungall",
+                "instructor": "Karim El Ghawi",
                 "meetingDates": [
                   "2027-01-06",
                   "2027-04-09"
@@ -43302,59 +43290,6 @@
                 "endMinutes": 685,
                 "virtual": false,
                 "instructor": "Christopher Lawley",
-                "meetingDates": [
-                  "2027-01-06",
-                  "2027-04-09"
-                ]
-              }
-            ],
-            "status": "Open"
-          }
-        ]
-      }
-    },
-    {
-      "subject": "ERTH",
-      "catalogNumber": "3703",
-      "courseCode": "ERTH 3703",
-      "title": "Isotope Geochem and Geochron",
-      "timeZone": "America/Toronto",
-      "components": {
-        "LEC": [
-          {
-            "section": "A-LEC",
-            "sectionCode": "A",
-            "component": "LEC",
-            "session": null,
-            "times": [
-              {
-                "day": "Tu",
-                "startMinutes": 605,
-                "endMinutes": 685,
-                "virtual": false,
-                "instructor": "Daniel Stepner",
-                "meetingDates": [
-                  "2027-01-06",
-                  "2027-04-09"
-                ]
-              }
-            ],
-            "status": "Full, No Waitlist"
-          }
-        ],
-        "LAB": [
-          {
-            "section": "A1-LAB",
-            "sectionCode": "A1",
-            "component": "LAB",
-            "session": null,
-            "times": [
-              {
-                "day": "We",
-                "startMinutes": 515,
-                "endMinutes": 685,
-                "virtual": false,
-                "instructor": null,
                 "meetingDates": [
                   "2027-01-06",
                   "2027-04-09"
@@ -44107,7 +44042,7 @@
                 ]
               }
             ],
-            "status": "Open"
+            "status": "Full, No Waitlist"
           }
         ]
       }
@@ -44312,7 +44247,7 @@
                 ]
               }
             ],
-            "status": "Open"
+            "status": "Full, No Waitlist"
           }
         ]
       }
@@ -44783,7 +44718,7 @@
                 ]
               }
             ],
-            "status": "Open"
+            "status": "Full, No Waitlist"
           }
         ],
         "FS": [
@@ -44805,7 +44740,7 @@
                 ]
               }
             ],
-            "status": "Open"
+            "status": "Full, No Waitlist"
           }
         ]
       }
@@ -45486,7 +45421,7 @@
                 "startMinutes": 815,
                 "endMinutes": 985,
                 "virtual": false,
-                "instructor": "Trinda Crippin",
+                "instructor": "Gabriela Campos Espinosa",
                 "meetingDates": [
                   "2027-01-06",
                   "2027-04-09"
@@ -46996,7 +46931,7 @@
                 ]
               }
             ],
-            "status": "Waitlist Full"
+            "status": "Waitlist Open"
           }
         ]
       }
@@ -47182,7 +47117,7 @@
                 ]
               }
             ],
-            "status": "Full, No Waitlist"
+            "status": "Open"
           }
         ]
       }
@@ -47676,7 +47611,7 @@
                 ]
               }
             ],
-            "status": "Full, No Waitlist"
+            "status": "Open"
           }
         ],
         "LAB": [
@@ -47718,7 +47653,7 @@
                 ]
               }
             ],
-            "status": "Open"
+            "status": "Full, No Waitlist"
           },
           {
             "section": "B03-LAB",
@@ -47758,7 +47693,7 @@
                 ]
               }
             ],
-            "status": "Full, No Waitlist"
+            "status": "Open"
           },
           {
             "section": "B05-LAB",
@@ -47871,7 +47806,7 @@
                 ]
               }
             ],
-            "status": "Open"
+            "status": "Full, No Waitlist"
           },
           {
             "section": "B04-TUT",
@@ -47891,7 +47826,7 @@
                 ]
               }
             ],
-            "status": "Full, No Waitlist"
+            "status": "Open"
           },
           {
             "section": "B05-TUT",
@@ -47951,7 +47886,7 @@
                 ]
               }
             ],
-            "status": "Full, No Waitlist"
+            "status": "Open"
           },
           {
             "section": "B08-TUT",
@@ -48055,7 +47990,7 @@
                 ]
               }
             ],
-            "status": "Open"
+            "status": "Full, No Waitlist"
           },
           {
             "section": "A03-LAB",
@@ -48159,7 +48094,7 @@
                 ]
               }
             ],
-            "status": "Full, No Waitlist"
+            "status": "Open"
           },
           {
             "section": "A02-LAB",
@@ -48416,7 +48351,7 @@
                 ]
               }
             ],
-            "status": "Full, No Waitlist"
+            "status": "Open"
           },
           {
             "section": "A2-DG",
@@ -48456,7 +48391,7 @@
                 ]
               }
             ],
-            "status": "Full, No Waitlist"
+            "status": "Open"
           },
           {
             "section": "A4-DG",
@@ -48507,7 +48442,7 @@
                 ]
               }
             ],
-            "status": "Open"
+            "status": "Full, No Waitlist"
           }
         ]
       }
@@ -48666,6 +48601,14 @@
           {
             "section": "B-IS",
             "sectionCode": "B",
+            "component": "IS",
+            "session": null,
+            "times": [],
+            "status": "Open"
+          },
+          {
+            "section": "C-IS",
+            "sectionCode": "C",
             "component": "IS",
             "session": null,
             "times": [],
@@ -49037,7 +48980,7 @@
                 ]
               }
             ],
-            "status": "Open"
+            "status": "Full, No Waitlist"
           }
         ]
       }
@@ -49303,7 +49246,7 @@
                 ]
               }
             ],
-            "status": "Open"
+            "status": "Full, No Waitlist"
           },
           {
             "section": "B2-LAB",
@@ -50038,7 +49981,7 @@
                 ]
               }
             ],
-            "status": "Open"
+            "status": "Full, No Waitlist"
           },
           {
             "section": "B2-TUT",
@@ -50244,7 +50187,7 @@
                 ]
               }
             ],
-            "status": "Open"
+            "status": "Full, No Waitlist"
           }
         ]
       }
@@ -50389,7 +50332,7 @@
                 ]
               }
             ],
-            "status": "Full, No Waitlist"
+            "status": "Open"
           },
           {
             "section": "B2-TUT",
@@ -50555,7 +50498,7 @@
                 ]
               }
             ],
-            "status": "Open"
+            "status": "Full, No Waitlist"
           }
         ]
       }
@@ -50901,7 +50844,7 @@
                 ]
               }
             ],
-            "status": "Full, No Waitlist"
+            "status": "Open"
           }
         ]
       }
@@ -50985,7 +50928,7 @@
                 ]
               }
             ],
-            "status": "Open"
+            "status": "Full, No Waitlist"
           },
           {
             "section": "A02-DG",
@@ -51599,7 +51542,7 @@
                 ]
               }
             ],
-            "status": "Full, No Waitlist"
+            "status": "Open"
           }
         ]
       }
@@ -51703,7 +51646,7 @@
                 ]
               }
             ],
-            "status": "Open"
+            "status": "Full, No Waitlist"
           }
         ]
       }
@@ -51900,7 +51843,7 @@
                 ]
               }
             ],
-            "status": "Open"
+            "status": "Full, No Waitlist"
           }
         ]
       }
@@ -52073,7 +52016,7 @@
             "component": "LEC",
             "session": null,
             "times": [],
-            "status": "Open"
+            "status": "Full, No Waitlist"
           }
         ]
       }
@@ -52104,7 +52047,7 @@
                 ]
               }
             ],
-            "status": "Open"
+            "status": "Full, No Waitlist"
           }
         ]
       }
@@ -52185,7 +52128,7 @@
                 ]
               }
             ],
-            "status": "Full, No Waitlist"
+            "status": "Open"
           }
         ]
       }
@@ -52216,7 +52159,7 @@
                 ]
               }
             ],
-            "status": "Open"
+            "status": "Full, No Waitlist"
           }
         ]
       }
@@ -52491,7 +52434,7 @@
                 ]
               }
             ],
-            "status": "Open"
+            "status": "Full, No Waitlist"
           }
         ]
       }
@@ -52542,6 +52485,25 @@
                 ]
               }
             ],
+            "status": "Open"
+          }
+        ]
+      }
+    },
+    {
+      "subject": "HIST",
+      "catalogNumber": "5703",
+      "courseCode": "HIST 5703",
+      "title": "Public History Internship",
+      "timeZone": "America/Toronto",
+      "components": {
+        "FP": [
+          {
+            "section": "W-FP",
+            "sectionCode": "W",
+            "component": "FP",
+            "session": null,
+            "times": [],
             "status": "Open"
           }
         ]
@@ -52998,7 +52960,7 @@
                 ]
               }
             ],
-            "status": "Full, No Waitlist"
+            "status": "Open"
           },
           {
             "section": "A02-W",
@@ -53018,7 +52980,7 @@
                 ]
               }
             ],
-            "status": "Full, No Waitlist"
+            "status": "Open"
           },
           {
             "section": "A03-W",
@@ -53058,7 +53020,7 @@
                 ]
               }
             ],
-            "status": "Full, No Waitlist"
+            "status": "Open"
           }
         ]
       }
@@ -53426,7 +53388,7 @@
                 ]
               }
             ],
-            "status": "Open"
+            "status": "Full, No Waitlist"
           }
         ]
       }
@@ -53630,7 +53592,7 @@
                 ]
               }
             ],
-            "status": "Open"
+            "status": "Full, No Waitlist"
           }
         ]
       }
@@ -54172,7 +54134,7 @@
                 ]
               }
             ],
-            "status": "Open"
+            "status": "Full, No Waitlist"
           },
           {
             "section": "A04-DG",
@@ -54192,7 +54154,7 @@
                 ]
               }
             ],
-            "status": "Full, No Waitlist"
+            "status": "Open"
           }
         ]
       }
@@ -54245,7 +54207,7 @@
                 ]
               }
             ],
-            "status": "Open"
+            "status": "Full, No Waitlist"
           },
           {
             "section": "A02-TUT",
@@ -54296,7 +54258,7 @@
                 ]
               }
             ],
-            "status": "Open"
+            "status": "Full, No Waitlist"
           }
         ],
         "DG": [
@@ -54318,7 +54280,7 @@
                 ]
               }
             ],
-            "status": "Open"
+            "status": "Full, No Waitlist"
           },
           {
             "section": "A02-DG",
@@ -54338,7 +54300,7 @@
                 ]
               }
             ],
-            "status": "Open"
+            "status": "Full, No Waitlist"
           },
           {
             "section": "A03-DG",
@@ -54358,7 +54320,7 @@
                 ]
               }
             ],
-            "status": "Full, No Waitlist"
+            "status": "Open"
           },
           {
             "section": "A04-DG",
@@ -54378,7 +54340,7 @@
                 ]
               }
             ],
-            "status": "Open"
+            "status": "Full, No Waitlist"
           }
         ]
       }
@@ -54409,7 +54371,7 @@
                 ]
               }
             ],
-            "status": "Open"
+            "status": "Full, No Waitlist"
           }
         ]
       }
@@ -55977,7 +55939,7 @@
                 "startMinutes": 1085,
                 "endMinutes": 1255,
                 "virtual": false,
-                "instructor": null,
+                "instructor": "Sophia Nakashima",
                 "meetingDates": [
                   "2027-01-06",
                   "2027-04-09"
@@ -56131,7 +56093,7 @@
                 "startMinutes": 875,
                 "endMinutes": 955,
                 "virtual": false,
-                "instructor": "David Thue",
+                "instructor": "Natalia Ocampo",
                 "meetingDates": [
                   "2027-01-06",
                   "2027-04-09"
@@ -56142,7 +56104,7 @@
                 "startMinutes": 875,
                 "endMinutes": 955,
                 "virtual": false,
-                "instructor": "David Thue",
+                "instructor": "Natalia Ocampo",
                 "meetingDates": [
                   "2027-01-06",
                   "2027-04-09"
@@ -56994,7 +56956,7 @@
                 ]
               }
             ],
-            "status": "Open"
+            "status": "Full, No Waitlist"
           }
         ]
       }
@@ -57180,7 +57142,7 @@
                 ]
               }
             ],
-            "status": "Full, No Waitlist"
+            "status": "Open"
           }
         ]
       }
@@ -57211,7 +57173,7 @@
                 ]
               }
             ],
-            "status": "Open"
+            "status": "Full, No Waitlist"
           }
         ]
       }
@@ -57366,7 +57328,7 @@
                 ]
               }
             ],
-            "status": "Open"
+            "status": "Full, No Waitlist"
           }
         ]
       }
@@ -57459,7 +57421,7 @@
                 ]
               }
             ],
-            "status": "Full, No Waitlist"
+            "status": "Open"
           }
         ]
       }
@@ -58360,7 +58322,7 @@
                 "startMinutes": 485,
                 "endMinutes": 655,
                 "virtual": false,
-                "instructor": null,
+                "instructor": "John Keenan",
                 "meetingDates": [
                   "2027-01-06",
                   "2027-04-09"
@@ -58391,7 +58353,7 @@
                 "startMinutes": 845,
                 "endMinutes": 955,
                 "virtual": false,
-                "instructor": "Joanne MacDonald",
+                "instructor": "Erika Fyfe",
                 "meetingDates": [
                   "2027-01-06",
                   "2027-04-09"
@@ -58687,7 +58649,7 @@
                 "startMinutes": 755,
                 "endMinutes": 865,
                 "virtual": false,
-                "instructor": "James Brunet",
+                "instructor": "David Silvester",
                 "meetingDates": [
                   "2027-01-06",
                   "2027-04-09"
@@ -58709,7 +58671,7 @@
                 "startMinutes": 755,
                 "endMinutes": 865,
                 "virtual": false,
-                "instructor": "James Brunet",
+                "instructor": null,
                 "meetingDates": [
                   "2027-01-06",
                   "2027-04-09"
@@ -58970,7 +58932,7 @@
                 "startMinutes": 695,
                 "endMinutes": 775,
                 "virtual": false,
-                "instructor": null,
+                "instructor": "Lucas Haddaway",
                 "meetingDates": [
                   "2027-01-06",
                   "2027-04-09"
@@ -58981,7 +58943,7 @@
                 "startMinutes": 695,
                 "endMinutes": 775,
                 "virtual": false,
-                "instructor": null,
+                "instructor": "Lucas Haddaway",
                 "meetingDates": [
                   "2027-01-06",
                   "2027-04-09"
@@ -59194,7 +59156,7 @@
                 ]
               }
             ],
-            "status": "Full, No Waitlist"
+            "status": "Open"
           },
           {
             "section": "B-SEM",
@@ -59477,9 +59439,9 @@
             "session": null,
             "times": [
               {
-                "day": "Fr",
-                "startMinutes": 695,
-                "endMinutes": 865,
+                "day": "We",
+                "startMinutes": 875,
+                "endMinutes": 1045,
                 "virtual": false,
                 "instructor": "Ali Arya",
                 "meetingDates": [
@@ -59663,59 +59625,6 @@
     },
     {
       "subject": "ITEC",
-      "catalogNumber": "4011",
-      "courseCode": "ITEC 4011",
-      "title": "AI for Digital Media",
-      "timeZone": "America/Toronto",
-      "components": {
-        "LEC": [
-          {
-            "section": "A-LEC",
-            "sectionCode": "A",
-            "component": "LEC",
-            "session": null,
-            "times": [
-              {
-                "day": "Mo",
-                "startMinutes": 875,
-                "endMinutes": 1045,
-                "virtual": false,
-                "instructor": "David Thue",
-                "meetingDates": [
-                  "2027-01-06",
-                  "2027-04-09"
-                ]
-              }
-            ],
-            "status": "Open"
-          }
-        ],
-        "TUT": [
-          {
-            "section": "A1-TUT",
-            "sectionCode": "A1",
-            "component": "TUT",
-            "session": null,
-            "times": [
-              {
-                "day": "We",
-                "startMinutes": 965,
-                "endMinutes": 1075,
-                "virtual": false,
-                "instructor": "David Thue",
-                "meetingDates": [
-                  "2027-01-06",
-                  "2027-04-09"
-                ]
-              }
-            ],
-            "status": "Open"
-          }
-        ]
-      }
-    },
-    {
-      "subject": "ITEC",
       "catalogNumber": "4015",
       "courseCode": "ITEC 4015",
       "title": "Designing and Producing Sound",
@@ -59730,8 +59639,8 @@
             "times": [
               {
                 "day": "We",
-                "startMinutes": 785,
-                "endMinutes": 955,
+                "startMinutes": 695,
+                "endMinutes": 865,
                 "virtual": false,
                 "instructor": "KC Collins",
                 "meetingDates": [
@@ -59740,7 +59649,7 @@
                 ]
               }
             ],
-            "status": "Full, No Waitlist"
+            "status": "Open"
           }
         ]
       }
@@ -60035,8 +59944,8 @@
             "times": [
               {
                 "day": "We",
-                "startMinutes": 755,
-                "endMinutes": 865,
+                "startMinutes": 545,
+                "endMinutes": 655,
                 "virtual": false,
                 "instructor": "Richard Yu",
                 "meetingDates": [
@@ -60519,37 +60428,6 @@
               }
             ],
             "status": "Open"
-          },
-          {
-            "section": "D-SEM",
-            "sectionCode": "D",
-            "component": "SEM",
-            "session": null,
-            "times": [
-              {
-                "day": "Tu",
-                "startMinutes": 875,
-                "endMinutes": 985,
-                "virtual": true,
-                "instructor": "Kaori Sugimura",
-                "meetingDates": [
-                  "2027-01-06",
-                  "2027-04-09"
-                ]
-              },
-              {
-                "day": "Th",
-                "startMinutes": 875,
-                "endMinutes": 985,
-                "virtual": true,
-                "instructor": "Kaori Sugimura",
-                "meetingDates": [
-                  "2027-01-06",
-                  "2027-04-09"
-                ]
-              }
-            ],
-            "status": "Open"
           }
         ]
       }
@@ -60797,7 +60675,7 @@
                 ]
               }
             ],
-            "status": "Full, No Waitlist"
+            "status": "Open"
           }
         ]
       }
@@ -61110,7 +60988,7 @@
                 ]
               }
             ],
-            "status": "Open"
+            "status": "Full, No Waitlist"
           }
         ]
       }
@@ -61677,7 +61555,7 @@
                 ]
               }
             ],
-            "status": "Open"
+            "status": "Full, No Waitlist"
           }
         ]
       }
@@ -62005,37 +61883,6 @@
       "components": {
         "SEM": [
           {
-            "section": "A-SEM",
-            "sectionCode": "A",
-            "component": "SEM",
-            "session": null,
-            "times": [
-              {
-                "day": "Tu",
-                "startMinutes": 575,
-                "endMinutes": 685,
-                "virtual": true,
-                "instructor": "Hyoun Jeong Yoo",
-                "meetingDates": [
-                  "2027-01-06",
-                  "2027-04-09"
-                ]
-              },
-              {
-                "day": "Th",
-                "startMinutes": 575,
-                "endMinutes": 685,
-                "virtual": true,
-                "instructor": "Hyoun Jeong Yoo",
-                "meetingDates": [
-                  "2027-01-06",
-                  "2027-04-09"
-                ]
-              }
-            ],
-            "status": "Open"
-          },
-          {
             "section": "B-SEM",
             "sectionCode": "B",
             "component": "SEM",
@@ -62058,48 +61905,6 @@
                 "endMinutes": 1195,
                 "virtual": true,
                 "instructor": "Hyoun Jeong Yoo",
-                "meetingDates": [
-                  "2027-01-06",
-                  "2027-04-09"
-                ]
-              }
-            ],
-            "status": "Open"
-          }
-        ]
-      }
-    },
-    {
-      "subject": "KORE",
-      "catalogNumber": "2020",
-      "courseCode": "KORE 2020",
-      "title": "Second-Year Korean II",
-      "timeZone": "America/Toronto",
-      "components": {
-        "SEM": [
-          {
-            "section": "A-SEM",
-            "sectionCode": "A",
-            "component": "SEM",
-            "session": null,
-            "times": [
-              {
-                "day": "Mo",
-                "startMinutes": 695,
-                "endMinutes": 805,
-                "virtual": true,
-                "instructor": "Soyoung Kang",
-                "meetingDates": [
-                  "2027-01-06",
-                  "2027-04-09"
-                ]
-              },
-              {
-                "day": "We",
-                "startMinutes": 695,
-                "endMinutes": 805,
-                "virtual": true,
-                "instructor": "Soyoung Kang",
                 "meetingDates": [
                   "2027-01-06",
                   "2027-04-09"
@@ -62690,7 +62495,7 @@
                 ]
               }
             ],
-            "status": "Full, No Waitlist"
+            "status": "Open"
           },
           {
             "section": "C-LEC",
@@ -62710,7 +62515,7 @@
                 ]
               }
             ],
-            "status": "Full, No Waitlist"
+            "status": "Open"
           }
         ],
         "DG": [
@@ -62872,7 +62677,7 @@
                 ]
               }
             ],
-            "status": "Open"
+            "status": "Full, No Waitlist"
           },
           {
             "section": "B09-DG",
@@ -62913,6 +62718,46 @@
               }
             ],
             "status": "Full, No Waitlist"
+          },
+          {
+            "section": "B11-DG",
+            "sectionCode": "B11",
+            "component": "DG",
+            "session": null,
+            "times": [
+              {
+                "day": "We",
+                "startMinutes": 635,
+                "endMinutes": 685,
+                "virtual": false,
+                "instructor": null,
+                "meetingDates": [
+                  "2027-01-06",
+                  "2027-04-09"
+                ]
+              }
+            ],
+            "status": "Full, No Waitlist"
+          },
+          {
+            "section": "B12-DG",
+            "sectionCode": "B12",
+            "component": "DG",
+            "session": null,
+            "times": [
+              {
+                "day": "We",
+                "startMinutes": 695,
+                "endMinutes": 745,
+                "virtual": false,
+                "instructor": null,
+                "meetingDates": [
+                  "2027-01-06",
+                  "2027-04-09"
+                ]
+              }
+            ],
+            "status": "Open"
           },
           {
             "section": "C01-DG",
@@ -63032,7 +62877,7 @@
                 ]
               }
             ],
-            "status": "Full, No Waitlist"
+            "status": "Open"
           },
           {
             "section": "C07-DG",
@@ -63072,7 +62917,7 @@
                 ]
               }
             ],
-            "status": "Full, No Waitlist"
+            "status": "Open"
           },
           {
             "section": "C09-DG",
@@ -63112,7 +62957,7 @@
                 ]
               }
             ],
-            "status": "Full, No Waitlist"
+            "status": "Open"
           }
         ]
       }
@@ -63229,14 +63074,14 @@
                 "startMinutes": 695,
                 "endMinutes": 865,
                 "virtual": false,
-                "instructor": "Dawn Moore",
+                "instructor": "Rebecca Bromwich",
                 "meetingDates": [
                   "2027-01-06",
                   "2027-04-09"
                 ]
               }
             ],
-            "status": "Open"
+            "status": "Waitlist Open"
           },
           {
             "section": "D-LEC",
@@ -63287,7 +63132,7 @@
                 ]
               }
             ],
-            "status": "Waitlist Open"
+            "status": "Waitlist Full"
           },
           {
             "section": "D-LEC",
@@ -63573,19 +63418,7 @@
             "sectionCode": "A",
             "component": "LEC",
             "session": null,
-            "times": [
-              {
-                "day": "Mo",
-                "startMinutes": 695,
-                "endMinutes": 865,
-                "virtual": true,
-                "instructor": "Nadine Ijaz",
-                "meetingDates": [
-                  "2027-01-06",
-                  "2027-04-09"
-                ]
-              }
-            ],
+            "times": [],
             "status": "Waitlist Open"
           }
         ]
@@ -63679,7 +63512,7 @@
                 ]
               }
             ],
-            "status": "Waitlist Full"
+            "status": "Waitlist Open"
           }
         ]
       }
@@ -63710,7 +63543,7 @@
                 ]
               }
             ],
-            "status": "Open"
+            "status": "Waitlist Open"
           }
         ]
       }
@@ -63741,7 +63574,7 @@
                 ]
               }
             ],
-            "status": "Waitlist Full"
+            "status": "Waitlist Open"
           }
         ]
       }
@@ -63765,7 +63598,7 @@
                 "startMinutes": 695,
                 "endMinutes": 865,
                 "virtual": false,
-                "instructor": "Dawn Moore",
+                "instructor": "Taryn Hepburn",
                 "meetingDates": [
                   "2027-01-06",
                   "2027-04-09"
@@ -63803,7 +63636,7 @@
                 ]
               }
             ],
-            "status": "Waitlist Open"
+            "status": "Waitlist Full"
           }
         ]
       }
@@ -63865,7 +63698,7 @@
                 ]
               }
             ],
-            "status": "Waitlist Open"
+            "status": "Open"
           }
         ]
       }
@@ -63889,7 +63722,7 @@
                 "startMinutes": 695,
                 "endMinutes": 865,
                 "virtual": true,
-                "instructor": "Nadine Ijaz",
+                "instructor": "William Jeffery",
                 "meetingDates": [
                   "2027-01-06",
                   "2027-04-09"
@@ -64002,7 +63835,7 @@
                 "startMinutes": 695,
                 "endMinutes": 865,
                 "virtual": false,
-                "instructor": "Steve Tasson",
+                "instructor": "Sylva Sheridan",
                 "meetingDates": [
                   "2027-01-06",
                   "2027-04-09"
@@ -64102,7 +63935,7 @@
                 ]
               }
             ],
-            "status": "Waitlist Open"
+            "status": "Waitlist Full"
           }
         ]
       }
@@ -64195,7 +64028,7 @@
                 ]
               }
             ],
-            "status": "Waitlist Open"
+            "status": "Waitlist Full"
           },
           {
             "section": "C-SEM",
@@ -64545,7 +64378,7 @@
                 ]
               }
             ],
-            "status": "Waitlist Open"
+            "status": "Waitlist Full"
           }
         ]
       }
@@ -64799,7 +64632,7 @@
                 ]
               }
             ],
-            "status": "Full, No Waitlist"
+            "status": "Open"
           }
         ]
       }
@@ -65298,7 +65131,7 @@
             "component": "LEC",
             "session": null,
             "times": [],
-            "status": "Open"
+            "status": "Full, No Waitlist"
           }
         ]
       }
@@ -65351,7 +65184,7 @@
                 ]
               }
             ],
-            "status": "Open"
+            "status": "Full, No Waitlist"
           },
           {
             "section": "B02-TUT",
@@ -65504,7 +65337,7 @@
                 ]
               }
             ],
-            "status": "Open"
+            "status": "Full, No Waitlist"
           },
           {
             "section": "B04-TUT",
@@ -65816,7 +65649,7 @@
                 ]
               }
             ],
-            "status": "Open"
+            "status": "Full, No Waitlist"
           }
         ]
       }
@@ -65909,6 +65742,25 @@
                 ]
               }
             ],
+            "status": "Full, No Waitlist"
+          }
+        ]
+      }
+    },
+    {
+      "subject": "LING",
+      "catalogNumber": "4901",
+      "courseCode": "LING 4901",
+      "title": "Independen Study in Linguistic",
+      "timeZone": "America/Toronto",
+      "components": {
+        "IS": [
+          {
+            "section": "B-IS",
+            "sectionCode": "B",
+            "component": "IS",
+            "session": null,
+            "times": [],
             "status": "Full, No Waitlist"
           }
         ]
@@ -66029,7 +65881,7 @@
                 ]
               }
             ],
-            "status": "Open"
+            "status": "Full, No Waitlist"
           }
         ]
       }
@@ -66079,7 +65931,7 @@
             "component": "DS",
             "session": null,
             "times": [],
-            "status": "Open"
+            "status": "Full, No Waitlist"
           }
         ]
       }
@@ -66278,7 +66130,7 @@
                 ]
               }
             ],
-            "status": "Full, No Waitlist"
+            "status": "Open"
           },
           {
             "section": "E-LEC",
@@ -66342,7 +66194,7 @@
                 ]
               }
             ],
-            "status": "Full, No Waitlist"
+            "status": "Open"
           },
           {
             "section": "L2-LAB",
@@ -66373,7 +66225,7 @@
                 ]
               }
             ],
-            "status": "Full, No Waitlist"
+            "status": "Open"
           },
           {
             "section": "L3-LAB",
@@ -66435,7 +66287,7 @@
                 ]
               }
             ],
-            "status": "Open"
+            "status": "Full, No Waitlist"
           },
           {
             "section": "L5-LAB",
@@ -66661,7 +66513,7 @@
                 ]
               }
             ],
-            "status": "Full, No Waitlist"
+            "status": "Open"
           },
           {
             "section": "L7-PA",
@@ -66796,7 +66648,7 @@
                 ]
               }
             ],
-            "status": "Open"
+            "status": "Full, No Waitlist"
           },
           {
             "section": "L3-LAB",
@@ -66816,7 +66668,7 @@
                 ]
               }
             ],
-            "status": "Full, No Waitlist"
+            "status": "Open"
           },
           {
             "section": "L4-LAB",
@@ -66836,7 +66688,7 @@
                 ]
               }
             ],
-            "status": "Open"
+            "status": "Full, No Waitlist"
           },
           {
             "section": "L5-LAB",
@@ -66918,7 +66770,7 @@
                 ]
               }
             ],
-            "status": "Full, No Waitlist"
+            "status": "Open"
           },
           {
             "section": "F-LEC",
@@ -67011,7 +66863,7 @@
                 ]
               }
             ],
-            "status": "Full, No Waitlist"
+            "status": "Open"
           },
           {
             "section": "L4-LAB",
@@ -67051,7 +66903,7 @@
                 ]
               }
             ],
-            "status": "Full, No Waitlist"
+            "status": "Open"
           },
           {
             "section": "L6-LAB",
@@ -67071,7 +66923,7 @@
                 ]
               }
             ],
-            "status": "Full, No Waitlist"
+            "status": "Open"
           }
         ]
       }
@@ -67113,7 +66965,7 @@
                 ]
               }
             ],
-            "status": "Full, No Waitlist"
+            "status": "Open"
           },
           {
             "section": "D-LEC",
@@ -67144,7 +66996,7 @@
                 ]
               }
             ],
-            "status": "Full, No Waitlist"
+            "status": "Open"
           },
           {
             "section": "E-LEC",
@@ -67268,7 +67120,7 @@
                 ]
               }
             ],
-            "status": "Open"
+            "status": "Full, No Waitlist"
           },
           {
             "section": "L4-LAB",
@@ -67408,7 +67260,7 @@
                 ]
               }
             ],
-            "status": "Full, No Waitlist"
+            "status": "Open"
           },
           {
             "section": "L11-LAB",
@@ -67501,7 +67353,7 @@
                 ]
               }
             ],
-            "status": "Full, No Waitlist"
+            "status": "Open"
           }
         ],
         "LAB": [
@@ -67563,7 +67415,7 @@
                 ]
               }
             ],
-            "status": "Full, No Waitlist"
+            "status": "Open"
           },
           {
             "section": "L4-LAB",
@@ -68070,7 +67922,7 @@
                 ]
               }
             ],
-            "status": "Open"
+            "status": "Full, No Waitlist"
           },
           {
             "section": "L4-LAB",
@@ -68276,7 +68128,7 @@
                 ]
               }
             ],
-            "status": "Full, No Waitlist"
+            "status": "Open"
           },
           {
             "section": "L3-PA",
@@ -68875,7 +68727,7 @@
                 "startMinutes": 875,
                 "endMinutes": 955,
                 "virtual": false,
-                "instructor": null,
+                "instructor": "Gang Li",
                 "meetingDates": [
                   "2027-01-06",
                   "2027-04-09"
@@ -68886,7 +68738,7 @@
                 "startMinutes": 875,
                 "endMinutes": 955,
                 "virtual": false,
-                "instructor": null,
+                "instructor": "Gang Li",
                 "meetingDates": [
                   "2027-01-06",
                   "2027-04-09"
@@ -69023,7 +68875,7 @@
                 "startMinutes": 695,
                 "endMinutes": 775,
                 "virtual": false,
-                "instructor": null,
+                "instructor": "Mark Blenkinsop",
                 "meetingDates": [
                   "2027-01-06",
                   "2027-04-09"
@@ -69034,7 +68886,7 @@
                 "startMinutes": 695,
                 "endMinutes": 775,
                 "virtual": false,
-                "instructor": null,
+                "instructor": "Mark Blenkinsop",
                 "meetingDates": [
                   "2027-01-06",
                   "2027-04-09"
@@ -69085,7 +68937,7 @@
                 "startMinutes": 695,
                 "endMinutes": 775,
                 "virtual": false,
-                "instructor": null,
+                "instructor": "Jessica-Rose Pouliot",
                 "meetingDates": [
                   "2027-01-06",
                   "2027-04-09"
@@ -69096,7 +68948,7 @@
                 "startMinutes": 695,
                 "endMinutes": 775,
                 "virtual": false,
-                "instructor": null,
+                "instructor": "Jessica-Rose Pouliot",
                 "meetingDates": [
                   "2027-01-06",
                   "2027-04-09"
@@ -69134,7 +68986,7 @@
                 ]
               }
             ],
-            "status": "Open"
+            "status": "Full, No Waitlist"
           },
           {
             "section": "J-LEC",
@@ -69278,7 +69130,7 @@
                 ]
               }
             ],
-            "status": "Open"
+            "status": "Full, No Waitlist"
           },
           {
             "section": "JT-TUT",
@@ -69360,7 +69212,7 @@
                 ]
               }
             ],
-            "status": "Open"
+            "status": "Full, No Waitlist"
           },
           {
             "section": "J-LEC",
@@ -69373,7 +69225,7 @@
                 "startMinutes": 1085,
                 "endMinutes": 1165,
                 "virtual": false,
-                "instructor": null,
+                "instructor": "Esam Mahdi",
                 "meetingDates": [
                   "2027-01-06",
                   "2027-04-09"
@@ -69384,7 +69236,7 @@
                 "startMinutes": 1085,
                 "endMinutes": 1165,
                 "virtual": false,
-                "instructor": null,
+                "instructor": "Esam Mahdi",
                 "meetingDates": [
                   "2027-01-06",
                   "2027-04-09"
@@ -69404,7 +69256,7 @@
                 "startMinutes": 875,
                 "endMinutes": 955,
                 "virtual": false,
-                "instructor": null,
+                "instructor": "Esam Mahdi",
                 "meetingDates": [
                   "2027-01-06",
                   "2027-04-09"
@@ -69415,7 +69267,7 @@
                 "startMinutes": 875,
                 "endMinutes": 955,
                 "virtual": false,
-                "instructor": null,
+                "instructor": "Esam Mahdi",
                 "meetingDates": [
                   "2027-01-06",
                   "2027-04-09"
@@ -69444,7 +69296,7 @@
                 ]
               }
             ],
-            "status": "Open"
+            "status": "Full, No Waitlist"
           },
           {
             "section": "JT-TUT",
@@ -69623,7 +69475,7 @@
                 "startMinutes": 785,
                 "endMinutes": 865,
                 "virtual": false,
-                "instructor": null,
+                "instructor": "Xinhou Hua",
                 "meetingDates": [
                   "2027-01-06",
                   "2027-04-09"
@@ -69634,7 +69486,7 @@
                 "startMinutes": 785,
                 "endMinutes": 865,
                 "virtual": false,
-                "instructor": null,
+                "instructor": "Xinhou Hua",
                 "meetingDates": [
                   "2027-01-06",
                   "2027-04-09"
@@ -69685,7 +69537,7 @@
                 "startMinutes": 515,
                 "endMinutes": 595,
                 "virtual": false,
-                "instructor": null,
+                "instructor": "Deepanshu Prasad",
                 "meetingDates": [
                   "2027-01-06",
                   "2027-04-09"
@@ -69696,7 +69548,7 @@
                 "startMinutes": 515,
                 "endMinutes": 595,
                 "virtual": false,
-                "instructor": null,
+                "instructor": "Deepanshu Prasad",
                 "meetingDates": [
                   "2027-01-06",
                   "2027-04-09"
@@ -69745,7 +69597,7 @@
                 ]
               }
             ],
-            "status": "Open"
+            "status": "Full, No Waitlist"
           },
           {
             "section": "ET-TUT",
@@ -69765,7 +69617,7 @@
                 ]
               }
             ],
-            "status": "Full, No Waitlist"
+            "status": "Open"
           },
           {
             "section": "FT-TUT",
@@ -69904,7 +69756,7 @@
                 "startMinutes": 785,
                 "endMinutes": 865,
                 "virtual": false,
-                "instructor": null,
+                "instructor": "Xinhou Hua",
                 "meetingDates": [
                   "2027-01-06",
                   "2027-04-09"
@@ -69915,7 +69767,7 @@
                 "startMinutes": 785,
                 "endMinutes": 865,
                 "virtual": false,
-                "instructor": null,
+                "instructor": "Xinhou Hua",
                 "meetingDates": [
                   "2027-01-06",
                   "2027-04-09"
@@ -69966,7 +69818,7 @@
                 "startMinutes": 515,
                 "endMinutes": 595,
                 "virtual": false,
-                "instructor": null,
+                "instructor": "Deepanshu Prasad",
                 "meetingDates": [
                   "2027-01-06",
                   "2027-04-09"
@@ -69977,7 +69829,7 @@
                 "startMinutes": 515,
                 "endMinutes": 595,
                 "virtual": false,
-                "instructor": null,
+                "instructor": "Deepanshu Prasad",
                 "meetingDates": [
                   "2027-01-06",
                   "2027-04-09"
@@ -70282,7 +70134,7 @@
                 "startMinutes": 515,
                 "endMinutes": 595,
                 "virtual": false,
-                "instructor": null,
+                "instructor": "Mathieu Lemire",
                 "meetingDates": [
                   "2027-01-06",
                   "2027-04-09"
@@ -70293,14 +70145,14 @@
                 "startMinutes": 515,
                 "endMinutes": 595,
                 "virtual": false,
-                "instructor": null,
+                "instructor": "Mathieu Lemire",
                 "meetingDates": [
                   "2027-01-06",
                   "2027-04-09"
                 ]
               }
             ],
-            "status": "Open"
+            "status": "Full, No Waitlist"
           }
         ],
         "TUT": [
@@ -70322,7 +70174,7 @@
                 ]
               }
             ],
-            "status": "Open"
+            "status": "Full, No Waitlist"
           }
         ]
       }
@@ -70474,7 +70326,7 @@
                 "startMinutes": 515,
                 "endMinutes": 595,
                 "virtual": false,
-                "instructor": null,
+                "instructor": "Mathieu Lemire",
                 "meetingDates": [
                   "2027-01-06",
                   "2027-04-09"
@@ -70485,7 +70337,7 @@
                 "startMinutes": 515,
                 "endMinutes": 595,
                 "virtual": false,
-                "instructor": null,
+                "instructor": "Mathieu Lemire",
                 "meetingDates": [
                   "2027-01-06",
                   "2027-04-09"
@@ -70538,7 +70390,7 @@
                 "startMinutes": 515,
                 "endMinutes": 595,
                 "virtual": false,
-                "instructor": "Brett Stevens",
+                "instructor": "Kyle Harvey",
                 "meetingDates": [
                   "2027-01-06",
                   "2027-04-09"
@@ -70549,7 +70401,7 @@
                 "startMinutes": 515,
                 "endMinutes": 595,
                 "virtual": false,
-                "instructor": "Brett Stevens",
+                "instructor": "Kyle Harvey",
                 "meetingDates": [
                   "2027-01-06",
                   "2027-04-09"
@@ -71243,49 +71095,7 @@
                 ]
               }
             ],
-            "status": "Open"
-          }
-        ]
-      }
-    },
-    {
-      "subject": "MATH",
-      "catalogNumber": "4806",
-      "courseCode": "MATH 4806",
-      "title": "Scientific Computing II",
-      "timeZone": "America/Toronto",
-      "components": {
-        "LEC": [
-          {
-            "section": "A-LEC",
-            "sectionCode": "A",
-            "component": "LEC",
-            "session": null,
-            "times": [
-              {
-                "day": "Tu",
-                "startMinutes": 515,
-                "endMinutes": 595,
-                "virtual": false,
-                "instructor": "Emmanuel Lorin de la Grandmaison",
-                "meetingDates": [
-                  "2027-01-06",
-                  "2027-04-09"
-                ]
-              },
-              {
-                "day": "Th",
-                "startMinutes": 515,
-                "endMinutes": 595,
-                "virtual": false,
-                "instructor": "Emmanuel Lorin de la Grandmaison",
-                "meetingDates": [
-                  "2027-01-06",
-                  "2027-04-09"
-                ]
-              }
-            ],
-            "status": "Open"
+            "status": "Full, No Waitlist"
           }
         ]
       }
@@ -72992,7 +72802,7 @@
                 ]
               }
             ],
-            "status": "Full, No Waitlist"
+            "status": "Open"
           }
         ]
       }
@@ -73243,7 +73053,7 @@
                 ]
               }
             ],
-            "status": "Open"
+            "status": "Full, No Waitlist"
           }
         ]
       }
@@ -74199,48 +74009,6 @@
     },
     {
       "subject": "MUSI",
-      "catalogNumber": "3000",
-      "courseCode": "MUSI 3000",
-      "title": "Careers in Music",
-      "timeZone": "America/Toronto",
-      "components": {
-        "LEC": [
-          {
-            "section": "B-LEC",
-            "sectionCode": "B",
-            "component": "LEC",
-            "session": null,
-            "times": [
-              {
-                "day": "Tu",
-                "startMinutes": 1085,
-                "endMinutes": 1165,
-                "virtual": false,
-                "instructor": "Kalle Wainio",
-                "meetingDates": [
-                  "2027-01-06",
-                  "2027-04-09"
-                ]
-              },
-              {
-                "day": "Th",
-                "startMinutes": 1085,
-                "endMinutes": 1165,
-                "virtual": false,
-                "instructor": "Kalle Wainio",
-                "meetingDates": [
-                  "2027-01-06",
-                  "2027-04-09"
-                ]
-              }
-            ],
-            "status": "Open"
-          }
-        ]
-      }
-    },
-    {
-      "subject": "MUSI",
       "catalogNumber": "3008",
       "courseCode": "MUSI 3008",
       "title": "Popular Music 1980-2000",
@@ -74265,7 +74033,7 @@
                 ]
               }
             ],
-            "status": "Full, No Waitlist"
+            "status": "Open"
           }
         ]
       }
@@ -74296,7 +74064,7 @@
                 ]
               }
             ],
-            "status": "Open"
+            "status": "Waitlist Open"
           }
         ]
       }
@@ -75303,7 +75071,7 @@
                 ]
               }
             ],
-            "status": "Open"
+            "status": "Full, No Waitlist"
           }
         ]
       }
@@ -75522,7 +75290,7 @@
                 "startMinutes": 665,
                 "endMinutes": 775,
                 "virtual": false,
-                "instructor": null,
+                "instructor": "Mejdi Eraslan",
                 "meetingDates": [
                   "2027-01-06",
                   "2027-04-09"
@@ -75533,7 +75301,7 @@
                 "startMinutes": 845,
                 "endMinutes": 895,
                 "virtual": false,
-                "instructor": null,
+                "instructor": "Mejdi Eraslan",
                 "meetingDates": [
                   "2027-01-06",
                   "2027-04-09"
@@ -75594,46 +75362,6 @@
                 "day": "Tu",
                 "startMinutes": 485,
                 "endMinutes": 655,
-                "virtual": false,
-                "instructor": null,
-                "meetingDates": [
-                  "2027-01-06",
-                  "2027-04-09"
-                ]
-              }
-            ],
-            "status": "Open"
-          },
-          {
-            "section": "A4-LAB",
-            "sectionCode": "A4",
-            "component": "LAB",
-            "session": null,
-            "times": [
-              {
-                "day": "Th",
-                "startMinutes": 485,
-                "endMinutes": 655,
-                "virtual": false,
-                "instructor": null,
-                "meetingDates": [
-                  "2027-01-06",
-                  "2027-04-09"
-                ]
-              }
-            ],
-            "status": "Open"
-          },
-          {
-            "section": "A5-LAB",
-            "sectionCode": "A5",
-            "component": "LAB",
-            "session": null,
-            "times": [
-              {
-                "day": "Tu",
-                "startMinutes": 965,
-                "endMinutes": 1135,
                 "virtual": false,
                 "instructor": null,
                 "meetingDates": [
@@ -75730,7 +75458,7 @@
                 "startMinutes": 485,
                 "endMinutes": 595,
                 "virtual": false,
-                "instructor": null,
+                "instructor": "Yamen Nasrallah",
                 "meetingDates": [
                   "2027-01-06",
                   "2027-04-09"
@@ -75759,7 +75487,7 @@
                 ]
               }
             ],
-            "status": "Full, No Waitlist"
+            "status": "Open"
           },
           {
             "section": "A2-LAB",
@@ -75823,7 +75551,7 @@
                 "startMinutes": 785,
                 "endMinutes": 895,
                 "virtual": false,
-                "instructor": null,
+                "instructor": "Mejdi Eraslan",
                 "meetingDates": [
                   "2027-01-06",
                   "2027-04-09"
@@ -75834,7 +75562,7 @@
                 "startMinutes": 605,
                 "endMinutes": 655,
                 "virtual": false,
-                "instructor": null,
+                "instructor": "Mejdi Eraslan",
                 "meetingDates": [
                   "2027-01-06",
                   "2027-04-09"
@@ -75956,9 +75684,9 @@
             "session": null,
             "times": [
               {
-                "day": "We",
-                "startMinutes": 725,
-                "endMinutes": 775,
+                "day": "Mo",
+                "startMinutes": 965,
+                "endMinutes": 1015,
                 "virtual": false,
                 "instructor": "Mehdi Niknam",
                 "meetingDates": [
@@ -76179,7 +75907,7 @@
                 ]
               }
             ],
-            "status": "Full, No Waitlist"
+            "status": "Open"
           },
           {
             "section": "A3-LAB",
@@ -76223,7 +75951,7 @@
                 "startMinutes": 785,
                 "endMinutes": 895,
                 "virtual": false,
-                "instructor": null,
+                "instructor": "Sherif Toulan",
                 "meetingDates": [
                   "2027-01-06",
                   "2027-04-09"
@@ -76234,7 +75962,7 @@
                 "startMinutes": 785,
                 "endMinutes": 835,
                 "virtual": false,
-                "instructor": null,
+                "instructor": "Sherif Toulan",
                 "meetingDates": [
                   "2027-01-06",
                   "2027-04-09"
@@ -76283,7 +76011,7 @@
                 ]
               }
             ],
-            "status": "Full, No Waitlist"
+            "status": "Open"
           },
           {
             "section": "A3-LAB",
@@ -76327,7 +76055,7 @@
                 "startMinutes": 665,
                 "endMinutes": 715,
                 "virtual": false,
-                "instructor": null,
+                "instructor": "Michael Anderson",
                 "meetingDates": [
                   "2027-01-06",
                   "2027-04-09"
@@ -76338,7 +76066,7 @@
                 "startMinutes": 485,
                 "endMinutes": 595,
                 "virtual": false,
-                "instructor": null,
+                "instructor": "Michael Anderson",
                 "meetingDates": [
                   "2027-01-06",
                   "2027-04-09"
@@ -76484,7 +76212,7 @@
                 "startMinutes": 785,
                 "endMinutes": 865,
                 "virtual": false,
-                "instructor": "Dajun Zhang",
+                "instructor": "Richard Yu",
                 "meetingDates": [
                   "2027-01-06",
                   "2027-04-09"
@@ -76495,14 +76223,14 @@
                 "startMinutes": 785,
                 "endMinutes": 865,
                 "virtual": false,
-                "instructor": "Dajun Zhang",
+                "instructor": "Richard Yu",
                 "meetingDates": [
                   "2027-01-06",
                   "2027-04-09"
                 ]
               }
             ],
-            "status": "Full, No Waitlist"
+            "status": "Open"
           }
         ],
         "LAB": [
@@ -76514,8 +76242,8 @@
             "times": [
               {
                 "day": "We",
-                "startMinutes": 755,
-                "endMinutes": 865,
+                "startMinutes": 545,
+                "endMinutes": 655,
                 "virtual": false,
                 "instructor": "Dajun Zhang",
                 "meetingDates": [
@@ -76524,7 +76252,7 @@
                 ]
               }
             ],
-            "status": "Full, No Waitlist"
+            "status": "Open"
           }
         ]
       }
@@ -77182,7 +76910,7 @@
                 ]
               }
             ],
-            "status": "Waitlist Open"
+            "status": "Waitlist Full"
           }
         ]
       }
@@ -77785,7 +77513,7 @@
                 "startMinutes": 695,
                 "endMinutes": 865,
                 "virtual": false,
-                "instructor": "Megan Manning",
+                "instructor": "Danielle Manley",
                 "meetingDates": [
                   "2027-01-06",
                   "2027-04-09"
@@ -78091,7 +77819,7 @@
                 "startMinutes": 785,
                 "endMinutes": 955,
                 "virtual": false,
-                "instructor": "Megan Manning",
+                "instructor": "Danielle Manley",
                 "meetingDates": [
                   "2027-01-06",
                   "2027-04-09"
@@ -78213,7 +77941,7 @@
                 ]
               }
             ],
-            "status": "Full, No Waitlist"
+            "status": "Open"
           }
         ],
         "LAB": [
@@ -78235,7 +77963,7 @@
                 ]
               }
             ],
-            "status": "Full, No Waitlist"
+            "status": "Open"
           }
         ]
       }
@@ -78312,7 +78040,7 @@
                 "startMinutes": 755,
                 "endMinutes": 865,
                 "virtual": false,
-                "instructor": "James Brunet",
+                "instructor": null,
                 "meetingDates": [
                   "2027-01-06",
                   "2027-04-09"
@@ -78334,7 +78062,7 @@
                 "startMinutes": 755,
                 "endMinutes": 865,
                 "virtual": false,
-                "instructor": "James Brunet",
+                "instructor": null,
                 "meetingDates": [
                   "2027-01-06",
                   "2027-04-09"
@@ -78436,7 +78164,7 @@
                 ]
               }
             ],
-            "status": "Open"
+            "status": "Full, No Waitlist"
           }
         ],
         "LAB": [
@@ -78478,7 +78206,7 @@
                 ]
               }
             ],
-            "status": "Open"
+            "status": "Full, No Waitlist"
           }
         ]
       }
@@ -78905,7 +78633,7 @@
                 ]
               }
             ],
-            "status": "Full, No Waitlist"
+            "status": "Open"
           }
         ]
       }
@@ -78996,7 +78724,7 @@
                 ]
               }
             ],
-            "status": "Full, No Waitlist"
+            "status": "Open"
           }
         ]
       }
@@ -79240,7 +78968,7 @@
                 ]
               }
             ],
-            "status": "Open"
+            "status": "Full, No Waitlist"
           }
         ]
       }
@@ -79271,7 +78999,7 @@
                 ]
               }
             ],
-            "status": "Full, No Waitlist"
+            "status": "Open"
           },
           {
             "section": "C-SEM",
@@ -79708,7 +79436,7 @@
                 ]
               }
             ],
-            "status": "Waitlist Full"
+            "status": "Waitlist Open"
           }
         ]
       }
@@ -79750,7 +79478,7 @@
                 ]
               }
             ],
-            "status": "Waitlist Open"
+            "status": "Waitlist Full"
           }
         ]
       }
@@ -79967,7 +79695,7 @@
                 ]
               }
             ],
-            "status": "Open"
+            "status": "Full, No Waitlist"
           }
         ]
       }
@@ -80261,7 +79989,7 @@
                 ]
               }
             ],
-            "status": "Full, No Waitlist"
+            "status": "Open"
           }
         ]
       }
@@ -80595,7 +80323,7 @@
                 ]
               }
             ],
-            "status": "Full, No Waitlist"
+            "status": "Open"
           }
         ]
       }
@@ -80812,7 +80540,7 @@
                 ]
               }
             ],
-            "status": "Full, No Waitlist"
+            "status": "Open"
           }
         ]
       }
@@ -81071,7 +80799,7 @@
                 "startMinutes": 1175,
                 "endMinutes": 1255,
                 "virtual": false,
-                "instructor": null,
+                "instructor": "Hassan Easa",
                 "meetingDates": [
                   "2027-01-06",
                   "2027-04-09"
@@ -81082,7 +80810,7 @@
                 "startMinutes": 1175,
                 "endMinutes": 1255,
                 "virtual": false,
-                "instructor": null,
+                "instructor": "Hassan Easa",
                 "meetingDates": [
                   "2027-01-06",
                   "2027-04-09"
@@ -81120,7 +80848,7 @@
                 ]
               }
             ],
-            "status": "Open"
+            "status": "Full, No Waitlist"
           },
           {
             "section": "D-LEC",
@@ -81133,7 +80861,7 @@
                 "startMinutes": 1085,
                 "endMinutes": 1165,
                 "virtual": false,
-                "instructor": null,
+                "instructor": "Peter Schwanke",
                 "meetingDates": [
                   "2027-01-06",
                   "2027-04-09"
@@ -81144,14 +80872,14 @@
                 "startMinutes": 1085,
                 "endMinutes": 1165,
                 "virtual": false,
-                "instructor": null,
+                "instructor": "Peter Schwanke",
                 "meetingDates": [
                   "2027-01-06",
                   "2027-04-09"
                 ]
               }
             ],
-            "status": "Open"
+            "status": "Full, No Waitlist"
           }
         ],
         "LAB": [
@@ -81173,7 +80901,7 @@
                 ]
               }
             ],
-            "status": "Open"
+            "status": "Full, No Waitlist"
           },
           {
             "section": "L1B-LAB",
@@ -81353,7 +81081,7 @@
                 ]
               }
             ],
-            "status": "Open"
+            "status": "Full, No Waitlist"
           },
           {
             "section": "L3C-LAB",
@@ -81473,7 +81201,7 @@
                 ]
               }
             ],
-            "status": "Full, No Waitlist"
+            "status": "Open"
           },
           {
             "section": "L6A-LAB",
@@ -81553,7 +81281,7 @@
                 ]
               }
             ],
-            "status": "Full, No Waitlist"
+            "status": "Open"
           },
           {
             "section": "L8A-LAB",
@@ -81573,7 +81301,7 @@
                 ]
               }
             ],
-            "status": "Open"
+            "status": "Full, No Waitlist"
           },
           {
             "section": "L8B-LAB",
@@ -81593,7 +81321,7 @@
                 ]
               }
             ],
-            "status": "Open"
+            "status": "Full, No Waitlist"
           },
           {
             "section": "L9A-LAB",
@@ -82782,7 +82510,7 @@
                 ]
               }
             ],
-            "status": "Full, No Waitlist"
+            "status": "Open"
           }
         ]
       }
@@ -82928,7 +82656,7 @@
                 "startMinutes": 695,
                 "endMinutes": 775,
                 "virtual": false,
-                "instructor": null,
+                "instructor": "Razvan Gornea",
                 "meetingDates": [
                   "2027-01-06",
                   "2027-04-09"
@@ -82939,7 +82667,7 @@
                 "startMinutes": 695,
                 "endMinutes": 775,
                 "virtual": false,
-                "instructor": null,
+                "instructor": "Razvan Gornea",
                 "meetingDates": [
                   "2027-01-06",
                   "2027-04-09"
@@ -83089,7 +82817,7 @@
                 ]
               }
             ],
-            "status": "Open"
+            "status": "Full, No Waitlist"
           },
           {
             "section": "B-SEM",
@@ -83140,7 +82868,7 @@
                 ]
               }
             ],
-            "status": "Open"
+            "status": "Full, No Waitlist"
           },
           {
             "section": "B-SEM",
@@ -83496,7 +83224,7 @@
                 ]
               }
             ],
-            "status": "Open"
+            "status": "Full, No Waitlist"
           },
           {
             "section": "B09-TUT",
@@ -83516,7 +83244,7 @@
                 ]
               }
             ],
-            "status": "Open"
+            "status": "Full, No Waitlist"
           },
           {
             "section": "B10-TUT",
@@ -83567,7 +83295,7 @@
                 ]
               }
             ],
-            "status": "Open"
+            "status": "Waitlist Open"
           }
         ],
         "TUT": [
@@ -83689,7 +83417,7 @@
                 ]
               }
             ],
-            "status": "Open"
+            "status": "Full, No Waitlist"
           },
           {
             "section": "B07-TUT",
@@ -83769,7 +83497,7 @@
                 ]
               }
             ],
-            "status": "Open"
+            "status": "Full, No Waitlist"
           }
         ]
       }
@@ -84299,7 +84027,7 @@
                 ]
               }
             ],
-            "status": "Waitlist Open"
+            "status": "Open"
           }
         ],
         "DG": [
@@ -84381,7 +84109,7 @@
                 ]
               }
             ],
-            "status": "Full, No Waitlist"
+            "status": "Open"
           },
           {
             "section": "A05-DG",
@@ -84401,7 +84129,7 @@
                 ]
               }
             ],
-            "status": "Full, No Waitlist"
+            "status": "Open"
           }
         ]
       }
@@ -84432,7 +84160,7 @@
                 ]
               }
             ],
-            "status": "Full, No Waitlist"
+            "status": "Waitlist Open"
           }
         ],
         "DG": [
@@ -84565,7 +84293,7 @@
                 ]
               }
             ],
-            "status": "Waitlist Open"
+            "status": "Waitlist Full"
           }
         ],
         "TUT": [
@@ -84760,7 +84488,7 @@
                 ]
               }
             ],
-            "status": "Open"
+            "status": "Full, No Waitlist"
           },
           {
             "section": "A04-DG",
@@ -84853,7 +84581,7 @@
                 ]
               }
             ],
-            "status": "Full, No Waitlist"
+            "status": "Open"
           },
           {
             "section": "A03-DG",
@@ -84873,7 +84601,7 @@
                 ]
               }
             ],
-            "status": "Full, No Waitlist"
+            "status": "Open"
           },
           {
             "section": "A04-DG",
@@ -84893,7 +84621,7 @@
                 ]
               }
             ],
-            "status": "Full, No Waitlist"
+            "status": "Open"
           },
           {
             "section": "A05-DG",
@@ -85026,7 +84754,7 @@
                 ]
               }
             ],
-            "status": "Open"
+            "status": "Full, No Waitlist"
           },
           {
             "section": "B02-DG",
@@ -85046,7 +84774,7 @@
                 ]
               }
             ],
-            "status": "Full, No Waitlist"
+            "status": "Open"
           },
           {
             "section": "B03-DG",
@@ -85199,7 +84927,7 @@
                 ]
               }
             ],
-            "status": "Full, No Waitlist"
+            "status": "Open"
           },
           {
             "section": "A04-DG",
@@ -85219,7 +84947,7 @@
                 ]
               }
             ],
-            "status": "Full, No Waitlist"
+            "status": "Open"
           },
           {
             "section": "A05-DG",
@@ -85239,7 +84967,7 @@
                 ]
               }
             ],
-            "status": "Full, No Waitlist"
+            "status": "Open"
           },
           {
             "section": "A06-DG",
@@ -85330,7 +85058,7 @@
                 ]
               }
             ],
-            "status": "Waitlist Full"
+            "status": "Waitlist Open"
           }
         ]
       }
@@ -85372,7 +85100,7 @@
                 ]
               }
             ],
-            "status": "Waitlist Open"
+            "status": "Waitlist Full"
           }
         ]
       }
@@ -85496,7 +85224,7 @@
                 ]
               }
             ],
-            "status": "Waitlist Open"
+            "status": "Open"
           }
         ]
       }
@@ -85751,7 +85479,7 @@
                 ]
               }
             ],
-            "status": "Waitlist Open"
+            "status": "Waitlist Full"
           }
         ]
       }
@@ -86150,7 +85878,7 @@
                 ]
               }
             ],
-            "status": "Full, No Waitlist"
+            "status": "Open"
           }
         ]
       }
@@ -86374,7 +86102,7 @@
                 ]
               }
             ],
-            "status": "Full, No Waitlist"
+            "status": "Open"
           },
           {
             "section": "W-SEM",
@@ -86415,8 +86143,8 @@
             "times": [
               {
                 "day": "Mo",
-                "startMinutes": 875,
-                "endMinutes": 1045,
+                "startMinutes": 695,
+                "endMinutes": 865,
                 "virtual": false,
                 "instructor": "Jonathan Malloy",
                 "meetingDates": [
@@ -86745,7 +86473,7 @@
                 ]
               }
             ],
-            "status": "Open"
+            "status": "Full, No Waitlist"
           },
           {
             "section": "M-LEC",
@@ -86758,7 +86486,7 @@
                 "startMinutes": 515,
                 "endMinutes": 595,
                 "virtual": false,
-                "instructor": null,
+                "instructor": "Ellen Coady",
                 "meetingDates": [
                   "2027-01-06",
                   "2027-04-09"
@@ -86769,14 +86497,14 @@
                 "startMinutes": 515,
                 "endMinutes": 595,
                 "virtual": false,
-                "instructor": null,
+                "instructor": "Ellen Coady",
                 "meetingDates": [
                   "2027-01-06",
                   "2027-04-09"
                 ]
               }
             ],
-            "status": "Full, No Waitlist"
+            "status": "Open"
           }
         ]
       }
@@ -86869,7 +86597,7 @@
                 ]
               }
             ],
-            "status": "Open"
+            "status": "Full, No Waitlist"
           },
           {
             "section": "D-LEC",
@@ -86947,7 +86675,7 @@
             "component": "LEC",
             "session": null,
             "times": [],
-            "status": "Open"
+            "status": "Full, No Waitlist"
           },
           {
             "section": "C-LEC",
@@ -87153,7 +86881,7 @@
                 "startMinutes": 695,
                 "endMinutes": 865,
                 "virtual": false,
-                "instructor": null,
+                "instructor": "Carole Scherling",
                 "meetingDates": [
                   "2027-01-06",
                   "2027-04-09"
@@ -87637,7 +87365,7 @@
             "component": "LEC",
             "session": null,
             "times": [],
-            "status": "Full, No Waitlist"
+            "status": "Open"
           }
         ]
       }
@@ -87873,7 +87601,7 @@
                 ]
               }
             ],
-            "status": "Open"
+            "status": "Full, No Waitlist"
           }
         ]
       }
@@ -88258,19 +87986,7 @@
             "sectionCode": "B",
             "component": "LEC",
             "session": null,
-            "times": [
-              {
-                "day": "We",
-                "startMinutes": 1085,
-                "endMinutes": 1255,
-                "virtual": true,
-                "instructor": null,
-                "meetingDates": [
-                  "2027-01-06",
-                  "2027-04-09"
-                ]
-              }
-            ],
+            "times": [],
             "status": "Open"
           }
         ]
@@ -88395,7 +88111,7 @@
                 ]
               }
             ],
-            "status": "Open"
+            "status": "Full, No Waitlist"
           }
         ]
       }
@@ -89165,7 +88881,7 @@
                 ]
               }
             ],
-            "status": "Open"
+            "status": "Full, No Waitlist"
           }
         ]
       }
@@ -89289,7 +89005,7 @@
       "subject": "PSYC",
       "catalogNumber": "5801",
       "courseCode": "PSYC 5801",
-      "title": "Special Topics: Statistics",
+      "title": "Data Visualization",
       "timeZone": "America/Toronto",
       "components": {
         "SEM": [
@@ -89795,7 +89511,7 @@
                 "startMinutes": 605,
                 "endMinutes": 685,
                 "virtual": true,
-                "instructor": null,
+                "instructor": "Connor Steele",
                 "meetingDates": [
                   "2027-01-06",
                   "2027-04-09"
@@ -89806,7 +89522,7 @@
                 "startMinutes": 605,
                 "endMinutes": 685,
                 "virtual": true,
-                "instructor": null,
+                "instructor": "Connor Steele",
                 "meetingDates": [
                   "2027-01-06",
                   "2027-04-09"
@@ -89886,7 +89602,7 @@
                 ]
               }
             ],
-            "status": "Open"
+            "status": "Full, No Waitlist"
           }
         ]
       }
@@ -90325,7 +90041,7 @@
                 ]
               }
             ],
-            "status": "Full, No Waitlist"
+            "status": "Open"
           },
           {
             "section": "B07-DG",
@@ -90345,7 +90061,7 @@
                 ]
               }
             ],
-            "status": "Full, No Waitlist"
+            "status": "Open"
           },
           {
             "section": "B08-DG",
@@ -90385,7 +90101,7 @@
                 ]
               }
             ],
-            "status": "Open"
+            "status": "Full, No Waitlist"
           },
           {
             "section": "B10-DG",
@@ -90405,7 +90121,7 @@
                 ]
               }
             ],
-            "status": "Full, No Waitlist"
+            "status": "Open"
           },
           {
             "section": "C01-DG",
@@ -90465,7 +90181,7 @@
                 ]
               }
             ],
-            "status": "Full, No Waitlist"
+            "status": "Open"
           },
           {
             "section": "C04-DG",
@@ -90569,7 +90285,7 @@
                 ]
               }
             ],
-            "status": "Full, No Waitlist"
+            "status": "Open"
           },
           {
             "section": "B02-DG",
@@ -90786,7 +90502,7 @@
                 ]
               }
             ],
-            "status": "Open"
+            "status": "Full, No Waitlist"
           }
         ]
       }
@@ -90848,7 +90564,7 @@
                 ]
               }
             ],
-            "status": "Open"
+            "status": "Full, No Waitlist"
           }
         ]
       }
@@ -90960,7 +90676,7 @@
                 ]
               }
             ],
-            "status": "Open"
+            "status": "Full, No Waitlist"
           }
         ]
       }
@@ -90991,7 +90707,7 @@
                 ]
               }
             ],
-            "status": "Open"
+            "status": "Full, No Waitlist"
           }
         ]
       }
@@ -91117,14 +90833,14 @@
                 "startMinutes": 875,
                 "endMinutes": 1045,
                 "virtual": false,
-                "instructor": "Jackie Kennelly",
+                "instructor": "Kathleen Moss",
                 "meetingDates": [
                   "2027-01-06",
                   "2027-04-09"
                 ]
               }
             ],
-            "status": "Full, No Waitlist"
+            "status": "Open"
           }
         ]
       }
@@ -91186,7 +90902,7 @@
                 ]
               }
             ],
-            "status": "Open"
+            "status": "Full, No Waitlist"
           }
         ]
       }
@@ -91224,37 +90940,6 @@
             "component": "P",
             "session": null,
             "times": [],
-            "status": "Open"
-          }
-        ]
-      }
-    },
-    {
-      "subject": "SOCI",
-      "catalogNumber": "4039",
-      "courseCode": "SOCI 4039",
-      "title": "Women Contemporary Middle East",
-      "timeZone": "America/Toronto",
-      "components": {
-        "SEM": [
-          {
-            "section": "B-SEM",
-            "sectionCode": "B",
-            "component": "SEM",
-            "session": null,
-            "times": [
-              {
-                "day": "Th",
-                "startMinutes": 515,
-                "endMinutes": 685,
-                "virtual": true,
-                "instructor": "Zainab Amery",
-                "meetingDates": [
-                  "2027-01-06",
-                  "2027-04-09"
-                ]
-              }
-            ],
             "status": "Open"
           }
         ]
@@ -91701,7 +91386,7 @@
                 ]
               }
             ],
-            "status": "Open"
+            "status": "Full, No Waitlist"
           }
         ]
       }
@@ -91885,7 +91570,7 @@
                 ]
               }
             ],
-            "status": "Full, No Waitlist"
+            "status": "Open"
           }
         ]
       }
@@ -91940,7 +91625,7 @@
                 "startMinutes": 515,
                 "endMinutes": 685,
                 "virtual": false,
-                "instructor": "Nimo Bokore",
+                "instructor": "Gareth Park",
                 "meetingDates": [
                   "2027-01-06",
                   "2027-04-09"
@@ -92314,7 +91999,7 @@
                 ]
               }
             ],
-            "status": "Open"
+            "status": "Full, No Waitlist"
           },
           {
             "section": "C-SEM",
@@ -92396,7 +92081,7 @@
                 ]
               }
             ],
-            "status": "Open"
+            "status": "Full, No Waitlist"
           }
         ]
       }
@@ -92520,7 +92205,7 @@
                 ]
               }
             ],
-            "status": "Open"
+            "status": "Full, No Waitlist"
           },
           {
             "section": "C-P",
@@ -92603,38 +92288,7 @@
                 "startMinutes": 695,
                 "endMinutes": 865,
                 "virtual": false,
-                "instructor": "Nimo Bokore",
-                "meetingDates": [
-                  "2027-01-06",
-                  "2027-04-09"
-                ]
-              }
-            ],
-            "status": "Open"
-          }
-        ]
-      }
-    },
-    {
-      "subject": "SOWK",
-      "catalogNumber": "5014",
-      "courseCode": "SOWK 5014",
-      "title": "Social Policy",
-      "timeZone": "America/Toronto",
-      "components": {
-        "SEM": [
-          {
-            "section": "A-SEM",
-            "sectionCode": "A",
-            "component": "SEM",
-            "session": null,
-            "times": [
-              {
-                "day": "Th",
-                "startMinutes": 695,
-                "endMinutes": 865,
-                "virtual": false,
-                "instructor": "Pamela Murphy",
+                "instructor": "Meagan Larocque",
                 "meetingDates": [
                   "2027-01-06",
                   "2027-04-09"
@@ -92797,7 +92451,7 @@
                 "startMinutes": 515,
                 "endMinutes": 685,
                 "virtual": false,
-                "instructor": "Brenda Morris",
+                "instructor": "Megan Simpson",
                 "meetingDates": [
                   "2027-01-06",
                   "2027-04-09"
@@ -92875,7 +92529,7 @@
                 ]
               }
             ],
-            "status": "Open"
+            "status": "Full, No Waitlist"
           }
         ]
       }
@@ -93136,7 +92790,7 @@
                 ]
               }
             ],
-            "status": "Full, No Waitlist"
+            "status": "Open"
           },
           {
             "section": "E-SEM",
@@ -93240,7 +92894,7 @@
                 ]
               }
             ],
-            "status": "Full, No Waitlist"
+            "status": "Open"
           }
         ]
       }
@@ -94013,26 +93667,6 @@
             "status": "Open"
           },
           {
-            "section": "A5-LAB",
-            "sectionCode": "A5",
-            "component": "LAB",
-            "session": null,
-            "times": [
-              {
-                "day": "We",
-                "startMinutes": 575,
-                "endMinutes": 625,
-                "virtual": false,
-                "instructor": null,
-                "meetingDates": [
-                  "2027-01-06",
-                  "2027-04-09"
-                ]
-              }
-            ],
-            "status": "Open"
-          },
-          {
             "section": "A6-LAB",
             "sectionCode": "A6",
             "component": "LAB",
@@ -94042,46 +93676,6 @@
                 "day": "We",
                 "startMinutes": 635,
                 "endMinutes": 685,
-                "virtual": false,
-                "instructor": null,
-                "meetingDates": [
-                  "2027-01-06",
-                  "2027-04-09"
-                ]
-              }
-            ],
-            "status": "Open"
-          },
-          {
-            "section": "A7-LAB",
-            "sectionCode": "A7",
-            "component": "LAB",
-            "session": null,
-            "times": [
-              {
-                "day": "Mo",
-                "startMinutes": 1055,
-                "endMinutes": 1105,
-                "virtual": false,
-                "instructor": null,
-                "meetingDates": [
-                  "2027-01-06",
-                  "2027-04-09"
-                ]
-              }
-            ],
-            "status": "Open"
-          },
-          {
-            "section": "A8-LAB",
-            "sectionCode": "A8",
-            "component": "LAB",
-            "session": null,
-            "times": [
-              {
-                "day": "We",
-                "startMinutes": 1055,
-                "endMinutes": 1105,
                 "virtual": false,
                 "instructor": null,
                 "meetingDates": [
@@ -94317,7 +93911,7 @@
                 ]
               }
             ],
-            "status": "Full, No Waitlist"
+            "status": "Open"
           },
           {
             "section": "E3-LAB",
@@ -94337,7 +93931,7 @@
                 ]
               }
             ],
-            "status": "Open"
+            "status": "Full, No Waitlist"
           },
           {
             "section": "E4-LAB",
@@ -94397,7 +93991,7 @@
                 ]
               }
             ],
-            "status": "Full, No Waitlist"
+            "status": "Open"
           },
           {
             "section": "E7-LAB",
@@ -94437,7 +94031,7 @@
                 ]
               }
             ],
-            "status": "Full, No Waitlist"
+            "status": "Open"
           },
           {
             "section": "F1-LAB",
@@ -94537,7 +94131,7 @@
                 ]
               }
             ],
-            "status": "Open"
+            "status": "Full, No Waitlist"
           },
           {
             "section": "F6-LAB",
@@ -94557,7 +94151,7 @@
                 ]
               }
             ],
-            "status": "Open"
+            "status": "Full, No Waitlist"
           },
           {
             "section": "F7-LAB",
@@ -94617,7 +94211,7 @@
                 ]
               }
             ],
-            "status": "Full, No Waitlist"
+            "status": "Open"
           },
           {
             "section": "G2-LAB",
@@ -94799,7 +94393,7 @@
                 ]
               }
             ],
-            "status": "Full, No Waitlist"
+            "status": "Open"
           }
         ],
         "LAB": [
@@ -94881,7 +94475,7 @@
                 ]
               }
             ],
-            "status": "Full, No Waitlist"
+            "status": "Open"
           },
           {
             "section": "B5-LAB",
@@ -94986,26 +94580,6 @@
               }
             ],
             "status": "Open"
-          },
-          {
-            "section": "A2-LAB",
-            "sectionCode": "A2",
-            "component": "LAB",
-            "session": null,
-            "times": [
-              {
-                "day": "Mo",
-                "startMinutes": 875,
-                "endMinutes": 925,
-                "virtual": false,
-                "instructor": null,
-                "meetingDates": [
-                  "2027-01-06",
-                  "2027-04-09"
-                ]
-              }
-            ],
-            "status": "Open"
           }
         ]
       }
@@ -95024,7 +94598,7 @@
             "component": "LEC",
             "session": null,
             "times": [],
-            "status": "Open"
+            "status": "Full, No Waitlist"
           }
         ],
         "LAB": [
@@ -95228,7 +94802,7 @@
                 ]
               }
             ],
-            "status": "Full, No Waitlist"
+            "status": "Open"
           }
         ],
         "LAB": [
@@ -95310,7 +94884,7 @@
                 ]
               }
             ],
-            "status": "Full, No Waitlist"
+            "status": "Open"
           },
           {
             "section": "B5-LAB",
@@ -95331,70 +94905,6 @@
               }
             ],
             "status": "Full, No Waitlist"
-          }
-        ]
-      }
-    },
-    {
-      "subject": "STAT",
-      "catalogNumber": "2660",
-      "courseCode": "STAT 2660",
-      "title": "Math for Finance (Hons)",
-      "timeZone": "America/Toronto",
-      "components": {
-        "LEC": [
-          {
-            "section": "A-LEC",
-            "sectionCode": "A",
-            "component": "LEC",
-            "session": null,
-            "times": [
-              {
-                "day": "Mo",
-                "startMinutes": 965,
-                "endMinutes": 1045,
-                "virtual": false,
-                "instructor": "Yunran Wei",
-                "meetingDates": [
-                  "2027-01-06",
-                  "2027-04-09"
-                ]
-              },
-              {
-                "day": "We",
-                "startMinutes": 965,
-                "endMinutes": 1045,
-                "virtual": false,
-                "instructor": "Yunran Wei",
-                "meetingDates": [
-                  "2027-01-06",
-                  "2027-04-09"
-                ]
-              }
-            ],
-            "status": "Open"
-          }
-        ],
-        "TUT": [
-          {
-            "section": "A1-TUT",
-            "sectionCode": "A1",
-            "component": "TUT",
-            "session": null,
-            "times": [
-              {
-                "day": "We",
-                "startMinutes": 1055,
-                "endMinutes": 1105,
-                "virtual": false,
-                "instructor": null,
-                "meetingDates": [
-                  "2027-01-06",
-                  "2027-04-09"
-                ]
-              }
-            ],
-            "status": "Open"
           }
         ]
       }
@@ -95522,7 +95032,7 @@
                 ]
               }
             ],
-            "status": "Open"
+            "status": "Full, No Waitlist"
           },
           {
             "section": "A2-LAB",
@@ -95944,7 +95454,7 @@
                 ]
               }
             ],
-            "status": "Full, No Waitlist"
+            "status": "Open"
           }
         ],
         "LAB": [
@@ -96227,7 +95737,7 @@
                 ]
               }
             ],
-            "status": "Full, No Waitlist"
+            "status": "Open"
           }
         ],
         "LAB": [
@@ -96572,7 +96082,7 @@
                 ]
               }
             ],
-            "status": "Open"
+            "status": "Full, No Waitlist"
           }
         ]
       }
@@ -96596,7 +96106,7 @@
                 "startMinutes": 515,
                 "endMinutes": 595,
                 "virtual": false,
-                "instructor": null,
+                "instructor": "Mahmoud Sayed",
                 "meetingDates": [
                   "2027-01-06",
                   "2027-04-09"
@@ -96607,7 +96117,7 @@
                 "startMinutes": 515,
                 "endMinutes": 595,
                 "virtual": false,
-                "instructor": null,
+                "instructor": "Mahmoud Sayed",
                 "meetingDates": [
                   "2027-01-06",
                   "2027-04-09"
@@ -96627,7 +96137,7 @@
                 "startMinutes": 695,
                 "endMinutes": 775,
                 "virtual": false,
-                "instructor": null,
+                "instructor": "Mahmoud Sayed",
                 "meetingDates": [
                   "2027-01-06",
                   "2027-04-09"
@@ -96638,7 +96148,7 @@
                 "startMinutes": 695,
                 "endMinutes": 775,
                 "virtual": false,
-                "instructor": null,
+                "instructor": "Mahmoud Sayed",
                 "meetingDates": [
                   "2027-01-06",
                   "2027-04-09"
@@ -96660,7 +96170,7 @@
                 "startMinutes": 935,
                 "endMinutes": 1045,
                 "virtual": false,
-                "instructor": null,
+                "instructor": "Mahmoud Sayed",
                 "meetingDates": [
                   "2027-01-06",
                   "2027-04-09"
@@ -96680,7 +96190,7 @@
                 "startMinutes": 695,
                 "endMinutes": 805,
                 "virtual": false,
-                "instructor": null,
+                "instructor": "Mahmoud Sayed",
                 "meetingDates": [
                   "2027-01-06",
                   "2027-04-09"
@@ -96700,14 +96210,14 @@
                 "startMinutes": 695,
                 "endMinutes": 805,
                 "virtual": false,
-                "instructor": null,
+                "instructor": "Mahmoud Sayed",
                 "meetingDates": [
                   "2027-01-06",
                   "2027-04-09"
                 ]
               }
             ],
-            "status": "Full, No Waitlist"
+            "status": "Open"
           },
           {
             "section": "D1-LAB",
@@ -96720,7 +96230,7 @@
                 "startMinutes": 515,
                 "endMinutes": 625,
                 "virtual": false,
-                "instructor": null,
+                "instructor": "Mahmoud Sayed",
                 "meetingDates": [
                   "2027-01-06",
                   "2027-04-09"
@@ -96740,7 +96250,7 @@
                 "startMinutes": 575,
                 "endMinutes": 685,
                 "virtual": false,
-                "instructor": null,
+                "instructor": "Mahmoud Sayed",
                 "meetingDates": [
                   "2027-01-06",
                   "2027-04-09"
@@ -96760,7 +96270,7 @@
                 "startMinutes": 875,
                 "endMinutes": 985,
                 "virtual": false,
-                "instructor": null,
+                "instructor": "Mahmoud Sayed",
                 "meetingDates": [
                   "2027-01-06",
                   "2027-04-09"
@@ -96791,7 +96301,7 @@
                 "startMinutes": 995,
                 "endMinutes": 1075,
                 "virtual": false,
-                "instructor": "Lynn Marshall",
+                "instructor": "Sasisekhar Govind",
                 "meetingDates": [
                   "2027-01-06",
                   "2027-04-09"
@@ -96802,7 +96312,7 @@
                 "startMinutes": 995,
                 "endMinutes": 1075,
                 "virtual": false,
-                "instructor": "Lynn Marshall",
+                "instructor": "Sasisekhar Govind",
                 "meetingDates": [
                   "2027-01-06",
                   "2027-04-09"
@@ -96824,7 +96334,7 @@
                 "startMinutes": 875,
                 "endMinutes": 985,
                 "virtual": false,
-                "instructor": "Lynn Marshall",
+                "instructor": "Sasisekhar Govind",
                 "meetingDates": [
                   "2027-01-06",
                   "2027-04-09"
@@ -96844,7 +96354,7 @@
                 "startMinutes": 575,
                 "endMinutes": 685,
                 "virtual": false,
-                "instructor": "Lynn Marshall",
+                "instructor": "Sasisekhar Govind",
                 "meetingDates": [
                   "2027-01-06",
                   "2027-04-09"
@@ -96864,7 +96374,7 @@
                 "startMinutes": 575,
                 "endMinutes": 685,
                 "virtual": false,
-                "instructor": "Lynn Marshall",
+                "instructor": "Sasisekhar Govind",
                 "meetingDates": [
                   "2027-01-06",
                   "2027-04-09"
@@ -96959,7 +96469,7 @@
                 "startMinutes": 695,
                 "endMinutes": 775,
                 "virtual": false,
-                "instructor": null,
+                "instructor": "Rami Sabouni",
                 "meetingDates": [
                   "2027-01-06",
                   "2027-04-09"
@@ -96970,7 +96480,7 @@
                 "startMinutes": 695,
                 "endMinutes": 775,
                 "virtual": false,
-                "instructor": null,
+                "instructor": "Rami Sabouni",
                 "meetingDates": [
                   "2027-01-06",
                   "2027-04-09"
@@ -96992,7 +96502,7 @@
                 "startMinutes": 875,
                 "endMinutes": 985,
                 "virtual": false,
-                "instructor": null,
+                "instructor": "Rami Sabouni",
                 "meetingDates": [
                   "2027-01-06",
                   "2027-04-09"
@@ -97012,7 +96522,7 @@
                 "startMinutes": 965,
                 "endMinutes": 1075,
                 "virtual": false,
-                "instructor": null,
+                "instructor": "Rami Sabouni",
                 "meetingDates": [
                   "2027-01-06",
                   "2027-04-09"
@@ -97034,7 +96544,7 @@
                 "startMinutes": 815,
                 "endMinutes": 865,
                 "virtual": false,
-                "instructor": null,
+                "instructor": "Rami Sabouni",
                 "meetingDates": [
                   "2027-01-11",
                   "2027-04-09"
@@ -97678,7 +97188,7 @@
                 "startMinutes": 875,
                 "endMinutes": 985,
                 "virtual": false,
-                "instructor": null,
+                "instructor": "Mohamed Ali Ibrahim",
                 "meetingDates": [
                   "2027-01-06",
                   "2027-04-09"
@@ -97700,7 +97210,7 @@
                 "startMinutes": 875,
                 "endMinutes": 1045,
                 "virtual": false,
-                "instructor": null,
+                "instructor": "Mohamed Ali Ibrahim",
                 "meetingDates": [
                   "2027-01-06",
                   "2027-04-09"
@@ -97720,7 +97230,7 @@
                 "startMinutes": 875,
                 "endMinutes": 1045,
                 "virtual": false,
-                "instructor": null,
+                "instructor": "Mohamed Ali Ibrahim",
                 "meetingDates": [
                   "2027-01-06",
                   "2027-04-09"
@@ -97895,7 +97405,7 @@
                 ]
               }
             ],
-            "status": "Open"
+            "status": "Full, No Waitlist"
           },
           {
             "section": "A4-LAB",
@@ -98207,7 +97717,7 @@
                 ]
               }
             ],
-            "status": "Open"
+            "status": "Full, No Waitlist"
           }
         ]
       }
@@ -98406,7 +97916,7 @@
                 ]
               }
             ],
-            "status": "Open"
+            "status": "Full, No Waitlist"
           },
           {
             "section": "L3-LAB",
@@ -98426,7 +97936,7 @@
                 ]
               }
             ],
-            "status": "Open"
+            "status": "Full, No Waitlist"
           }
         ]
       }
@@ -98450,7 +97960,7 @@
                 "startMinutes": 695,
                 "endMinutes": 775,
                 "virtual": false,
-                "instructor": null,
+                "instructor": "Mark Chua",
                 "meetingDates": [
                   "2027-01-06",
                   "2027-04-09"
@@ -98461,7 +97971,7 @@
                 "startMinutes": 695,
                 "endMinutes": 775,
                 "virtual": false,
-                "instructor": null,
+                "instructor": "Mark Chua",
                 "meetingDates": [
                   "2027-01-06",
                   "2027-04-09"
@@ -98534,7 +98044,7 @@
                 "startMinutes": 785,
                 "endMinutes": 865,
                 "virtual": false,
-                "instructor": null,
+                "instructor": "Majid Ghosian Moghaddam",
                 "meetingDates": [
                   "2027-01-06",
                   "2027-04-09"
@@ -98545,7 +98055,7 @@
                 "startMinutes": 785,
                 "endMinutes": 865,
                 "virtual": false,
-                "instructor": null,
+                "instructor": "Majid Ghosian Moghaddam",
                 "meetingDates": [
                   "2027-01-06",
                   "2027-04-09"
@@ -98567,14 +98077,14 @@
                 "startMinutes": 695,
                 "endMinutes": 865,
                 "virtual": false,
-                "instructor": null,
+                "instructor": "Majid Ghosian Moghaddam",
                 "meetingDates": [
                   "2027-01-11",
                   "2027-04-09"
                 ]
               }
             ],
-            "status": "Open"
+            "status": "Full, No Waitlist"
           },
           {
             "section": "L2O-LAB",
@@ -98587,7 +98097,7 @@
                 "startMinutes": 695,
                 "endMinutes": 865,
                 "virtual": false,
-                "instructor": null,
+                "instructor": "Majid Ghosian Moghaddam",
                 "meetingDates": [
                   "2027-01-11",
                   "2027-04-09"
@@ -98607,14 +98117,14 @@
                 "startMinutes": 875,
                 "endMinutes": 1045,
                 "virtual": false,
-                "instructor": null,
+                "instructor": "Majid Ghosian Moghaddam",
                 "meetingDates": [
                   "2027-01-11",
                   "2027-04-09"
                 ]
               }
             ],
-            "status": "Full, No Waitlist"
+            "status": "Open"
           }
         ]
       }
@@ -98921,7 +98431,7 @@
                 ]
               }
             ],
-            "status": "Open"
+            "status": "Full, No Waitlist"
           }
         ],
         "LAB": [
@@ -98943,7 +98453,7 @@
                 ]
               }
             ],
-            "status": "Open"
+            "status": "Full, No Waitlist"
           }
         ]
       }
@@ -99031,7 +98541,7 @@
                 "startMinutes": 965,
                 "endMinutes": 1045,
                 "virtual": false,
-                "instructor": null,
+                "instructor": "Francois Charih",
                 "meetingDates": [
                   "2027-01-06",
                   "2027-04-09"
@@ -99042,7 +98552,7 @@
                 "startMinutes": 965,
                 "endMinutes": 1045,
                 "virtual": false,
-                "instructor": null,
+                "instructor": "Francois Charih",
                 "meetingDates": [
                   "2027-01-06",
                   "2027-04-09"
@@ -99064,7 +98574,7 @@
                 "startMinutes": 515,
                 "endMinutes": 565,
                 "virtual": false,
-                "instructor": null,
+                "instructor": "Francois Charih",
                 "meetingDates": [
                   "2027-01-06",
                   "2027-04-09"
@@ -99095,7 +98605,7 @@
                 "startMinutes": 965,
                 "endMinutes": 1045,
                 "virtual": false,
-                "instructor": null,
+                "instructor": "Mohannad Talal Abdelrahman Abu Issa",
                 "meetingDates": [
                   "2027-01-06",
                   "2027-04-09"
@@ -99106,7 +98616,7 @@
                 "startMinutes": 965,
                 "endMinutes": 1045,
                 "virtual": false,
-                "instructor": null,
+                "instructor": "Mohannad Talal Abdelrahman Abu Issa",
                 "meetingDates": [
                   "2027-01-06",
                   "2027-04-09"
@@ -99128,7 +98638,7 @@
                 "startMinutes": 635,
                 "endMinutes": 685,
                 "virtual": false,
-                "instructor": null,
+                "instructor": "Mohannad Talal Abdelrahman Abu Issa",
                 "meetingDates": [
                   "2027-01-06",
                   "2027-04-09"
@@ -99371,7 +98881,7 @@
                 "startMinutes": 515,
                 "endMinutes": 595,
                 "virtual": false,
-                "instructor": null,
+                "instructor": "Afsoon Alidadi Shamsabadi",
                 "meetingDates": [
                   "2027-01-06",
                   "2027-04-09"
@@ -99382,7 +98892,7 @@
                 "startMinutes": 515,
                 "endMinutes": 595,
                 "virtual": false,
-                "instructor": null,
+                "instructor": "Afsoon Alidadi Shamsabadi",
                 "meetingDates": [
                   "2027-01-06",
                   "2027-04-09"
@@ -100524,7 +100034,7 @@
                 ]
               }
             ],
-            "status": "Full, No Waitlist"
+            "status": "Open"
           }
         ]
       }
@@ -100900,7 +100410,7 @@
                 ]
               }
             ],
-            "status": "Open"
+            "status": "Full, No Waitlist"
           }
         ]
       }
@@ -101063,7 +100573,7 @@
                 ]
               }
             ],
-            "status": "Full, No Waitlist"
+            "status": "Open"
           },
           {
             "section": "B01-DG",
@@ -101224,7 +100734,7 @@
                 ]
               }
             ],
-            "status": "Open"
+            "status": "Full, No Waitlist"
           }
         ]
       }
@@ -101265,7 +100775,7 @@
                 ]
               }
             ],
-            "status": "Open"
+            "status": "Full, No Waitlist"
           },
           {
             "section": "A02-DG",
@@ -101640,7 +101150,7 @@
                 ]
               }
             ],
-            "status": "Full, No Waitlist"
+            "status": "Open"
           }
         ]
       }

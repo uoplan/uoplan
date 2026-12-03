@@ -1,7 +1,7 @@
 {
   "locale": "en",
   "sourceUrl": "https://www.uottawa.ca/study/important-academic-dates-deadlines",
-  "reviewedText": "November 2026",
+  "reviewedText": "October 2026",
   "terms": [
     {
       "sourceId": "fall-2026",
@@ -1357,11 +1357,11 @@
                 {
                   "id": "spring-summer-2027:enrolment:g0:r0",
                   "topic": "Course schedule posted in uoZone",
-                  "dateText": "March 15",
+                  "dateText": "March 16",
                   "effect": "deadline",
                   "interval": {
-                    "startDate": "2027-03-15",
-                    "endDate": "2027-03-15"
+                    "startDate": "2027-03-16",
+                    "endDate": "2027-03-16"
                   }
                 },
                 {
