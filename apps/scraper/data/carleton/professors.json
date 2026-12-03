@@ -178,8 +178,8 @@
       "legacyIds": [
         2823675
       ],
-      "rating": 5,
-      "numRatings": 30,
+      "rating": 4.9,
+      "numRatings": 31,
       "aliases": []
     },
     {
@@ -542,6 +542,12 @@
       ],
       "rating": 4.7,
       "numRatings": 67,
+      "aliases": []
+    },
+    {
+      "slug": "afsoon-alidadi-shamsabadi",
+      "name": "Afsoon Alidadi Shamsabadi",
+      "legacyIds": [],
       "aliases": []
     },
     {
@@ -1947,8 +1953,8 @@
       "legacyIds": [
         1844873
       ],
-      "rating": 3.1,
-      "numRatings": 24,
+      "rating": 3.2,
+      "numRatings": 26,
       "aliases": []
     },
     {
@@ -3465,7 +3471,7 @@
         3138216
       ],
       "rating": 4,
-      "numRatings": 6,
+      "numRatings": 7,
       "aliases": []
     },
     {
@@ -5452,7 +5458,7 @@
         3049294
       ],
       "rating": 4.3,
-      "numRatings": 16,
+      "numRatings": 17,
       "aliases": []
     },
     {
@@ -6062,7 +6068,7 @@
         28375
       ],
       "rating": 3.7,
-      "numRatings": 105,
+      "numRatings": 106,
       "aliases": []
     },
     {
@@ -7290,7 +7296,7 @@
         3118376
       ],
       "rating": 4.6,
-      "numRatings": 33,
+      "numRatings": 31,
       "aliases": []
     },
     {
@@ -7607,12 +7613,6 @@
       ],
       "rating": 4.5,
       "numRatings": 11,
-      "aliases": []
-    },
-    {
-      "slug": "daniel-stepner",
-      "name": "Daniel Stepner",
-      "legacyIds": [],
       "aliases": []
     },
     {
@@ -7944,7 +7944,7 @@
         2606507
       ],
       "rating": 2.1,
-      "numRatings": 267,
+      "numRatings": 266,
       "aliases": []
     },
     {
@@ -8732,8 +8732,8 @@
       "legacyIds": [
         1861460
       ],
-      "rating": 2.7,
-      "numRatings": 16,
+      "rating": 2.6,
+      "numRatings": 15,
       "aliases": []
     },
     {
@@ -8938,8 +8938,8 @@
       "legacyIds": [
         2956499
       ],
-      "rating": 2.2,
-      "numRatings": 17,
+      "rating": 2.1,
+      "numRatings": 19,
       "aliases": []
     },
     {
@@ -9117,7 +9117,9 @@
     {
       "slug": "donald-leffers",
       "name": "Donald Leffers",
-      "legacyIds": [],
+      "legacyIds": [
+        5184376
+      ],
       "aliases": []
     },
     {
@@ -9512,8 +9514,8 @@
       "legacyIds": [
         2686790
       ],
-      "rating": 3.7,
-      "numRatings": 106,
+      "rating": 3.9,
+      "numRatings": 89,
       "aliases": []
     },
     {
@@ -10305,12 +10307,6 @@
       "aliases": []
     },
     {
-      "slug": "erin-mccuaig-lambrinakos",
-      "name": "Erin McCuaig-Lambrinakos",
-      "legacyIds": [],
-      "aliases": []
-    },
-    {
       "slug": "erin-mcuaig",
       "name": "Erin McUaig",
       "legacyIds": [
@@ -10640,7 +10636,7 @@
       "slug": "fares-said",
       "name": "Fares Said",
       "legacyIds": [
-        2157676
+        3096282
       ],
       "rating": 4,
       "numRatings": 91,
@@ -10896,6 +10892,12 @@
       ],
       "rating": 2.4,
       "numRatings": 49,
+      "aliases": []
+    },
+    {
+      "slug": "francois-charih",
+      "name": "Francois Charih",
+      "legacyIds": [],
       "aliases": []
     },
     {
@@ -11386,8 +11388,8 @@
       "legacyIds": [
         1667706
       ],
-      "rating": 2.6,
-      "numRatings": 40,
+      "rating": 2.7,
+      "numRatings": 41,
       "aliases": []
     },
     {
@@ -12046,8 +12048,8 @@
       "legacyIds": [
         401549
       ],
-      "rating": 2.1,
-      "numRatings": 33,
+      "rating": 2,
+      "numRatings": 34,
       "aliases": [
         "Gregory Franks"
       ]
@@ -13383,8 +13385,8 @@
       "legacyIds": [
         2641946
       ],
-      "rating": 3.8,
-      "numRatings": 4,
+      "rating": 4,
+      "numRatings": 5,
       "aliases": []
     },
     {
@@ -13688,8 +13690,8 @@
         2850187,
         2919615
       ],
-      "rating": 4,
-      "numRatings": 14,
+      "rating": 4.1,
+      "numRatings": 15,
       "aliases": [
         "Iyas Abu-Hajiar"
       ]
@@ -15692,8 +15694,8 @@
       "legacyIds": [
         1612123
       ],
-      "rating": 3.5,
-      "numRatings": 290,
+      "rating": 3.4,
+      "numRatings": 294,
       "aliases": []
     },
     {
@@ -17352,7 +17354,7 @@
         2480929
       ],
       "rating": 2.7,
-      "numRatings": 114,
+      "numRatings": 115,
       "aliases": []
     },
     {
@@ -18667,8 +18669,8 @@
       "legacyIds": [
         5075516
       ],
-      "rating": 3,
-      "numRatings": 2,
+      "rating": 4,
+      "numRatings": 4,
       "aliases": []
     },
     {
@@ -19502,7 +19504,7 @@
         2348889
       ],
       "rating": 3.2,
-      "numRatings": 34,
+      "numRatings": 35,
       "aliases": []
     },
     {
@@ -19828,7 +19830,7 @@
         1617893
       ],
       "rating": 3.9,
-      "numRatings": 200,
+      "numRatings": 202,
       "aliases": []
     },
     {
@@ -20029,8 +20031,8 @@
       "legacyIds": [
         416432
       ],
-      "rating": 2.5,
-      "numRatings": 17,
+      "rating": 2.4,
+      "numRatings": 18,
       "aliases": []
     },
     {
@@ -21077,7 +21079,13 @@
         1428592
       ],
       "rating": 4.8,
-      "numRatings": 226,
+      "numRatings": 228,
+      "aliases": []
+    },
+    {
+      "slug": "mark-chua",
+      "name": "Mark Chua",
+      "legacyIds": [],
       "aliases": []
     },
     {
@@ -21398,6 +21406,12 @@
       ],
       "rating": 3.5,
       "numRatings": 17,
+      "aliases": []
+    },
+    {
+      "slug": "maryam-salamatmoghadasi",
+      "name": "Maryam Salamatmoghadasi",
+      "legacyIds": [],
       "aliases": []
     },
     {
@@ -21853,7 +21867,7 @@
         57216
       ],
       "rating": 4.7,
-      "numRatings": 147,
+      "numRatings": 149,
       "aliases": []
     },
     {
@@ -23832,6 +23846,12 @@
       "aliases": []
     },
     {
+      "slug": "mohannad-talal-abdelrahman-abu-issa",
+      "name": "Mohannad Talal Abdelrahman Abu Issa",
+      "legacyIds": [],
+      "aliases": []
+    },
+    {
       "slug": "mohsen-haghbin",
       "name": "Mohsen Haghbin",
       "legacyIds": [
@@ -24314,12 +24334,6 @@
       "aliases": []
     },
     {
-      "slug": "nadine-ijaz",
-      "name": "Nadine Ijaz",
-      "legacyIds": [],
-      "aliases": []
-    },
-    {
       "slug": "nadine-moacdieh",
       "name": "Nadine Moacdieh",
       "legacyIds": [
@@ -24426,7 +24440,7 @@
         2892788
       ],
       "rating": 3.4,
-      "numRatings": 7,
+      "numRatings": 8,
       "aliases": [
         "Nana Aba Duncan"
       ]
@@ -25075,8 +25089,8 @@
       "legacyIds": [
         2930252
       ],
-      "rating": 2.2,
-      "numRatings": 6,
+      "rating": 2,
+      "numRatings": 7,
       "aliases": []
     },
     {
@@ -25628,12 +25642,6 @@
       "aliases": []
     },
     {
-      "slug": "pamela-murphy",
-      "name": "Pamela Murphy",
-      "legacyIds": [],
-      "aliases": []
-    },
-    {
       "slug": "pamela-walker",
       "name": "Pamela Walker",
       "legacyIds": [
@@ -26127,8 +26135,8 @@
       "legacyIds": [
         258365
       ],
-      "rating": 2.6,
-      "numRatings": 39,
+      "rating": 2.5,
+      "numRatings": 40,
       "aliases": []
     },
     {
@@ -27415,8 +27423,8 @@
       "legacyIds": [
         2078668
       ],
-      "rating": 4.6,
-      "numRatings": 63,
+      "rating": 4.5,
+      "numRatings": 64,
       "aliases": []
     },
     {
@@ -28038,7 +28046,7 @@
         2057657
       ],
       "rating": 3.5,
-      "numRatings": 202,
+      "numRatings": 203,
       "aliases": []
     },
     {
@@ -29458,8 +29466,8 @@
       "legacyIds": [
         2741839
       ],
-      "rating": 3.7,
-      "numRatings": 38,
+      "rating": 3.8,
+      "numRatings": 39,
       "aliases": []
     },
     {
@@ -30523,7 +30531,7 @@
         2994566
       ],
       "rating": 1.1,
-      "numRatings": 56,
+      "numRatings": 57,
       "aliases": []
     },
     {
@@ -32059,6 +32067,12 @@
       "aliases": []
     },
     {
+      "slug": "syed-hamza-mustafa",
+      "name": "Syed Hamza Mustafa",
+      "legacyIds": [],
+      "aliases": []
+    },
+    {
       "slug": "sylva-sheridan",
       "name": "Sylva Sheridan",
       "legacyIds": [],
@@ -32989,7 +33003,7 @@
         2218342
       ],
       "rating": 2.5,
-      "numRatings": 135,
+      "numRatings": 141,
       "aliases": []
     },
     {
@@ -34107,7 +34121,7 @@
         2168576
       ],
       "rating": 4.6,
-      "numRatings": 102,
+      "numRatings": 103,
       "aliases": []
     },
     {
@@ -34339,7 +34353,7 @@
         973728
       ],
       "rating": 3.3,
-      "numRatings": 70,
+      "numRatings": 71,
       "aliases": []
     },
     {
@@ -35023,7 +35037,7 @@
         2953576
       ],
       "rating": 1.6,
-      "numRatings": 42,
+      "numRatings": 43,
       "aliases": []
     },
     {
@@ -35062,8 +35076,8 @@
       "legacyIds": [
         1416655
       ],
-      "rating": 2.7,
-      "numRatings": 69,
+      "rating": 2.6,
+      "numRatings": 71,
       "aliases": []
     },
     {
