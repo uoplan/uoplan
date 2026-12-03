@@ -100,12 +100,32 @@
                 },
                 {
                   "id": "carleton-spring-summer-2026:enrolment:g0:r4",
+                  "topic": "Last day for academic withdrawal from early summer courses.",
+                  "dateText": "June 1, 2026",
+                  "effect": "deadline",
+                  "interval": {
+                    "startDate": "2026-06-01",
+                    "endDate": "2026-06-01"
+                  }
+                },
+                {
+                  "id": "carleton-spring-summer-2026:enrolment:g0:r5",
                   "topic": "Last day for registration and course changes (including auditing) in late summer courses.",
                   "dateText": "July 8, 2026",
                   "effect": "deadline",
                   "interval": {
                     "startDate": "2026-07-08",
                     "endDate": "2026-07-08"
+                  }
+                },
+                {
+                  "id": "carleton-spring-summer-2026:enrolment:g0:r6",
+                  "topic": "Last day for academic withdrawal from full and late summer courses.",
+                  "dateText": "August 1, 2026",
+                  "effect": "deadline",
+                  "interval": {
+                    "startDate": "2026-08-01",
+                    "endDate": "2026-08-01"
                   }
                 }
               ]
@@ -152,16 +172,6 @@
                 },
                 {
                   "id": "carleton-spring-summer-2026:other:g0:r3",
-                  "topic": "Last day for academic withdrawal from early summer courses.",
-                  "dateText": "June 1, 2026",
-                  "effect": "informational",
-                  "interval": {
-                    "startDate": "2026-06-01",
-                    "endDate": "2026-06-01"
-                  }
-                },
-                {
-                  "id": "carleton-spring-summer-2026:other:g0:r4",
                   "topic": "Last day of early summer classes. (NOTE: full summer classes resume July 2.)",
                   "dateText": "June 18, 2026",
                   "effect": "informational",
@@ -171,7 +181,7 @@
                   }
                 },
                 {
-                  "id": "carleton-spring-summer-2026:other:g0:r5",
+                  "id": "carleton-spring-summer-2026:other:g0:r4",
                   "topic": "Last day that can be specified by a course instructor as a due date for term work for early summer courses.",
                   "dateText": "June 18, 2026",
                   "effect": "informational",
@@ -181,7 +191,7 @@
                   }
                 },
                 {
-                  "id": "carleton-spring-summer-2026:other:g0:r6",
+                  "id": "carleton-spring-summer-2026:other:g0:r5",
                   "topic": "Deadline for course outlines to be made available to students registered in late summer courses.",
                   "dateText": "June 25, 2026",
                   "effect": "informational",
@@ -191,7 +201,7 @@
                   }
                 },
                 {
-                  "id": "carleton-spring-summer-2026:other:g0:r7",
+                  "id": "carleton-spring-summer-2026:other:g0:r6",
                   "topic": "Late summer classes begin and full summer classes resume.",
                   "dateText": "July 2, 2026",
                   "effect": "informational",
@@ -201,7 +211,7 @@
                   }
                 },
                 {
-                  "id": "carleton-spring-summer-2026:other:g0:r8",
+                  "id": "carleton-spring-summer-2026:other:g0:r7",
                   "topic": "Last day for graduate students to submit their supervisor-approved thesis, in examinable form to the department.",
                   "dateText": "July 19, 2026",
                   "effect": "informational",
@@ -211,17 +221,7 @@
                   }
                 },
                 {
-                  "id": "carleton-spring-summer-2026:other:g0:r9",
-                  "topic": "Last day for academic withdrawal from full and late summer courses.",
-                  "dateText": "August 1, 2026",
-                  "effect": "informational",
-                  "interval": {
-                    "startDate": "2026-08-01",
-                    "endDate": "2026-08-01"
-                  }
-                },
-                {
-                  "id": "carleton-spring-summer-2026:other:g0:r10",
+                  "id": "carleton-spring-summer-2026:other:g0:r8",
                   "topic": "Last day of late summer and full summer classes.",
                   "dateText": "August 14, 2026",
                   "effect": "informational",
@@ -231,7 +231,7 @@
                   }
                 },
                 {
-                  "id": "carleton-spring-summer-2026:other:g0:r11",
+                  "id": "carleton-spring-summer-2026:other:g0:r9",
                   "topic": "Last day that can be specified by a course instructor as a due date for term work for late summer and full summer courses.",
                   "dateText": "August 14, 2026",
                   "effect": "informational",
@@ -239,12 +239,6 @@
                     "startDate": "2026-08-14",
                     "endDate": "2026-08-14"
                   }
-                },
-                {
-                  "id": "carleton-spring-summer-2026:other:g0:r12",
-                  "topic": "Activity",
-                  "dateText": "Date",
-                  "effect": "informational"
                 }
               ]
             }
@@ -508,20 +502,30 @@
                   "id": "carleton-spring-summer-2026:schedule_changes:g0:r0",
                   "topic": "Classes follow a Monday schedule.",
                   "dateText": "June 18, 2026",
-                  "effect": "informational",
+                  "effect": "schedule_replacement",
                   "interval": {
                     "startDate": "2026-06-18",
                     "endDate": "2026-06-18"
+                  },
+                  "replacement": {
+                    "cancelledDate": "2026-05-18",
+                    "replacementDate": "2026-06-18",
+                    "sourceDay": "Mo"
                   }
                 },
                 {
                   "id": "carleton-spring-summer-2026:schedule_changes:g0:r1",
                   "topic": "Classes follow a Monday schedule.",
                   "dateText": "August 14, 2026",
-                  "effect": "informational",
+                  "effect": "schedule_replacement",
                   "interval": {
                     "startDate": "2026-08-14",
                     "endDate": "2026-08-14"
+                  },
+                  "replacement": {
+                    "cancelledDate": "2026-08-03",
+                    "replacementDate": "2026-08-14",
+                    "sourceDay": "Mo"
                   }
                 }
               ]
@@ -619,6 +623,16 @@
                 },
                 {
                   "id": "carleton-fall-2026:enrolment:g0:r3",
+                  "topic": "Last day for academic withdrawal from early fall courses.",
+                  "dateText": "October 1, 2026",
+                  "effect": "deadline",
+                  "interval": {
+                    "startDate": "2026-10-01",
+                    "endDate": "2026-10-01"
+                  }
+                },
+                {
+                  "id": "carleton-fall-2026:enrolment:g0:r4",
                   "topic": "Last day for receipt of applications for admission to an undergraduate degree program for the winter term from applicants whose documents originate from outside Canada or the United States.",
                   "dateText": "October 15, 2026",
                   "effect": "deadline",
@@ -628,7 +642,17 @@
                   }
                 },
                 {
-                  "id": "carleton-fall-2026:enrolment:g0:r4",
+                  "id": "carleton-fall-2026:enrolment:g0:r5",
+                  "topic": "Last day for academic withdrawal from full fall and late fall courses.",
+                  "dateText": "November 15, 2026",
+                  "effect": "deadline",
+                  "interval": {
+                    "startDate": "2026-11-15",
+                    "endDate": "2026-11-15"
+                  }
+                },
+                {
+                  "id": "carleton-fall-2026:enrolment:g0:r6",
                   "topic": "Last day for receipt of applications for admission to an undergraduate degree program for the winter term.",
                   "dateText": "November 15, 2026",
                   "effect": "deadline",
@@ -638,7 +662,7 @@
                   }
                 },
                 {
-                  "id": "carleton-fall-2026:enrolment:g0:r5",
+                  "id": "carleton-fall-2026:enrolment:g0:r7",
                   "topic": "Last day for receipt of applications from potential winter (February) graduates.",
                   "dateText": "November 30, 2026",
                   "effect": "deadline",
@@ -648,7 +672,7 @@
                   }
                 },
                 {
-                  "id": "carleton-fall-2026:enrolment:g0:r6",
+                  "id": "carleton-fall-2026:enrolment:g0:r8",
                   "topic": "Last day for receipt of applications for undergraduate degree program transfers for winter term.",
                   "dateText": "December 11, 2026",
                   "effect": "deadline",
@@ -731,16 +755,6 @@
                 },
                 {
                   "id": "carleton-fall-2026:other:g0:r6",
-                  "topic": "Last day for academic withdrawal from early fall courses.",
-                  "dateText": "October 1, 2026",
-                  "effect": "informational",
-                  "interval": {
-                    "startDate": "2026-10-01",
-                    "endDate": "2026-10-01"
-                  }
-                },
-                {
-                  "id": "carleton-fall-2026:other:g0:r7",
                   "topic": "Last day of early fall classes.",
                   "dateText": "October 23, 2026",
                   "effect": "informational",
@@ -750,7 +764,7 @@
                   }
                 },
                 {
-                  "id": "carleton-fall-2026:other:g0:r8",
+                  "id": "carleton-fall-2026:other:g0:r7",
                   "topic": "Last day that can be specified by a course instructor as a due date for term work for early fall courses.",
                   "dateText": "October 23, 2026",
                   "effect": "informational",
@@ -760,7 +774,7 @@
                   }
                 },
                 {
-                  "id": "carleton-fall-2026:other:g0:r9",
+                  "id": "carleton-fall-2026:other:g0:r8",
                   "topic": "Deadline for course outlines to be made available to students registered in late fall courses.",
                   "dateText": "October 26, 2026",
                   "effect": "informational",
@@ -770,7 +784,7 @@
                   }
                 },
                 {
-                  "id": "carleton-fall-2026:other:g0:r10",
+                  "id": "carleton-fall-2026:other:g0:r9",
                   "topic": "Late fall classes begin.",
                   "dateText": "November 2, 2026",
                   "effect": "informational",
@@ -780,17 +794,7 @@
                   }
                 },
                 {
-                  "id": "carleton-fall-2026:other:g0:r11",
-                  "topic": "Last day for academic withdrawal from full fall and late fall courses.",
-                  "dateText": "November 15, 2026",
-                  "effect": "informational",
-                  "interval": {
-                    "startDate": "2026-11-15",
-                    "endDate": "2026-11-15"
-                  }
-                },
-                {
-                  "id": "carleton-fall-2026:other:g0:r12",
+                  "id": "carleton-fall-2026:other:g0:r10",
                   "topic": "Last day for graduate students to submit their supervisor-approved thesis, in examinable form to the department.",
                   "dateText": "December 4, 2026",
                   "effect": "informational",
@@ -800,7 +804,7 @@
                   }
                 },
                 {
-                  "id": "carleton-fall-2026:other:g0:r13",
+                  "id": "carleton-fall-2026:other:g0:r11",
                   "topic": "Fall term ends.",
                   "dateText": "December 11, 2026",
                   "effect": "informational",
@@ -810,7 +814,7 @@
                   }
                 },
                 {
-                  "id": "carleton-fall-2026:other:g0:r14",
+                  "id": "carleton-fall-2026:other:g0:r12",
                   "topic": "Last day of full fall and late fall classes.",
                   "dateText": "December 11, 2026",
                   "effect": "informational",
@@ -820,7 +824,7 @@
                   }
                 },
                 {
-                  "id": "carleton-fall-2026:other:g0:r15",
+                  "id": "carleton-fall-2026:other:g0:r13",
                   "topic": "Last day that can be specified by an instructor as a due date for term work for full and late fall courses.",
                   "dateText": "December 11, 2026",
                   "effect": "informational",
@@ -828,12 +832,6 @@
                     "startDate": "2026-12-11",
                     "endDate": "2026-12-11"
                   }
-                },
-                {
-                  "id": "carleton-fall-2026:other:g0:r16",
-                  "topic": "Activity",
-                  "dateText": "Date",
-                  "effect": "informational"
                 }
               ]
             }
@@ -881,7 +879,11 @@
                   "id": "carleton-fall-2026:breaks:g0:r3",
                   "topic": "University closed.",
                   "dateText": "December 24, 2026 at noon through January 1, 2027 inclusive",
-                  "effect": "no_classes"
+                  "effect": "no_classes",
+                  "interval": {
+                    "startDate": "2026-12-24",
+                    "endDate": "2027-01-01"
+                  }
                 }
               ]
             }
@@ -948,11 +950,25 @@
                 {
                   "id": "carleton-fall-2026:grades_exams:g0:r5",
                   "topic": "Final examinations in early fall undergraduate courses will be held.",
-                  "dateText": "October 31-November 1, November 7-8, 2026",
-                  "effect": "deadline"
+                  "dateText": "October 31-November 1, 2026",
+                  "effect": "deadline",
+                  "interval": {
+                    "startDate": "2026-10-31",
+                    "endDate": "2026-11-01"
+                  }
                 },
                 {
                   "id": "carleton-fall-2026:grades_exams:g0:r6",
+                  "topic": "Final examinations in early fall undergraduate courses will be held.",
+                  "dateText": "November 7-8, 2026",
+                  "effect": "deadline",
+                  "interval": {
+                    "startDate": "2026-11-07",
+                    "endDate": "2026-11-08"
+                  }
+                },
+                {
+                  "id": "carleton-fall-2026:grades_exams:g0:r7",
                   "topic": "Last day to request Formal Examination Accommodations for December full fall and late fall examinations and fall/winter midterm examinations from the Paul Menton Centre for Students with Disabilities. Note that it may not be possible to fulfil accommodation requests received after the specified deadlines.",
                   "dateText": "November 15, 2026",
                   "effect": "deadline",
@@ -962,7 +978,7 @@
                   }
                 },
                 {
-                  "id": "carleton-fall-2026:grades_exams:g0:r7",
+                  "id": "carleton-fall-2026:grades_exams:g0:r8",
                   "topic": "Early fall undergraduate deferred final examinations will be held.",
                   "dateText": "November 20-22, 2026",
                   "effect": "deadline",
@@ -972,7 +988,7 @@
                   }
                 },
                 {
-                  "id": "carleton-fall-2026:grades_exams:g0:r8",
+                  "id": "carleton-fall-2026:grades_exams:g0:r9",
                   "topic": "Last day for summative tests or examinations, or formative tests or examinations totaling more than 15% of the final grade, in full fall term or fall/winter undergraduate courses, before the official December final examination period (see examination regulations in the Academic Regulations of the University section of the Undergraduate Calendar/General Regulations of the Graduate Calendar).",
                   "dateText": "November 27, 2026",
                   "effect": "deadline",
@@ -982,7 +998,7 @@
                   }
                 },
                 {
-                  "id": "carleton-fall-2026:grades_exams:g0:r9",
+                  "id": "carleton-fall-2026:grades_exams:g0:r10",
                   "topic": "Last day for summative tests or examinations, or formative tests or examinations totaling more than 15% of the final grade, in late fall term undergraduate courses, before the official final examination period (see examination regulations in the Academic Regulations of the University section of the Undergraduate Calendar/General Regulations of the Graduate Calendar).",
                   "dateText": "December 4, 2026",
                   "effect": "deadline",
@@ -992,7 +1008,7 @@
                   }
                 },
                 {
-                  "id": "carleton-fall-2026:grades_exams:g0:r10",
+                  "id": "carleton-fall-2026:grades_exams:g0:r11",
                   "topic": "Last day for final take-home examinations to be assigned, with the exception of those conforming to the examination regulations in the Academic Regulations of the University section of the Undergraduate Calendar/General Regulations of the Graduate Calendar.",
                   "dateText": "December 11, 2026",
                   "effect": "deadline",
@@ -1002,7 +1018,7 @@
                   }
                 },
                 {
-                  "id": "carleton-fall-2026:grades_exams:g0:r11",
+                  "id": "carleton-fall-2026:grades_exams:g0:r12",
                   "topic": "Final examinations in full fall and late fall courses and mid-term examinations in fall/winter courses will be held. Examinations are normally held all seven days of the week.",
                   "dateText": "December 12-23, 2026",
                   "effect": "deadline",
@@ -1012,7 +1028,7 @@
                   }
                 },
                 {
-                  "id": "carleton-fall-2026:grades_exams:g0:r12",
+                  "id": "carleton-fall-2026:grades_exams:g0:r13",
                   "topic": "All final take-home examinations are due on this day, with the exception of those conforming to the examination regulations in the Academic Regulations of the University section of the Undergraduate Calendar/General Regulations of the Graduate Calendar.",
                   "dateText": "December 23, 2026",
                   "effect": "deadline",
@@ -1079,10 +1095,15 @@
                   "id": "carleton-fall-2026:schedule_changes:g0:r0",
                   "topic": "Classes follow a Monday schedule.",
                   "dateText": "December 11, 2026",
-                  "effect": "informational",
+                  "effect": "schedule_replacement",
                   "interval": {
                     "startDate": "2026-12-11",
                     "endDate": "2026-12-11"
+                  },
+                  "replacement": {
+                    "cancelledDate": "2026-10-12",
+                    "replacementDate": "2026-12-11",
+                    "sourceDay": "Mo"
                   }
                 }
               ]
@@ -1190,16 +1211,6 @@
                 },
                 {
                   "id": "carleton-winter-2027:other:g0:r4",
-                  "topic": "Last day for academic withdrawal from early winter courses.",
-                  "dateText": "February 1, 2027",
-                  "effect": "informational",
-                  "interval": {
-                    "startDate": "2027-02-01",
-                    "endDate": "2027-02-01"
-                  }
-                },
-                {
-                  "id": "carleton-winter-2027:other:g0:r5",
                   "topic": "Deadline for course outlines to be made available to students registered in late winter courses.",
                   "dateText": "February 18, 2027",
                   "effect": "informational",
@@ -1209,7 +1220,7 @@
                   }
                 },
                 {
-                  "id": "carleton-winter-2027:other:g0:r6",
+                  "id": "carleton-winter-2027:other:g0:r5",
                   "topic": "Last day of early winter classes.",
                   "dateText": "February 24, 2027",
                   "effect": "informational",
@@ -1219,7 +1230,7 @@
                   }
                 },
                 {
-                  "id": "carleton-winter-2027:other:g0:r7",
+                  "id": "carleton-winter-2027:other:g0:r6",
                   "topic": "Last day that can be specified by an instructor as a due date for term work for early winter courses.",
                   "dateText": "February 24, 2027",
                   "effect": "informational",
@@ -1229,7 +1240,7 @@
                   }
                 },
                 {
-                  "id": "carleton-winter-2027:other:g0:r8",
+                  "id": "carleton-winter-2027:other:g0:r7",
                   "topic": "Late winter classes begin.",
                   "dateText": "February 25, 2027",
                   "effect": "informational",
@@ -1239,17 +1250,7 @@
                   }
                 },
                 {
-                  "id": "carleton-winter-2027:other:g0:r9",
-                  "topic": "Last day for academic withdrawal from full winter, late winter, and fall/winter courses.",
-                  "dateText": "March 15, 2027",
-                  "effect": "informational",
-                  "interval": {
-                    "startDate": "2027-03-15",
-                    "endDate": "2027-03-15"
-                  }
-                },
-                {
-                  "id": "carleton-winter-2027:other:g0:r10",
+                  "id": "carleton-winter-2027:other:g0:r8",
                   "topic": "Last day for graduate students to submit their supervisor-approved thesis, in examinable form to the department.",
                   "dateText": "April 1, 2027",
                   "effect": "informational",
@@ -1259,7 +1260,7 @@
                   }
                 },
                 {
-                  "id": "carleton-winter-2027:other:g0:r11",
+                  "id": "carleton-winter-2027:other:g0:r9",
                   "topic": "Winter term ends.",
                   "dateText": "April 9, 2027",
                   "effect": "informational",
@@ -1269,7 +1270,7 @@
                   }
                 },
                 {
-                  "id": "carleton-winter-2027:other:g0:r12",
+                  "id": "carleton-winter-2027:other:g0:r10",
                   "topic": "Last day of full winter, late winter, and fall/winter classes.",
                   "dateText": "April 9, 2027",
                   "effect": "informational",
@@ -1279,7 +1280,7 @@
                   }
                 },
                 {
-                  "id": "carleton-winter-2027:other:g0:r13",
+                  "id": "carleton-winter-2027:other:g0:r11",
                   "topic": "Last day that can be specified by an instructor as a due date for term work for full winter and late winter courses.",
                   "dateText": "April 9, 2027",
                   "effect": "informational",
@@ -1287,12 +1288,6 @@
                     "startDate": "2027-04-09",
                     "endDate": "2027-04-09"
                   }
-                },
-                {
-                  "id": "carleton-winter-2027:other:g0:r14",
-                  "topic": "Activity",
-                  "dateText": "Date",
-                  "effect": "informational"
                 }
               ]
             }
@@ -1328,6 +1323,16 @@
                 },
                 {
                   "id": "carleton-winter-2027:enrolment:g0:r2",
+                  "topic": "Last day for academic withdrawal from early winter courses.",
+                  "dateText": "February 1, 2027",
+                  "effect": "deadline",
+                  "interval": {
+                    "startDate": "2027-02-01",
+                    "endDate": "2027-02-01"
+                  }
+                },
+                {
+                  "id": "carleton-winter-2027:enrolment:g0:r3",
                   "topic": "Last day for receipt of applications for admission to an undergraduate degree program for the fall/winter session from applicants whose documents originate outside Canada or the United States.",
                   "dateText": "March 1, 2027",
                   "effect": "deadline",
@@ -1337,7 +1342,7 @@
                   }
                 },
                 {
-                  "id": "carleton-winter-2027:enrolment:g0:r3",
+                  "id": "carleton-winter-2027:enrolment:g0:r4",
                   "topic": "Last day for receipt of applications to Bachelor of Architecture, Bachelor of Industrial Design, Bachelor of Information Technology (Interactive Multimedia and Design), Bachelor of Music, Bachelor of Science in Nursing with RN Prescribing and Bachelor of Social Work degree programs for the fall/winter session.",
                   "dateText": "March 1, 2027",
                   "effect": "deadline",
@@ -1347,7 +1352,7 @@
                   }
                 },
                 {
-                  "id": "carleton-winter-2027:enrolment:g0:r4",
+                  "id": "carleton-winter-2027:enrolment:g0:r5",
                   "topic": "Last day for receipt of applications for admission from candidates who wish to be guaranteed consideration for financial assistance (including Carleton fellowships, scholarships and teaching assistantships) administered by Carleton University. Candidates whose applications are received after the March 1 deadline may be considered for the award of a fellowship, scholarship or teaching assistantship (Graduate students only).",
                   "dateText": "March 1, 2027",
                   "effect": "deadline",
@@ -1357,7 +1362,7 @@
                   }
                 },
                 {
-                  "id": "carleton-winter-2027:enrolment:g0:r5",
+                  "id": "carleton-winter-2027:enrolment:g0:r6",
                   "topic": "Last day for receipt of applications for admission to an undergraduate program for the summer term.",
                   "dateText": "March 1, 2027",
                   "effect": "deadline",
@@ -1367,7 +1372,7 @@
                   }
                 },
                 {
-                  "id": "carleton-winter-2027:enrolment:g0:r6",
+                  "id": "carleton-winter-2027:enrolment:g0:r7",
                   "topic": "Last day for registration and course changes (including auditing) in late winter courses.",
                   "dateText": "March 3, 2027",
                   "effect": "deadline",
@@ -1377,7 +1382,17 @@
                   }
                 },
                 {
-                  "id": "carleton-winter-2027:enrolment:g0:r7",
+                  "id": "carleton-winter-2027:enrolment:g0:r8",
+                  "topic": "Last day for academic withdrawal from full winter, late winter, and fall/winter courses.",
+                  "dateText": "March 15, 2027",
+                  "effect": "deadline",
+                  "interval": {
+                    "startDate": "2027-03-15",
+                    "endDate": "2027-03-15"
+                  }
+                },
+                {
+                  "id": "carleton-winter-2027:enrolment:g0:r9",
                   "topic": "Last day for receipt of applications from potential spring (June) graduates.",
                   "dateText": "April 1, 2027",
                   "effect": "deadline",
@@ -1387,7 +1402,7 @@
                   }
                 },
                 {
-                  "id": "carleton-winter-2027:enrolment:g0:r8",
+                  "id": "carleton-winter-2027:enrolment:g0:r10",
                   "topic": "Last day for receipt of applications for undergraduate internal degree transfers to allow for registration for the summer session.",
                   "dateText": "May 1, 2027",
                   "effect": "deadline",
@@ -1397,7 +1412,7 @@
                   }
                 },
                 {
-                  "id": "carleton-winter-2027:enrolment:g0:r9",
+                  "id": "carleton-winter-2027:enrolment:g0:r11",
                   "topic": "Last day for receipt of applications for admission to an undergraduate program for the fall/winter session except for applications due March 1.",
                   "dateText": "June 1, 2027",
                   "effect": "deadline",
@@ -1407,7 +1422,7 @@
                   }
                 },
                 {
-                  "id": "carleton-winter-2027:enrolment:g0:r10",
+                  "id": "carleton-winter-2027:enrolment:g0:r12",
                   "topic": "Last day for receipt of applications for undergraduate degree program transfers for the fall term.",
                   "dateText": "June 15, 2027",
                   "effect": "deadline",
@@ -1473,11 +1488,25 @@
                 {
                   "id": "carleton-winter-2027:grades_exams:g0:r0",
                   "topic": "Full fall and late fall term deferred final examinations will be held.",
-                  "dateText": "January 22-24, January 29-31, 2027",
-                  "effect": "deadline"
+                  "dateText": "January 22-24, 2027",
+                  "effect": "deadline",
+                  "interval": {
+                    "startDate": "2027-01-22",
+                    "endDate": "2027-01-24"
+                  }
                 },
                 {
                   "id": "carleton-winter-2027:grades_exams:g0:r1",
+                  "topic": "Full fall and late fall term deferred final examinations will be held.",
+                  "dateText": "January 29-31, 2027",
+                  "effect": "deadline",
+                  "interval": {
+                    "startDate": "2027-01-29",
+                    "endDate": "2027-01-31"
+                  }
+                },
+                {
+                  "id": "carleton-winter-2027:grades_exams:g0:r2",
                   "topic": "Last day to request Formal Examination Accommodations for Feb/Mar final examinations from the Paul Menton Centre for Students with Disabilities. Note that it may not be possible to fulfil accommodation requests received after the specified deadlines.",
                   "dateText": "February 1, 2027",
                   "effect": "deadline",
@@ -1487,7 +1516,7 @@
                   }
                 },
                 {
-                  "id": "carleton-winter-2027:grades_exams:g0:r2",
+                  "id": "carleton-winter-2027:grades_exams:g0:r3",
                   "topic": "Last day for summative tests or examinations, or formative tests or examinations totaling more than 15% of the final grade, in early winter undergraduate courses, before the official Feb/Mar final examination period (see examination regulations in the Academic Regulations of the University section of the Undergraduate Calendar/General Regulations of the Graduate Calendar).",
                   "dateText": "February 12, 2027",
                   "effect": "deadline",
@@ -1497,7 +1526,7 @@
                   }
                 },
                 {
-                  "id": "carleton-winter-2027:grades_exams:g0:r3",
+                  "id": "carleton-winter-2027:grades_exams:g0:r4",
                   "topic": "April examination schedule available online.",
                   "dateText": "February 12, 2027",
                   "effect": "deadline",
@@ -1507,7 +1536,7 @@
                   }
                 },
                 {
-                  "id": "carleton-winter-2027:grades_exams:g0:r4",
+                  "id": "carleton-winter-2027:grades_exams:g0:r5",
                   "topic": "Last day for final take-home examinations to be assigned in early winter courses, with the exception of those conforming to the examination regulations in the Academic Regulations of the University section of the Undergraduate Calendar/General Regulations of the Graduate Calendar.",
                   "dateText": "February 24, 2027",
                   "effect": "deadline",
@@ -1517,13 +1546,27 @@
                   }
                 },
                 {
-                  "id": "carleton-winter-2027:grades_exams:g0:r5",
+                  "id": "carleton-winter-2027:grades_exams:g0:r6",
                   "topic": "Final examinations in early winter undergraduate courses will be held.",
-                  "dateText": "February 27-28, March 6-7, 2027",
-                  "effect": "deadline"
+                  "dateText": "February 27-28, 2027",
+                  "effect": "deadline",
+                  "interval": {
+                    "startDate": "2027-02-27",
+                    "endDate": "2027-02-28"
+                  }
                 },
                 {
-                  "id": "carleton-winter-2027:grades_exams:g0:r6",
+                  "id": "carleton-winter-2027:grades_exams:g0:r7",
+                  "topic": "Final examinations in early winter undergraduate courses will be held.",
+                  "dateText": "March 6-7, 2027",
+                  "effect": "deadline",
+                  "interval": {
+                    "startDate": "2027-03-06",
+                    "endDate": "2027-03-07"
+                  }
+                },
+                {
+                  "id": "carleton-winter-2027:grades_exams:g0:r8",
                   "topic": "Last day to request Formal Examination Accommodations for April full winter, late winter, and fall/winter final examinations from the Paul Menton Centre for Students with Disabilities. Note that it may not be possible to fulfil accommodation requests received after the specified deadlines.",
                   "dateText": "March 15, 2027",
                   "effect": "deadline",
@@ -1533,7 +1576,7 @@
                   }
                 },
                 {
-                  "id": "carleton-winter-2027:grades_exams:g0:r7",
+                  "id": "carleton-winter-2027:grades_exams:g0:r9",
                   "topic": "Early winter term deferred final examinations will be held.",
                   "dateText": "March 19-21, 2027",
                   "effect": "deadline",
@@ -1543,7 +1586,7 @@
                   }
                 },
                 {
-                  "id": "carleton-winter-2027:grades_exams:g0:r8",
+                  "id": "carleton-winter-2027:grades_exams:g0:r10",
                   "topic": "Last day for summative tests or examinations, or formative tests or examinations totaling more than 15% of the final grade, in full winter term or fall/winter undergraduate courses, before the official April final examination period (see examination regulations in the Academic Regulations of the University section of the Undergraduate Calendar/General Regulations of the Graduate Calendar).",
                   "dateText": "March 25, 2027",
                   "effect": "deadline",
@@ -1553,7 +1596,7 @@
                   }
                 },
                 {
-                  "id": "carleton-winter-2027:grades_exams:g0:r9",
+                  "id": "carleton-winter-2027:grades_exams:g0:r11",
                   "topic": "Last day for summative tests or examinations, or formative tests or examinations totaling more than 15% of the final grade, in late winter term undergraduate courses, before the official final examination period (see examination regulations in the Academic Regulations of the University section of the Undergraduate Calendar/General Regulations of the Graduate Calendar).",
                   "dateText": "April 2, 2027",
                   "effect": "deadline",
@@ -1563,7 +1606,7 @@
                   }
                 },
                 {
-                  "id": "carleton-winter-2027:grades_exams:g0:r10",
+                  "id": "carleton-winter-2027:grades_exams:g0:r12",
                   "topic": "Last day for final take-home examinations to be assigned, with the exception of those conforming to the examination regulations in the Academic Regulations of the University section of the Undergraduate Calendar/General Regulations of the Graduate Calendar.",
                   "dateText": "April 9, 2027",
                   "effect": "deadline",
@@ -1573,7 +1616,7 @@
                   }
                 },
                 {
-                  "id": "carleton-winter-2027:grades_exams:g0:r11",
+                  "id": "carleton-winter-2027:grades_exams:g0:r13",
                   "topic": "Final examinations in full winter, late winter, and fall/winter courses will be held. Examinations are normally held all seven days of the week.",
                   "dateText": "April 11-23, 2027",
                   "effect": "deadline",
@@ -1583,7 +1626,7 @@
                   }
                 },
                 {
-                  "id": "carleton-winter-2027:grades_exams:g0:r12",
+                  "id": "carleton-winter-2027:grades_exams:g0:r14",
                   "topic": "All final take-home examinations are due on this day, with the exception of those conforming to the examination regulations in the Academic Regulations of the University section of the Undergraduate Calendar/General Regulations of the Graduate Calendar.",
                   "dateText": "April 23, 2027",
                   "effect": "deadline",
@@ -1593,7 +1636,7 @@
                   }
                 },
                 {
-                  "id": "carleton-winter-2027:grades_exams:g0:r13",
+                  "id": "carleton-winter-2027:grades_exams:g0:r15",
                   "topic": "Full winter, late winter, and fall/winter deferred final examinations will be held.",
                   "dateText": "May 14-26, 2027",
                   "effect": "deadline",
@@ -1759,12 +1802,32 @@
                 },
                 {
                   "id": "carleton-spring-summer-2027:enrolment:g0:r4",
+                  "topic": "Last day for academic withdrawal from early summer courses.",
+                  "dateText": "June 1, 2027",
+                  "effect": "deadline",
+                  "interval": {
+                    "startDate": "2027-06-01",
+                    "endDate": "2027-06-01"
+                  }
+                },
+                {
+                  "id": "carleton-spring-summer-2027:enrolment:g0:r5",
                   "topic": "Last day for registration and course changes (including auditing) in late summer courses.",
                   "dateText": "July 8, 2027",
                   "effect": "deadline",
                   "interval": {
                     "startDate": "2027-07-08",
                     "endDate": "2027-07-08"
+                  }
+                },
+                {
+                  "id": "carleton-spring-summer-2027:enrolment:g0:r6",
+                  "topic": "Last day for academic withdrawal from full and late summer courses.",
+                  "dateText": "August 1, 2027",
+                  "effect": "deadline",
+                  "interval": {
+                    "startDate": "2027-08-01",
+                    "endDate": "2027-08-01"
                   }
                 }
               ]
@@ -1811,16 +1874,6 @@
                 },
                 {
                   "id": "carleton-spring-summer-2027:other:g0:r3",
-                  "topic": "Last day for academic withdrawal from early summer courses.",
-                  "dateText": "June 1, 2027",
-                  "effect": "informational",
-                  "interval": {
-                    "startDate": "2027-06-01",
-                    "endDate": "2027-06-01"
-                  }
-                },
-                {
-                  "id": "carleton-spring-summer-2027:other:g0:r4",
                   "topic": "Last day of early summer classes. (NOTE: full summer classes resume July 2.)",
                   "dateText": "June 18, 2027",
                   "effect": "informational",
@@ -1830,7 +1883,7 @@
                   }
                 },
                 {
-                  "id": "carleton-spring-summer-2027:other:g0:r5",
+                  "id": "carleton-spring-summer-2027:other:g0:r4",
                   "topic": "Last day that can be specified by a course instructor as a due date for term work for early summer courses.",
                   "dateText": "June 18, 2027",
                   "effect": "informational",
@@ -1840,7 +1893,7 @@
                   }
                 },
                 {
-                  "id": "carleton-spring-summer-2027:other:g0:r6",
+                  "id": "carleton-spring-summer-2027:other:g0:r5",
                   "topic": "Deadline for course outlines to be made available to students registered in late summer courses.",
                   "dateText": "June 25, 2027",
                   "effect": "informational",
@@ -1850,7 +1903,7 @@
                   }
                 },
                 {
-                  "id": "carleton-spring-summer-2027:other:g0:r7",
+                  "id": "carleton-spring-summer-2027:other:g0:r6",
                   "topic": "Late summer classes begin and full summer classes resume.",
                   "dateText": "July 2, 2027",
                   "effect": "informational",
@@ -1860,7 +1913,7 @@
                   }
                 },
                 {
-                  "id": "carleton-spring-summer-2027:other:g0:r8",
+                  "id": "carleton-spring-summer-2027:other:g0:r7",
                   "topic": "Last day for graduate students to submit their supervisor-approved thesis, in examinable form to the department.",
                   "dateText": "July 18, 2027",
                   "effect": "informational",
@@ -1870,17 +1923,7 @@
                   }
                 },
                 {
-                  "id": "carleton-spring-summer-2027:other:g0:r9",
-                  "topic": "Last day for academic withdrawal from full and late summer courses.",
-                  "dateText": "August 1, 2027",
-                  "effect": "informational",
-                  "interval": {
-                    "startDate": "2027-08-01",
-                    "endDate": "2027-08-01"
-                  }
-                },
-                {
-                  "id": "carleton-spring-summer-2027:other:g0:r10",
+                  "id": "carleton-spring-summer-2027:other:g0:r8",
                   "topic": "Last day of late summer and full summer classes.",
                   "dateText": "August 16, 2027",
                   "effect": "informational",
@@ -1890,7 +1933,7 @@
                   }
                 },
                 {
-                  "id": "carleton-spring-summer-2027:other:g0:r11",
+                  "id": "carleton-spring-summer-2027:other:g0:r9",
                   "topic": "Last day that can be specified by a course instructor as a due date for term work for late summer and full summer courses.",
                   "dateText": "August 16, 2027",
                   "effect": "informational",
@@ -1898,12 +1941,6 @@
                     "startDate": "2027-08-16",
                     "endDate": "2027-08-16"
                   }
-                },
-                {
-                  "id": "carleton-spring-summer-2027:other:g0:r12",
-                  "topic": "Activity",
-                  "dateText": "Date",
-                  "effect": "informational"
                 }
               ]
             }
@@ -2167,10 +2204,15 @@
                   "id": "carleton-spring-summer-2027:schedule_changes:g0:r0",
                   "topic": "Classes follow a Monday schedule.",
                   "dateText": "June 18, 2027",
-                  "effect": "informational",
+                  "effect": "schedule_replacement",
                   "interval": {
                     "startDate": "2027-06-18",
                     "endDate": "2027-06-18"
+                  },
+                  "replacement": {
+                    "cancelledDate": "2027-05-24",
+                    "replacementDate": "2027-06-18",
+                    "sourceDay": "Mo"
                   }
                 }
               ]
@@ -2268,6 +2310,16 @@
                 },
                 {
                   "id": "carleton-fall-2027:enrolment:g0:r3",
+                  "topic": "Last day for academic withdrawal from early fall courses.",
+                  "dateText": "October 1, 2027",
+                  "effect": "deadline",
+                  "interval": {
+                    "startDate": "2027-10-01",
+                    "endDate": "2027-10-01"
+                  }
+                },
+                {
+                  "id": "carleton-fall-2027:enrolment:g0:r4",
                   "topic": "Last day for receipt of applications for admission to an undergraduate degree program for the winter term from applicants whose documents originate from outside Canada or the United States.",
                   "dateText": "October 15, 2027",
                   "effect": "deadline",
@@ -2277,7 +2329,17 @@
                   }
                 },
                 {
-                  "id": "carleton-fall-2027:enrolment:g0:r4",
+                  "id": "carleton-fall-2027:enrolment:g0:r5",
+                  "topic": "Last day for academic withdrawal from full fall and late fall courses.",
+                  "dateText": "November 15, 2027",
+                  "effect": "deadline",
+                  "interval": {
+                    "startDate": "2027-11-15",
+                    "endDate": "2027-11-15"
+                  }
+                },
+                {
+                  "id": "carleton-fall-2027:enrolment:g0:r6",
                   "topic": "Last day for receipt of applications for admission to an undergraduate degree program for the winter term.",
                   "dateText": "November 15, 2027",
                   "effect": "deadline",
@@ -2287,7 +2349,7 @@
                   }
                 },
                 {
-                  "id": "carleton-fall-2027:enrolment:g0:r5",
+                  "id": "carleton-fall-2027:enrolment:g0:r7",
                   "topic": "Last day for receipt of applications from potential winter (February) graduates.",
                   "dateText": "November 30, 2027",
                   "effect": "deadline",
@@ -2297,7 +2359,7 @@
                   }
                 },
                 {
-                  "id": "carleton-fall-2027:enrolment:g0:r6",
+                  "id": "carleton-fall-2027:enrolment:g0:r8",
                   "topic": "Last day for receipt of applications for undergraduate degree program transfers for winter term.",
                   "dateText": "December 10, 2027",
                   "effect": "deadline",
@@ -2380,16 +2442,6 @@
                 },
                 {
                   "id": "carleton-fall-2027:other:g0:r6",
-                  "topic": "Last day for academic withdrawal from early fall courses.",
-                  "dateText": "October 1, 2027",
-                  "effect": "informational",
-                  "interval": {
-                    "startDate": "2027-10-01",
-                    "endDate": "2027-10-01"
-                  }
-                },
-                {
-                  "id": "carleton-fall-2027:other:g0:r7",
                   "topic": "Last day of early fall classes.",
                   "dateText": "October 22, 2027",
                   "effect": "informational",
@@ -2399,7 +2451,7 @@
                   }
                 },
                 {
-                  "id": "carleton-fall-2027:other:g0:r8",
+                  "id": "carleton-fall-2027:other:g0:r7",
                   "topic": "Last day that can be specified by a course instructor as a due date for term work for early fall courses.",
                   "dateText": "October 22, 2027",
                   "effect": "informational",
@@ -2409,7 +2461,7 @@
                   }
                 },
                 {
-                  "id": "carleton-fall-2027:other:g0:r9",
+                  "id": "carleton-fall-2027:other:g0:r8",
                   "topic": "Deadline for course outlines to be made available to students registered in late fall courses.",
                   "dateText": "October 25, 2027",
                   "effect": "informational",
@@ -2419,7 +2471,7 @@
                   }
                 },
                 {
-                  "id": "carleton-fall-2027:other:g0:r10",
+                  "id": "carleton-fall-2027:other:g0:r9",
                   "topic": "Late fall classes begin.",
                   "dateText": "November 1, 2027",
                   "effect": "informational",
@@ -2429,17 +2481,7 @@
                   }
                 },
                 {
-                  "id": "carleton-fall-2027:other:g0:r11",
-                  "topic": "Last day for academic withdrawal from full fall and late fall courses.",
-                  "dateText": "November 15, 2027",
-                  "effect": "informational",
-                  "interval": {
-                    "startDate": "2027-11-15",
-                    "endDate": "2027-11-15"
-                  }
-                },
-                {
-                  "id": "carleton-fall-2027:other:g0:r12",
+                  "id": "carleton-fall-2027:other:g0:r10",
                   "topic": "Last day for graduate students to submit their supervisor-approved thesis, in examinable form to the department.",
                   "dateText": "December 3, 2027",
                   "effect": "informational",
@@ -2449,7 +2491,7 @@
                   }
                 },
                 {
-                  "id": "carleton-fall-2027:other:g0:r13",
+                  "id": "carleton-fall-2027:other:g0:r11",
                   "topic": "Fall term ends.",
                   "dateText": "December 10, 2027",
                   "effect": "informational",
@@ -2459,7 +2501,7 @@
                   }
                 },
                 {
-                  "id": "carleton-fall-2027:other:g0:r14",
+                  "id": "carleton-fall-2027:other:g0:r12",
                   "topic": "Last day of full fall and late fall classes.",
                   "dateText": "December 10, 2027",
                   "effect": "informational",
@@ -2469,7 +2511,7 @@
                   }
                 },
                 {
-                  "id": "carleton-fall-2027:other:g0:r15",
+                  "id": "carleton-fall-2027:other:g0:r13",
                   "topic": "Last day that can be specified by an instructor as a due date for term work for full and late fall courses.",
                   "dateText": "December 10, 2027",
                   "effect": "informational",
@@ -2477,12 +2519,6 @@
                     "startDate": "2027-12-10",
                     "endDate": "2027-12-10"
                   }
-                },
-                {
-                  "id": "carleton-fall-2027:other:g0:r16",
-                  "topic": "Activity",
-                  "dateText": "Date",
-                  "effect": "informational"
                 }
               ]
             }
@@ -2530,7 +2566,11 @@
                   "id": "carleton-fall-2027:breaks:g0:r3",
                   "topic": "University closed.",
                   "dateText": "December 24, 2027 at noon through January 3, 2028 inclusive",
-                  "effect": "no_classes"
+                  "effect": "no_classes",
+                  "interval": {
+                    "startDate": "2027-12-24",
+                    "endDate": "2028-01-03"
+                  }
                 }
               ]
             }
@@ -2597,11 +2637,25 @@
                 {
                   "id": "carleton-fall-2027:grades_exams:g0:r5",
                   "topic": "Final examinations in early fall undergraduate courses will be held.",
-                  "dateText": "October 30-31, November 6-7, 2027",
-                  "effect": "deadline"
+                  "dateText": "October 30-31, 2027",
+                  "effect": "deadline",
+                  "interval": {
+                    "startDate": "2027-10-30",
+                    "endDate": "2027-10-31"
+                  }
                 },
                 {
                   "id": "carleton-fall-2027:grades_exams:g0:r6",
+                  "topic": "Final examinations in early fall undergraduate courses will be held.",
+                  "dateText": "November 6-7, 2027",
+                  "effect": "deadline",
+                  "interval": {
+                    "startDate": "2027-11-06",
+                    "endDate": "2027-11-07"
+                  }
+                },
+                {
+                  "id": "carleton-fall-2027:grades_exams:g0:r7",
                   "topic": "Last day to request Formal Examination Accommodations for December full fall and late fall examinations and fall/winter midterm examinations from the Paul Menton Centre for Students with Disabilities. Note that it may not be possible to fulfil accommodation requests received after the specified deadlines.",
                   "dateText": "November 15, 2027",
                   "effect": "deadline",
@@ -2611,7 +2665,7 @@
                   }
                 },
                 {
-                  "id": "carleton-fall-2027:grades_exams:g0:r7",
+                  "id": "carleton-fall-2027:grades_exams:g0:r8",
                   "topic": "Early fall undergraduate deferred final examinations will be held.",
                   "dateText": "November 19-21, 2027",
                   "effect": "deadline",
@@ -2621,7 +2675,7 @@
                   }
                 },
                 {
-                  "id": "carleton-fall-2027:grades_exams:g0:r8",
+                  "id": "carleton-fall-2027:grades_exams:g0:r9",
                   "topic": "Last day for summative tests or examinations, or formative tests or examinations totaling more than 15% of the final grade, in full fall term or fall/winter undergraduate courses, before the official December final examination period (see examination regulations in the Academic Regulations of the University section of the Undergraduate Calendar/General Regulations of the Graduate Calendar).",
                   "dateText": "November 26, 2027",
                   "effect": "deadline",
@@ -2631,7 +2685,7 @@
                   }
                 },
                 {
-                  "id": "carleton-fall-2027:grades_exams:g0:r9",
+                  "id": "carleton-fall-2027:grades_exams:g0:r10",
                   "topic": "Last day for summative tests or examinations, or formative tests or examinations totaling more than 15% of the final grade, in late fall term undergraduate courses, before the official final examination period (see examination regulations in the Academic Regulations of the University section of the Undergraduate Calendar/General Regulations of the Graduate Calendar).",
                   "dateText": "December 3, 2027",
                   "effect": "deadline",
@@ -2641,7 +2695,7 @@
                   }
                 },
                 {
-                  "id": "carleton-fall-2027:grades_exams:g0:r10",
+                  "id": "carleton-fall-2027:grades_exams:g0:r11",
                   "topic": "Last day for final take-home examinations to be assigned, with the exception of those conforming to the examination regulations in the Academic Regulations of the University section of the Undergraduate Calendar/General Regulations of the Graduate Calendar.",
                   "dateText": "December 10, 2027",
                   "effect": "deadline",
@@ -2651,7 +2705,7 @@
                   }
                 },
                 {
-                  "id": "carleton-fall-2027:grades_exams:g0:r11",
+                  "id": "carleton-fall-2027:grades_exams:g0:r12",
                   "topic": "Final examinations in full fall and late fall courses and mid-term examinations in fall/winter courses will be held. Examinations are normally held all seven days of the week.",
                   "dateText": "December 11-23, 2027",
                   "effect": "deadline",
@@ -2661,7 +2715,7 @@
                   }
                 },
                 {
-                  "id": "carleton-fall-2027:grades_exams:g0:r12",
+                  "id": "carleton-fall-2027:grades_exams:g0:r13",
                   "topic": "All final take-home examinations are due on this day, with the exception of those conforming to the examination regulations in the Academic Regulations of the University section of the Undergraduate Calendar/General Regulations of the Graduate Calendar.",
                   "dateText": "December 23, 2027",
                   "effect": "deadline",
@@ -2671,7 +2725,7 @@
                   }
                 },
                 {
-                  "id": "carleton-fall-2027:grades_exams:g0:r13",
+                  "id": "carleton-fall-2027:grades_exams:g0:r14",
                   "topic": "Select full fall and late fall term deferred final examinations will be held.",
                   "dateText": "December 23, 2027",
                   "effect": "deadline",
@@ -2738,10 +2792,15 @@
                   "id": "carleton-fall-2027:schedule_changes:g0:r0",
                   "topic": "Classes follow a Monday schedule.",
                   "dateText": "December 10, 2027",
-                  "effect": "informational",
+                  "effect": "schedule_replacement",
                   "interval": {
                     "startDate": "2027-12-10",
                     "endDate": "2027-12-10"
+                  },
+                  "replacement": {
+                    "cancelledDate": "2027-10-11",
+                    "replacementDate": "2027-12-10",
+                    "sourceDay": "Mo"
                   }
                 }
               ]
@@ -2849,16 +2908,6 @@
                 },
                 {
                   "id": "carleton-winter-2028:other:g0:r4",
-                  "topic": "Last day for academic withdrawal from early winter courses.",
-                  "dateText": "February 1, 2028",
-                  "effect": "informational",
-                  "interval": {
-                    "startDate": "2028-02-01",
-                    "endDate": "2028-02-01"
-                  }
-                },
-                {
-                  "id": "carleton-winter-2028:other:g0:r5",
                   "topic": "Last day of early winter classes.",
                   "dateText": "February 18, 2028",
                   "effect": "informational",
@@ -2868,7 +2917,7 @@
                   }
                 },
                 {
-                  "id": "carleton-winter-2028:other:g0:r6",
+                  "id": "carleton-winter-2028:other:g0:r5",
                   "topic": "Deadline for course outlines to be made available to students registered in late winter courses.",
                   "dateText": "February 21, 2028",
                   "effect": "informational",
@@ -2878,7 +2927,7 @@
                   }
                 },
                 {
-                  "id": "carleton-winter-2028:other:g0:r7",
+                  "id": "carleton-winter-2028:other:g0:r6",
                   "topic": "Last day that can be specified by an instructor as a due date for term work for early winter courses.",
                   "dateText": "February 21, 2028",
                   "effect": "informational",
@@ -2888,7 +2937,7 @@
                   }
                 },
                 {
-                  "id": "carleton-winter-2028:other:g0:r8",
+                  "id": "carleton-winter-2028:other:g0:r7",
                   "topic": "Late winter classes begin.",
                   "dateText": "February 28, 2028",
                   "effect": "informational",
@@ -2898,17 +2947,7 @@
                   }
                 },
                 {
-                  "id": "carleton-winter-2028:other:g0:r9",
-                  "topic": "Last day for academic withdrawal from full winter, late winter, and fall/winter courses.",
-                  "dateText": "March 15, 2028",
-                  "effect": "informational",
-                  "interval": {
-                    "startDate": "2028-03-15",
-                    "endDate": "2028-03-15"
-                  }
-                },
-                {
-                  "id": "carleton-winter-2028:other:g0:r10",
+                  "id": "carleton-winter-2028:other:g0:r8",
                   "topic": "Last day for graduate students to submit their supervisor-approved thesis, in examinable form to the department.",
                   "dateText": "April 1, 2028",
                   "effect": "informational",
@@ -2918,7 +2957,7 @@
                   }
                 },
                 {
-                  "id": "carleton-winter-2028:other:g0:r11",
+                  "id": "carleton-winter-2028:other:g0:r9",
                   "topic": "Winter term ends.",
                   "dateText": "April 11, 2028",
                   "effect": "informational",
@@ -2928,7 +2967,7 @@
                   }
                 },
                 {
-                  "id": "carleton-winter-2028:other:g0:r12",
+                  "id": "carleton-winter-2028:other:g0:r10",
                   "topic": "Last day of full winter, late winter, and fall/winter classes.",
                   "dateText": "April 11, 2028",
                   "effect": "informational",
@@ -2938,7 +2977,7 @@
                   }
                 },
                 {
-                  "id": "carleton-winter-2028:other:g0:r13",
+                  "id": "carleton-winter-2028:other:g0:r11",
                   "topic": "Last day that can be specified by an instructor as a due date for term work for full winter and late winter courses.",
                   "dateText": "April 11, 2028",
                   "effect": "informational",
@@ -2946,12 +2985,6 @@
                     "startDate": "2028-04-11",
                     "endDate": "2028-04-11"
                   }
-                },
-                {
-                  "id": "carleton-winter-2028:other:g0:r14",
-                  "topic": "Activity",
-                  "dateText": "Date",
-                  "effect": "informational"
                 }
               ]
             }
@@ -3018,11 +3051,25 @@
                 {
                   "id": "carleton-winter-2028:grades_exams:g0:r5",
                   "topic": "Final examinations in early winter undergraduate courses will be held.",
-                  "dateText": "February 26-27, March 4-5, 2028",
-                  "effect": "deadline"
+                  "dateText": "February 26-27, 2028",
+                  "effect": "deadline",
+                  "interval": {
+                    "startDate": "2028-02-26",
+                    "endDate": "2028-02-27"
+                  }
                 },
                 {
                   "id": "carleton-winter-2028:grades_exams:g0:r6",
+                  "topic": "Final examinations in early winter undergraduate courses will be held.",
+                  "dateText": "March 4-5, 2028",
+                  "effect": "deadline",
+                  "interval": {
+                    "startDate": "2028-03-04",
+                    "endDate": "2028-03-05"
+                  }
+                },
+                {
+                  "id": "carleton-winter-2028:grades_exams:g0:r7",
                   "topic": "Early winter term deferred final examinations will be held.",
                   "dateText": "March 10-12, 2028",
                   "effect": "deadline",
@@ -3032,7 +3079,7 @@
                   }
                 },
                 {
-                  "id": "carleton-winter-2028:grades_exams:g0:r7",
+                  "id": "carleton-winter-2028:grades_exams:g0:r8",
                   "topic": "Last day to request Formal Examination Accommodations for April full winter, late winter, and fall/winter final examinations from the Paul Menton Centre for Students with Disabilities. Note that it may not be possible to fulfil accommodation requests received after the specified deadlines.",
                   "dateText": "March 15, 2028",
                   "effect": "deadline",
@@ -3042,7 +3089,7 @@
                   }
                 },
                 {
-                  "id": "carleton-winter-2028:grades_exams:g0:r8",
+                  "id": "carleton-winter-2028:grades_exams:g0:r9",
                   "topic": "Last day for summative tests or examinations, or formative tests or examinations totaling more than 15% of the final grade, in full winter term or fall/winter undergraduate courses, before the official April final examination period (see examination regulations in the Academic Regulations of the University section of the Undergraduate Calendar/General Regulations of the Graduate Calendar).",
                   "dateText": "March 28, 2028",
                   "effect": "deadline",
@@ -3052,7 +3099,7 @@
                   }
                 },
                 {
-                  "id": "carleton-winter-2028:grades_exams:g0:r9",
+                  "id": "carleton-winter-2028:grades_exams:g0:r10",
                   "topic": "Last day for summative tests or examinations, or formative tests or examinations totaling more than 15% of the final grade, in late winter term undergraduate courses, before the official final examination period (see examination regulations in the Academic Regulations of the University section of the Undergraduate Calendar/General Regulations of the Graduate Calendar).",
                   "dateText": "April 4, 2028",
                   "effect": "deadline",
@@ -3062,7 +3109,7 @@
                   }
                 },
                 {
-                  "id": "carleton-winter-2028:grades_exams:g0:r10",
+                  "id": "carleton-winter-2028:grades_exams:g0:r11",
                   "topic": "Last day for final take-home examinations to be assigned, with the exception of those conforming to the examination regulations in the Academic Regulations of the University section of the Undergraduate Calendar/General Regulations of the Graduate Calendar.",
                   "dateText": "April 11, 2028",
                   "effect": "deadline",
@@ -3072,7 +3119,7 @@
                   }
                 },
                 {
-                  "id": "carleton-winter-2028:grades_exams:g0:r11",
+                  "id": "carleton-winter-2028:grades_exams:g0:r12",
                   "topic": "Final examinations in full winter, late winter, and fall/winter courses will be held. Examinations are normally held all seven days of the week.",
                   "dateText": "April 13-27, 2028",
                   "effect": "deadline",
@@ -3082,7 +3129,7 @@
                   }
                 },
                 {
-                  "id": "carleton-winter-2028:grades_exams:g0:r12",
+                  "id": "carleton-winter-2028:grades_exams:g0:r13",
                   "topic": "All final take-home examinations are due on this day, with the exception of those conforming to the examination regulations in the Academic Regulations of the University section of the Undergraduate Calendar/General Regulations of the Graduate Calendar.",
                   "dateText": "April 27, 2028",
                   "effect": "deadline",
@@ -3092,7 +3139,7 @@
                   }
                 },
                 {
-                  "id": "carleton-winter-2028:grades_exams:g0:r13",
+                  "id": "carleton-winter-2028:grades_exams:g0:r14",
                   "topic": "Full winter, late winter, and fall/winter deferred final examinations will be held.",
                   "dateText": "May 19-31, 2028",
                   "effect": "deadline",
@@ -3135,7 +3182,7 @@
                 },
                 {
                   "id": "carleton-winter-2028:enrolment:g0:r2",
-                  "topic": "Last day for receipt of applications to Bachelor of Architecture, Bachelor of Industrial Design, Bachelor of Science in Nursing with RN Prescribing and Bachelor of Social Work degree programs for the fall/winter session.",
+                  "topic": "Last day for academic withdrawal from early winter courses.",
                   "dateText": "February 1, 2028",
                   "effect": "deadline",
                   "interval": {
@@ -3145,6 +3192,16 @@
                 },
                 {
                   "id": "carleton-winter-2028:enrolment:g0:r3",
+                  "topic": "Last day for receipt of applications to Bachelor of Architecture, Bachelor of Industrial Design, Bachelor of Science in Nursing with RN Prescribing and Bachelor of Social Work degree programs for the fall/winter session.",
+                  "dateText": "February 1, 2028",
+                  "effect": "deadline",
+                  "interval": {
+                    "startDate": "2028-02-01",
+                    "endDate": "2028-02-01"
+                  }
+                },
+                {
+                  "id": "carleton-winter-2028:enrolment:g0:r4",
                   "topic": "Last day for receipt of applications for admission to an undergraduate degree program for the fall/winter session from applicants whose documents originate outside Canada or the United States.",
                   "dateText": "March 1, 2028",
                   "effect": "deadline",
@@ -3154,7 +3211,7 @@
                   }
                 },
                 {
-                  "id": "carleton-winter-2028:enrolment:g0:r4",
+                  "id": "carleton-winter-2028:enrolment:g0:r5",
                   "topic": "Last day for receipt of applications to Bachelor of Music degree program for the fall/winter session.",
                   "dateText": "March 1, 2028",
                   "effect": "deadline",
@@ -3164,7 +3221,7 @@
                   }
                 },
                 {
-                  "id": "carleton-winter-2028:enrolment:g0:r5",
+                  "id": "carleton-winter-2028:enrolment:g0:r6",
                   "topic": "Last day for receipt of applications for admission from candidates who wish to be guaranteed consideration for financial assistance (including Carleton fellowships, scholarships and teaching assistantships) administered by Carleton University. Candidates whose applications are received after the March 1 deadline may be considered for the award of a fellowship, scholarship or teaching assistantship (Graduate students only).",
                   "dateText": "March 1, 2028",
                   "effect": "deadline",
@@ -3174,7 +3231,7 @@
                   }
                 },
                 {
-                  "id": "carleton-winter-2028:enrolment:g0:r6",
+                  "id": "carleton-winter-2028:enrolment:g0:r7",
                   "topic": "Last day for receipt of applications for admission to an undergraduate program for the summer term.",
                   "dateText": "March 1, 2028",
                   "effect": "deadline",
@@ -3184,7 +3241,7 @@
                   }
                 },
                 {
-                  "id": "carleton-winter-2028:enrolment:g0:r7",
+                  "id": "carleton-winter-2028:enrolment:g0:r8",
                   "topic": "Last day for registration and course changes (including auditing) in late winter courses.",
                   "dateText": "March 3, 2028",
                   "effect": "deadline",
@@ -3194,7 +3251,17 @@
                   }
                 },
                 {
-                  "id": "carleton-winter-2028:enrolment:g0:r8",
+                  "id": "carleton-winter-2028:enrolment:g0:r9",
+                  "topic": "Last day for academic withdrawal from full winter, late winter, and fall/winter courses.",
+                  "dateText": "March 15, 2028",
+                  "effect": "deadline",
+                  "interval": {
+                    "startDate": "2028-03-15",
+                    "endDate": "2028-03-15"
+                  }
+                },
+                {
+                  "id": "carleton-winter-2028:enrolment:g0:r10",
                   "topic": "Last day for receipt of applications from potential spring (June) graduates.",
                   "dateText": "April 1, 2028",
                   "effect": "deadline",
@@ -3204,7 +3271,7 @@
                   }
                 },
                 {
-                  "id": "carleton-winter-2028:enrolment:g0:r9",
+                  "id": "carleton-winter-2028:enrolment:g0:r11",
                   "topic": "Last day for receipt of applications for undergraduate internal degree transfers to allow for registration for the summer session.",
                   "dateText": "May 1, 2028",
                   "effect": "deadline",
@@ -3214,7 +3281,7 @@
                   }
                 },
                 {
-                  "id": "carleton-winter-2028:enrolment:g0:r10",
+                  "id": "carleton-winter-2028:enrolment:g0:r12",
                   "topic": "Last day for receipt of applications for admission to an undergraduate program for the fall/winter session except for applications due March 1.",
                   "dateText": "June 1, 2028",
                   "effect": "deadline",
@@ -3224,7 +3291,7 @@
                   }
                 },
                 {
-                  "id": "carleton-winter-2028:enrolment:g0:r11",
+                  "id": "carleton-winter-2028:enrolment:g0:r13",
                   "topic": "Last day for receipt of applications for undergraduate degree program transfers for the fall term.",
                   "dateText": "June 15, 2028",
                   "effect": "deadline",
@@ -3432,12 +3499,32 @@
                 },
                 {
                   "id": "carleton-spring-summer-2028:enrolment:g0:r4",
+                  "topic": "Last day for academic withdrawal from early summer courses.",
+                  "dateText": "June 1, 2028",
+                  "effect": "deadline",
+                  "interval": {
+                    "startDate": "2028-06-01",
+                    "endDate": "2028-06-01"
+                  }
+                },
+                {
+                  "id": "carleton-spring-summer-2028:enrolment:g0:r5",
                   "topic": "Last day for registration and course changes (including auditing) in late summer courses.",
                   "dateText": "July 10, 2028",
                   "effect": "deadline",
                   "interval": {
                     "startDate": "2028-07-10",
                     "endDate": "2028-07-10"
+                  }
+                },
+                {
+                  "id": "carleton-spring-summer-2028:enrolment:g0:r6",
+                  "topic": "Last day for academic withdrawal from full and late summer courses.",
+                  "dateText": "August 1, 2028",
+                  "effect": "deadline",
+                  "interval": {
+                    "startDate": "2028-08-01",
+                    "endDate": "2028-08-01"
                   }
                 }
               ]
@@ -3484,16 +3571,6 @@
                 },
                 {
                   "id": "carleton-spring-summer-2028:other:g0:r3",
-                  "topic": "Last day for academic withdrawal from early summer courses.",
-                  "dateText": "June 1, 2028",
-                  "effect": "informational",
-                  "interval": {
-                    "startDate": "2028-06-01",
-                    "endDate": "2028-06-01"
-                  }
-                },
-                {
-                  "id": "carleton-spring-summer-2028:other:g0:r4",
                   "topic": "Last day of early summer classes.",
                   "dateText": "June 16, 2028",
                   "effect": "informational",
@@ -3503,7 +3580,7 @@
                   }
                 },
                 {
-                  "id": "carleton-spring-summer-2028:other:g0:r5",
+                  "id": "carleton-spring-summer-2028:other:g0:r4",
                   "topic": "Last day that can be specified by a course instructor as a due date for term work for early summer courses.",
                   "dateText": "June 16, 2028",
                   "effect": "informational",
@@ -3513,7 +3590,7 @@
                   }
                 },
                 {
-                  "id": "carleton-spring-summer-2028:other:g0:r6",
+                  "id": "carleton-spring-summer-2028:other:g0:r5",
                   "topic": "Deadline for course outlines to be made available to students registered in late summer courses.",
                   "dateText": "June 27, 2028",
                   "effect": "informational",
@@ -3523,7 +3600,7 @@
                   }
                 },
                 {
-                  "id": "carleton-spring-summer-2028:other:g0:r7",
+                  "id": "carleton-spring-summer-2028:other:g0:r6",
                   "topic": "Late summer classes begin and full summer classes resume.",
                   "dateText": "July 4, 2028",
                   "effect": "informational",
@@ -3533,7 +3610,7 @@
                   }
                 },
                 {
-                  "id": "carleton-spring-summer-2028:other:g0:r8",
+                  "id": "carleton-spring-summer-2028:other:g0:r7",
                   "topic": "Last day for graduate students to submit their supervisor-approved thesis, in examinable form to the department.",
                   "dateText": "July 17, 2028",
                   "effect": "informational",
@@ -3543,17 +3620,7 @@
                   }
                 },
                 {
-                  "id": "carleton-spring-summer-2028:other:g0:r9",
-                  "topic": "Last day for academic withdrawal from full and late summer courses.",
-                  "dateText": "August 1, 2028",
-                  "effect": "informational",
-                  "interval": {
-                    "startDate": "2028-08-01",
-                    "endDate": "2028-08-01"
-                  }
-                },
-                {
-                  "id": "carleton-spring-summer-2028:other:g0:r10",
+                  "id": "carleton-spring-summer-2028:other:g0:r8",
                   "topic": "Last day of late summer and full summer classes.",
                   "dateText": "August 16, 2028",
                   "effect": "informational",
@@ -3563,7 +3630,7 @@
                   }
                 },
                 {
-                  "id": "carleton-spring-summer-2028:other:g0:r11",
+                  "id": "carleton-spring-summer-2028:other:g0:r9",
                   "topic": "Last day that can be specified by a course instructor as a due date for term work for late summer and full summer courses.",
                   "dateText": "August 16, 2028",
                   "effect": "informational",

@@ -1,8 +1,9 @@
 {
   "sources": [
-    "https://calendar.carleton.ca/undergrad/courses/"
+    "https://calendar.carleton.ca/undergrad/courses/",
+    "https://calendar.carleton.ca/grad/courses/"
   ],
-  "count": 114,
+  "count": 150,
   "faculties": [
     {
       "id": "arts-social-sciences",
@@ -26,6 +27,15 @@
     }
   ],
   "disciplines": [
+    {
+      "code": "ACCS",
+      "name": "Accessibility"
+    },
+    {
+      "code": "ACCT",
+      "name": "Accounting",
+      "faculty": "sprott-school-of-business"
+    },
     {
       "code": "ACSE",
       "name": "Architectural Conservation and Sustainability Engineering",
@@ -77,6 +87,11 @@
       "faculty": "engineering-and-design"
     },
     {
+      "code": "ARCT",
+      "name": "Architecture",
+      "faculty": "engineering-and-design"
+    },
+    {
       "code": "ARCU",
       "name": "Architecture",
       "faculty": "engineering-and-design"
@@ -107,8 +122,18 @@
       "faculty": "science"
     },
     {
+      "code": "BIOM",
+      "name": "Biomedical Engineering",
+      "faculty": "engineering-and-design"
+    },
+    {
       "code": "BIT",
       "name": "Information Technology",
+      "faculty": "engineering-and-design"
+    },
+    {
+      "code": "BLDG",
+      "name": "Building Engineering",
       "faculty": "engineering-and-design"
     },
     {
@@ -133,7 +158,8 @@
     },
     {
       "code": "CGSC",
-      "name": "Cognitive Science"
+      "name": "Cognitive Science",
+      "faculty": "arts-social-sciences"
     },
     {
       "code": "CHEM",
@@ -161,8 +187,22 @@
       "faculty": "engineering-and-design"
     },
     {
+      "code": "CIVJ",
+      "name": "Civil Engineering - Joint",
+      "faculty": "engineering-and-design"
+    },
+    {
       "code": "CLCV",
       "name": "Classical Civilization",
+      "faculty": "arts-social-sciences"
+    },
+    {
+      "code": "CLIM",
+      "name": "Climate Change"
+    },
+    {
+      "code": "CLMD",
+      "name": "Cultural Mediations",
       "faculty": "arts-social-sciences"
     },
     {
@@ -196,6 +236,15 @@
       "faculty": "public-global-affairs"
     },
     {
+      "code": "CURA",
+      "name": "Curatorial Studies",
+      "faculty": "arts-social-sciences"
+    },
+    {
+      "code": "CYBR",
+      "name": "Cybersecurity"
+    },
+    {
       "code": "DATA",
       "name": "Data Science",
       "faculty": "science"
@@ -221,6 +270,16 @@
       "faculty": "arts-social-sciences"
     },
     {
+      "code": "EACJ",
+      "name": "Electrical Engineering - Joint",
+      "faculty": "engineering-and-design"
+    },
+    {
+      "code": "ECMP",
+      "name": "Engineering Complementary",
+      "faculty": "engineering-and-design"
+    },
+    {
       "code": "ECON",
       "name": "Economics",
       "faculty": "public-global-affairs"
@@ -228,6 +287,11 @@
     {
       "code": "ECOR",
       "name": "Engineering Common Core Courses",
+      "faculty": "engineering-and-design"
+    },
+    {
+      "code": "EGEN",
+      "name": "Engineering General",
       "faculty": "engineering-and-design"
     },
     {
@@ -256,6 +320,20 @@
       "faculty": "engineering-and-design"
     },
     {
+      "code": "ENVJ",
+      "name": "Environmental Engineering - Joint",
+      "faculty": "engineering-and-design"
+    },
+    {
+      "code": "EPAF",
+      "name": "Ethics and Public Affairs",
+      "faculty": "public-global-affairs"
+    },
+    {
+      "code": "EPIJ",
+      "name": "Epidemiology - Joint"
+    },
+    {
       "code": "ERTH",
       "name": "Earth Sciences",
       "faculty": "science"
@@ -271,9 +349,19 @@
       "faculty": "arts-social-sciences"
     },
     {
+      "code": "EWEX",
+      "name": "Engineering Work Experience",
+      "faculty": "engineering-and-design"
+    },
+    {
       "code": "FILM",
       "name": "Film Studies",
       "faculty": "arts-social-sciences"
+    },
+    {
+      "code": "FINA",
+      "name": "Financial Management",
+      "faculty": "sprott-school-of-business"
     },
     {
       "code": "FINS",
@@ -321,6 +409,10 @@
       "faculty": "arts-social-sciences"
     },
     {
+      "code": "HCIN",
+      "name": "Human-Computer Interaction"
+    },
+    {
       "code": "HIST",
       "name": "History",
       "faculty": "arts-social-sciences"
@@ -341,9 +433,19 @@
       "faculty": "arts-social-sciences"
     },
     {
+      "code": "IBUS",
+      "name": "International Business",
+      "faculty": "sprott-school-of-business"
+    },
+    {
       "code": "IDES",
       "name": "Industrial Design",
       "faculty": "engineering-and-design"
+    },
+    {
+      "code": "IDMG",
+      "name": "International Development Management",
+      "faculty": "public-global-affairs"
     },
     {
       "code": "IMD",
@@ -371,6 +473,11 @@
       "faculty": "public-global-affairs"
     },
     {
+      "code": "IPIS",
+      "name": "Infrastructure Protection and International Security",
+      "faculty": "public-global-affairs"
+    },
+    {
       "code": "IRM",
       "name": "Information Resource Management",
       "faculty": "engineering-and-design"
@@ -394,6 +501,11 @@
       "code": "ITEC",
       "name": "Information Technology",
       "faculty": "engineering-and-design"
+    },
+    {
+      "code": "ITIS",
+      "name": "Information Systems",
+      "faculty": "sprott-school-of-business"
     },
     {
       "code": "JAPA",
@@ -441,6 +553,11 @@
       "faculty": "engineering-and-design"
     },
     {
+      "code": "MAAJ",
+      "name": "Mechanical and Aerospace Engineering - Joint",
+      "faculty": "engineering-and-design"
+    },
+    {
       "code": "MATH",
       "name": "Mathematics",
       "faculty": "science"
@@ -461,9 +578,23 @@
       "faculty": "arts-social-sciences"
     },
     {
+      "code": "MERM",
+      "name": "Mineral Exploration and Resource Management"
+    },
+    {
       "code": "MGDS",
       "name": "Migration and Diaspora Studies",
       "faculty": "arts-social-sciences"
+    },
+    {
+      "code": "MGMT",
+      "name": "Management",
+      "faculty": "sprott-school-of-business"
+    },
+    {
+      "code": "MKTG",
+      "name": "Marketing",
+      "faculty": "sprott-school-of-business"
     },
     {
       "code": "MPAD",
@@ -486,6 +617,11 @@
       "faculty": "science"
     },
     {
+      "code": "NRTH",
+      "name": "Northern Studies",
+      "faculty": "arts-social-sciences"
+    },
+    {
       "code": "NSCI",
       "name": "Natural Sciences",
       "faculty": "science"
@@ -506,14 +642,29 @@
       "faculty": "public-global-affairs"
     },
     {
+      "code": "PANL",
+      "name": "Philanthropy and Nonprofit Leadership",
+      "faculty": "public-global-affairs"
+    },
+    {
       "code": "PAPM",
       "name": "Public Affairs and Policy Management",
+      "faculty": "public-global-affairs"
+    },
+    {
+      "code": "PECO",
+      "name": "Political Economy",
       "faculty": "public-global-affairs"
     },
     {
       "code": "PHIL",
       "name": "Philosophy",
       "faculty": "arts-social-sciences"
+    },
+    {
+      "code": "PHYJ",
+      "name": "Physics - Joint",
+      "faculty": "science"
     },
     {
       "code": "PHYS",
@@ -551,6 +702,11 @@
       "faculty": "arts-social-sciences"
     },
     {
+      "code": "SERG",
+      "name": "Sustainable Energy",
+      "faculty": "engineering-and-design"
+    },
+    {
       "code": "SOCI",
       "name": "Sociology",
       "faculty": "arts-social-sciences"
@@ -576,6 +732,11 @@
       "faculty": "science"
     },
     {
+      "code": "STGY",
+      "name": "Strategic Management",
+      "faculty": "sprott-school-of-business"
+    },
+    {
       "code": "SXST",
       "name": "Sexuality Studies",
       "faculty": "arts-social-sciences"
@@ -584,6 +745,21 @@
       "code": "SYSC",
       "name": "Systems and Computer Engineering",
       "faculty": "engineering-and-design"
+    },
+    {
+      "code": "TEAL",
+      "name": "Teaching English as an Additional Language",
+      "faculty": "arts-social-sciences"
+    },
+    {
+      "code": "TIMG",
+      "name": "Technology Innovation Management",
+      "faculty": "engineering-and-design"
+    },
+    {
+      "code": "TOMS",
+      "name": "Technology and Operations Management",
+      "faculty": "sprott-school-of-business"
     },
     {
       "code": "TSES",

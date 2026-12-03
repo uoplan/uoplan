@@ -172,8 +172,8 @@
                   "dateText": "April 30",
                   "effect": "deadline",
                   "interval": {
-                    "startDate": "2027-04-30",
-                    "endDate": "2027-04-30"
+                    "startDate": "2026-04-30",
+                    "endDate": "2026-04-30"
                   }
                 },
                 {
@@ -778,8 +778,8 @@
                   "dateText": "April 30",
                   "effect": "deadline",
                   "interval": {
-                    "startDate": "2027-04-30",
-                    "endDate": "2027-04-30"
+                    "startDate": "2026-04-30",
+                    "endDate": "2026-04-30"
                   }
                 },
                 {
@@ -1357,11 +1357,11 @@
                 {
                   "id": "spring-summer-2027:enrolment:g0:r0",
                   "topic": "Course schedule posted in uoZone",
-                  "dateText": "March 15",
+                  "dateText": "March 16",
                   "effect": "deadline",
                   "interval": {
-                    "startDate": "2027-03-15",
-                    "endDate": "2027-03-15"
+                    "startDate": "2027-03-16",
+                    "endDate": "2027-03-16"
                   }
                 },
                 {
@@ -2648,8 +2648,8 @@
                   "dateText": "May 3",
                   "effect": "deadline",
                   "interval": {
-                    "startDate": "2028-05-03",
-                    "endDate": "2028-05-03"
+                    "startDate": "2027-05-03",
+                    "endDate": "2027-05-03"
                   }
                 },
                 {
