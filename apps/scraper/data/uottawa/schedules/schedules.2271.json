@@ -1,7 +1,7 @@
 {
   "termId": "2271",
   "totalCourses": 11148,
-  "totalWithSchedules": 3251,
+  "totalWithSchedules": 3248,
   "schedules": [
     {
       "subject": "ADM",
@@ -2482,7 +2482,7 @@
                 ]
               }
             ],
-            "status": "Closed",
+            "status": "Open",
             "distribution": {
               "A+": 464,
               "A": 384,
@@ -6137,7 +6137,7 @@
                 ]
               }
             ],
-            "status": "Closed",
+            "status": "Open",
             "distribution": {
               "A+": 285,
               "A": 848,
@@ -9523,7 +9523,7 @@
                 ]
               }
             ],
-            "status": "Open",
+            "status": "Closed",
             "distribution": {
               "A+": 209,
               "A": 596,
@@ -12877,7 +12877,7 @@
                 ]
               }
             ],
-            "status": "Open",
+            "status": "Closed",
             "distribution": {
               "A+": 100,
               "A": 239,
@@ -20435,7 +20435,7 @@
                 "startMinutes": 510,
                 "endMinutes": 590,
                 "virtual": false,
-                "instructor": "Staff",
+                "instructor": "Kristi Bree Adamo",
                 "meetingDates": [
                   "2027-01-11",
                   "2027-04-14"
@@ -20446,7 +20446,7 @@
                 "startMinutes": 600,
                 "endMinutes": 680,
                 "virtual": false,
-                "instructor": "Staff",
+                "instructor": "Kristi Bree Adamo",
                 "meetingDates": [
                   "2027-01-11",
                   "2027-04-14"
@@ -20610,7 +20610,7 @@
                 "startMinutes": 570,
                 "endMinutes": 600,
                 "virtual": false,
-                "instructor": "Joël Blanchard",
+                "instructor": "Natalie Elliott",
                 "meetingDates": [
                   "2027-01-11",
                   "2027-04-14"
@@ -20632,7 +20632,7 @@
                 "startMinutes": 600,
                 "endMinutes": 720,
                 "virtual": false,
-                "instructor": "Joël Blanchard",
+                "instructor": "Natalie Elliott",
                 "meetingDates": [
                   "2027-01-11",
                   "2027-04-14"
@@ -20683,7 +20683,7 @@
                 "startMinutes": 600,
                 "endMinutes": 710,
                 "virtual": false,
-                "instructor": "Joël Blanchard",
+                "instructor": "Natalie Elliott",
                 "meetingDates": [
                   "2027-01-11",
                   "2027-04-14"
@@ -20745,7 +20745,7 @@
                 "startMinutes": 720,
                 "endMinutes": 830,
                 "virtual": false,
-                "instructor": "Joël Blanchard",
+                "instructor": "Natalie Elliott",
                 "meetingDates": [
                   "2027-01-11",
                   "2027-04-14"
@@ -20818,7 +20818,7 @@
                 "startMinutes": 690,
                 "endMinutes": 720,
                 "virtual": false,
-                "instructor": "Joël Blanchard",
+                "instructor": "Natalie Elliott",
                 "meetingDates": [
                   "2027-01-11",
                   "2027-04-14"
@@ -20891,7 +20891,7 @@
                 "startMinutes": 1050,
                 "endMinutes": 1080,
                 "virtual": false,
-                "instructor": "Joël Blanchard",
+                "instructor": "Natalie Elliott",
                 "meetingDates": [
                   "2027-01-11",
                   "2027-04-14"
@@ -20964,7 +20964,7 @@
                 "startMinutes": 1170,
                 "endMinutes": 1200,
                 "virtual": false,
-                "instructor": "Joël Blanchard",
+                "instructor": "Natalie Elliott",
                 "meetingDates": [
                   "2027-01-11",
                   "2027-04-14"
@@ -21026,7 +21026,7 @@
                 "startMinutes": 930,
                 "endMinutes": 960,
                 "virtual": false,
-                "instructor": "Joël Blanchard",
+                "instructor": "Natalie Elliott",
                 "meetingDates": [
                   "2027-01-11",
                   "2027-04-14"
@@ -21099,7 +21099,7 @@
                 "startMinutes": 690,
                 "endMinutes": 720,
                 "virtual": false,
-                "instructor": "Joël Blanchard",
+                "instructor": "Natalie Elliott",
                 "meetingDates": [
                   "2027-01-11",
                   "2027-04-14"
@@ -21172,7 +21172,7 @@
                 "startMinutes": 930,
                 "endMinutes": 960,
                 "virtual": false,
-                "instructor": "Joël Blanchard",
+                "instructor": "Natalie Elliott",
                 "meetingDates": [
                   "2027-01-11",
                   "2027-04-14"
@@ -21245,7 +21245,7 @@
                 "startMinutes": 810,
                 "endMinutes": 840,
                 "virtual": false,
-                "instructor": "Joël Blanchard",
+                "instructor": "Natalie Elliott",
                 "meetingDates": [
                   "2027-01-11",
                   "2027-04-14"
@@ -21318,7 +21318,7 @@
                 "startMinutes": 1050,
                 "endMinutes": 1080,
                 "virtual": false,
-                "instructor": "Joël Blanchard",
+                "instructor": "Natalie Elliott",
                 "meetingDates": [
                   "2027-01-11",
                   "2027-04-14"
@@ -21391,7 +21391,7 @@
                 "startMinutes": 480,
                 "endMinutes": 600,
                 "virtual": false,
-                "instructor": "Joël Blanchard",
+                "instructor": "Natalie Elliott",
                 "meetingDates": [
                   "2027-01-11",
                   "2027-04-14"
@@ -21453,7 +21453,7 @@
                 "startMinutes": 570,
                 "endMinutes": 600,
                 "virtual": false,
-                "instructor": "Joël Blanchard",
+                "instructor": "Natalie Elliott",
                 "meetingDates": [
                   "2027-01-11",
                   "2027-04-14"
@@ -21526,7 +21526,7 @@
                 "startMinutes": 1170,
                 "endMinutes": 1200,
                 "virtual": false,
-                "instructor": "Joël Blanchard",
+                "instructor": "Natalie Elliott",
                 "meetingDates": [
                   "2027-01-11",
                   "2027-04-14"
@@ -21825,7 +21825,7 @@
                 "startMinutes": 570,
                 "endMinutes": 600,
                 "virtual": false,
-                "instructor": "Joël Blanchard",
+                "instructor": "Natalie Elliott",
                 "meetingDates": [
                   "2027-01-11",
                   "2027-04-14"
@@ -21845,9 +21845,9 @@
               {
                 "day": "Tu",
                 "startMinutes": 600,
-                "endMinutes": 660,
+                "endMinutes": 720,
                 "virtual": false,
-                "instructor": "Joël Blanchard",
+                "instructor": "Natalie Elliott",
                 "meetingDates": [
                   "2027-01-11",
                   "2027-04-14"
@@ -21855,8 +21855,8 @@
               },
               {
                 "day": "Tu",
-                "startMinutes": 600,
-                "endMinutes": 620,
+                "startMinutes": 720,
+                "endMinutes": 740,
                 "virtual": false,
                 "instructor": "Caroline Marcoux",
                 "meetingDates": [
@@ -21898,7 +21898,7 @@
                 "startMinutes": 480,
                 "endMinutes": 600,
                 "virtual": false,
-                "instructor": "Joël Blanchard",
+                "instructor": "Natalie Elliott",
                 "meetingDates": [
                   "2027-01-11",
                   "2027-04-14"
@@ -21920,7 +21920,7 @@
                 "startMinutes": 600,
                 "endMinutes": 620,
                 "virtual": false,
-                "instructor": "Joël Blanchard",
+                "instructor": "Natalie Elliott",
                 "meetingDates": [
                   "2027-01-11",
                   "2027-04-14"
@@ -21960,7 +21960,7 @@
                 "startMinutes": 480,
                 "endMinutes": 600,
                 "virtual": false,
-                "instructor": "Joël Blanchard",
+                "instructor": "Natalie Elliott",
                 "meetingDates": [
                   "2027-01-11",
                   "2027-04-14"
@@ -21982,7 +21982,7 @@
                 "startMinutes": 600,
                 "endMinutes": 620,
                 "virtual": false,
-                "instructor": "Joël Blanchard",
+                "instructor": "Natalie Elliott",
                 "meetingDates": [
                   "2027-01-11",
                   "2027-04-14"
@@ -22022,7 +22022,7 @@
                 "startMinutes": 840,
                 "endMinutes": 950,
                 "virtual": false,
-                "instructor": "Joël Blanchard",
+                "instructor": "Natalie Elliott",
                 "meetingDates": [
                   "2027-01-11",
                   "2027-04-14"
@@ -22044,7 +22044,7 @@
                 "startMinutes": 600,
                 "endMinutes": 720,
                 "virtual": false,
-                "instructor": "Joël Blanchard",
+                "instructor": "Natalie Elliott",
                 "meetingDates": [
                   "2027-01-11",
                   "2027-04-14"
@@ -22095,7 +22095,7 @@
                 "startMinutes": 960,
                 "endMinutes": 1070,
                 "virtual": false,
-                "instructor": "Joël Blanchard",
+                "instructor": "Natalie Elliott",
                 "meetingDates": [
                   "2027-01-11",
                   "2027-04-14"
@@ -22117,7 +22117,7 @@
                 "startMinutes": 720,
                 "endMinutes": 840,
                 "virtual": false,
-                "instructor": "Joël Blanchard",
+                "instructor": "Natalie Elliott",
                 "meetingDates": [
                   "2027-01-11",
                   "2027-04-14"
@@ -22168,7 +22168,7 @@
                 "startMinutes": 1080,
                 "endMinutes": 1190,
                 "virtual": false,
-                "instructor": "Joël Blanchard",
+                "instructor": "Natalie Elliott",
                 "meetingDates": [
                   "2027-01-11",
                   "2027-04-14"
@@ -22190,7 +22190,7 @@
                 "startMinutes": 720,
                 "endMinutes": 840,
                 "virtual": false,
-                "instructor": "Joël Blanchard",
+                "instructor": "Natalie Elliott",
                 "meetingDates": [
                   "2027-01-11",
                   "2027-04-14"
@@ -22241,7 +22241,7 @@
                 "startMinutes": 1200,
                 "endMinutes": 1310,
                 "virtual": false,
-                "instructor": "Joël Blanchard",
+                "instructor": "Natalie Elliott",
                 "meetingDates": [
                   "2027-01-11",
                   "2027-04-14"
@@ -22263,7 +22263,7 @@
                 "startMinutes": 840,
                 "endMinutes": 960,
                 "virtual": false,
-                "instructor": "Joël Blanchard",
+                "instructor": "Natalie Elliott",
                 "meetingDates": [
                   "2027-01-11",
                   "2027-04-14"
@@ -27433,7 +27433,7 @@
                 ]
               }
             ],
-            "status": "Closed",
+            "status": "Open",
             "distribution": {
               "A+": 13,
               "A": 57,
@@ -31715,7 +31715,7 @@
                 "startMinutes": 750,
                 "endMinutes": 800,
                 "virtual": false,
-                "instructor": "Chris Ramnanan",
+                "instructor": "Maxwell Hincke",
                 "meetingDates": [
                   "2027-01-11",
                   "2027-04-14"
@@ -32728,7 +32728,7 @@
                 ]
               }
             ],
-            "status": "Open",
+            "status": "Closed",
             "distribution": {
               "A+": 766,
               "A": 819,
@@ -37046,7 +37046,7 @@
                 ]
               }
             ],
-            "status": "Closed",
+            "status": "Open",
             "distribution": {
               "A+": 5,
               "A": 1,
@@ -43765,7 +43765,7 @@
                 ]
               }
             ],
-            "status": "Open",
+            "status": "Closed",
             "distribution": {
               "A+": 279,
               "A": 223,
@@ -52217,7 +52217,7 @@
                 ]
               }
             ],
-            "status": "Closed",
+            "status": "Open",
             "distribution": {
               "A+": 902,
               "A": 708,
@@ -53571,7 +53571,7 @@
                 ]
               }
             ],
-            "status": "Open",
+            "status": "Closed",
             "distribution": {
               "A+": 902,
               "A": 708,
@@ -53943,7 +53943,7 @@
                 ]
               }
             ],
-            "status": "Open",
+            "status": "Closed",
             "distribution": {
               "A+": 289,
               "A": 274,
@@ -55033,7 +55033,7 @@
                 ]
               }
             ],
-            "status": "Closed",
+            "status": "Open",
             "distribution": {
               "A+": 192,
               "A": 174,
@@ -63435,7 +63435,7 @@
                 ]
               }
             ],
-            "status": "Closed",
+            "status": "Open",
             "distribution": {
               "A+": 2,
               "A": 79,
@@ -63689,7 +63689,7 @@
                 ]
               }
             ],
-            "status": "Open",
+            "status": "Closed",
             "distribution": {
               "A+": 99,
               "A": 227,
@@ -64306,6 +64306,34 @@
               }
             ],
             "status": "Closed",
+            "distribution": {
+              "A+": 0,
+              "A": 0,
+              "A-": 0,
+              "B+": 0,
+              "B": 0,
+              "C+": 0,
+              "C": 0,
+              "D+": 0,
+              "D": 0,
+              "E": 0,
+              "F": 0,
+              "DR": 0,
+              "EIN": 0,
+              "NS": 0,
+              "NC": 0,
+              "ABS": 0,
+              "P": 0,
+              "S": 32
+            }
+          },
+          {
+            "section": "M00-STG Session H",
+            "sectionCode": "M00",
+            "component": "STG",
+            "session": null,
+            "times": [],
+            "status": "Open",
             "distribution": {
               "A+": 0,
               "A": 0,
@@ -65354,7 +65382,7 @@
                 ]
               }
             ],
-            "status": "Closed",
+            "status": "Open",
             "distribution": {
               "A+": 2,
               "A": 2,
@@ -65947,7 +65975,7 @@
                 ]
               }
             ],
-            "status": "Open",
+            "status": "Closed",
             "distribution": {
               "A+": 2,
               "A": 13,
@@ -69028,7 +69056,7 @@
                 ]
               }
             ],
-            "status": "Open",
+            "status": "Closed",
             "distribution": {
               "A+": 4,
               "A": 48,
@@ -73333,7 +73361,7 @@
                 ]
               }
             ],
-            "status": "Closed",
+            "status": "Open",
             "distribution": {
               "A+": 34,
               "A": 82,
@@ -79488,7 +79516,7 @@
                 ]
               }
             ],
-            "status": "Closed",
+            "status": "Open",
             "distribution": {
               "A+": 83,
               "A": 97,
@@ -82419,7 +82447,7 @@
                 "startMinutes": 1050,
                 "endMinutes": 1130,
                 "virtual": false,
-                "instructor": "Wayne Louis Hanniman",
+                "instructor": "Patrick Lamoureux",
                 "meetingDates": [
                   "2027-01-11",
                   "2027-04-14"
@@ -82539,7 +82567,7 @@
                 ]
               }
             ],
-            "status": "Open",
+            "status": "Closed",
             "distribution": {
               "A+": 28,
               "A": 84,
@@ -87869,7 +87897,7 @@
                 ]
               }
             ],
-            "status": "Open",
+            "status": "Closed",
             "distribution": {
               "A+": 844,
               "A": 485,
@@ -88045,7 +88073,7 @@
                 ]
               }
             ],
-            "status": "Open",
+            "status": "Closed",
             "distribution": {
               "A+": 844,
               "A": 485,
@@ -89318,7 +89346,7 @@
                 ]
               }
             ],
-            "status": "Open",
+            "status": "Closed",
             "distribution": {
               "A+": 485,
               "A": 546,
@@ -103281,45 +103309,6 @@
     },
     {
       "subject": "DCN",
-      "catalogNumber": "1101",
-      "courseCode": "DCN 1101",
-      "title": "Digital Literacy",
-      "timeZone": "America/Toronto",
-      "components": {
-        "LEC": [
-          {
-            "section": "VV00-LEC FullSess.",
-            "sectionCode": "VV00",
-            "component": "LEC",
-            "session": null,
-            "times": [],
-            "status": "Open",
-            "distribution": {
-              "A+": 90,
-              "A": 20,
-              "A-": 12,
-              "B+": 8,
-              "B": 6,
-              "C+": 2,
-              "C": 4,
-              "D+": 0,
-              "D": 0,
-              "E": 0,
-              "F": 0,
-              "DR": 14,
-              "EIN": 2,
-              "NS": 0,
-              "NC": 0,
-              "ABS": 2,
-              "P": 0,
-              "S": 0
-            }
-          }
-        ]
-      }
-    },
-    {
-      "subject": "DCN",
       "catalogNumber": "1501",
       "courseCode": "DCN 1501",
       "title": "Littératie numérique",
@@ -103332,7 +103321,7 @@
             "component": "LEC",
             "session": null,
             "times": [],
-            "status": "Open",
+            "status": "Closed",
             "distribution": {
               "A+": 51,
               "A": 7,
@@ -106420,7 +106409,7 @@
                 ]
               }
             ],
-            "status": "Open",
+            "status": "Closed",
             "distribution": {
               "A+": 159,
               "A": 140,
@@ -118691,7 +118680,7 @@
             "component": "LEC",
             "session": null,
             "times": [],
-            "status": "Closed",
+            "status": "Open",
             "distribution": {
               "A+": 220,
               "A": 142,
@@ -121295,7 +121284,7 @@
                 ]
               }
             ],
-            "status": "Closed",
+            "status": "Open",
             "distribution": {
               "A+": 0,
               "A": 0,
@@ -121335,7 +121324,7 @@
                 ]
               }
             ],
-            "status": "Open",
+            "status": "Closed",
             "distribution": {
               "A+": 0,
               "A": 0,
@@ -123676,7 +123665,7 @@
                 ]
               }
             ],
-            "status": "Closed",
+            "status": "Open",
             "distribution": {
               "A+": 581,
               "A": 606,
@@ -123938,7 +123927,7 @@
                 ]
               }
             ],
-            "status": "Open",
+            "status": "Closed",
             "distribution": {
               "A+": 75,
               "A": 57,
@@ -123980,7 +123969,7 @@
                 ]
               }
             ],
-            "status": "Open",
+            "status": "Closed",
             "distribution": {
               "A+": 75,
               "A": 57,
@@ -131057,7 +131046,7 @@
                 ]
               }
             ],
-            "status": "Open",
+            "status": "Closed",
             "distribution": {
               "A+": 1444,
               "A": 2133,
@@ -131261,7 +131250,7 @@
                 ]
               }
             ],
-            "status": "Open",
+            "status": "Closed",
             "distribution": {
               "A+": 1444,
               "A": 2133,
@@ -132273,7 +132262,7 @@
                 ]
               }
             ],
-            "status": "Open",
+            "status": "Closed",
             "distribution": {
               "A+": 1444,
               "A": 2133,
@@ -132668,7 +132657,7 @@
                 ]
               }
             ],
-            "status": "Closed",
+            "status": "Open",
             "distribution": {
               "A+": 393,
               "A": 920,
@@ -133426,7 +133415,7 @@
                 "startMinutes": 690,
                 "endMinutes": 770,
                 "virtual": false,
-                "instructor": "Ila Ahlawat",
+                "instructor": "ILA AHLAWAT",
                 "meetingDates": [
                   "2027-01-11",
                   "2027-04-14"
@@ -133437,7 +133426,7 @@
                 "startMinutes": 780,
                 "endMinutes": 860,
                 "virtual": false,
-                "instructor": "Ila Ahlawat",
+                "instructor": "ILA AHLAWAT",
                 "meetingDates": [
                   "2027-01-11",
                   "2027-04-14"
@@ -136928,7 +136917,7 @@
                 ]
               }
             ],
-            "status": "Closed"
+            "status": "Open"
           }
         ]
       }
@@ -139193,7 +139182,7 @@
                 ]
               }
             ],
-            "status": "Open",
+            "status": "Closed",
             "distribution": {
               "A+": 530,
               "A": 315,
@@ -146371,7 +146360,7 @@
                 ]
               }
             ],
-            "status": "Open",
+            "status": "Closed",
             "distribution": {
               "A+": 37,
               "A": 51,
@@ -147366,7 +147355,7 @@
                 ]
               }
             ],
-            "status": "Open",
+            "status": "Closed",
             "distribution": {
               "A+": 3,
               "A": 5,
@@ -148610,7 +148599,7 @@
                 "startMinutes": 1140,
                 "endMinutes": 1310,
                 "virtual": false,
-                "instructor": "Staff",
+                "instructor": "Lazar Ilic",
                 "meetingDates": [
                   "2027-01-11",
                   "2027-04-14"
@@ -151434,7 +151423,7 @@
                 ]
               }
             ],
-            "status": "Open",
+            "status": "Closed",
             "distribution": {
               "A+": 457,
               "A": 842,
@@ -151474,7 +151463,7 @@
                 ]
               }
             ],
-            "status": "Closed",
+            "status": "Open",
             "distribution": {
               "A+": 457,
               "A": 842,
@@ -153344,7 +153333,7 @@
                 ]
               }
             ],
-            "status": "Closed",
+            "status": "Open",
             "distribution": {
               "A+": 196,
               "A": 399,
@@ -154624,7 +154613,7 @@
                 ]
               }
             ],
-            "status": "Closed",
+            "status": "Open",
             "distribution": {
               "A+": 47,
               "A": 81,
@@ -154985,7 +154974,7 @@
                 ]
               }
             ],
-            "status": "Closed",
+            "status": "Open",
             "distribution": {
               "A+": 178,
               "A": 114,
@@ -155222,7 +155211,7 @@
                 ]
               }
             ],
-            "status": "Open",
+            "status": "Closed",
             "distribution": {
               "A+": 94,
               "A": 98,
@@ -159559,7 +159548,7 @@
                 ]
               }
             ],
-            "status": "Closed",
+            "status": "Open",
             "distribution": {
               "A+": 482,
               "A": 428,
@@ -159610,7 +159599,7 @@
                 ]
               }
             ],
-            "status": "Open",
+            "status": "Closed",
             "distribution": {
               "A+": 482,
               "A": 428,
@@ -162577,7 +162566,7 @@
                 ]
               }
             ],
-            "status": "Open",
+            "status": "Closed",
             "distribution": {
               "A+": 9,
               "A": 1,
@@ -162621,7 +162610,7 @@
                 "startMinutes": 1140,
                 "endMinutes": 1310,
                 "virtual": false,
-                "instructor": "Staff",
+                "instructor": "Michelle Brown",
                 "meetingDates": [
                   "2027-01-11",
                   "2027-04-14"
@@ -162774,7 +162763,7 @@
                 "startMinutes": 510,
                 "endMinutes": 680,
                 "virtual": false,
-                "instructor": "Staff",
+                "instructor": "Majela Guzman Gomez",
                 "meetingDates": [
                   "2027-01-11",
                   "2027-04-14"
@@ -163263,7 +163252,7 @@
                 ]
               }
             ],
-            "status": "Open",
+            "status": "Closed",
             "distribution": {
               "A+": 1364,
               "A": 720,
@@ -163314,7 +163303,7 @@
                 ]
               }
             ],
-            "status": "Open",
+            "status": "Closed",
             "distribution": {
               "A+": 1364,
               "A": 720,
@@ -163365,7 +163354,7 @@
                 ]
               }
             ],
-            "status": "Open",
+            "status": "Closed",
             "distribution": {
               "A+": 1364,
               "A": 720,
@@ -166146,7 +166135,7 @@
                 ]
               }
             ],
-            "status": "Open",
+            "status": "Closed",
             "distribution": {
               "A+": 299,
               "A": 162,
@@ -171588,7 +171577,7 @@
                 ]
               }
             ],
-            "status": "Closed",
+            "status": "Open",
             "distribution": {
               "A+": 1423,
               "A": 780,
@@ -176579,7 +176568,7 @@
                 ]
               }
             ],
-            "status": "Open",
+            "status": "Closed",
             "distribution": {
               "A+": 457,
               "A": 176,
@@ -179338,7 +179327,7 @@
                 ]
               }
             ],
-            "status": "Open",
+            "status": "Closed",
             "distribution": {
               "A+": 7,
               "A": 3,
@@ -185413,7 +185402,7 @@
                 ]
               }
             ],
-            "status": "Open",
+            "status": "Closed",
             "distribution": {
               "A+": 99,
               "A": 108,
@@ -186024,7 +186013,7 @@
                 ]
               }
             ],
-            "status": "Open",
+            "status": "Closed",
             "distribution": {
               "A+": 66,
               "A": 67,
@@ -192688,68 +192677,6 @@
     },
     {
       "subject": "MGT",
-      "catalogNumber": "6169",
-      "courseCode": "MGT 6169",
-      "title": "Recent Topics in Innovation Management",
-      "timeZone": "America/Toronto",
-      "components": {
-        "LEC": [
-          {
-            "section": "A00-LEC FullSess.",
-            "sectionCode": "A00",
-            "component": "LEC",
-            "session": null,
-            "times": [
-              {
-                "day": "Th",
-                "startMinutes": 510,
-                "endMinutes": 680,
-                "virtual": false,
-                "instructor": "Sandra Schillo",
-                "meetingDates": [
-                  "2027-01-14",
-                  "2027-02-11"
-                ]
-              },
-              {
-                "day": "Th",
-                "startMinutes": 510,
-                "endMinutes": 680,
-                "virtual": false,
-                "instructor": "Sandra Schillo",
-                "meetingDates": [
-                  "2027-02-25",
-                  "2027-04-08"
-                ]
-              }
-            ],
-            "status": "Open",
-            "distribution": {
-              "A+": 10,
-              "A": 6,
-              "A-": 5,
-              "B+": 6,
-              "B": 1,
-              "C+": 0,
-              "C": 0,
-              "D+": 0,
-              "D": 0,
-              "E": 1,
-              "F": 0,
-              "DR": 0,
-              "EIN": 0,
-              "NS": 0,
-              "NC": 0,
-              "ABS": 0,
-              "P": 0,
-              "S": 0
-            }
-          }
-        ]
-      }
-    },
-    {
-      "subject": "MGT",
       "catalogNumber": "6191",
       "courseCode": "MGT 6191",
       "title": "Management Research Seminar Series",
@@ -193479,68 +193406,6 @@
               "A-": 2,
               "B+": 2,
               "B": 0,
-              "C+": 0,
-              "C": 0,
-              "D+": 0,
-              "D": 0,
-              "E": 0,
-              "F": 0,
-              "DR": 0,
-              "EIN": 0,
-              "NS": 0,
-              "NC": 0,
-              "ABS": 0,
-              "P": 0,
-              "S": 0
-            }
-          }
-        ]
-      }
-    },
-    {
-      "subject": "MGT",
-      "catalogNumber": "8117",
-      "courseCode": "MGT 8117",
-      "title": "Organization Theory",
-      "timeZone": "America/Toronto",
-      "components": {
-        "LEC": [
-          {
-            "section": "A00-LEC FullSess.",
-            "sectionCode": "A00",
-            "component": "LEC",
-            "session": null,
-            "times": [
-              {
-                "day": "Mo",
-                "startMinutes": 690,
-                "endMinutes": 860,
-                "virtual": false,
-                "instructor": "Staff",
-                "meetingDates": [
-                  "2027-01-11",
-                  "2027-02-08"
-                ]
-              },
-              {
-                "day": "Mo",
-                "startMinutes": 690,
-                "endMinutes": 860,
-                "virtual": false,
-                "instructor": "Staff",
-                "meetingDates": [
-                  "2027-02-22",
-                  "2027-04-12"
-                ]
-              }
-            ],
-            "status": "Open",
-            "distribution": {
-              "A+": 0,
-              "A": 4,
-              "A-": 2,
-              "B+": 0,
-              "B": 1,
               "C+": 0,
               "C": 0,
               "D+": 0,
@@ -195073,7 +194938,7 @@
                 ]
               }
             ],
-            "status": "Closed",
+            "status": "Open",
             "distribution": {
               "A+": 63,
               "A": 6,
@@ -199495,7 +199360,7 @@
                 ]
               }
             ],
-            "status": "Open",
+            "status": "Closed",
             "distribution": {
               "A+": 59,
               "A": 56,
@@ -205458,11 +205323,11 @@
             "session": null,
             "times": [
               {
-                "day": "Mo",
-                "startMinutes": 690,
-                "endMinutes": 860,
+                "day": "Fr",
+                "startMinutes": 870,
+                "endMinutes": 1040,
                 "virtual": false,
-                "instructor": "Michelle Lalonde",
+                "instructor": "Julie Chartrand",
                 "meetingDates": [
                   "2027-01-11",
                   "2027-04-14"
@@ -205498,11 +205363,11 @@
             "session": null,
             "times": [
               {
-                "day": "Mo",
-                "startMinutes": 690,
-                "endMinutes": 860,
+                "day": "Fr",
+                "startMinutes": 870,
+                "endMinutes": 1040,
                 "virtual": true,
-                "instructor": "Michelle Lalonde",
+                "instructor": "Julie Chartrand",
                 "meetingDates": [
                   "2027-01-11",
                   "2027-04-14"
@@ -211520,7 +211385,7 @@
                 ]
               }
             ],
-            "status": "Open",
+            "status": "Closed",
             "distribution": {
               "A+": 81,
               "A": 122,
@@ -211757,7 +211622,7 @@
                 ]
               }
             ],
-            "status": "Closed",
+            "status": "Open",
             "distribution": {
               "A+": 94,
               "A": 94,
@@ -220661,7 +220526,7 @@
                 "startMinutes": 870,
                 "endMinutes": 1040,
                 "virtual": false,
-                "instructor": "Staff",
+                "instructor": "Simon Parent",
                 "meetingDates": [
                   "2027-01-11",
                   "2027-02-19"
@@ -220672,7 +220537,7 @@
                 "startMinutes": 870,
                 "endMinutes": 1040,
                 "virtual": false,
-                "instructor": "Staff",
+                "instructor": "Simon Parent",
                 "meetingDates": [
                   "2027-01-11",
                   "2027-02-19"
@@ -220712,7 +220577,7 @@
                 "startMinutes": 870,
                 "endMinutes": 1040,
                 "virtual": true,
-                "instructor": "Jean Pierre Massé",
+                "instructor": "Simon Parent",
                 "meetingDates": [
                   "2027-01-11",
                   "2027-02-19"
@@ -220723,7 +220588,7 @@
                 "startMinutes": 870,
                 "endMinutes": 1040,
                 "virtual": true,
-                "instructor": "Jean Pierre Massé",
+                "instructor": "Simon Parent",
                 "meetingDates": [
                   "2027-01-11",
                   "2027-02-19"
@@ -224569,7 +224434,7 @@
                 "startMinutes": 480,
                 "endMinutes": 1020,
                 "virtual": false,
-                "instructor": "Nicaises Lola",
+                "instructor": "Staff",
                 "meetingDates": [
                   "2027-02-01",
                   "2027-04-08"
@@ -225741,7 +225606,7 @@
                 ]
               }
             ],
-            "status": "Open",
+            "status": "Closed",
             "distribution": {
               "A+": 0,
               "A": 0,
@@ -228493,7 +228358,7 @@
                 ]
               }
             ],
-            "status": "Closed",
+            "status": "Open",
             "distribution": {
               "A+": 413,
               "A": 534,
@@ -228606,7 +228471,7 @@
                 ]
               }
             ],
-            "status": "Open",
+            "status": "Closed",
             "distribution": {
               "A+": 249,
               "A": 292,
@@ -231208,7 +231073,7 @@
                 "startMinutes": 780,
                 "endMinutes": 860,
                 "virtual": false,
-                "instructor": "Staff",
+                "instructor": "Tristan Borresen",
                 "meetingDates": [
                   "2027-01-11",
                   "2027-04-14"
@@ -231219,7 +231084,7 @@
                 "startMinutes": 690,
                 "endMinutes": 770,
                 "virtual": false,
-                "instructor": "Staff",
+                "instructor": "Tristan Borresen",
                 "meetingDates": [
                   "2027-01-11",
                   "2027-04-14"
@@ -232876,36 +232741,36 @@
                 ]
               },
               {
-                "day": "Fr",
-                "startMinutes": 690,
-                "endMinutes": 710,
+                "day": "Mo",
+                "startMinutes": 990,
+                "endMinutes": 1010,
                 "virtual": false,
                 "instructor": "Staff",
                 "meetingDates": [
-                  "2027-03-05",
-                  "2027-03-05"
+                  "2027-03-08",
+                  "2027-03-08"
                 ]
               },
               {
-                "day": "Fr",
-                "startMinutes": 510,
-                "endMinutes": 620,
+                "day": "Mo",
+                "startMinutes": 810,
+                "endMinutes": 930,
                 "virtual": false,
                 "instructor": "Staff",
                 "meetingDates": [
-                  "2027-03-05",
-                  "2027-03-05"
+                  "2027-03-08",
+                  "2027-03-08"
                 ]
               },
               {
-                "day": "Fr",
-                "startMinutes": 630,
-                "endMinutes": 680,
+                "day": "Mo",
+                "startMinutes": 930,
+                "endMinutes": 990,
                 "virtual": false,
                 "instructor": "Staff",
                 "meetingDates": [
-                  "2027-03-05",
-                  "2027-03-05"
+                  "2027-03-08",
+                  "2027-03-08"
                 ]
               },
               {
@@ -241797,7 +241662,7 @@
                 ]
               }
             ],
-            "status": "Open",
+            "status": "Closed",
             "distribution": {
               "A+": 137,
               "A": 151,
@@ -241967,7 +241832,7 @@
                 ]
               }
             ],
-            "status": "Open",
+            "status": "Closed",
             "distribution": {
               "A+": 137,
               "A": 151,
@@ -242829,7 +242694,7 @@
                 ]
               }
             ],
-            "status": "Open",
+            "status": "Closed",
             "distribution": {
               "A+": 314,
               "A": 218,
@@ -245292,7 +245157,7 @@
                 ]
               }
             ],
-            "status": "Open",
+            "status": "Closed",
             "distribution": {
               "A+": 77,
               "A": 75,
@@ -246028,7 +245893,7 @@
                 ]
               }
             ],
-            "status": "Open",
+            "status": "Closed",
             "distribution": {
               "A+": 222,
               "A": 112,
@@ -248693,7 +248558,7 @@
                 ]
               }
             ],
-            "status": "Open",
+            "status": "Closed",
             "distribution": {
               "A+": 664,
               "A": 1081,
@@ -249207,7 +249072,7 @@
                 ]
               }
             ],
-            "status": "Closed",
+            "status": "Open",
             "distribution": {
               "A+": 355,
               "A": 550,
@@ -250009,7 +249874,7 @@
                 ]
               }
             ],
-            "status": "Open",
+            "status": "Closed",
             "distribution": {
               "A+": 34,
               "A": 45,
@@ -250111,7 +249976,7 @@
                 ]
               }
             ],
-            "status": "Open",
+            "status": "Closed",
             "distribution": {
               "A+": 7,
               "A": 1,
@@ -250286,7 +250151,7 @@
                 ]
               }
             ],
-            "status": "Open",
+            "status": "Closed",
             "distribution": {
               "A+": 35,
               "A": 109,
@@ -250501,7 +250366,7 @@
                 ]
               }
             ],
-            "status": "Open",
+            "status": "Closed",
             "distribution": {
               "A+": 386,
               "A": 408,
@@ -252990,7 +252855,7 @@
                 ]
               }
             ],
-            "status": "Open",
+            "status": "Closed",
             "distribution": {
               "A+": 6,
               "A": 9,
@@ -253890,7 +253755,7 @@
                 ]
               }
             ],
-            "status": "Open",
+            "status": "Closed",
             "distribution": {
               "A+": 3381,
               "A": 2922,
@@ -254381,7 +254246,7 @@
                 "startMinutes": 1140,
                 "endMinutes": 1310,
                 "virtual": false,
-                "instructor": "Staff",
+                "instructor": "Laure-Marie Carignan",
                 "meetingDates": [
                   "2027-01-11",
                   "2027-04-14"
@@ -256476,7 +256341,7 @@
                 ]
               }
             ],
-            "status": "Closed",
+            "status": "Open",
             "distribution": {
               "A+": 243,
               "A": 225,
@@ -256569,7 +256434,7 @@
                 ]
               }
             ],
-            "status": "Closed",
+            "status": "Open",
             "distribution": {
               "A+": 243,
               "A": 225,
@@ -258085,7 +257950,7 @@
                 ]
               }
             ],
-            "status": "Closed",
+            "status": "Open",
             "distribution": {
               "A+": 398,
               "A": 441,
@@ -258209,7 +258074,7 @@
                 ]
               }
             ],
-            "status": "Open",
+            "status": "Closed",
             "distribution": {
               "A+": 499,
               "A": 440,
@@ -263099,7 +262964,7 @@
                 ]
               }
             ],
-            "status": "Closed",
+            "status": "Open",
             "distribution": {
               "A+": 159,
               "A": 135,
@@ -263418,7 +263283,7 @@
                 ]
               }
             ],
-            "status": "Closed",
+            "status": "Open",
             "distribution": {
               "A+": 26,
               "A": 18,
@@ -266447,7 +266312,7 @@
                 ]
               }
             ],
-            "status": "Open",
+            "status": "Closed",
             "distribution": {
               "A+": 1284,
               "A": 1111,
@@ -267574,7 +267439,7 @@
                 ]
               }
             ],
-            "status": "Open",
+            "status": "Closed",
             "distribution": {
               "A+": 28,
               "A": 29,
@@ -269063,7 +268928,7 @@
                 ]
               }
             ],
-            "status": "Closed",
+            "status": "Open",
             "distribution": {
               "A+": 78,
               "A": 43,
@@ -269165,7 +269030,7 @@
                 ]
               }
             ],
-            "status": "Closed",
+            "status": "Open",
             "distribution": {
               "A+": 48,
               "A": 42,
@@ -278679,7 +278544,7 @@
                 "startMinutes": 510,
                 "endMinutes": 680,
                 "virtual": false,
-                "instructor": "Salah Basalamah",
+                "instructor": "Staff",
                 "meetingDates": [
                   "2027-01-11",
                   "2027-04-14"
