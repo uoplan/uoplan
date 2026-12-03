@@ -172,8 +172,8 @@
                   "dateText": "30 avril",
                   "effect": "deadline",
                   "interval": {
-                    "startDate": "2027-04-30",
-                    "endDate": "2027-04-30"
+                    "startDate": "2026-04-30",
+                    "endDate": "2026-04-30"
                   }
                 },
                 {
@@ -778,8 +778,8 @@
                   "dateText": "30 avril",
                   "effect": "deadline",
                   "interval": {
-                    "startDate": "2027-04-30",
-                    "endDate": "2027-04-30"
+                    "startDate": "2026-04-30",
+                    "endDate": "2026-04-30"
                   }
                 },
                 {
@@ -1357,11 +1357,11 @@
                 {
                   "id": "spring-summer-2027:enrolment:g0:r0",
                   "topic": "Affichage de l'horaire des cours dans uoZone",
-                  "dateText": "15 mars",
+                  "dateText": "16 mars",
                   "effect": "deadline",
                   "interval": {
-                    "startDate": "2027-03-15",
-                    "endDate": "2027-03-15"
+                    "startDate": "2027-03-16",
+                    "endDate": "2027-03-16"
                   }
                 },
                 {
@@ -1696,8 +1696,8 @@
                 },
                 {
                   "id": "spring-summer-2027:grades_exams:g0:r8",
-                  "topic": "Dernier jour pour soumettre une demande de révision de note pour un examen final. Pour en savoir plus au sujet de la révision de note et de la procédure d’appel, consultez les règlements académiques.",
-                  "dateText": "1er octobre",
+                  "topic": "Période d’examens différés aux facultés des arts, de droit civil, de génie, des sciences, des sciences sociales et de l'École de gestion Telfer. Communiquez avec votre faculté pour obtenir la date des examens.",
+                  "dateText": "25 au 29 octobre",
                   "effect": "deadline",
                   "interval": {
                     "startDate": "2027-10-25",
@@ -1706,8 +1706,8 @@
                 },
                 {
                   "id": "spring-summer-2027:grades_exams:g0:r9",
-                  "topic": "Période d’examens différés aux facultés des arts, de droit civil, de génie, des sciences, des sciences sociales et de l'École de gestion Telfer. Communiquez avec votre faculté pour obtenir la date des examens.",
-                  "dateText": "25 au 29 octobre",
+                  "topic": "Dernier jour pour soumettre une demande de révision de note pour un examen final. Pour en savoir plus au sujet de la révision de note et de la procédure d’appel, consultez les règlements académiques.",
+                  "dateText": "1er octobre",
                   "effect": "deadline",
                   "interval": {
                     "startDate": "2027-10-01",
@@ -2648,8 +2648,8 @@
                   "dateText": "3 mai",
                   "effect": "deadline",
                   "interval": {
-                    "startDate": "2028-05-03",
-                    "endDate": "2028-05-03"
+                    "startDate": "2027-05-03",
+                    "endDate": "2027-05-03"
                   }
                 },
                 {
