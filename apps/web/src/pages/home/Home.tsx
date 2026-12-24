@@ -56,7 +56,7 @@ export function Home() {
     void navigate({ to: "/schedule" });
   };
   return (
-    <main className={css.start} data-fits>
+    <main className={css.start}>
       <h1>{term ? t.title(termName(language, term)) : t.noTerm}</h1>
       <CourseSearch autoFocus={hasMouse} except={courses} onPick={add} />
       <div className={css.chips}>

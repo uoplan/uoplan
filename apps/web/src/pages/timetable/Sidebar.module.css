@@ -13,7 +13,16 @@
   min-height: 0;
   overflow: hidden auto;
   overscroll-behavior: contain;
-  scrollbar-width: thin;
+}
+
+/* Beside the list, so that nothing moves when there is one. */
+@supports selector(::-webkit-scrollbar) {
+  @media (hover: hover) and (pointer: fine) {
+    .below {
+      margin-right: -12px;
+      scrollbar-gutter: stable;
+    }
+  }
 }
 
 .course {

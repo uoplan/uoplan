@@ -1,4 +1,4 @@
-import { Link, useNavigate, useSearch } from "@tanstack/react-router";
+import { Link, useNavigate, useRouter, useSearch } from "@tanstack/react-router";
 import { useDeferredValue, useEffect, useRef, useState } from "react";
 import { school, useLoaded } from "../../app/data.ts";
 import { Failed } from "../../app/Failed.tsx";
@@ -75,12 +75,15 @@ export function Courses() {
 function useQuery(): [string, (query: string) => void] {
   const { q = "" } = useSearch({ from: "/explore" });
   const navigate = useNavigate({ from: "/explore" });
+  const router = useRouter();
   const [typed, setTyped] = useState(q);
   const sent = useRef(q);
   useEffect(() => {
     if (typed.trim() === sent.current) return;
     // Not at every letter: browsers limit how often an address may change.
     const timer = setTimeout(() => {
+      // Someone who chose a course at once is on the way to another page.
+      if (router.latestLocation.pathname !== router.state.resolvedLocation?.pathname) return;
       sent.current = typed.trim();
       void navigate({
         search: (search) => ({ ...search, q: sent.current || undefined }),
@@ -89,7 +92,7 @@ function useQuery(): [string, (query: string) => void] {
       });
     }, 250);
     return () => clearTimeout(timer);
-  }, [typed, navigate]);
+  }, [typed, navigate, router]);
   useEffect(() => {
     // The address changed by itself, as with the back button.
     if (q === sent.current) return;

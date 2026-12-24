@@ -33,7 +33,6 @@
   background: var(--panel);
   overflow: hidden auto;
   overscroll-behavior: contain;
-  scrollbar-width: thin;
 }
 
 .shade {

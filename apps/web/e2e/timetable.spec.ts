@@ -128,3 +128,16 @@ for (const height of [660, 720, 900, 1200]) {
     expect(over).toBe(0);
   });
 }
+
+test("a scrollbar moves nothing when it comes", async ({ page }) => {
+  await page.setViewportSize({ width: 1366, height: 700 });
+  const places: unknown[] = [];
+  for (const path of ["/schedule", "/explore"]) {
+    await page.goto(path);
+    await expect(page.locator("#bar")).toBeVisible();
+    places.push(await page.locator("#bar").boundingBox());
+    // The page is wider than what the scrollbar leaves, but cannot be moved sideways.
+    expect(await page.evaluate(() => (scrollTo(50, 0), scrollX))).toBe(0);
+  }
+  expect(places[1]).toEqual(places[0]);
+});
