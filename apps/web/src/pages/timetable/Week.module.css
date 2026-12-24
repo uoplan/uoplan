@@ -1,7 +1,7 @@
 .week {
   --gutter: 52px;
   /* At least. It grows with the window, so that the page need not scroll. */
-  --hour: 25px;
+  --hour: clamp(20px, 3.4dvh, 25px);
   display: grid;
   flex: 1;
   grid-template: auto minmax(calc(var(--hours) * var(--hour)), 1fr) / var(--gutter) 1fr;
@@ -127,7 +127,7 @@
 
 /* One course stands out, in all of its places. */
 .grid[data-lit] .place:not([data-lit]) .class {
-  opacity: 0.55;
+  opacity: 0.7;
 }
 
 .place[data-lit] .class {
