@@ -4,6 +4,7 @@ import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { startAnalytics } from "./app/analytics.ts";
 import { reloadOnce } from "./app/data.ts";
+import { watchKeyboard } from "./app/keyboard.ts";
 import { planner } from "./app/planner.ts";
 import { router } from "./routes.tsx";
 
@@ -26,6 +27,7 @@ addEventListener("vite:preloadError", (event) => {
 });
 
 void planner.start();
+watchKeyboard();
 startAnalytics();
 // Shows the notifications of people who asked for them.
 if (import.meta.env.PROD) void navigator.serviceWorker?.register("/sw.js");

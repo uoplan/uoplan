@@ -1,8 +1,21 @@
-.steps {
-  display: grid;
-  gap: 4px;
-  padding-left: 20px;
-  list-style: decimal;
+.private {
+  text-align: center;
+}
+
+/* Words between two lines. */
+.or {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--mute);
+  font-size: 0.875rem;
+}
+
+.or::before,
+.or::after {
+  content: "";
+  flex: 1;
+  border-top: 1px solid var(--line);
 }
 
 .link {

@@ -1,0 +1,334 @@
+.steps {
+  --scene: 4.5s;
+}
+
+.stage {
+  width: 100%;
+  border-radius: 14px;
+  background: var(--soft);
+}
+
+.stage text {
+  fill: var(--ink);
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.stage .heading {
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.window {
+  fill: var(--panel);
+  stroke: var(--line);
+}
+
+.line {
+  fill: none;
+  stroke: var(--line);
+}
+
+.button,
+.words {
+  fill: var(--line);
+}
+
+.radio {
+  fill: var(--panel);
+  stroke: var(--field);
+  stroke-width: 1.5;
+}
+
+.dot {
+  fill: var(--accent);
+}
+
+.unpicked {
+  opacity: 0;
+}
+
+.pointer {
+  fill: var(--ink);
+  stroke: var(--panel);
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+}
+
+.click {
+  fill: var(--accent);
+  opacity: 0;
+}
+
+.page {
+  fill: var(--panel);
+  stroke: var(--accent);
+  stroke-width: 2;
+}
+
+.pageLines {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 3;
+  stroke-linecap: round;
+  opacity: 0.45;
+}
+
+.keyFoot {
+  fill: var(--field);
+}
+
+.keyTop {
+  fill: var(--panel);
+  stroke: var(--field);
+}
+
+.stage .keyLabel {
+  font-size: 18px;
+  font-weight: 700;
+  text-anchor: middle;
+}
+
+/* The page has been dropped by the time the classes show. */
+.dropped {
+  opacity: 0;
+}
+
+/* --- Movement: every scene takes `--scene`, and keyframes end where the drawing is. --- */
+
+.toListView,
+.picked,
+.unpicked,
+.list,
+.click,
+.key,
+.saved,
+.dropped,
+.class {
+  animation: var(--scene) var(--ease) both;
+}
+
+.class,
+.click,
+.saved {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.toListView {
+  animation-name: to-list-view;
+}
+
+.picked {
+  animation-name: picked;
+}
+
+.unpicked {
+  animation-name: unpicked;
+}
+
+.list {
+  animation-name: list;
+}
+
+.click {
+  animation-name: click;
+}
+
+.key {
+  animation-name: press;
+}
+
+.saved {
+  animation-name: saved;
+}
+
+.dropped {
+  animation-name: drop;
+}
+
+.class {
+  animation-name: class;
+}
+
+@keyframes to-list-view {
+  0%,
+  8% {
+    transform: translate(170px, 70px);
+  }
+  36% {
+    transform: none;
+  }
+}
+
+@keyframes click {
+  0%,
+  38% {
+    opacity: 0.35;
+    transform: scale(0);
+  }
+  52% {
+    opacity: 0;
+    transform: scale(1);
+  }
+}
+
+@keyframes picked {
+  0%,
+  39% {
+    opacity: 0;
+  }
+  40% {
+    opacity: 1;
+  }
+}
+
+@keyframes unpicked {
+  0%,
+  39% {
+    opacity: 1;
+  }
+  40% {
+    opacity: 0;
+  }
+}
+
+@keyframes list {
+  0%,
+  44% {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  58% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes press {
+  0%,
+  18% {
+    transform: none;
+  }
+  24%,
+  34% {
+    transform: translateY(5px);
+  }
+  42% {
+    transform: none;
+  }
+}
+
+@keyframes saved {
+  0%,
+  36% {
+    opacity: 0;
+    transform: translate(-60px, -10px) scale(0.5);
+  }
+  54% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes drop {
+  0%,
+  6% {
+    opacity: 1;
+    transform: translate(-170px, 60px);
+  }
+  36%,
+  42% {
+    opacity: 1;
+    transform: none;
+  }
+  48%,
+  100% {
+    opacity: 0;
+    transform: none;
+  }
+}
+
+@keyframes class {
+  0%,
+  46% {
+    opacity: 0;
+    transform: scale(0.7);
+  }
+  62% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* --- Which step it is --- */
+
+.bars {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+}
+
+.bars button {
+  width: 44px;
+  padding: 14px 0;
+  border: 0;
+  background: transparent;
+}
+
+.bars i {
+  display: block;
+  height: 4px;
+  border-radius: 2px;
+  background: linear-gradient(var(--accent) 0 0) no-repeat 0 / 0 var(--line);
+}
+
+.bars i[data-past],
+.bars [aria-current] i {
+  background-size: 100%;
+}
+
+.steps[data-plays] [aria-current] i {
+  animation: fill var(--scene) linear;
+}
+
+@keyframes fill {
+  from {
+    background-size: 0;
+  }
+}
+
+.captions {
+  display: grid;
+  align-items: center;
+  min-height: 48px;
+  margin-bottom: 4px;
+  padding: 0;
+  list-style: none;
+  text-align: center;
+  text-wrap: balance;
+}
+
+.captions li {
+  grid-area: 1 / 1;
+  visibility: hidden;
+  opacity: 0;
+  transition: opacity 0.25s;
+}
+
+.captions li[data-shown] {
+  visibility: visible;
+  opacity: 1;
+}
+
+.captions b {
+  display: inline-grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  margin-right: 4px;
+  border-radius: 50%;
+  background: var(--soft);
+  color: var(--accent);
+  font-size: 0.8125rem;
+}

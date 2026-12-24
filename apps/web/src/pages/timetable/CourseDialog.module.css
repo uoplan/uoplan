@@ -1,51 +1,78 @@
-.sections {
-  display: grid;
-  gap: 6px;
-  max-height: 300px;
-  margin: 6px -6px 0;
-  padding: 0 6px;
-  overflow-y: auto;
-  overscroll-behavior: contain;
+.average {
+  display: block;
+}
+
+.list {
+  margin-top: 8px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  overflow: hidden;
 }
 
 .option {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   gap: 12px;
-  padding: 10px 14px;
-  border: 1px solid var(--line);
-  border-radius: 12px;
+  width: 100%;
+  min-height: 56px;
+  padding: 9px 16px;
+  border: 0;
   background: transparent;
   line-height: 1.35;
   text-align: left;
   transition: background-color 0.15s;
 }
 
-.option > span:first-child > span {
+.option + .option,
+.option + .more {
+  border-top: 1px solid var(--line);
+}
+
+.option b,
+.option span span {
   display: block;
 }
 
-.option[aria-pressed="true"] {
-  border-color: transparent;
-  background: var(--soft);
-}
-
-.option:disabled {
-  color: var(--mute);
-}
-
-.people {
+.option span span,
+.id,
+.type {
   color: var(--mute);
   font-size: 0.875rem;
 }
 
-.people span + span::before {
-  content: ", ";
+.type {
+  flex: none;
+  width: 72px;
 }
 
-.note {
-  color: var(--mute);
-  font-size: 0.875rem;
+.option .moves {
+  color: var(--ink);
+}
+
+/* A circle to choose with, as in a list of radio buttons. */
+.mark {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 22px;
+  height: 22px;
+  border: 2px solid var(--field);
+  border-radius: 50%;
+}
+
+.option[aria-pressed="true"] .mark {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.more {
+  width: 100%;
+  min-height: 48px;
+  border: 0;
+  background: transparent;
+  color: var(--accent);
+  font-weight: 600;
 }
 
 .status {
@@ -58,18 +85,51 @@
   white-space: nowrap;
 }
 
+.unfit summary {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 44px;
+  color: var(--mute);
+  font-size: 0.9375rem;
+  cursor: pointer;
+  list-style: none;
+}
+
+.unfit summary::-webkit-details-marker {
+  display: none;
+}
+
+.unfit summary svg {
+  transition: transform 0.2s;
+}
+
+.unfit[open] summary svg {
+  transform: rotate(180deg);
+}
+
+/* Stays in reach however many sections there are. */
 .actions {
+  position: sticky;
+  z-index: 1;
+  bottom: 0;
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: 1fr 1fr 1.3fr;
   gap: 8px;
+  margin: 0 calc(-1 * var(--pad)) calc(-1 * var(--pad-bottom, var(--pad)));
+  padding: 12px var(--pad) var(--pad-bottom, var(--pad));
+  background: var(--panel);
 }
 
 .actions > * {
-  padding: 0 8px;
+  min-width: 0;
+  padding: 0 4px;
+  white-space: nowrap;
 }
 
 .never {
   min-height: 36px;
+  margin-bottom: -8px;
   border: 0;
   background: transparent;
   color: var(--mute);
@@ -77,8 +137,9 @@
 }
 
 @media (hover: hover) {
-  .option:hover:not(:disabled, [aria-pressed="true"]) {
-    border-color: var(--field);
+  button.option:hover,
+  .more:hover {
+    background: var(--bg);
   }
   .never:hover {
     color: var(--ink);

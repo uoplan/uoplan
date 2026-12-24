@@ -12,6 +12,7 @@ import { useTitle } from "../../app/Page.tsx";
 import { planner, usePlan } from "../../app/planner.ts";
 import { defineText, useLanguage, useText } from "../../app/text.ts";
 import { Button } from "../../ui/Button.tsx";
+import { Notice } from "../../ui/Notice.tsx";
 import { Skeleton } from "../../ui/Skeleton.tsx";
 import css from "./SharedTimetable.module.css";
 import { Week } from "./Week.tsx";
@@ -73,15 +74,11 @@ export function SharedTimetable({ code }: { code: string }) {
   }
   if (!shared || !value) {
     return (
-      <main className="card stack notice">
-        <h1>{t.gone}</h1>
-        <p className="mute">{t.goneWhy}</p>
-        <div>
-          <Button look="primary" onClick={leave}>
-            {t.start}
-          </Button>
-        </div>
-      </main>
+      <Notice isPage icon="link" title={t.gone} why={t.goneWhy}>
+        <Button look="primary" onClick={leave}>
+          {t.start}
+        </Button>
+      </Notice>
     );
   }
 

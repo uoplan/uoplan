@@ -1,7 +1,7 @@
 .week {
   --gutter: 52px;
   /* As tall as the window allows, but never cramped. */
-  --hour: clamp(38px, calc((100dvh - 330px) / var(--hours)), 64px);
+  --hour: clamp(38px, calc((100svh - 330px) / var(--hours)), 64px);
   display: grid;
   flex: 1;
   grid-template: auto minmax(calc(var(--hours) * var(--hour)), 1fr) / var(--gutter) 1fr;

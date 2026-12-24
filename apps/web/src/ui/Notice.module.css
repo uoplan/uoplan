@@ -1,0 +1,36 @@
+.notice {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  max-width: 440px;
+  margin: auto;
+  padding: 48px 24px;
+  text-align: center;
+  text-wrap: balance;
+}
+
+.icon {
+  display: grid;
+  place-items: center;
+  width: 72px;
+  height: 72px;
+  margin-bottom: 8px;
+  border-radius: 50%;
+  background: var(--soft);
+  color: var(--accent);
+}
+
+.notice h1,
+.notice h2 {
+  font-size: 1.75rem;
+  line-height: 1.15;
+}
+
+.notice p {
+  font-size: 1.0625rem;
+}
+
+.notice > :last-child {
+  margin-top: 12px;
+}

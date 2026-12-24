@@ -1,7 +1,7 @@
 .place {
   position: fixed;
   z-index: 30;
-  bottom: 28px;
+  bottom: calc(28px + var(--keyboard, 0px));
   left: 50%;
   transform: translateX(-50%);
 }

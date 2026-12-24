@@ -7,16 +7,18 @@ interface Props {
   accept: string;
   onChoose: (file: File) => void;
   children: ReactNode;
+  /** The main thing to do here. */
+  primary?: boolean;
 }
 
 /** Chooses a file, which can also be dropped on it. */
-export function FileButton({ accept, onChoose, children }: Props) {
+export function FileButton({ accept, onChoose, children, primary }: Props) {
   const id = useId();
   return (
     // oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- dropping is an extra; the input works by itself
     <label
       htmlFor={id}
-      className={css.file}
+      className={`${css.file} ${primary ? css.primary : ""}`}
       onDragOver={(event) => event.preventDefault()}
       onDrop={(event) => {
         event.preventDefault();

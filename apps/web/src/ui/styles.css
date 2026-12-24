@@ -185,6 +185,12 @@ select {
   letter-spacing: inherit;
 }
 
+/* An iPhone zooms in on a field with smaller text than this. */
+input,
+select {
+  font-size: max(1rem, 1em);
+}
+
 button {
   cursor: pointer;
   touch-action: manipulation;
@@ -235,11 +241,6 @@ svg {
 }
 
 /* Alone in the middle of the page. */
-.notice {
-  width: min(440px, 100% - 32px);
-  margin: auto;
-}
-
 .row {
   display: flex;
   flex-wrap: wrap;

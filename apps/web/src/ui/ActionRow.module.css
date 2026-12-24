@@ -5,12 +5,12 @@
   width: 100%;
   min-height: 64px;
   padding: 10px 16px;
-  border: 0;
+  border: 1px solid var(--line);
   border-radius: 14px;
-  background: var(--bg);
+  background: var(--panel);
   line-height: 1.35;
   text-align: left;
-  transition: background-color 0.15s;
+  transition: border-color 0.15s;
 }
 
 .row svg {
@@ -25,6 +25,6 @@
 
 @media (hover: hover) {
   .row:hover {
-    background: var(--soft);
+    border-color: var(--field);
   }
 }

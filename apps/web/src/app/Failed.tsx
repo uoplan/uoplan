@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import { Button, LinkButton } from "../ui/Button.tsx";
+import { Notice } from "../ui/Notice.tsx";
 import { defineText, useText } from "./text.ts";
 
 const text = defineText({
@@ -25,15 +26,11 @@ const text = defineText({
 export function Failed({ retry }: { retry?: () => void }) {
   const t = useText(text);
   return (
-    <div role="alert" className="card stack notice">
-      <h2>{t.failed}</h2>
-      <p className="mute">{t.why}</p>
-      <div>
-        <Button look="primary" onClick={retry ?? (() => location.reload())}>
-          {t.retry}
-        </Button>
-      </div>
-    </div>
+    <Notice icon="offline" title={t.failed} why={t.why}>
+      <Button look="primary" onClick={retry ?? (() => location.reload())}>
+        {t.retry}
+      </Button>
+    </Notice>
   );
 }
 
@@ -48,14 +45,10 @@ export function NotFound() {
     return () => meta.remove();
   }, []);
   return (
-    <main className="card stack notice">
-      <h1>{t.missing}</h1>
-      <p className="mute">{t.moved}</p>
-      <div>
-        <LinkButton to="/" look="primary">
-          {t.home}
-        </LinkButton>
-      </div>
-    </main>
+    <Notice isPage icon="search" title={t.missing} why={t.moved}>
+      <LinkButton to="/" look="primary">
+        {t.home}
+      </LinkButton>
+    </Notice>
   );
 }

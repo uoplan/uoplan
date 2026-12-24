@@ -8,9 +8,9 @@
   align-items: center;
   gap: 10px;
   padding: 12px 14px;
-  border: 0;
+  border: 1px solid var(--line);
   border-radius: 12px;
-  background: var(--bg);
+  background: var(--panel);
   line-height: 1.35;
   text-align: left;
 }

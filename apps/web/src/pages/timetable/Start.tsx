@@ -12,6 +12,9 @@ import { Skeleton } from "../../ui/Skeleton.tsx";
 import css from "./Start.module.css";
 import { TermSelect } from "./TermSelect.tsx";
 
+/** On a phone the keyboard would cover half of the page. */
+const hasMouse = matchMedia("(hover: hover)").matches;
+
 const text = defineText({
   en: {
     title: (term: string) => `What are you taking in ${term}?`,
@@ -51,7 +54,7 @@ export function Start() {
   return (
     <main className={css.start}>
       <h1>{term ? t.title(termName(language, term)) : t.noTerm}</h1>
-      <CourseSearch autoFocus onPick={(c) => void planner.add(c.code)} />
+      <CourseSearch autoFocus={hasMouse} onPick={(c) => void planner.add(c.code)} />
       <div className={css.chips}>
         {list
           ? list.slice(0, 4).map(({ code, title }) => (

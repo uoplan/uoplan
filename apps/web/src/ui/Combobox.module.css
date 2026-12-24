@@ -40,7 +40,7 @@
   position: absolute;
   z-index: 15;
   inset: 56px 0 auto;
-  max-height: min(420px, 50dvh);
+  max-height: min(420px, var(--visible, 100dvh) / 2);
   overflow-y: auto;
   overscroll-behavior: contain;
   padding: 6px;

@@ -16,6 +16,14 @@
   background: var(--soft);
 }
 
+.primary,
+.primary:hover {
+  min-height: 50px;
+  border: 0;
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
 .file:focus-within {
   outline: 3px solid var(--accent);
   outline-offset: 2px;

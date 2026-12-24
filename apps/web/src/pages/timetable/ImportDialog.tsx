@@ -11,40 +11,29 @@ import { Button } from "../../ui/Button.tsx";
 import { Dialog } from "../../ui/Dialog.tsx";
 import { FileButton } from "../../ui/FileButton.tsx";
 import css from "./ImportDialog.module.css";
+import { ImportSteps } from "./ImportSteps.tsx";
 
 const text = defineText({
   en: {
     title: "Import a timetable",
-    replaces: "It replaces your courses for its term. You can undo it.",
-    zone: "From uoZone",
-    steps: [
-      "Open My Class Schedule, in English, and choose List View.",
-      "Save the page with Ctrl+S, or ⌘S on a Mac.",
-      "Choose the saved file here.",
-    ],
+    replaces: "Replaces that term’s courses. You can undo it.",
     file: "Choose the saved page",
-    enroll: "From uEnroll",
+    or: "or paste a uEnroll link",
     link: "uEnroll share link",
     open: "Import",
-    private: "The page is read on your device and never leaves it.",
+    private: "The page never leaves your device.",
     unreadable: "No timetable found in there. Check that it is the right page or link.",
     otherTerm: "That timetable is for a term we no longer have.",
     offline: "Could not load the courses. Check your connection, then try again.",
   },
   fr: {
     title: "Importer un horaire",
-    replaces: "Il remplace vos cours pour sa session. Vous pourrez annuler.",
-    zone: "D’uoZone",
-    steps: [
-      "Ouvrez « My Class Schedule », en anglais, et choisissez « List View ».",
-      "Enregistrez la page avec Ctrl+S, ou ⌘S sur un Mac.",
-      "Choisissez ici le fichier enregistré.",
-    ],
+    replaces: "Remplace les cours de cette session. Vous pourrez annuler.",
     file: "Choisir la page enregistrée",
-    enroll: "D’uEnroll",
+    or: "ou collez un lien uEnroll",
     link: "Lien de partage uEnroll",
     open: "Importer",
-    private: "La page est lue sur votre appareil et n’en sort jamais.",
+    private: "La page ne quitte jamais votre appareil.",
     unreadable: "Aucun horaire trouvé. Vérifiez que c’est la bonne page ou le bon lien.",
     otherTerm: "Cet horaire est pour une session que nous n’avons plus.",
     offline: "Impossible de charger les cours. Vérifiez votre connexion, puis réessayez.",
@@ -81,22 +70,18 @@ export default function ImportDialog({ onClose }: { onClose: () => void }) {
   return (
     <Dialog title={t.title} sub={t.replaces} onClose={onClose}>
       <section className="stack">
-        <h3>{t.zone}</h3>
-        <ol className={css.steps}>
-          {t.steps.map((step) => (
-            <li key={step}>{step}</li>
-          ))}
-        </ol>
+        <ImportSteps />
         <FileButton
+          primary
           accept=".html,.htm"
           onChoose={async (file) => open(readUoZone(await file.text()))}
         >
           {t.file}
         </FileButton>
-        <p className="mute small">{t.private}</p>
+        <p className={`mute small ${css.private}`}>{t.private}</p>
       </section>
       <form className="stack" action={(form) => open(readUEnroll(form.get("link") as string))}>
-        <h3>{t.enroll}</h3>
+        <p className={css.or}>{t.or}</p>
         <div className={css.link}>
           <input name="link" required aria-label={t.link} placeholder="https://uenroll.ca/…" />
           <Button type="submit">{t.open}</Button>
