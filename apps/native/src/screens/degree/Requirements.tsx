@@ -6,16 +6,16 @@ import type { ReactNode } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
 import { defineText, plural, useLanguage, useText } from "../../state/text";
 import { useColors } from "../../state/theme";
-import { Bar } from "../../ui/Bar";
 import { Icon } from "../../ui/Icon";
-import { Lines } from "../../ui/Lines";
 import { Heading, Words } from "../../ui/Words";
+import { AmountRing } from "./AmountRing";
 import { CourseLine } from "./CourseLine";
 import { CourseNeeds } from "./CourseNeeds";
 
 const text = defineText({
   en: {
     of: (done: string, total: string) => `${done} of ${total}`,
+    ofCredits: (done: string, total: string) => `${done} of ${total} credits`,
     credit: "credit",
     credits: "credits",
     required: "Required courses",
@@ -28,6 +28,7 @@ const text = defineText({
   },
   fr: {
     of: (done, total) => `${done} sur ${total}`,
+    ofCredits: (done, total) => `${done} crédits sur ${total}`,
     credit: "crédit",
     credits: "crédits",
     required: "Cours obligatoires",
@@ -71,7 +72,7 @@ export function Requirements({
   const nameOf = useRequirementName();
   const { required, others, checks } = arrange(requirements);
   return (
-    <Lines>
+    <View style={{ gap: 4 }}>
       {required.length > 0 && (
         <Row name={t.required} plain={shared.plain} amounts={required}>
           <Singles requirements={required} onMove={shared.onMove} />
@@ -88,7 +89,7 @@ export function Requirements({
         </Row>
       ))}
       {checks.length > 0 && <Checks checks={checks} />}
-    </Lines>
+    </View>
   );
 }
 
@@ -106,7 +107,6 @@ function Row({ name, plain, amounts, children }: RowProps) {
   const { mute } = useColors();
   const [isOpen, setOpen] = useState(false);
   const isComplete = !plain && amounts.every((amount) => amount.complete);
-  const total = sum(amounts, "credits") || 1;
   return (
     <View style={{ gap: 6 }}>
       <Pressable
@@ -115,30 +115,35 @@ function Row({ name, plain, amounts, children }: RowProps) {
         onPress={() => setOpen(!isOpen)}
         style={styles.row}
       >
-        <View style={styles.head}>
-          {isComplete && <Icon name="check" color={mute} />}
-          <Words weight={600} mute={isComplete} style={{ flex: 1 }}>
-            {name}
-          </Words>
-          <Amount amounts={amounts} plain={plain} />
-          <View style={isOpen && { transform: [{ rotate: "180deg" }] }}>
-            <Icon name="down" size={16} color={mute} />
-          </View>
-        </View>
         {!plain && (
-          <Bar
-            share={sum(amounts, "done") / total}
-            later={sum(amounts, "planned") / total}
-            height={6}
+          <AmountRing
+            done={sum(amounts, "done")}
+            planned={sum(amounts, "planned")}
+            total={sum(amounts, "credits")}
+            isComplete={isComplete}
           />
         )}
+        <View style={{ flex: 1 }}>
+          <Words weight={600} mute={isComplete}>
+            {name}
+          </Words>
+          <Amount amounts={amounts} plain={plain} long />
+        </View>
+        <View style={isOpen && { transform: [{ rotate: "180deg" }] }}>
+          <Icon name="down" size={16} color={mute} />
+        </View>
       </Pressable>
       {isOpen && children}
     </View>
   );
 }
 
-function Amount({ amounts, plain }: Pick<RowProps, "amounts" | "plain">) {
+interface AmountProps extends Pick<RowProps, "amounts" | "plain"> {
+  /** Says that these are credits. */
+  long?: boolean;
+}
+
+function Amount({ amounts, plain, long }: AmountProps) {
   const t = useText(text);
   const language = useLanguage();
   const show = (credits: number) => number(language, credits, 2);
@@ -146,10 +151,10 @@ function Amount({ amounts, plain }: Pick<RowProps, "amounts" | "plain">) {
   if (total === 0) return null;
   const covered = sum(amounts, "done") + sum(amounts, "planned");
   return (
-    <Words mute>
+    <Words mute size={long ? 14 : undefined}>
       {plain
         ? `${show(total)} ${plural(language, total, t.credit, t.credits)}`
-        : t.of(show(covered), show(total))}
+        : (long ? t.ofCredits : t.of)(show(covered), show(total))}
     </Words>
   );
 }
@@ -249,7 +254,7 @@ function Checks({ checks }: { checks: readonly string[] }) {
 }
 
 const styles = StyleSheet.create({
-  row: { justifyContent: "center", gap: 8, minHeight: 44 },
+  row: { flexDirection: "row", alignItems: "center", gap: 14, minHeight: 56 },
   head: { flexDirection: "row", alignItems: "center", gap: 10 },
   part: { gap: 6, padding: 14, borderRadius: 12 },
 });

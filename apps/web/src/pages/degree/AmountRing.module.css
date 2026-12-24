@@ -1,0 +1,29 @@
+.ring {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  fill: none;
+  stroke: var(--line);
+  stroke-width: 5;
+}
+
+.ring circle {
+  transform: rotate(-90deg);
+  transform-origin: center;
+  transition: stroke-dasharray 0.4s var(--ease);
+}
+
+.ring .planned {
+  stroke: color-mix(in srgb, var(--series-1) 45%, var(--panel));
+}
+
+.ring .done {
+  stroke: var(--series-1);
+}
+
+.ring path {
+  stroke: var(--series-1);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}

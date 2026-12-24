@@ -9,11 +9,11 @@ import { passTerm, planLater, termCards } from "../../app/studied.ts";
 import type { StudiedCourse, TermCard } from "../../app/studied.ts";
 import { keyOf, slotOf } from "../../app/termKeys.ts";
 import { defineText, useLanguage, useText } from "../../app/text.ts";
-import { Button } from "../../ui/Button.tsx";
 import { Icon } from "../../ui/Icon.tsx";
 import { AddCourse } from "./AddCourse.tsx";
 import { CourseLink } from "./CourseLine.tsx";
 import { missingText } from "./missingText.ts";
+import { Slot } from "./Slot.tsx";
 import css from "./Terms.module.css";
 import { editDegree } from "./useDegree.ts";
 
@@ -23,8 +23,8 @@ const text = defineText({
     earlier: "Passed earlier",
     done: "Done",
     current: "In progress",
-    next: "Up next",
-    open: "Open timetable",
+    open: (term: string) => `Open the ${term} timetable`,
+    choose: "Choose courses",
     passed: "I passed these",
     remove: (code: string) => `Remove ${code}`,
     needs: (what: string) => (what ? `Needs ${what} first` : "Prerequisite missing"),
@@ -35,8 +35,8 @@ const text = defineText({
     earlier: "Réussis auparavant",
     done: "Terminé",
     current: "En cours",
-    next: "À venir",
-    open: "Ouvrir l’horaire",
+    open: (term) => `Ouvrir l’horaire : ${term}`,
+    choose: "Choisir",
     passed: "J’ai réussi ces cours",
     remove: (code) => `Retirer ${code}`,
     needs: (what) => (what ? `Exige d’abord ${what}` : "Préalable manquant"),
@@ -87,48 +87,48 @@ function Card({ data, card, missing }: CardProps) {
     await planner.chooseTerm(chosen.id);
     await addPlanned(data, chosen);
   };
+  const name = key ? termName(language, slotOf(key)) : t.earlier;
   return (
     <section className={css.card} data-state={state}>
       <div className={css.head}>
-        <h3>{key ? termName(language, slotOf(key)) : t.earlier}</h3>
-        {state !== "later" && <span className={css.tag}>{t[state]}</span>}
+        <h3>{name}</h3>
+        {state === "done" && <span className="hidden">{t.done}</span>}
+        {state === "current" && <span className={css.tag}>{t.current}</span>}
+        {isOpen && (
+          // Covers the whole head, so the name of the term opens it too.
+          <button type="button" aria-label={t.open(name)} onClick={() => void open(term)}>
+            <Icon name="right" size={16} />
+          </button>
+        )}
       </div>
-      <ul className={css.courses}>
-        {courses.map((course, i) => {
-          const status = missing?.get(course.code);
-          const isAway =
-            isOpen &&
-            state !== "current" &&
-            course.from === "later" &&
-            !data.course(course.code)?.terms.includes(term.id);
-          const problem = isAway ? t.away : status && t.needs(missingText(language, status));
-          return (
-            <li key={`${course.code} ${i}`}>
-              <Chip course={course} isNext={state === "next"} problem={problem || undefined} />
-            </li>
-          );
-        })}
-      </ul>
-      {isOpen && (
-        <Button
-          look={state === "next" ? "primary" : "plain"}
-          className={css.action}
-          onClick={() => void open(term)}
-        >
-          {t.open}
-        </Button>
+      {courses.length > 0 && (
+        <ul className={css.courses}>
+          {courses.map((course, i) => {
+            const status = missing?.get(course.code);
+            const isAway =
+              isOpen &&
+              state !== "current" &&
+              course.from === "later" &&
+              !data.course(course.code)?.terms.includes(term.id);
+            const problem = isAway ? t.away : status && t.needs(missingText(language, status));
+            return (
+              <li key={`${course.code} ${i}`}>
+                <Chip course={course} isNext={state === "next"} problem={problem || undefined} />
+              </li>
+            );
+          })}
+        </ul>
       )}
-      {!isOpen && state === "later" && key && (
-        <AddCourse term={key} className={`${css.action} ${css.add}`} />
+      {isOpen && state === "next" && courses.length === 0 && (
+        <Slot icon="plus" onClick={() => void open(term)}>
+          {t.choose}
+        </Slot>
       )}
+      {!isOpen && state === "later" && key && <AddCourse term={key} />}
       {card.isOver && key && (
-        <Button
-          icon="check"
-          className={css.action}
-          onClick={() => editDegree((degree) => passTerm(degree, key, courses))}
-        >
+        <Slot icon="check" onClick={() => editDegree((degree) => passTerm(degree, key, courses))}>
           {t.passed}
-        </Button>
+        </Slot>
       )}
     </section>
   );

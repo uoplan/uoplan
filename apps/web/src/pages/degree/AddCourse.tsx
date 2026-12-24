@@ -3,25 +3,25 @@ import { usePlanner } from "../../app/planner.ts";
 import { planLater } from "../../app/studied.ts";
 import type { TermKey } from "../../app/termKeys.ts";
 import { defineText, useText } from "../../app/text.ts";
-import { Button } from "../../ui/Button.tsx";
 import { CourseSearch } from "../../ui/CourseSearch.tsx";
+import { Slot } from "./Slot.tsx";
 import { editDegree } from "./useDegree.ts";
 
 const text = defineText({
-  en: { add: "Add course", search: "Code or name" },
-  fr: { add: "Ajouter un cours", search: "Code ou nom" },
+  en: { add: "Add a course", search: "Code or name" },
+  fr: { add: "Ajouter", search: "Code ou nom" },
 });
 
 /** Plans courses for a term without a timetable: a button that turns into a search. */
-export function AddCourse({ term, className }: { term: TermKey; className: string }) {
+export function AddCourse({ term }: { term: TermKey }) {
   const t = useText(text);
   const codes = usePlanner((s) => s.degree?.later[term]) ?? [];
   const [open, setOpen] = useState(false);
   if (!open) {
     return (
-      <Button icon="plus" className={className} onClick={() => setOpen(true)}>
+      <Slot icon="plus" onClick={() => setOpen(true)}>
         {t.add}
-      </Button>
+      </Slot>
     );
   }
   return (

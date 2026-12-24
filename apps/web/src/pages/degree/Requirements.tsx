@@ -2,7 +2,7 @@ import type { Requirement } from "@uoplan/degree";
 import { number } from "../../app/format.ts";
 import { defineText, plural, useLanguage, useText } from "../../app/text.ts";
 import { Icon } from "../../ui/Icon.tsx";
-import { Bar } from "./Bar.tsx";
+import { AmountRing } from "./AmountRing.tsx";
 import { CourseLine } from "./CourseLine.tsx";
 import type { Mover } from "./CourseLine.tsx";
 import { CourseNeeds } from "./CourseNeeds.tsx";
@@ -12,6 +12,7 @@ import { arrange, singleCourses, tidyTitle } from "./requirementText.ts";
 const text = defineText({
   en: {
     of: (done: string, total: string) => `${done} of ${total}`,
+    ofCredits: (done: string, total: string) => `${done} of ${total} credits`,
     credit: "credit",
     credits: "credits",
     required: "Required courses",
@@ -24,6 +25,7 @@ const text = defineText({
   },
   fr: {
     of: (done, total) => `${done} sur ${total}`,
+    ofCredits: (done, total) => `${done} crédits sur ${total}`,
     credit: "crédit",
     credits: "crédits",
     required: "Cours obligatoires",
@@ -110,26 +112,33 @@ function Row({
   return (
     <details className={css.row} open={open} data-complete={isComplete || undefined}>
       <summary>
-        <span className={css.head}>
-          {isComplete && <Icon name="check" />}
-          <span className="grow">{name}</span>
-          <Amount amounts={amounts} plain={plain} />
-          <Icon name="down" size={16} />
-        </span>
         {!plain && (
-          <Bar
+          <AmountRing
             done={sum(amounts, "done")}
             planned={sum(amounts, "planned")}
             total={sum(amounts, "credits")}
+            complete={isComplete}
           />
         )}
+        <span className="grow">
+          <span className={css.name}>{name}</span>
+          <Amount amounts={amounts} plain={plain} long />
+        </span>
+        <Icon name="down" size={16} />
       </summary>
       <div className={css.body}>{children}</div>
     </details>
   );
 }
 
-function Amount({ amounts, plain }: { amounts: readonly Requirement[]; plain?: boolean }) {
+interface AmountProps {
+  amounts: readonly Requirement[];
+  plain?: boolean;
+  /** Says that these are credits. */
+  long?: boolean;
+}
+
+function Amount({ amounts, plain, long }: AmountProps) {
   const t = useText(text);
   const language = useLanguage();
   const show = (credits: number) => number(language, credits, 2);
@@ -140,7 +149,7 @@ function Amount({ amounts, plain }: { amounts: readonly Requirement[]; plain?: b
     <span className={css.amount}>
       {plain
         ? `${show(total)} ${plural(language, total, t.credit, t.credits)}`
-        : t.of(show(covered), show(total))}
+        : (long ? t.ofCredits : t.of)(show(covered), show(total))}
     </span>
   );
 }

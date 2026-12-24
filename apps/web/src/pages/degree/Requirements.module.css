@@ -1,18 +1,49 @@
-.row + .row {
-  border-top: 1px solid var(--line);
-}
-
 .row summary {
-  display: grid;
-  gap: 8px;
-  padding: 14px 0;
-  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  /* The grey of a row under the pointer reaches past its words, which stay in line. */
+  margin: 0 -12px;
+  padding: 11px 12px;
+  border-radius: 14px;
+  line-height: 1.35;
   cursor: pointer;
   list-style: none;
+  transition: background 0.15s;
 }
 
 .row summary::-webkit-details-marker {
   display: none;
+}
+
+.row summary > svg:last-child {
+  flex: none;
+  color: var(--mute);
+  transition: transform 0.2s var(--ease);
+}
+
+.row[open] > summary > svg:last-child {
+  transform: rotate(180deg);
+}
+
+.name {
+  display: block;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.row[data-complete] .name {
+  color: var(--mute);
+}
+
+.row summary .amount {
+  font-size: 0.875rem;
+}
+
+@media (hover: hover) {
+  .row summary:hover {
+    background: var(--bg);
+  }
 }
 
 .head {
@@ -24,23 +55,6 @@
   overflow-wrap: anywhere;
 }
 
-.head svg {
-  align-self: center;
-  color: var(--mute);
-}
-
-.head > svg:last-child {
-  transition: transform 0.2s var(--ease);
-}
-
-.row[open] > summary .head > svg:last-child {
-  transform: rotate(180deg);
-}
-
-.row[data-complete] > summary .head {
-  color: var(--mute);
-}
-
 .amount {
   color: var(--mute);
   font-weight: 400;
@@ -50,7 +64,7 @@
 .body {
   display: grid;
   gap: 10px;
-  padding-bottom: 16px;
+  padding: 4px 0 18px;
 }
 
 .courses {
@@ -101,10 +115,6 @@ h4.head {
 
 .checks {
   padding: 14px 0 4px;
-}
-
-.row ~ .checks {
-  border-top: 1px solid var(--line);
 }
 
 .checks h4 {

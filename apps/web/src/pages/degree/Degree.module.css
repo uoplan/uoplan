@@ -120,12 +120,8 @@
   flex: 2;
 }
 
-.title {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 4px;
+.needs > h2 {
+  margin-bottom: 8px;
 }
 
 .needs > :last-child {

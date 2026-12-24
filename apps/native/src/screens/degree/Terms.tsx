@@ -9,12 +9,13 @@ import type { CourseCode, Term } from "@uoplan/data/schema";
 import type { PrerequisiteStatus } from "@uoplan/degree";
 import { useRouter } from "expo-router";
 import { useState } from "react";
-import { ScrollView, StyleSheet, View } from "react-native";
+import { Pressable, ScrollView, StyleSheet, View } from "react-native";
 import { openSheet } from "../../state/overlay";
 import { planner, usePlanner } from "../../state/planner";
 import { defineText, useLanguage, useText } from "../../state/text";
 import { useColors, useCourseColors } from "../../state/theme";
 import { Button } from "../../ui/Button";
+import type { ButtonProps } from "../../ui/Button";
 import { Card } from "../../ui/Card";
 import { Icon } from "../../ui/Icon";
 import { Heading, Words } from "../../ui/Words";
@@ -24,11 +25,10 @@ import { PlanTermSheet } from "./PlanTermSheet";
 const text = defineText({
   en: {
     earlier: "Passed earlier",
-    done: "Done",
     current: "In progress",
-    next: "Up next",
-    open: "Open timetable",
-    add: "Add course",
+    open: (term: string) => `Open the ${term} timetable`,
+    choose: "Choose courses",
+    add: "Add a course",
     passed: "I passed these",
     remove: (code: string) => `Remove ${code}`,
     needs: (what: string) => (what ? `Needs ${what} first` : "Prerequisite missing"),
@@ -36,10 +36,9 @@ const text = defineText({
   },
   fr: {
     earlier: "Réussis auparavant",
-    done: "Terminé",
     current: "En cours",
-    next: "À venir",
-    open: "Ouvrir l’horaire",
+    open: (term) => `Ouvrir l’horaire : ${term}`,
+    choose: "Choisir des cours",
     add: "Ajouter un cours",
     passed: "J’ai réussi ces cours",
     remove: (code) => `Retirer ${code}`,
@@ -103,16 +102,26 @@ function OneTerm({ data, card, missing }: Pick<Props, "data" | "missing"> & { ca
     const status = missing?.get(code);
     return status && t.needs(missingText(language, status));
   };
+  const name = key ? termName(language, slotOf(key)) : t.earlier;
   return (
     <Card style={[{ width: WIDTH, gap: 8 }, state === "done" && { opacity: 0.7 }]}>
-      <View>
-        <Heading level={3} size={17}>
-          {key ? termName(language, slotOf(key)) : t.earlier}
+      <Pressable
+        disabled={!isOpen}
+        accessibilityRole={isOpen ? "button" : undefined}
+        accessibilityLabel={isOpen ? t.open(name) : undefined}
+        onPress={() => isOpen && void open(term)}
+        style={styles.head}
+      >
+        <Heading level={3} size={17} style={{ flex: 1 }}>
+          {name}
         </Heading>
-        <Words size={14} mute>
-          {state === "later" ? " " : t[state]}
-        </Words>
-      </View>
+        {state === "current" && (
+          <Words size={14} mute>
+            {t.current}
+          </Words>
+        )}
+        {isOpen && <Icon name="right" size={16} />}
+      </Pressable>
       {courses.map((course, i) => {
         const problem = problemOf(course);
         return (
@@ -129,30 +138,28 @@ function OneTerm({ data, card, missing }: Pick<Props, "data" | "missing"> & { ca
           </View>
         );
       })}
-      <View style={{ gap: 8, marginTop: "auto" }}>
-        {isOpen && (
-          <Button
-            look={state === "next" ? "primary" : "plain"}
-            title={t.open}
-            onPress={() => void open(term)}
-          />
-        )}
-        {!isOpen && state === "later" && key && (
-          <Button
-            icon="plus"
-            title={t.add}
-            onPress={() => openSheet(<PlanTermSheet term={key} />)}
-          />
-        )}
-        {card.isOver && key && (
-          <Button
-            icon="check"
-            title={t.passed}
-            onPress={() => editDegree((degree) => passTerm(degree, key, courses))}
-          />
-        )}
-      </View>
+      {isOpen && state === "next" && courses.length === 0 && (
+        <Slot icon="plus" title={t.choose} onPress={() => void open(term)} />
+      )}
+      {!isOpen && state === "later" && key && (
+        <Slot icon="plus" title={t.add} onPress={() => openSheet(<PlanTermSheet term={key} />)} />
+      )}
+      {card.isOver && key && (
+        <Slot
+          icon="check"
+          title={t.passed}
+          onPress={() => editDegree((degree) => passTerm(degree, key, courses))}
+        />
+      )}
     </Card>
+  );
+}
+
+/** An empty place under the courses of a term, the size of a course. */
+function Slot(props: Pick<ButtonProps, "icon" | "title" | "onPress">) {
+  const { bg, mute } = useColors();
+  return (
+    <Button look="quiet" color={mute} style={[styles.slot, { backgroundColor: bg }]} {...props} />
   );
 }
 
@@ -195,6 +202,8 @@ async function addPlanned(data: SchoolData, term: Term): Promise<void> {
 }
 
 const styles = StyleSheet.create({
+  head: { flexDirection: "row", alignItems: "center", gap: 8, minHeight: 32 },
+  slot: { justifyContent: "flex-start", paddingHorizontal: 12, borderRadius: 12 },
   problem: { flexDirection: "row", alignItems: "center", gap: 6 },
   chip: {
     flexDirection: "row",

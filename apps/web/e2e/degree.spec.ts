@@ -60,7 +60,7 @@ test("a course is planned for a later term on the page itself", async ({ page })
   await page.goto("/degree");
   await page.getByRole("combobox", { name: /Search programs/ }).fill("Computer Science");
   await page.getByRole("option", { name: "Honours BSc Computer Science", exact: true }).click();
-  await page.getByRole("button", { name: "Add course" }).first().click();
+  await page.getByRole("button", { name: "Add a course" }).first().click();
   const search = page.getByRole("combobox", { name: "Code or name" });
   await expect(search).toBeFocused();
   await search.fill("CSI 2110");
@@ -69,5 +69,5 @@ test("a course is planned for a later term on the page itself", async ({ page })
   await expect(page.getByText(/^Needs .* first$/)).toBeVisible();
   await search.press("Escape");
   await expect(search).toBeHidden();
-  await expect(page.getByRole("button", { name: "Add course" }).first()).toBeVisible();
+  await expect(page.getByRole("button", { name: "Add a course" }).first()).toBeVisible();
 });

@@ -43,7 +43,6 @@ const text = defineText({
     gone: "Your program is not in the catalogue of that year. Change your degree to choose another.",
     needs: "What you still need",
     all: "You have a course for every requirement.",
-    credits: "Credits",
     unused: "Not counted",
     unusedSub: "These do not fit a requirement. If your faculty accepts one, move it.",
     official: "This is a guide, not an official audit. Check with your faculty before you decide.",
@@ -62,7 +61,6 @@ const text = defineText({
     gone: "Votre programme n’est pas dans l’annuaire de cette année-là. Changez de programme pour en choisir un autre.",
     needs: "Ce qu’il vous reste",
     all: "Vous avez un cours pour chaque exigence.",
-    credits: "Crédits",
     unused: "Non comptés",
     unusedSub:
       "Ces cours ne correspondent à aucune exigence. Si votre faculté en accepte un, déplacez-le.",
@@ -158,10 +156,7 @@ function Overview({ degree, editing, onEdit, making, isNew, onMade }: OverviewPr
           {summaries.length > 0 &&
             cards.map(({ id, title, children }) => (
               <section key={id} className={`card ${css.needs}`}>
-                <div className={css.title}>
-                  <h2>{title}</h2>
-                  <span className="mute small">{t.credits}</span>
-                </div>
+                <h2>{title}</h2>
                 {progress.complete && <p>{t.all}</p>}
                 <Requirements requirements={children} plain={!hasTotal} mover={mover} />
               </section>
