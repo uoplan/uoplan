@@ -205,7 +205,7 @@ sidechain pad + bass + arp + riser + resolve chord) and SFX, with cue times **de
 Renders are slow and feedback is visual, so **inspect stills before full renders**:
 
 1. Render a still at each shot's **mid-frame**: `pnpm exec remotion still src/index.ts Launch
-out/t_<N>.png --frame=<N> --gl=angle`.
+   out/t_<N>.png --frame=<N> --gl=angle`.
 2. To check bezel bleed / shadow slicing closely, **crop with ffmpeg** (ImageMagick may not
    be installed): `ffmpeg -i out/t_N.png -vf "crop=W:H:X:Y" out/crop.png`. For a 3/4-right
    shot the **far side is the LEFT bezel** (and vice-versa) — crop that screen edge to see
@@ -275,7 +275,7 @@ feeds the ad's videos and the store screenshots:
   auto-advance weeks while the device 360-spins, and a fuller week looks better than a sparse one.
 - **Android**: `adb screenrecord` + `adb input swipe`; only a **debuggable (Debug) APK** can be
   seeded (`run-as` — Release isn't debuggable), and `seedDocuments()` must `run-as … mkdir -p
-files` first because a fresh install has no `files/` dir until first launch. The emulator is
+  files` first because a fresh install has no `files/` dir until first launch. The emulator is
   slow: give the AVD **≥4 GB RAM** (`hw.ramSize=4096`, `vm.heapSize=512` in
   `~/.android/avd/<avd>.avd/config.ini`) or the Debug bundle GC-thrashes on the splash ~90 s+.
   The terminate+relaunch cold-reload is unreliable on a slow emulator (often captures the splash

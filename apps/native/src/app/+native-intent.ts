@@ -1,55 +1,31 @@
-import { Linking } from "react-native";
+/** Links to the site, opened by the app: the school they name, and what the app has. */
 
-const GRAPH_WEB_URL = "https://uoplan.party/graph";
+import { schoolOf } from "@uoplan/data/school";
+import { restart, school } from "../state/planner";
+import { openSite } from "../state/links";
 
-export interface DeepLinkMapping {
-  redirect: string;
-  openExternal?: string;
-}
+const IN_THE_APP = [
+  /^\/(schedule|explore|degree|important-dates-and-deadlines)?$/,
+  /^\/explore\/(course|professor)\/[^/]+$/,
+];
 
-function trimTrailingSlash(pathname: string): string {
-  return pathname.length > 1 && pathname.endsWith("/") ? pathname.slice(0, -1) : pathname;
-}
-
-function pathnameFromDeepLink(path: string): string {
-  const url = new URL(path, "uoplan://uoplan.party");
-  const hostnameAsPath =
-    url.protocol === "uoplan:" && url.hostname && url.hostname !== "uoplan.party";
-  const pathname =
-    hostnameAsPath && (!url.pathname || url.pathname === "/") ? `/${url.hostname}` : url.pathname;
-  return trimTrailingSlash(pathname || "/");
-}
-
-export function mapDeepLinkPath(path: string): DeepLinkMapping {
+export function redirectSystemPath({ path }: { path: string; initial: boolean }): string {
   try {
-    const pathname = pathnameFromDeepLink(path);
-    if (pathname === "/changelog") return { redirect: "/more/changelog" };
-    if (pathname === "/graph") return { redirect: "/", openExternal: GRAPH_WEB_URL };
-    return { redirect: path };
+    const url = new URL(path, "https://uoplan.party");
+    // In "uoplan://schedule" the page is where a site's name would be.
+    const isOwn = url.protocol === "uoplan:" && url.host && url.host !== "uoplan.party";
+    const address = isOwn ? `/${url.host}${url.pathname}` : url.pathname;
+    const linked = schoolOf(address);
+    const page = address.slice(linked.base.length).replace(/\/+$/, "") || "/";
+    const isSchools = linked.base !== "" || /^\/(schedule|explore|degree)/.test(page);
+    if (isSchools && linked.id !== school.id) restart(linked.id);
+    if (IN_THE_APP.some((pattern) => pattern.test(page))) return page + url.search;
+    // Course feedback and the like have moved to the page itself.
+    const [, parent] = /^(\/explore\/(?:course|professor)\/[^/]+)\//.exec(page) ?? [];
+    if (parent) return parent;
+    openSite(page + url.search);
   } catch {
-    return { redirect: path };
+    // Not an address. The timetable is the best guess.
   }
-}
-
-export function redirectSystemPath({
-  path,
-}: {
-  path: string | null;
-  initial: boolean;
-}): string | null {
-  if (path == null) return path;
-
-  try {
-    const { redirect, openExternal } = mapDeepLinkPath(path);
-    if (openExternal) {
-      try {
-        void Linking.openURL(openExternal).catch(() => {});
-      } catch {
-        // Keep native deep-link handling non-throwing, even if the platform URL API fails.
-      }
-    }
-    return redirect;
-  } catch {
-    return path;
-  }
+  return "/";
 }

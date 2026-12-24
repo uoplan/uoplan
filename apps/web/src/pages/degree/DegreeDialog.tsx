@@ -7,12 +7,13 @@ import { Failed } from "../../app/Failed.tsx";
 import { planner } from "../../app/planner.ts";
 import { schoolYear } from "../../app/termKeys.ts";
 import { defineText, useText } from "../../app/text.ts";
+import { fromTranscript } from "../../app/transcript.ts";
+import type { FromTranscript } from "../../app/transcript.ts";
 import { Button } from "../../ui/Button.tsx";
 import { CourseSearch } from "../../ui/CourseSearch.tsx";
 import { Dialog } from "../../ui/Dialog.tsx";
 import { FileButton } from "../../ui/FileButton.tsx";
 import { CourseTags } from "./CourseTags.tsx";
-import type { importTranscript } from "./transcript.ts";
 import css from "./DegreeDialog.module.css";
 import { ChosenProgram, ProgramPicker } from "./ProgramPicker.tsx";
 import { YearChoice } from "./YearChoice.tsx";
@@ -200,16 +201,15 @@ export default function DegreeDialog({ onClose }: { onClose: () => void }) {
   );
 }
 
-type Read = NonNullable<Awaited<ReturnType<typeof importTranscript>>>;
-
-function TranscriptButton({ onRead }: { onRead: (found: Read) => void }) {
+function TranscriptButton({ onRead }: { onRead: (found: FromTranscript) => void }) {
   const t = useText(text);
   const [status, setStatus] = useState<string>(t.private);
   const read = async (file: File) => {
     setStatus(t.reading);
     try {
-      const transcript = await import("./transcript.ts");
-      const found = await transcript.importTranscript(await loadData(), file);
+      const { readTranscript } = await import("@uoplan/exchange/transcript");
+      const transcript = await readTranscript(await file.arrayBuffer());
+      const found = await fromTranscript(await loadData(), transcript);
       if (!found) return setStatus(t.unreadable);
       onRead(found);
       track("transcript_imported");

@@ -10,6 +10,7 @@
 import { createHash } from "node:crypto";
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
+import { INDEX_FILES } from "@uoplan/data/generated";
 import { SCHOOLS } from "@uoplan/data/school";
 import { courses, faculties, professors, programs, subjects } from "./pages/catalogue.ts";
 import { filesOf } from "./pages/data.ts";
@@ -43,6 +44,11 @@ function code(component: string): string {
         : `<link rel="stylesheet" crossorigin href="/assets/${file}">`,
     )
     .join("\n    ");
+}
+
+// Tells installed phone apps which data is the newest.
+for (const [school, index] of Object.entries(INDEX_FILES)) {
+  write(`latest/${school}.json`, JSON.stringify({ index }));
 }
 
 const schools = Object.values(SCHOOLS).map(filesOf);

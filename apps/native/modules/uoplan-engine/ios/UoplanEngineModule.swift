@@ -1,109 +1,51 @@
 import ExpoModulesCore
 import UoplanEngineFFI
 
-/// Thrown when the native engine cannot be constructed or a generation call fails.
-internal final class EngineException: GenericException<String>, @unchecked Sendable {
-  override var reason: String { param }
-}
-
-/// Expo native module wrapping the Rust schedule-generation engine (linked from
-/// the `UoplanEngine.xcframework` static library). The whole surface is
-/// bytes-in / bytes-out (protobuf `Uint8Array`), matching the JS `EngineBridge`
-/// contract; the same engine runs as WASM on the web, so results are identical.
+/// The Rust timetable engine (`packages/engine`), linked from `UoplanEngine.xcframework`.
 public final class UoplanEngineModule: Module {
-  /// Serialises access to the (non-thread-safe) engine handle.
-  private let lock = NSLock()
-  /// Opaque pointer to the Rust `EngineCore`.
-  private var handle: UnsafeMutableRawPointer?
-  /// The dataset (term) currently loaded, so repeated generations skip the
-  /// expensive catalogue decode.
-  private var loadedKey: String?
-
   public func definition() -> ModuleDefinition {
     Name("UoplanEngine")
 
-    // Construct (or reuse) the engine for a dataset. Catalogue + schedules are
-    // the encoded `Catalogue` / `SchedulesData` protobufs. No-op when the same
-    // dataset is already loaded.
-    AsyncFunction("loadDataset") { (key: String, catalogue: Data, schedules: Data) -> Bool in
-      self.lock.lock()
-      defer { self.lock.unlock() }
-
-      if self.loadedKey == key, self.handle != nil {
-        return true
+    Class("NativeEngine", NativeEngine.self) {
+      Constructor { () -> NativeEngine in
+        NativeEngine()
       }
-      self.freeHandleLocked()
 
-      let newHandle: UnsafeMutableRawPointer? = catalogue.withUnsafeBytes { catRaw in
-        schedules.withUnsafeBytes { schedRaw in
-          uoplan_engine_new(
-            catRaw.bindMemory(to: UInt8.self).baseAddress,
-            catalogue.count,
-            schedRaw.bindMemory(to: UInt8.self).baseAddress,
-            schedules.count
-          )
-        }
+      Function("call") { (engine: NativeEngine, method: String, request: String) throws -> String in
+        try engine.call(method, request)
       }
-      guard let newHandle else {
-        throw EngineException("failed to construct engine (dataset failed to decode)")
-      }
-      self.handle = newHandle
-      self.loadedKey = key
-      return true
-    }
-
-    // Generate a schedule for a serialized `GenerationRequest`; returns a
-    // serialized `GenerationResponse`.
-    AsyncFunction("generate") { (request: Data) -> Data in
-      try self.runEngine(request) { handle, ptr, len, outLen in
-        uoplan_engine_generate(handle, ptr, len, outLen)
-      }
-    }
-
-    // Re-timetable a fixed set of courses for a serialized `TimetableRequest`.
-    AsyncFunction("timetableFixedSet") { (request: Data) -> Data in
-      try self.runEngine(request) { handle, ptr, len, outLen in
-        uoplan_engine_timetable_fixed_set(handle, ptr, len, outLen)
-      }
-    }
-
-    OnDestroy {
-      self.lock.lock()
-      defer { self.lock.unlock() }
-      self.freeHandleLocked()
     }
   }
+}
 
-  /// Run a bytes-in/bytes-out engine call under the lock, copying the result out
-  /// of the Rust-owned buffer and freeing it.
-  private func runEngine(
-    _ request: Data,
-    _ op: (UnsafeMutableRawPointer?, UnsafePointer<UInt8>?, Int, UnsafeMutablePointer<Int>?) -> UnsafeMutablePointer<UInt8>?
-  ) throws -> Data {
-    self.lock.lock()
-    defer { self.lock.unlock() }
+internal final class EngineException: GenericException<String>, @unchecked Sendable {
+  override var reason: String { "engine: \(param)" }
+}
 
-    guard let handle = self.handle else {
-      throw EngineException("engine not loaded; call loadDataset first")
-    }
-    var outLen = 0
-    let resultPtr: UnsafeMutablePointer<UInt8>? = request.withUnsafeBytes { reqRaw in
-      op(handle, reqRaw.bindMemory(to: UInt8.self).baseAddress, request.count, &outLen)
-    }
-    guard let resultPtr else {
-      throw EngineException("engine call failed")
-    }
-    let data = Data(bytes: resultPtr, count: outLen)
-    uoplan_engine_free_buf(resultPtr, outLen)
-    return data
+/// One planner. JavaScript owns it, so it is released with its JavaScript object.
+internal final class NativeEngine: SharedObject, @unchecked Sendable {
+  private let handle = uoplan_engine_new()
+  /// Calls on one planner must not overlap.
+  private let lock = NSLock()
+
+  deinit {
+    uoplan_engine_free(handle)
   }
 
-  /// Release the current handle. Caller must hold `lock`.
-  private func freeHandleLocked() {
-    if let handle = self.handle {
-      uoplan_engine_free(handle)
-      self.handle = nil
+  func call(_ method: String, _ request: String) throws -> String {
+    lock.lock()
+    defer { lock.unlock() }
+
+    var length = 0
+    var ok: UInt32 = 0
+    let bytes = Array(request.utf8)
+    let answer = bytes.withUnsafeBufferPointer { input in
+      uoplan_engine_call(handle, method, input.baseAddress, input.count, &length, &ok)
     }
-    self.loadedKey = nil
+    defer { uoplan_engine_free_buf(answer, length) }
+
+    let text = String(decoding: UnsafeBufferPointer(start: answer, count: length), as: UTF8.self)
+    if ok == 0 { throw EngineException(text) }
+    return text
   }
 }

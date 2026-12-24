@@ -1,73 +1,32 @@
-// Builds the uoplan schedule-generation engine (packages/engine) as a native
-// shared library (`libuoplan_engine.so`) for every Android ABI and stages it in
-// the Expo local module's jniLibs dir (`apps/native/modules/uoplan-engine/
-// android/src/main/jniLibs/<abi>/`), where Gradle packages it into the APK.
-//
-// The engine is the single source of truth for generation: the web app + OG
-// worker run it as WASM, iOS links the XCFramework, Android loads this `.so`
-// (JNI exports in packages/engine/src/jni_android.rs). Output is git-ignored (a
-// build artifact) — run this before `expo prebuild -p android` / a gradle build
-// (or `pnpm build:engine-native-ffi-android`).
-//
-// Requires the Android NDK + `cargo-ndk` (`cargo install cargo-ndk`) and the
-// Rust Android targets (`rustup target add aarch64-linux-android
-// armv7-linux-androideabi x86_64-linux-android i686-linux-android`).
-// ANDROID_NDK_HOME (or ANDROID_HOME with an installed ndk) must be set.
-import { existsSync, mkdirSync, readdirSync, rmSync } from "node:fs";
+/**
+ * Builds the timetable engine for Android: a `libuoplan_engine.so` for each kind
+ * of processor, where Gradle finds it (`apps/native/modules/uoplan-engine`).
+ *
+ * Needs `cargo install cargo-ndk`, the Rust targets below, and the Android NDK
+ * (ANDROID_NDK_HOME, or ANDROID_HOME with an NDK installed in it).
+ */
+import { existsSync, readdirSync, rmSync } from "node:fs";
 import { join } from "node:path";
-import { engineDir, repoRoot, run } from "./lib/native-engine.ts";
+import { engineDir, moduleDir, run } from "./lib/native-engine.ts";
 
-const jniLibsOut = join(repoRoot, "apps/native/modules/uoplan-engine/android/src/main/jniLibs");
-
-// cargo-ndk ABI names (it maps these to the corresponding Rust target triples).
+const OUT = join(moduleDir, "android/src/main/jniLibs");
+/** aarch64-linux-android, armv7-linux-androideabi, x86_64-linux-android, i686-linux-android. */
 const ABIS = ["arm64-v8a", "armeabi-v7a", "x86_64", "x86"];
-// minSdk of the Expo module (android/build.gradle).
+/** The same as in the module's build.gradle. */
 const MIN_SDK = "24";
 
-function resolveNdkHome(): string | undefined {
-  if (process.env.ANDROID_NDK_HOME) {
-    return process.env.ANDROID_NDK_HOME;
-  }
-  const sdk = process.env.ANDROID_HOME ?? process.env.ANDROID_SDK_ROOT;
-  if (sdk) {
-    const ndkRoot = join(sdk, "ndk");
-    if (existsSync(ndkRoot)) {
-      const versions = readdirSync(ndkRoot).sort();
-      if (versions.length > 0) {
-        return join(ndkRoot, versions[versions.length - 1]);
-      }
-    }
-  }
-  return undefined;
+function findNdk(): string {
+  const { ANDROID_NDK_HOME, ANDROID_HOME, ANDROID_SDK_ROOT } = process.env;
+  if (ANDROID_NDK_HOME) return ANDROID_NDK_HOME;
+  const ndks = join(ANDROID_HOME ?? ANDROID_SDK_ROOT ?? "", "ndk");
+  const newest = existsSync(ndks) && readdirSync(ndks).sort().at(-1);
+  if (!newest) throw new Error("No Android NDK found. Set ANDROID_NDK_HOME.");
+  return join(ndks, newest);
 }
 
-const ndkHome = resolveNdkHome();
-if (!ndkHome || !existsSync(ndkHome)) {
-  throw new Error(
-    "Android NDK not found. Set ANDROID_NDK_HOME (or ANDROID_HOME with an installed ndk).",
-  );
-}
-
-// Fresh jniLibs so a removed ABI never lingers in the APK.
-rmSync(jniLibsOut, { recursive: true, force: true });
-mkdirSync(jniLibsOut, { recursive: true });
-
-const args = ["ndk"];
-for (const abi of ABIS) {
-  args.push("-t", abi);
-}
-args.push("--platform", MIN_SDK, "-o", jniLibsOut, "build", "--release", "-p", "uoplan-engine");
-
-run("cargo", args, {
+const targets = ABIS.flatMap((abi) => ["-t", abi]);
+rmSync(OUT, { recursive: true, force: true });
+run("cargo", ["ndk", ...targets, "--platform", MIN_SDK, "-o", OUT, "build", "--release"], {
   cwd: engineDir,
-  env: { ...process.env, ANDROID_NDK_HOME: ndkHome },
+  env: { ...process.env, ANDROID_NDK_HOME: findNdk() },
 });
-
-for (const abi of ABIS) {
-  const so = join(jniLibsOut, abi, "libuoplan_engine.so");
-  if (!existsSync(so)) {
-    throw new Error(`expected shared lib not found: ${so}`);
-  }
-}
-
-console.log(`\n✓ Built libuoplan_engine.so for ${ABIS.join(", ")} → ${jniLibsOut}`);

@@ -1,19 +1,24 @@
-// Reanimated 4 initializes react-native-worklets at import time; Jest has no
-// native worklets runtime, so install Software Mansion's mocks before render
-// tests import components that use GestureDetector + Animated shared values.
+import { TextDecoder } from "node:util";
+import { files } from "./src/test/site";
+
 jest.mock("react-native-worklets", () => require("react-native-worklets/src/mock"));
+// The router asks for this one, which does not load here. The real one works on the mock above.
+jest.mock("react-native-reanimated/mock", () => jest.requireActual("react-native-reanimated"));
+jest.mock("./src/state/files", () => require("./src/test/device"));
+jest.mock("./src/state/engine", () => require("./src/test/engine"));
 require("react-native-reanimated").setUpTests();
 
-// RNTL (v14) auto-extends Jest with its built-in matchers; this file is the
-// single place to register any future global native mocks (e.g. expo-file-system,
-// expo-notifications) used across native render tests.
-import "@testing-library/react-native";
+// Expo's own does not take the memory of WebAssembly, which only tests use.
+Object.defineProperty(globalThis, "TextDecoder", { value: TextDecoder });
 
-// The basket cart FAB is mounted per tab stack (via `GlobalBasketCart` in each
-// tab's `_layout`) and reads from the basket / app-data / schedule-options
-// providers. Screen-render tests that don't mount those providers can hit it
-// transitively, so stub it out globally. Tests that specifically exercise the
-// cart can override this mock per file.
-jest.mock("@/components/basket-fab", () => ({
-  BasketFab: () => null,
-}));
+const isFile = (path: string) => Object.hasOwn(files, path);
+
+global.fetch = jest.fn(async (url: string) => {
+  const path = url.replace("https://uoplan.party/", "");
+  return {
+    ok: isFile(path),
+    status: isFile(path) ? 200 : 404,
+    headers: new Headers({ "content-type": "application/json" }),
+    text: () => Promise.resolve(JSON.stringify(files[path])),
+  };
+}) as unknown as typeof fetch;

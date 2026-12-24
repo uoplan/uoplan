@@ -2,20 +2,11 @@
   "extends": "expo/tsconfig.base",
   "compilerOptions": {
     "strict": true,
-    "moduleSuffixes": [".native", ".ios", ""],
-    "types": ["jest"],
+    "allowImportingTsExtensions": true,
+    "types": ["jest", "node"],
     "paths": {
-      "@/*": ["./src/*"],
-      "@/assets/*": ["./assets/*"]
+      "@site/*": ["../web/src/*"]
     }
   },
-  "include": ["**/*.ts", "**/*.tsx", ".expo/types/**/*.ts", "expo-env.d.ts"],
-  "exclude": [
-    "node_modules",
-    "babel.config.ts",
-    "metro.config.ts",
-    "jest.config.js",
-    "android",
-    "ios"
-  ]
+  "include": ["src", "modules", ".expo/types/**/*.ts", "expo-env.d.ts"]
 }

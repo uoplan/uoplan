@@ -1,17 +1,14 @@
-// Shared helpers for the native-engine FFI build scripts (iOS XCFramework +
-// Android jniLibs). Both compile the packages/engine crate to a native library
-// for the Expo local module `apps/native/modules/uoplan-engine`.
+/** What the two builds of the native engine share. */
 import { execFileSync } from "node:child_process";
 import type { ExecFileSyncOptions } from "node:child_process";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
+import { join } from "node:path";
 
-const here = dirname(fileURLToPath(import.meta.url));
+const root = join(import.meta.dirname, "../..");
 
-export const repoRoot = join(here, "..", "..");
-export const engineDir = join(repoRoot, "packages/engine");
+export const engineDir = join(root, "packages/engine");
+export const moduleDir = join(root, "apps/native/modules/uoplan-engine");
 
-export function run(cmd: string, args: string[], opts: ExecFileSyncOptions = {}): void {
-  console.log(`$ ${cmd} ${args.join(" ")}`);
-  execFileSync(cmd, args, { stdio: "inherit", ...opts });
+export function run(command: string, args: string[], options: ExecFileSyncOptions = {}): void {
+  console.log(`$ ${command} ${args.join(" ")}`);
+  execFileSync(command, args, { stdio: "inherit", ...options });
 }

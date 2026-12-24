@@ -58,11 +58,17 @@ async function packSchool(school: SchoolId, out: string): Promise<string> {
   return index;
 }
 
+/** Keeps what is in use at every depth: "sections/2271.a1b2c3d4" and its neighbours differ. */
 async function removeOld(out: string, files: Map<string, string>): Promise<void> {
-  const used = new Set([...files.keys()].map((file) => file.split("/")[0]));
-  for (const name of await readdir(out)) {
-    if (!used.has(name)) await rm(path.join(out, name), { recursive: true });
-  }
+  const used = new Set(
+    [...files.keys()].flatMap((file) => {
+      const parts = file.split("/");
+      return parts.map((_, i) => path.join(...parts.slice(0, i + 1)));
+    }),
+  );
+  const found = await readdir(out, { recursive: true });
+  const old = found.filter((name) => !used.has(name));
+  await Promise.all(old.map((name) => rm(path.join(out, name), { recursive: true, force: true })));
 }
 
 /**

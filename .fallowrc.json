@@ -1,7 +1,12 @@
 {
   "$schema": "https://raw.githubusercontent.com/fallow-rs/fallow/main/schema.json",
   // The app's files are found by Expo (".web.ts", routes, plugins), which fallow cannot follow.
-  "ignorePatterns": ["apps/cli/**", "apps/native/**", "**/__fixtures__/**/*.html"],
+  "ignorePatterns": [
+    "apps/cli/**",
+    "apps/native/**",
+    "apps/marketing/**",
+    "**/__fixtures__/**/*.html"
+  ],
   "entry": [
     "apps/web/public/sw.js",
     "apps/web/scripts/pages.ts",

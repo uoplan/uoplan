@@ -1,11 +1,7 @@
 Pod::Spec.new do |s|
   s.name           = 'UoplanEngine'
   s.version        = '1.0.0'
-  s.summary        = 'Native binding for the uoplan schedule-generation engine'
-  s.description    = 'Links the Rust schedule-generation engine (built as an ' \
-                     'XCFramework from packages/engine) and exposes it to JS ' \
-                     'through the Expo Modules API. The same engine runs as WASM ' \
-                     'on the web, so generated timetables are byte-for-byte identical.'
+  s.summary        = 'The uoplan timetable engine'
   s.author         = 'uoplan'
   s.homepage       = 'https://github.com/uoplan/uoplan'
   s.license        = { :type => 'MIT' }
@@ -16,9 +12,7 @@ Pod::Spec.new do |s|
 
   s.dependency 'ExpoModulesCore'
 
-  # The Rust engine static library (device + simulator slices) with a module map
-  # so Swift can `import UoplanEngineFFI`. Regenerate with
-  # `pnpm build:engine-native-ffi`.
+  # Made by `pnpm build:engine-native-ffi`.
   s.vendored_frameworks = 'UoplanEngine.xcframework'
 
   s.source_files = '*.{h,m,swift}'
