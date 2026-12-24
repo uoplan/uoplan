@@ -1,3 +1,0 @@
-# On its own, apart from the repository's workspace: it needs many large packages
-# that nothing else does. The same rule on new releases applies.
-minimumReleaseAge: 20160

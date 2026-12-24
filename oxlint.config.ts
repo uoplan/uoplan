@@ -11,12 +11,7 @@ export default defineConfig({
   env: {
     builtin: true,
   },
-  ignorePatterns: [
-    "**/public/**",
-    "**/*.config.ts",
-    "apps/marketing/**",
-    "worker-configuration.d.ts",
-  ],
+  ignorePatterns: ["**/public/**", "**/*.config.ts", "worker-configuration.d.ts"],
   rules: {
     "no-unused-vars": "off",
     "typescript/no-unused-vars": [

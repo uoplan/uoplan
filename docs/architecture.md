@@ -25,7 +25,6 @@ school websites ─► apps/scraper ─► `data` branch ─► packed files ─
 | `apps/scraper`      | Collects the data and packs it                                            | `data`           |
 | `apps/worker`       | Donations and notifications                                               | nothing          |
 | `apps/cli`          | Enrols you from a terminal. Rust, released on its own                     | nothing          |
-| `apps/marketing`    | Promotional videos, outside the workspace                                 | nothing          |
 
 `pnpm check:arch` enforces the last column.
 

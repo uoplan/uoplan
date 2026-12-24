@@ -4,7 +4,6 @@
   "ignorePatterns": [
     "apps/cli/**",
     "apps/native/**",
-    "apps/marketing/**",
     "**/__fixtures__/**/*.html"
   ],
   "entry": [

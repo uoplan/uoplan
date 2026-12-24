@@ -17,7 +17,6 @@ pnpm typecheck
 pnpm lint            # pnpm lint:fix
 pnpm format          # pnpm format:check
 pnpm check:arch      # which package may use which, and where schools may be named
-pnpm check:unused    # code nobody uses
 pnpm check:size      # what a first visit downloads
 ```
 

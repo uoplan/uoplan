@@ -7,7 +7,7 @@ with the required attribution below.
 ## What is covered
 
 - `apps/scraper/data/<school>/grades.json` (on the `data` branch)
-- the compiled `grades.pb` assets and any data derived from them
+- the packed files of the site and any data derived from them
   (for example per-course or per-professor grade statistics)
 
 ## What is NOT covered

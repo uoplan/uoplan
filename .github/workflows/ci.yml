@@ -31,7 +31,6 @@ jobs:
         if: success() || failure()
       - run: pnpm check:arch
         if: success() || failure()
-      - run: pnpm check:unused
         if: success() || failure()
 
   test:

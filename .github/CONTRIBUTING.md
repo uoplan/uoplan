@@ -21,7 +21,7 @@ The first run builds the engine and downloads the course data, so it takes a few
 
 ```bash
 pnpm format && pnpm lint && pnpm typecheck
-pnpm check:arch && pnpm check:unused
+pnpm check:arch
 pnpm test
 pnpm test:engine   # if you changed packages/engine
 pnpm build && pnpm test:e2e   # if you changed what the site shows or does

@@ -51,8 +51,8 @@ const problems: string[] = [];
 for (const file of files) {
   const home = file.split("/").slice(0, 2).join("/");
   const allowed = MAY_USE[home];
-  // Standalone projects, which are not part of the workspace.
-  if (home === "apps/marketing" || home === "apps/cli") continue;
+  // Rust, and not part of the workspace.
+  if (home === "apps/cli") continue;
   if (!allowed) {
     problems.push(`${home} is not listed in scripts/check-architecture.ts`);
     continue;

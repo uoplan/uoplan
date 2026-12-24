@@ -1,43 +1,49 @@
-## uoplan
+<img src="docs/images/banner.svg" alt="uoplan" width="190">
 
-[![Latest term in data](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fuoplan%2Fuoplan%2Fmain%2Fapps%2Fscraper%2Fdata%2Fuottawa%2Fterms.json&query=%24.terms%5B-1%3A%5D.name&label=data&color=2ea44f)](apps/scraper/data/uottawa/terms.json)
+<p>
+  <a href="https://uoplan.party"><b>uOttawa</b></a> ·
+  <a href="https://uoplan.party/carleton"><b>Carleton</b></a> ·
+  <a href="https://uoplan.party/changelog">What’s new</a> ·
+  <a href="https://github.com/uoplan/uoplan/issues/new/choose">Report a problem</a>
+</p>
 
-[uoplan.party](https://uoplan.party) is a course planner for University of Ottawa students. Tell it your program and what you've already taken, and it works out which requirements are left and builds weekly timetables without conflicts. Carleton University is supported too, without grade data.
+Plan your courses at uOttawa or Carleton. Free, no account, in English and French.
 
-What you can do with it:
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/timetable-dark.webp">
+  <img src="docs/images/timetable.webp" alt="A week with four courses, none of which overlap">
+</picture>
 
-- Choose your program and see the requirements you still need. Upload your transcript to fill in completed courses.
-- Generate timetables, then adjust them: block off times you can't make, rank what matters to you (fewer days, no mornings, better-rated professors), or swap one course for another.
-- Look up any course or professor: grade distributions, student course evaluations, RateMyProfessors ratings and prerequisites.
-- Browse how grades have changed over the years across the university.
-- Share a timetable with a link, add it to your calendar app, or bring in a schedule from uoZone or uEnroll.
-- Use it in English or French, on the web or in the iOS and Android apps.
+### What you can do
 
-### Working on it
+- **[Make a timetable](https://uoplan.party/schedule).** Pick your courses and get a week where nothing overlaps.
+- **[Choose courses](https://uoplan.party/explore).** See past grades, student surveys, professors and prerequisites. Grades and surveys are for uOttawa only.
+- **[Follow your degree](https://uoplan.party/degree).** See what you still need and which courses count.
+- **[Keep up with dates](https://uoplan.party/important-dates-and-deadlines).** Put the deadlines in your calendar.
 
-You need [Node 24](https://nodejs.org), [pnpm](https://pnpm.io) and [Rust](https://rustup.rs).
+### Good to know
 
-```bash
-pnpm install
-```
-
-```bash
-pnpm dev
-```
-
-The [documentation](docs/README.md) starts with how the parts fit together.
+- Drag a class to move it, or drag over empty hours to keep them free.
+- Your transcript can fill in the courses you passed.
+- You can bring in a timetable from uoZone or uEnroll.
+- Your classes can go in your calendar, or to a friend as a link.
 
 ### Privacy
 
-Your courses, transcript and timetable stay on your device. uoplan counts page views and a few actions anonymously, without cookies or recordings, and you can turn that off.
+Your courses, transcript and timetable stay on your device. Visits are counted without cookies, and you can [turn that off](https://uoplan.party/privacy).
 
-### Acknowledgements
+### Not official
 
-- [uo.zone / uo.grades.zone](https://github.com/alexander-azizi-martin/uo.zone) — inspiration for the explore page.
-- [uschedule.me](https://github.com/uScheduleMe/uSchedule) — inspiration for the schedule planner.
+uoplan is made by students. It does not enrol you, and its data can be late or wrong, so check important things with your university.
 
-### Grade data
+### Thanks
 
-Historical grade data in this repository (for example `apps/scraper/data/uottawa/grades.json` and data derived from it) was obtained through an access to information request under Ontario's _Freedom of Information and Protection of Privacy Act_.
+[uo.zone](https://github.com/alexander-azizi-martin/uo.zone) and [uSchedule](https://github.com/uScheduleMe/uSchedule) inspired the first version.
 
-The grade data is licensed under [CC BY 4.0 with required attribution](./DATA_LICENSE.md): anyone using it must credit uoplan and the University of Ottawa. Other datasets (catalogue, schedules, ratings, feedback) come from third parties and are not covered by that license.
+### Contributing
+
+[Contributing](.github/CONTRIBUTING.md) says how to run it, and the [docs](docs/README.md) how it works.
+
+### License
+
+Code: [MIT](LICENSE). Grades: [CC BY 4.0](DATA_LICENSE.md), from an access to information request to uOttawa; credit uoplan and the University of Ottawa. Everything else belongs to its source.

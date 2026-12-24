@@ -1,8 +1,6 @@
 packages:
   - apps/*
   - packages/*
-  # Has its own lockfile: it needs many large packages that nothing else does.
-  - "!apps/marketing"
 
 # Two weeks, so that a hijacked release is caught before we install it. No exceptions.
 minimumReleaseAge: 20160
