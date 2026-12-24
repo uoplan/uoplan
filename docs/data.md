@@ -86,6 +86,10 @@ uOttawa has a page per term and language, linked from an index page; the English
 are paired by position. When a page changes and the step fails, save the new page in
 `src/schools/uottawa/dates/__fixtures__/`, reduced to its `<main>`, and work from the test.
 
+The packer (`src/pack/dates.ts`) turns some of the rows into days without classes. Subjects whose
+classes go on during such a break are in `except`. Carleton's full summer classes stop between the
+early and the late ones, which counts as a break too.
+
 ### Grades
 
 Put the registrar's Excel files in `apps/scraper/data/uottawa/raw/xlsx/` and run
@@ -109,13 +113,21 @@ surveys and the timetables, so nobody is missing (`src/professors/registry.ts`).
 if the first and last word of their names are, except for double first names: Jean-Pierre Couture is
 not Jean-François Couture.
 
+`src/professors/same.ts` holds the exceptions, which compare the subjects people teach. RateMyProfessors
+does not say those, so a name that only it has is joined with a longer one only if both words are rare.
+Nobody is joined who has two candidates. The name shown can change, but the address of a page stays, and
+every other spelling, however wrong, is an alias that leads to it. Someone whose old name is in no
+source any more goes in `FORMER` in `registry.ts`.
+
 ### What the numbers mean
 
 - An incomplete (EIN) and an absence (ABS) count as an F, as in the
   [university's rules](https://www.uottawa.ca/about-us/leadership-governance/policies-regulations/a-3-grading-system).
 - A section taught by two professors counts once for the course and once for each of them.
 - Survey averages are worked out from the answers, without "No feedback" and "Not applicable". The
-  averages in the reports count those as the worst answer.
+  averages in the reports count "No feedback" as the worst answer. Since spring 2019 there are only
+  those averages. The questions that had four answers until fall 2019 gave them 5 to 2 points, so
+  their averages are brought to 5 to 1.
 
 ## Adding a school
 

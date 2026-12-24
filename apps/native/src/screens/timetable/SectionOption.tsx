@@ -2,6 +2,7 @@ import { rating } from "@site/app/format";
 import { listOf, patternText } from "@site/app/patterns";
 import { sectionTimes } from "@site/app/sections";
 import type { People, Section } from "@uoplan/data/schema";
+import { termOf } from "@uoplan/data/term";
 import { patternOf } from "@uoplan/planner";
 import type { Swap } from "@uoplan/planner";
 import { Pressable, StyleSheet, View } from "react-native";
@@ -31,6 +32,7 @@ const text = defineText({
 });
 
 interface Props {
+  code: string;
   section: Section;
   people: People;
   mine: boolean;
@@ -40,13 +42,13 @@ interface Props {
 }
 
 /** One section to choose, with when it meets, who gives it, and what it would move. */
-export function SectionOption({ section, people, mine, swap, onTake }: Props) {
+export function SectionOption({ code, section, people, mine, swap, onTake }: Props) {
   const t = useText(text);
   const language = useLanguage();
   const colors = useColors();
   const term = useTerm();
   const [first] = section.meetings;
-  const often = term && first ? patternText(language, patternOf(term, first)) : "";
+  const often = term && first ? patternText(language, patternOf(termOf(term, code), first)) : "";
   const professors = (section.professors ?? section.likely ?? []).map((ref) => {
     const [name, stars] = people[ref] ?? [""];
     return stars ? `${name} ${rating(language, stars)}/5` : name;
@@ -78,6 +80,11 @@ export function SectionOption({ section, people, mine, swap, onTake }: Props) {
           {[sectionTimes(language, section), often].filter(Boolean).join(", ")}
         </Words>
         {section.topic && <Words>{section.topic}</Words>}
+        {section.note && (
+          <Words size={14} mute>
+            {section.note}
+          </Words>
+        )}
         {professors.length > 0 && (
           <Words size={14} mute>
             {!section.professors && `${t.usually} `}

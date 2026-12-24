@@ -9,6 +9,7 @@ import type {
   Section,
   Term,
 } from "@uoplan/data/schema";
+import { termOf } from "@uoplan/data/term";
 import { addDays, classDates, daysBetween } from "./classDates.ts";
 
 export { classDates } from "./classDates.ts";
@@ -169,7 +170,7 @@ export function toCalendar(options: CalendarOptions): string {
 
       for (const meeting of section.meetings) {
         const [day, start, end, , online] = meeting;
-        const { regular, moved } = classDates(meeting, term);
+        const { regular, moved } = classDates(meeting, termOf(term, code));
         const uid = [term.id, code, section.type, section.id, day, start, end, online ?? 0]
           .join("-")
           .replaceAll(" ", "");

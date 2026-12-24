@@ -66,6 +66,7 @@ export function CourseSheet({ code }: { code: string }) {
           {chosenFirst(sections, type, chosen[type]).map((section) => (
             <SectionOption
               key={section.id}
+              code={code}
               section={section}
               people={snapshot.people}
               mine={chosen[type] === section.id}

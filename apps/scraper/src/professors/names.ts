@@ -80,6 +80,32 @@ export function readEntities(name: string): string {
     .normalize("NFC");
 }
 
+/** "Geneviãve" is "Geneviève" if that is a word in another name, and no other word fits. */
+export function readAccents(name: string, known: ReadonlySet<string>): string {
+  return name.replaceAll(/\p{L}*[ãÃ]\p{L}*/gu, (word) => {
+    if (known.has(word.replaceAll(/[ãÃ]/g, "a"))) return word;
+    const found = ["é", "è", "ê", "ë", "î", "ï", "ô", "û", "ç"]
+      .map((letter) => word.replaceAll(/[ãÃ]/g, letter))
+      .filter((option) => known.has(option));
+    return found.length === 1 ? found[0] : word;
+  });
+}
+
+/** "Jones, Cait" → "Cait Jones" */
+export const lastNameLast = (name: string): string => name.replace(/^([^,]+),\s*([^,]+)$/, "$2 $1");
+
+/** Leaves out what was typed twice, and spaces around hyphens. */
+export function repairName(name: string): string {
+  return (
+    name
+      .replaceAll(/\s*-\s+|\s+-/g, "-")
+      // "Andrew Andrew Darnel", but Karim Karim has two names.
+      .replace(/^(\S+)\s+\1\s+(?=\S)/, "$1 ")
+      // "Claude Quevillon Lacasse Quevillon-Lacasse"
+      .replace(/(\S+) (\S+) \1-\2$/, "$1-$2")
+  );
+}
+
 function fixWord(word: string, index: number): string {
   if (!/^\p{L}{2,}$/u.test(word)) return word;
   if (word === word.toUpperCase()) {

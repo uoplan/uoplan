@@ -7,6 +7,7 @@ import { sectionRows } from "@site/pages/course/sectionRows";
 import type { SectionRow } from "@site/pages/course/sectionRows";
 import type { Course } from "@uoplan/data";
 import type { People, Section, Term } from "@uoplan/data/schema";
+import { termOf } from "@uoplan/data/term";
 import { patternOf } from "@uoplan/planner";
 import { useState } from "react";
 import { View } from "react-native";
@@ -83,7 +84,12 @@ export function SectionsCard({ course }: { course: Course }) {
           {(shown) => (
             <Lines>
               {list.slice(0, shown).map((row) => (
-                <SectionLine key={row.main.id} row={row} people={value.people} term={term} />
+                <SectionLine
+                  key={row.main.id}
+                  row={row}
+                  people={value.people}
+                  term={termOf(term, course.code)}
+                />
               ))}
             </Lines>
           )}
@@ -125,6 +131,11 @@ function SectionLine({ row: { main, others }, people, term }: RowProps) {
         ))}
       </Words>
       {main.topic && <Words>{main.topic}</Words>}
+      {main.note && (
+        <Words size={14} mute>
+          {main.note}
+        </Words>
+      )}
       <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
         <Words size={14} mute>
           {about.filter(Boolean).join(", ")}

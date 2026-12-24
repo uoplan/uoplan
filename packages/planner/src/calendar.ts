@@ -2,6 +2,7 @@
 
 import type { Course } from "@uoplan/data";
 import type { CourseCode, Meeting, People, Section, Term } from "@uoplan/data/schema";
+import { termOf } from "@uoplan/data/term";
 import type { Timetable } from "./engine.ts";
 import { heldIn, patternOf } from "./weeks.ts";
 import type { Pattern, WeekFacts } from "./weeks.ts";
@@ -50,10 +51,11 @@ export function classSlots(
 ): ClassSlot[] {
   const slots: ClassSlot[] = [];
   for (const code of Object.keys(timetable)) {
+    const own = termOf(term, code);
     for (const { id, type, meetings } of sectionsOf(timetable, snapshots, code)) {
-      const held = week && heldIn(term, week, meetings);
+      const held = week && heldIn(own, week, meetings);
       for (const meeting of meetings) {
-        const pattern = patternOf(term, meeting);
+        const pattern = patternOf(own, meeting);
         const [day, start, end, , online] = meeting;
         const slot = { course: code, type, section: id, start, end, online: online === 1, pattern };
         const days = held?.filter((h) => h.meeting === meeting).map((h) => h.day);

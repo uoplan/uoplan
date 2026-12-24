@@ -46,12 +46,43 @@ const FRENCH: Record<string, string> = {
   "Fall break, no classes": "Semaine de relâche, aucun cours",
   "Winter break, no classes": "Semaine de relâche, aucun cours",
   "No classes or examinations take place": "Aucun cours ni examen",
+  "University closed": "Université fermée",
+  "Classes paused": "Pause des cours",
 };
+
+const addDays = (date: string, days: number) =>
+  new Date(Date.parse(date) + days * 86_400_000).toISOString().slice(0, 10);
 
 /** A closure that ends at 8:45 a.m. does not take that day's classes. */
 function lastDay({ endDate, endMinutes = 1440 }: NonNullable<SourceDate["interval"]>): string {
   if (endMinutes > 10 * 60) return endDate;
-  return new Date(Date.parse(endDate) - 86_400_000).toISOString().slice(0, 10);
+  return addDays(endDate, -1);
+}
+
+/**
+ * Whose classes go on during a break, as uOttawa words it, and the subjects of their courses.
+ * The MD program is not in the timetable.
+ */
+const EXCEPTIONS: [RegExp, string[]][] = [
+  [/\bexcept Common Law\b/i, ["CML"]],
+  [/\bNo reading week for:.*\bFaculty of Education\b/is, ["EDU", "PED"]],
+];
+
+/** "Reading week. No classes in Law (except Common Law)…" → ["CML"] */
+export const heldAnyway = (topic: string): string[] =>
+  EXCEPTIONS.flatMap(([pattern, subjects]) => (pattern.test(topic) ? subjects : []));
+
+/**
+ * Carleton's full summer classes stop between the early and the late ones. The other classes
+ * have none then, so it is a break for all.
+ */
+function summerPause(all: SourceDate[]): Pick<Term, "breaks">["breaks"] {
+  const date = (pattern: RegExp) => all.find((i) => pattern.test(i.topic))?.interval?.startDate;
+  const last = date(/^last day of early summer classes/i);
+  const again = date(/\bfull summer classes resume\.?$/i);
+  if (!last || !again) return [];
+  const name = "Classes paused";
+  return [{ from: addDays(last, 1), to: addDays(again, -1), name, nameFr: FRENCH[name] }];
 }
 
 export function daysOff(
@@ -67,17 +98,19 @@ export function daysOff(
       .map((i) => [i.id, i.topic]),
   );
   const all = items(term);
+  const breaks = all.flatMap((i) => {
+    if (i.effect !== "no_classes" || !i.interval) return [];
+    const except = heldAnyway(i.topic);
+    return {
+      from: i.interval.startDate,
+      to: lastDay(i.interval),
+      name: shortName(i.topic),
+      nameFr: FRENCH[shortName(i.topic)] ?? shortName(french.get(i.id) ?? i.topic),
+      ...(except.length > 0 ? { except } : {}),
+    };
+  });
   return {
-    breaks: all.flatMap((i) =>
-      i.effect === "no_classes" && i.interval
-        ? {
-            from: i.interval.startDate,
-            to: lastDay(i.interval),
-            name: shortName(i.topic),
-            nameFr: FRENCH[shortName(i.topic)] ?? shortName(french.get(i.id) ?? i.topic),
-          }
-        : [],
-    ),
+    breaks: [...breaks, ...summerPause(all)],
     makeups: all.flatMap((i) =>
       i.replacement
         ? {

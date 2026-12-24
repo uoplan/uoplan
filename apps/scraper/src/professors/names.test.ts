@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { formatName, fullestName, matchKey } from "./names.ts";
+import {
+  formatName,
+  fullestName,
+  lastNameLast,
+  matchKey,
+  readAccents,
+  repairName,
+} from "./names.ts";
 
 describe("matchKey", () => {
   it.each([
@@ -45,4 +52,35 @@ describe("formatName", () => {
   ])("%j → %j", (raw, name) => {
     expect(formatName(raw)).toBe(name);
   });
+});
+
+describe("readAccents", () => {
+  const known = new Set(["Geneviève", "Hébert", "João", "Paul", "Paulé", "Paulê"]);
+  it.each([
+    ["Geneviãve Rioux", "Geneviève Rioux"],
+    ["Richard L. Hãbert", "Richard L. Hébert"],
+    ["João Silva", "João Silva"],
+    ["Unknown Pagã", "Unknown Pagã"],
+    ["Paulã Roy", "Paulã Roy"],
+  ])("%j → %j", (raw, name) => {
+    expect(readAccents(raw, known)).toBe(name);
+  });
+});
+
+describe("repairName", () => {
+  it.each([
+    ["Dina Idriss- Wheeler", "Dina Idriss-Wheeler"],
+    ["Marc St - Pierre", "Marc St-Pierre"],
+    ["Andrew Andrew Darnel", "Andrew Darnel"],
+    ["Karim Karim", "Karim Karim"],
+    ["Seyed Mohammad Seyed Alavi", "Seyed Mohammad Seyed Alavi"],
+    ["Claude Quevillon Lacasse Quevillon-Lacasse", "Claude Quevillon-Lacasse"],
+  ])("%j → %j", (raw, name) => {
+    expect(repairName(raw)).toBe(name);
+  });
+});
+
+it("puts a last name before a comma last", () => {
+  expect(lastNameLast("Jones, Cait")).toBe("Cait Jones");
+  expect(lastNameLast(", Martin Thibodeau")).toBe(", Martin Thibodeau");
 });

@@ -5,6 +5,7 @@ import path from "node:path";
 import type { SchoolId } from "@uoplan/data/school";
 import { buildProfessorRegistry } from "../professors/registry.ts";
 import type { NamedInput, ProfessorRegistryEntry } from "../professors/registry.ts";
+import { courseCode, splitCode } from "./codes.ts";
 import { SCRAPERS } from "../schools/index.ts";
 import { dataPath } from "../shared/paths.ts";
 
@@ -80,6 +81,8 @@ export interface SourceSection {
   /** Sections of the same course to register in together: groups of alternatives. */
   links?: string[][];
   note?: string;
+  /** Of a section without class times. */
+  dates?: [string, string];
 }
 
 export interface SourceSchedule {
@@ -210,9 +213,6 @@ function readPrerequisites(school: SchoolId, catalogues: SourceCatalogue[]): voi
   }
 }
 
-const sectionsOf = (schedules: SourceSchedule[]) =>
-  schedules.flatMap((s) => s.schedules.flatMap((c) => Object.values(c.components).flat()));
-
 export async function readSource(school: SchoolId): Promise<Source> {
   const at = (...parts: string[]) => dataPath(school, ...parts);
   const [catalogues, disciplines, terms, schedules, grades = [], rated, surveys, en, fr] =
@@ -240,22 +240,41 @@ export async function readSource(school: SchoolId): Promise<Source> {
 
   const { instructorName = (name: string) => name } = SCRAPERS[school];
   const instructors = new Set<string>();
-  for (const section of sectionsOf(schedules)) {
-    section.instructors = section.instructors?.map(instructorName);
-    for (const time of section.times) time.instructor &&= instructorName(time.instructor);
-    for (const name of instructorsOf(section)) instructors.add(name);
+  /** Sections by name and subject, to tell people with similar names apart. */
+  const subjects = new Map<string, Map<string, number>>();
+  const teaches = (name: string, code: string) => {
+    const [subject] = splitCode(courseCode(code));
+    const sections = subjects.get(name) ?? new Map<string, number>();
+    subjects.set(name, sections.set(subject, (sections.get(subject) ?? 0) + 1));
+  };
+  for (const { courseCode: code, components } of schedules.flatMap((s) => s.schedules)) {
+    for (const section of Object.values(components).flat()) {
+      section.instructors = section.instructors?.map(instructorName);
+      for (const time of section.times) time.instructor &&= instructorName(time.instructor);
+      for (const name of new Set(instructorsOf(section))) {
+        instructors.add(name);
+        teaches(name, code);
+      }
+    }
   }
   const graded = grades.flatMap((course) =>
     course.sections.flatMap(({ name, legacyId }) =>
       name ? [{ name, legacyId: legacyId ?? undefined }] : [],
     ),
   );
+  for (const { code, sections } of [...grades, ...surveys.flatMap((s) => s.courses)]) {
+    for (const section of sections) {
+      const name = "professor" in section ? section.professor : section.name;
+      if (name) teaches(name, code);
+    }
+  }
   const answered = surveys.flatMap((s) => s.courses.flatMap((c) => c.sections));
   const professors = buildProfessorRegistry({
     rmp: rated?.professors ?? [],
     grades: graded,
     schedules: [...instructors],
     feedback: [...new Set(answered.map((s) => s.professor).filter(Boolean))],
+    subjects,
   });
   return {
     catalogues,

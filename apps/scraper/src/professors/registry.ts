@@ -6,14 +6,18 @@
 
 import { slugify } from "@uoplan/data/words";
 import {
-  doubleFirstName,
   formatName,
   fullestName,
+  lastNameLast,
   matchKey,
+  readAccents,
   readEntities,
+  repairName,
   trimName,
   words,
 } from "./names.ts";
+import { byFirstName, joinSecondSurnames, joinTurned, joinTypos, sectionsOf } from "./same.ts";
+import type { Spelling, Spellings } from "./same.ts";
 
 export interface NamedInput {
   name: string;
@@ -28,6 +32,8 @@ export interface RegistryInputs {
   grades: NamedInput[];
   schedules: string[];
   feedback: string[];
+  /** For each name in the last three, how many sections of each subject it has. */
+  subjects?: ReadonlyMap<string, ReadonlyMap<string, number>>;
 }
 
 export interface ProfessorRegistryEntry {
@@ -40,15 +46,23 @@ export interface ProfessorRegistryEntry {
   aliases: string[];
 }
 
-type Spelling = NamedInput & { reviewed: boolean };
-
 /** Nobody is called "Staff". */
+const NOBODY = new Set(["staff", "tba", "tbd"]);
+
 function keyOf(name: string): string {
   const key = matchKey(formatName(name));
-  return key === "staff" ? "" : key;
+  return NOBODY.has(key) ? "" : key;
 }
 
-function combineReviews(people: Spelling[]): Pick<ProfessorRegistryEntry, "rating" | "numRatings"> {
+/** Former addresses of people whose name there is in none of the sources any more. */
+const FORMER: Record<string, string> = {
+  "Aleksandra Nastic": "Aleksandra Nasti",
+  "Catherine Bielajew": "Kate Bielajew",
+  "Corrie John Bayley daCosta": "Corrie John Bayle",
+  "Greg Silasi": "Gergely Silasi",
+};
+
+function combineReviews(people: Spellings): Pick<ProfessorRegistryEntry, "rating" | "numRatings"> {
   let total = 0;
   let weighted = 0;
   for (const { reviewed, rating, numRatings = 0 } of people) {
@@ -59,81 +73,71 @@ function combineReviews(people: Spelling[]): Pick<ProfessorRegistryEntry, "ratin
   return total > 0 ? { rating: Math.round((weighted / total) * 10) / 10, numRatings: total } : {};
 }
 
-/** Jean-Pierre and Jean-François Couture have the same first and last word. */
-function byFirstName(spellings: Spelling[]): Spelling[][] {
-  const doubles = spellings.map((s) => doubleFirstName(s.name));
-  // "Jean-P. Couture" may be short for "Jean-Pierre Couture".
-  const people = [...new Set(doubles)]
-    .filter(Boolean)
-    .sort((a, b) => b.length - a.length)
-    .reduce<string[]>((all, d) => (all.some((o) => o.startsWith(d)) ? all : [...all, d]), []);
-  if (people.length < 2) return [spellings];
-  const groups = people.map((own) =>
-    spellings.filter((_, i) => doubles[i] && own.startsWith(doubles[i])),
-  );
-  const plain = spellings.filter((_, i) => !doubles[i]);
-  return plain.length > 0 ? [...groups, plain] : groups;
-}
-
-const hasId = (person: Spelling[]) => person.some((s) => s.legacyId !== undefined);
-
-/** Joins "Jaskolka Jason" with "Jason Jaskolka", and "Lina Al Hassan" with "Lina AlHassan". */
-function joinSame(people: Spelling[][]): Spelling[][] {
-  const found = new Map<string, Spelling[]>();
-  const kept = new Set<Spelling[]>();
-  for (const person of people) {
-    const names = person.map((s) => words(formatName(s.name))).filter((all) => all.length > 1);
-    const spaced = names.map((all) => all.join(""));
-    const turned = names.map((all) => all.toSorted().join(" "));
-    const same =
-      spaced.map((key) => found.get(key)).find((other) => other) ??
-      // James Anthony and Anthony James can both be on RateMyProfessors.
-      turned
-        .map((key) => found.get(key))
-        .find((other) => other && !(hasId(other) && hasId(person)));
-    if (same) same.push(...person);
-    else kept.add(person);
-    for (const key of [...spaced, ...turned]) if (!found.has(key)) found.set(key, same ?? person);
-  }
-  return [...kept];
-}
-
 /** Sorted by `slug`, which is unique: the second John Smith is "john-smith-2". */
 export function buildProfessorRegistry(inputs: RegistryInputs): ProfessorRegistryEntry[] {
+  const taught = (input: NamedInput): Spelling => ({
+    ...input,
+    raw: input.name,
+    reviewed: false,
+    subjects: inputs.subjects?.get(input.name),
+  });
   const all: Spelling[] = [
-    ...inputs.rmp.map((input) => ({ ...input, reviewed: true })),
-    ...inputs.grades.map((input) => ({ ...input, reviewed: false })),
-    ...[...inputs.schedules, ...inputs.feedback].map((name) => ({ name, reviewed: false })),
+    ...inputs.rmp.map((input) => ({ ...input, raw: input.name, reviewed: true })),
+    // There is one for every section.
+    ...new Map(inputs.grades.map((g) => [`${g.name}|${g.legacyId}`, taught(g)])).values(),
+    ...[...inputs.schedules, ...inputs.feedback].map((name) => taught({ name })),
   ];
   const known = new Set(all.map(({ name }) => keyOf(name)));
+  const knownWords = new Set(all.flatMap(({ name }) => name.match(/\p{L}+/gu) ?? []));
   const byKey = new Map<string, Spelling[]>();
   for (const spelling of all) {
-    const read = readEntities(spelling.name);
-    const name = trimName(known.has(keyOf(read)) ? read : spelling.name);
-    const key = keyOf(name);
+    const ordered = lastNameLast(spelling.name);
+    const read = readEntities(ordered);
+    const name = trimName(known.has(keyOf(read)) ? read : ordered);
+    const key = keyOf(readAccents(name, knownWords));
     if (key) byKey.set(key, [...(byKey.get(key) ?? []), { ...spelling, name }]);
   }
-  const people = joinSame([...byKey.values()].flatMap(byFirstName));
+  // Twice, as all of a person's spellings are needed to tell double first names apart, and
+  // someone apart can still have a name in another order.
+  const apart = joinTurned([...byKey.values()]).flatMap(byFirstName);
+  const people = joinTypos(joinSecondSurnames(joinTurned(apart)));
 
   const firstWords = new Map<string, number>();
   for (const name of new Set(all.map((s) => s.name))) {
     const [first] = words(name);
     firstWords.set(first, (firstWords.get(first) ?? 0) + 1);
   }
-  /** Of "Jaskolka Jason" and "Jason Jaskolka", those that start with the usual first name. */
-  const inOrder = (names: string[]) => {
+  /** Of "Jaskolka Jason" and "Jason Jaskolka", those that start with the best first name. */
+  const inOrder = (names: string[], score: (first: string) => number) => {
     const firsts = [...new Set(names.map((name) => words(name)[0]))];
-    const usual = firsts.reduce((a, b) => (firstWords.get(b)! > firstWords.get(a)! ? b : a));
-    return names.filter((name) => words(name)[0] === usual);
+    const best = firsts.reduce((a, b) => (score(b) > score(a) ? b : a));
+    return names.filter((name) => words(name)[0] === best);
   };
+  const usual = (first: string) => firstWords.get(first) ?? 0;
 
   const entries = people.map((spellings): ProfessorRegistryEntry => {
-    const names = new Set(spellings.map((s) => s.name).filter(Boolean));
-    const name = formatName(fullestName(inOrder([...names])));
-    names.delete(name);
+    const good = spellings.filter((s) => !s.aside);
+    const goodNames = [...new Set(good.map((s) => s.name))];
+    /** The school knows better than RateMyProfessors which name comes first. */
+    const used = (first: string) =>
+      sectionsOf(good.filter((s) => words(s.name)[0] === first)) * all.length + usual(first);
+    const isTurned = goodNames.some((a) =>
+      goodNames.some((b) => words(a).length > 1 && words(a)[0] === words(b).at(-1)),
+    );
+    const name = repairName(
+      readAccents(formatName(fullestName(inOrder(goodNames, isTurned ? used : usual))), knownWords),
+    );
+    const names = new Set(spellings.map((s) => s.name));
+    // "Andreacute Vellino" is an old address of André Vellino.
+    for (const s of spellings) if (slugify(s.raw) !== slugify(s.name)) names.add(s.raw);
+    for (const n of Object.keys(FORMER)) if (names.has(n)) names.add(FORMER[n]);
+    // Search engines know the address, so it stays when only the name shown is corrected.
+    const slug = slugify(formatName(fullestName(inOrder(goodNames, usual)))) || "professor";
+    if (slug === slugify(name)) names.delete(name);
+    else names.add(name);
     const ids = new Set(spellings.flatMap((s) => s.legacyId ?? []));
     return {
-      slug: slugify(name) || "professor",
+      slug,
       name,
       legacyIds: [...ids].sort((a, b) => a - b),
       ...combineReviews(spellings),

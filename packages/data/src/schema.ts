@@ -50,7 +50,14 @@ export interface Term {
   starts: IsoDate;
   ends: IsoDate;
   /** Days without classes. */
-  breaks: { from: IsoDate; to: IsoDate; name: string; nameFr: string }[];
+  breaks: {
+    from: IsoDate;
+    to: IsoDate;
+    name: string;
+    nameFr: string;
+    /** Subjects whose classes go on. */
+    except?: string[];
+  }[];
   /** A cancelled day's classes held on another day. */
   makeups: { cancelled: IsoDate; heldOn: IsoDate; day: number }[];
   /** Folder of its section files, one per subject. */
@@ -139,6 +146,10 @@ export interface Section {
   topic?: string;
   /** No class times, taught online. */
   online?: true;
+  /** First and last day of a section without class times, where they are not the term's. */
+  dates?: [from: IsoDate, to: IsoDate];
+  /** What the school says about it, in its own words: who may take it, or when it meets. */
+  note?: string;
   /** Registration number, for schools that enrol by it. */
   crn?: string;
 }

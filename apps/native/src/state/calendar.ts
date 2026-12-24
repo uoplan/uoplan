@@ -1,6 +1,7 @@
 /** Puts classes and dates in the phone's own calendar. */
 
 import type { IsoDate, Term } from "@uoplan/data/schema";
+import { termOf } from "@uoplan/data/term";
 import { classDates } from "@uoplan/exchange/ics";
 import type { CalendarCourse } from "@uoplan/exchange/ics";
 import { Platform } from "react-native";
@@ -25,7 +26,7 @@ export function classEvents(term: Term, courses: readonly CalendarCourse[], onli
       const notes = [title, `${type} ${id}`, ...names].filter(Boolean).join("\n");
       return meetings.flatMap((meeting): CalendarEvent[] => {
         const [, start, end, , isOnline] = meeting;
-        const { regular, moved } = classDates(meeting, term);
+        const { regular, moved } = classDates(meeting, termOf(term, code));
         return [...regular, ...moved.map(({ to }) => to)].map((date) => ({
           title: `${code} ${type}`,
           notes,

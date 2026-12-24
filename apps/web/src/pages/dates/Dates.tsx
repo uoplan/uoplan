@@ -1,6 +1,7 @@
 import type { DatesFile, IsoDate } from "@uoplan/data/schema";
 import { datesToCalendar } from "@uoplan/exchange/ics";
-import { useRef, useState } from "react";
+import { useRef } from "react";
+import { useSwap } from "../../app/motion.ts";
 import { school, useLoaded } from "../../app/data.ts";
 import { download } from "../../app/download.ts";
 import { Failed } from "../../app/Failed.tsx";
@@ -85,7 +86,7 @@ function Terms({ file }: { file: DatesFile }) {
   const day = today();
   const terms = openTerms(file, day);
   const first = currentTerm(terms, day) ?? terms.at(-1);
-  const [chosen, setChosen] = useState(first && keyOf(first));
+  const [chosen, setChosen] = useSwap(first && keyOf(first));
   const term = terms.find((one) => keyOf(one) === chosen) ?? first;
 
   const aside = useRef<HTMLElement>(null);

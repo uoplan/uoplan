@@ -3,7 +3,7 @@
 import type { Meeting, Section } from "@uoplan/data/schema";
 import { sectionsOf } from "@uoplan/planner";
 import type { Plan } from "@uoplan/planner";
-import { dayName, time } from "./format.ts";
+import { date, dayName, time } from "./format.ts";
 import type { Language } from "./text.ts";
 
 /** "Tue, Thu 13:00" or, when the times differ, "Tue 13:00, Thu 14:30" */
@@ -30,7 +30,12 @@ const NO_TIMES = {
 export const sectionTimes = (language: Language, section: Section): string =>
   section.meetings.length > 0
     ? timesText(language, section.meetings)
-    : NO_TIMES[language][section.online ? "online" : "none"];
+    : [
+        NO_TIMES[language][section.online ? "online" : "none"],
+        section.dates && section.dates.map((day) => date(language, day)).join(" – "),
+      ]
+        .filter(Boolean)
+        .join(", ");
 
 /** The times of a chosen course's first kind of class, usually its lectures. */
 export function courseTimes(language: Language, plan: Plan, code: string): string {

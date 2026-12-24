@@ -32,7 +32,7 @@ pnpm check:size      # what a first visit downloads
   addresses go in `packages/data/src/school.ts` only.
 - Public addresses must keep working. When a page moves, add the old address to `routes.tsx`.
 - `packages/data/src/schema.ts` is the contract between the scraper and the apps. After changing it,
-  change `apps/scraper/src/pack` and `packages/engine/src/api.rs` too, and run `pnpm data:pack`.
+  change `apps/scraper/src/pack` and `packages/engine/src/api.rs` too, and run `pnpm scrape pack`.
 - The site must work without the Worker. Never call `/api` for anything but donations and
   notifications.
 - Dependencies must be at least 14 days old, without exceptions.

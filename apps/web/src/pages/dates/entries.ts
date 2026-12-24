@@ -63,6 +63,10 @@ export function splitTopic(topic: string): { title: string; detail: string } {
 
 const TIME = /\d\s?[ap]\.?m\b|\d\s?h\b|noon|midnight|midi|minuit/i;
 
+/** "Course dates", "Courses (Session A)" or "Période des cours", not evaluations or welcome days. */
+const isCourseDates = ({ effect, topic }: ImportantDate): boolean =>
+  effect === "structural" && /^(?:courses?|période des cours)\b/i.test(topic);
+
 function read(date: ImportantDate, words: Words, plainDays: Set<IsoDate>): Entry[] {
   const { id, topic, text, from, to } = date;
   if (!from) {
@@ -72,13 +76,13 @@ function read(date: ImportantDate, words: Words, plainDays: Set<IsoDate>): Entry
   if (date.effect === "schedule_replacement") {
     return [{ id, title: words.makeup, detail: topic, from, to }];
   }
+  // The first row is the whole term, which runs longer than its classes.
+  if (date.effect === "structural" && id.endsWith(":r0")) return [];
   const { title, detail } = splitTopic(topic);
-  if (date.effect !== "structural" || /[ée]valuation/i.test(topic)) {
+  if (!isCourseDates(date)) {
     const extra = [date.group, detail, TIME.test(text) && text].filter(Boolean).join(" ");
     return [{ id, title, detail: extra, from, to }];
   }
-  // The first row is the whole term, which runs longer than its classes.
-  if (id.endsWith(":r0")) return [];
   return [
     { id: `${id}:begin`, title: words.begin, detail, from },
     { id: `${id}:end`, title: words.end, detail, from: to ?? from },
@@ -110,8 +114,7 @@ export function currentTerm(terms: DatesTerm[], day: IsoDate): DatesTerm | undef
   const EXAM_DAYS = 14;
   return terms.find(({ dates }) => {
     const coming = dates.some((d) => d.effect !== "structural" && (d.to ?? d.from ?? "") >= day);
-    // Each term starts with two rows: the whole term, then its classes.
-    const end = dates.find((d) => d.effect === "structural" && !d.id.endsWith(":r0"))?.to;
+    const end = dates.find(isCourseDates)?.to;
     return coming && end !== undefined && daysUntil(end, day) <= EXAM_DAYS;
   });
 }

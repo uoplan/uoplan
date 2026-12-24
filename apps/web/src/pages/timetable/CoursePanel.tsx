@@ -4,9 +4,10 @@ import { Link } from "@tanstack/react-router";
 import { patternOf, swapTo } from "@uoplan/planner";
 import type { Swap } from "@uoplan/planner";
 import type { People, Section } from "@uoplan/data/schema";
+import { termOf } from "@uoplan/data/term";
 import { courseSlug } from "@uoplan/data/words";
-import { useState } from "react";
 import { classType } from "../../app/classTypes.ts";
+import { useSwap } from "../../app/motion.ts";
 import { school, useData, useLoaded } from "../../app/data.ts";
 import { letter, rating } from "../../app/format.ts";
 import { listOf, patternText } from "../../app/patterns.ts";
@@ -145,8 +146,8 @@ const FEW = 5;
 function Class({ code, type, sections, people, mine, swapFor }: ClassProps) {
   const t = useText(text);
   const language = useLanguage();
-  const [open, setOpen] = useState(false);
-  const [count, setCount] = useState(FEW);
+  const [open, setOpen] = useSwap(false);
+  const [count, setCount] = useSwap(FEW);
   const name = classType(language, type);
   const current = sections.find((s) => s.type === type && s.id === mine);
   const others = sections
@@ -158,7 +159,7 @@ function Class({ code, type, sections, people, mine, swapFor }: ClassProps) {
     <li>
       <div className={css.class}>
         {current ? (
-          <Details section={current} people={people} name={name} />
+          <Details code={code} section={current} people={people} name={name} />
         ) : (
           <b className="grow">{name}</b>
         )}
@@ -188,6 +189,7 @@ function Class({ code, type, sections, people, mine, swapFor }: ClassProps) {
               }}
             >
               <Details
+                code={code}
                 section={section}
                 people={people}
                 note={swap && swap.moves.length > 0 ? t.moves(listOf(language, swap.moves)) : ""}
@@ -208,7 +210,7 @@ function Class({ code, type, sections, people, mine, swapFor }: ClassProps) {
               <p className="mute small">{t.unfitWhy}</p>
               {unfit.map(({ section }) => (
                 <div key={section.id} className={css.option}>
-                  <Details section={section} people={people} />
+                  <Details code={code} section={section} people={people} />
                 </div>
               ))}
             </details>
@@ -220,6 +222,7 @@ function Class({ code, type, sections, people, mine, swapFor }: ClassProps) {
 }
 
 interface DetailsProps {
+  code: string;
   section: Section;
   people: People;
   /** What kind of class it is, where that is not clear. */
@@ -228,7 +231,7 @@ interface DetailsProps {
 }
 
 /** When a section meets, then who teaches it. */
-function Details({ section, people, name, note }: DetailsProps) {
+function Details({ code, section, people, name, note }: DetailsProps) {
   const t = useText(text);
   const language = useLanguage();
   const term = useTerm();
@@ -236,7 +239,7 @@ function Details({ section, people, name, note }: DetailsProps) {
     const [who, stars] = people[ref] ?? ["", 0];
     return stars ? `${who} ${rating(language, stars)}/5` : who;
   });
-  const pattern = term && section.meetings[0] && patternOf(term, section.meetings[0]);
+  const pattern = term && section.meetings[0] && patternOf(termOf(term, code), section.meetings[0]);
   const often = pattern ? patternText(language, pattern) : "";
   const taught = professors.length > 0 && !section.professors ? `${t.usually} ` : "";
   return (
@@ -258,6 +261,7 @@ function Details({ section, people, name, note }: DetailsProps) {
           {professors.join(", ")}
         </span>
       )}
+      {section.note && <span lang="en">{section.note}</span>}
       {note && <span className={css.moves}>{note}</span>}
     </span>
   );

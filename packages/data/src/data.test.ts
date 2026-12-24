@@ -1,8 +1,9 @@
 import fc from "fast-check";
 import { describe, expect, it, vi } from "vitest";
 import { normalizeCode, SchoolData } from "./index.ts";
-import type { IndexFile } from "./schema.ts";
+import type { IndexFile, Term } from "./schema.ts";
 import { CourseSearch, DescriptionSearch, isTypo } from "./search.ts";
+import { termOf } from "./term.ts";
 import { foldWords, readWords, slugify, writeWords } from "./words.ts";
 
 const index = {
@@ -137,4 +138,14 @@ it("normalizes codes", () => {
   expect(normalizeCode(" csi2110 ")).toBe("CSI 2110");
   expect(normalizeCode("comp-1405a")).toBe("COMP 1405A");
   expect(normalizeCode("what")).toBe("what");
+});
+
+describe("termOf", () => {
+  it("leaves out the breaks that a subject does not have", () => {
+    const all = { from: "2027-04-02", to: "2027-04-02", name: "Good Friday", nameFr: "" };
+    const some = { from: "2027-02-15", to: "2027-02-19", name: "Reading week", nameFr: "" };
+    const term = { breaks: [all, { ...some, except: ["PED"] }] } as unknown as Term;
+    expect(termOf(term, "PED 3141").breaks).toEqual([all]);
+    expect(termOf(term, "CSI 2110")).toBe(term);
+  });
 });

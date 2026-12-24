@@ -27,6 +27,7 @@ import { courseCode, splitCode, trimRow } from "./codes.ts";
 import { daysOff, packDates, season } from "./dates.ts";
 import { Average, gradeRow, surveyRow, surveyScore } from "./marks.ts";
 import { packSections, scheduleWeeks } from "./sections.ts";
+import type { SectionPeople } from "./sections.ts";
 import { instructorsOf } from "./source.ts";
 import type { Source } from "./source.ts";
 import { packSearch } from "./words.ts";
@@ -115,7 +116,8 @@ export function pack(school: SchoolId, source: Source, today: string, save: Save
     const regular = dated?.courseInterval;
     const weeks = scheduleWeeks(schedule, regular && [regular.startDate, regular.endDate]);
     const guesses = guessTeachers(schedule, past);
-    const bySubject = packSections(schedule, weeks, {
+    const off = daysOff(id, source.dates);
+    const people: SectionPeople = {
       professors: (code, s) => {
         const refs = instructorsOf(s)
           .map((name) => nameOf(name))
@@ -135,7 +137,8 @@ export function pack(school: SchoolId, source: Source, today: string, save: Save
         const own = average(rows.filter((r) => r[1].some((ref) => refs.includes(ref))));
         return (own.students > 0 ? own : average(rows)).value || undefined;
       },
-    });
+    };
+    const bySubject = packSections(schedule, weeks, people, off.breaks);
     const files = new Map<string, SectionsFile>();
     for (const [subject, list] of bySubject) {
       const sections = list.flatMap((c) => c.sections);
@@ -151,7 +154,7 @@ export function pack(school: SchoolId, source: Source, today: string, save: Save
       season: season(name.toLowerCase().match(/fall|winter|summer|spring/)?.[0] ?? "winter"),
       year: Number(/\d{4}/.exec(name)![0]),
       ...weeks,
-      ...daysOff(id, source.dates),
+      ...off,
       folder: save.folder(`sections/${id}`, files),
     });
   }

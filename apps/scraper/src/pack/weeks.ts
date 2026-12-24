@@ -39,6 +39,30 @@ export function termWeeks(ranges: [IsoDate, IsoDate][], regular?: [IsoDate, IsoD
   return { firstMonday: toIso(monday), weeks, starts, ends };
 }
 
+/** A break of a week, during which "every second week" stands still. */
+const isLong = ({ from, to }: { from: IsoDate; to: IsoDate }) => toDay(to) - toDay(from) >= 3;
+
+/** Every second week of a mask, from its first one. A week off is not counted. */
+export function everySecond(
+  term: Weeks,
+  day: number,
+  mask: number,
+  breaks: { from: IsoDate; to: IsoDate }[],
+): number {
+  const off = breaks
+    .filter(isLong)
+    .reduce((weeks, { from, to }) => weeks | weekMask(term, day, from, to), 0);
+  let kept = 0;
+  let turn = true;
+  for (let week = 0; week < term.weeks; week++) {
+    const bit = 1 << week;
+    if (!(mask & bit) || off & bit) continue;
+    if (turn) kept |= bit;
+    turn = !turn;
+  }
+  return kept >>> 0;
+}
+
 /** Weeks in which `day` falls between two dates, inclusive. */
 export function weekMask(term: Weeks, day: number, from: IsoDate, to: IsoDate): number {
   const first = toDay(term.firstMonday) + day;

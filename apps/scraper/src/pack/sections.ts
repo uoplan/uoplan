@@ -1,9 +1,9 @@
 /** One term's timetable: sections with week masks and lecture groups. */
 
-import type { Meeting, Section, SectionCourse } from "@uoplan/data/schema";
+import type { Meeting, Section, SectionCourse, Term } from "@uoplan/data/schema";
 import { courseCode, splitCode } from "./codes.ts";
 import type { SourceSchedule, SourceSection, SourceTime } from "./source.ts";
-import { termWeeks, weekMask } from "./weeks.ts";
+import { everySecond, termWeeks, weekMask } from "./weeks.ts";
 import type { Weeks } from "./weeks.ts";
 
 const DAYS = ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"];
@@ -50,6 +50,32 @@ export function meetings(times: SourceTime[], term: Weeks): Meeting[] {
   return [...merged.values()].sort((a, b) => a[0] - b[0] || a[1] - b[1] || a[2] - b[2]);
 }
 
+/**
+ * Carleton gives a class of every second week the dates of the whole term. Its number ends
+ * in O or E, for odd and even weeks, or a note says so; its first day is a real one.
+ */
+const isEverySecond = ({ crn, sectionCode, note = "" }: SourceSection): boolean =>
+  crn !== undefined &&
+  (/\d[OE]$/.test(sectionCode) || /\balternate weeks|\bevery (second|other) week/i.test(note));
+
+/** The note without what the section says already, such as "Section Type - IN-PERSON". */
+export function ownNote(note = ""): string | undefined {
+  const own = note
+    .replaceAll(/section type\s*-[^.(]*(\([^)]*\))?\.?/gi, "")
+    .replaceAll(/\(campus presence[^)]*\)\.?/gi, "")
+    .replaceAll(/\s+/g, " ")
+    .trim();
+  return own || undefined;
+}
+
+/** The dates of a section that has no times to show them with. */
+function ownDates(s: SourceSection, term: Weeks): [string, string] | undefined {
+  const days = s.times.flatMap((t) => t.meetingDates ?? []).toSorted();
+  const [from, to] = s.dates ?? [days[0], days.at(-1)];
+  if (!from || !to || (from === term.starts && to === term.ends)) return undefined;
+  return [from, to];
+}
+
 /** uOttawa's "Closed" means full; Carleton's "closed" means registration has ended. */
 const STATUS: Record<string, Section["status"]> = {
   Closed: "full",
@@ -94,17 +120,27 @@ function guessedGroups(sections: SourceSection[]): Map<SourceSection, number[]> 
   const main = sections.find(isLecture)?.component;
   const lectures = sections.filter((s) => s.component === main && isLecture(s));
   if (lectures.length < 2) return groups;
+  let odd = 0;
   for (const s of sections) {
     const own = lectures.flatMap((lecture, i) => {
       const goes = s.component === main ? s === lecture : letters(s) === letters(lecture);
       return goes ? [i + 1] : [];
     });
     if (own.length > 0) groups.set(s, own);
+    // Otherwise it could never be chosen: a lecture with an odd number stands alone, and the
+    // lab of a lecture that is not there goes with any.
+    else if (s.component === main) groups.set(s, [lectures.length + ++odd]);
+    else
+      groups.set(
+        s,
+        lectures.map((_, i) => i + 1),
+      );
   }
   return groups;
 }
 
-const isLecture = (s: SourceSection) => /^[A-Z]+0*$/.test(s.sectionCode);
+/** "A00", "B" or, for the placements of education, "P100" */
+const isLecture = (s: SourceSection) => /^[A-Z]+(0*|\d00)$/.test(s.sectionCode);
 const letters = (s: SourceSection) => /^[A-Z]*/.exec(s.sectionCode)![0];
 const names = (s: SourceSection) => new Set(s.links?.flat());
 
@@ -112,20 +148,26 @@ export function packSections(
   schedule: SourceSchedule,
   term: Weeks,
   people: SectionPeople,
+  breaks: Term["breaks"] = [],
 ): Map<string, SectionCourse[]> {
   const bySubject = new Map<string, SectionCourse[]>();
   for (const course of schedule.schedules) {
     const code = courseCode(course.courseCode);
-    const all = Object.values(course.components).flat();
-    const groups = lectureGroups(all);
+    const listed = Object.values(course.components).flat();
+    const groups = lectureGroups(listed);
     const seen = new Set<string>();
-    const sections = all.map((s): Section => {
+    const sections = listed.map((s): Section => {
       let id = s.sectionCode;
       for (let n = 2; seen.has(`${s.component} ${id}`); n++) id = `${s.sectionCode}-${n}`;
       seen.add(`${s.component} ${id}`);
       const professors = people.professors(code, s);
       const likely = professors.length === 0 ? people.likely(s) : [];
-      const times = meetings(s.times, term);
+      const all = meetings(s.times, term);
+      const times = isEverySecond(s)
+        ? all.map(([day, start, end, weeks, ...rest]): Meeting => {
+            return [day, start, end, everySecond(term, day, weeks, breaks), ...rest];
+          })
+        : all;
       return withoutEmpty({
         id,
         type: s.component,
@@ -138,6 +180,8 @@ export function packSections(
         grade: people.grade(code, professors),
         topic: s.topic,
         online: times.length === 0 && s.online ? true : undefined,
+        dates: times.length === 0 ? ownDates(s, term) : undefined,
+        note: ownNote(s.note),
         crn: s.crn,
       });
     });

@@ -6,7 +6,7 @@ import { trimRow } from "./codes.ts";
 import { answerAverage, Average, gradeRow, surveyRow, surveyTopic } from "./marks.ts";
 import { pack } from "./pack.ts";
 import type { Save } from "./pack.ts";
-import { lectureGroups, meetings } from "./sections.ts";
+import { lectureGroups, meetings, ownNote, packSections } from "./sections.ts";
 import type { Source, SourceSection, SourceTime } from "./source.ts";
 import { termWeeks, weekMask } from "./weeks.ts";
 
@@ -84,6 +84,55 @@ describe("meetings", () => {
   });
 });
 
+describe("packSections", () => {
+  const packed = (s: SourceSection) => {
+    const people = { professors: () => [], likely: () => [], rating: () => 1, grade: () => 1 };
+    const breaks = [{ from: "2027-02-15", to: "2027-02-19", name: "", nameFr: "" }];
+    const schedule = {
+      termId: "1",
+      schedules: [{ courseCode: "ELEC 4601", components: { [s.component]: [s] } }],
+    };
+    return packSections(schedule, winter, people, breaks).get("ELEC")![0].sections[0];
+  };
+  const thursdays: SourceTime = {
+    day: "Th",
+    startMinutes: 600,
+    endMinutes: 700,
+    meetingDates: ["2027-01-28", "2027-04-14"],
+  };
+
+  // Carleton lists PHYS 1108's dates one by one: 28 January, 11 February, 4 March, …
+  it("keeps every second week of an odd or even lab, and skips the break", () => {
+    const [meeting] = packed(section("A1O", "LAB", { crn: "1", times: [thursdays] })).meetings;
+    const weeks = [2, 4, 7, 9, 11].reduce((mask, week) => mask | (1 << week), 0);
+    expect(meeting).toEqual([3, 600, 700, weeks]);
+    const note = "Class meets once every second week.";
+    expect(packed(section("A", "LEC", { crn: "1", note, times: [thursdays] }))).toMatchObject({
+      note,
+      meetings: [meeting],
+    });
+    const usual = packed(section("A1", "LAB", { crn: "1", times: [thursdays] }));
+    expect(usual.meetings).not.toEqual([meeting]);
+  });
+
+  it("keeps the dates of a section without times", () => {
+    expect(packed(section("J00", "LEC", { dates: ["2027-01-05", "2027-01-22"] })).dates).toEqual([
+      "2027-01-05",
+      "2027-01-22",
+    ]);
+    expect(packed(section("A00", "LEC", { dates: [winter.starts, winter.ends] })).dates).toBe(
+      undefined,
+    );
+  });
+
+  it("leaves out of a note what the section says already", () => {
+    expect(ownNote("Section Type - IN-PERSON.")).toBe(undefined);
+    expect(ownNote("Section Type - In-person (Campus presence). Open only to B.Eng.")).toBe(
+      "Open only to B.Eng.",
+    );
+  });
+});
+
 describe("lectureGroups", () => {
   const groups = (list: SourceSection[]) =>
     Object.fromEntries([...lectureGroups(list)].map(([s, g]) => [s.sectionCode, g]));
@@ -91,7 +140,26 @@ describe("lectureGroups", () => {
   it("matches labs by letter", () => {
     const list = ["A00", "B00"].map((s) => section(s, "LEC"));
     const labs = ["A01", "B01", "Z01"].map((s) => section(s, "LAB"));
-    expect(groups([...list, ...labs])).toEqual({ A00: [1], B00: [2], A01: [1], B01: [2] });
+    expect(groups([...list, ...labs])).toEqual({
+      A00: [1],
+      B00: [2],
+      A01: [1],
+      B01: [2],
+      Z01: [1, 2],
+    });
+  });
+
+  it("knows the lectures of placements, and lets an odd one be chosen", () => {
+    const list = ["K00", "P100", "P200", "C01"].map((s) => section(s, "STG"));
+    const groupsOf = ["K01", "P01"].map((s) => section(s, "DGD"));
+    expect(groups([...list, ...groupsOf])).toEqual({
+      K00: [1],
+      P100: [2],
+      P200: [3],
+      C01: [4],
+      K01: [1],
+      P01: [2, 3],
+    });
   });
 
   const listed = (code: string, type: string, ...links: string[][]) =>

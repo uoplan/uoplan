@@ -53,6 +53,19 @@ test("the period of classes becomes its first and last day", () => {
   ]);
 });
 
+test("only the course dates say when classes begin and end", () => {
+  const welcome = (topic: string) =>
+    entriesOf([date({ id: "o:r1", topic, effect: "structural" })], words);
+  const en = "Starting Point (activities to welcome all students). No classes held.";
+  expect(welcome(en)).toMatchObject([
+    { title: "Starting Point", detail: "Activities to welcome all students. No classes held." },
+  ]);
+  const fr = "Point de départ : activités pour accueillir les étudiants. Aucun cours n’a lieu.";
+  expect(welcome(fr)).toMatchObject([{ title: "Point de départ" }]);
+  expect(welcome("Période des cours").map((e) => e.title)).toEqual([words.begin, words.end]);
+  expect(welcome("Teaching and course evaluation period")).toHaveLength(1);
+});
+
 test("dates are in order, and those without a day come last", () => {
   const open = { from: undefined, to: undefined };
   const entries = entriesOf(
@@ -81,7 +94,11 @@ test("a term stays current through its exams", () => {
     id: null,
     season: "fall" as const,
     year,
-    dates: [date({ effect: "structural", to }), date({ from: exam, to: exam })],
+    dates: [
+      date({ topic: "Starting Point", effect: "structural", to: "2026-09-08" }),
+      date({ topic: "Course dates", effect: "structural", to }),
+      date({ from: exam, to: exam }),
+    ],
   });
   const terms = [term(1, "2026-12-09", "2026-12-21"), term(2, "2027-04-14", "2027-04-20")];
   expect(currentTerm(terms, "2026-12-20")?.year).toBe(1);

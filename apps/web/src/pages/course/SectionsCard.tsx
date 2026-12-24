@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import type { Course } from "@uoplan/data";
 import type { People, Section, Term } from "@uoplan/data/schema";
+import { termOf } from "@uoplan/data/term";
 import { patternOf } from "@uoplan/planner";
 import { useState } from "react";
 import { classType } from "../../app/classTypes.ts";
@@ -84,7 +85,12 @@ export function SectionsCard({ course }: { course: Course }) {
           {(shown) => (
             <ul className={rows.rows}>
               {list.slice(0, shown).map((row) => (
-                <Row key={row.main.id} row={row} people={value.people} term={term} />
+                <Row
+                  key={row.main.id}
+                  row={row}
+                  people={value.people}
+                  term={termOf(term, course.code)}
+                />
               ))}
             </ul>
           )}
@@ -133,6 +139,7 @@ function Row({
           {main.status && <span className={rows.status}>{t[main.status]}</span>}
         </p>
         {main.topic && <p>{main.topic}</p>}
+        {main.note && <p lang="en">{main.note}</p>}
       </div>
       <div className={rows.when}>
         <p>{times(main)}</p>

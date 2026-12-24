@@ -1,5 +1,5 @@
 import type { IsoDate } from "@uoplan/data/schema";
-import { useState } from "react";
+import { useSwap } from "../../app/motion.ts";
 import { date } from "../../app/format.ts";
 import { defineText, useLanguage, useText } from "../../app/text.ts";
 import type { Language } from "../../app/text.ts";
@@ -86,7 +86,7 @@ export function DateRow({ entry, day, next, wait, onSave }: Props) {
 
 function LongDetail({ text: detail }: { text: string }) {
   const t = useText(text);
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useSwap(false);
   return (
     <>
       <p className={open ? "" : css.folded}>{detail}</p>

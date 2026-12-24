@@ -49,7 +49,7 @@ const TOPIC_OF_QUESTION: [RegExp, SurveyTopic][] = [
   [/available to address/, "available"],
   [/shows respect/, "respect"],
   [/course is well organized/, "organized"],
-  [/expectations .*clear/, "expectations"],
+  [/expectations .*clear|^Instructions .*clear/, "expectations"],
   [/closely reflect/, "tests"],
   [/learned a lot/, "learned"],
   [/methods used in the course/, "methods"],
@@ -64,6 +64,17 @@ export function surveyTopic(question: string): SurveyTopic | undefined {
 }
 
 const NO_ANSWER = /not applicable|no feedback|no classroom/;
+
+/** Up to 2019 these had four answers, without a middle one. Later wordings end in a point. */
+const FOUR_ANSWERS =
+  /teaching is stimulating|well organized$|outside class hours|expectations of students|covered in the course$|feedback on assignments|learned a lot in this course$|recommend this course/;
+
+/**
+ * The report's own average, for years without the answers. It gives four answers 5 to 2 points,
+ * which is brought to 5 to 1. "No feedback" counts as 1 there, so it can be below 2.
+ */
+export const reportAverage = (question: string, average: number): number =>
+  FOUR_ANSWERS.test(question) ? Math.max(1, 1 + ((average - 2) * 4) / 3) : average;
 
 /**
  * Out of 5, from answers listed best first. The average in the report itself counts "No
@@ -87,18 +98,23 @@ export function surveyRow(
   professor: number,
   section: SurveySection,
 ): SurveyRow | null {
-  const scores = SURVEY_TOPICS.map(() => 0);
+  const averages = SURVEY_TOPICS.map((): number[] => []);
   let answered = 0;
   let invited = 0;
   for (const q of section.questions ?? []) {
     const topic = surveyTopic(q.question);
     if (!topic) continue;
-    const average = answerAverage(q.options) ?? q.average;
+    const reported = q.average === null ? null : reportAverage(q.question, q.average);
+    const average = answerAverage(q.options) ?? reported;
     if (average === null) continue;
-    scores[SURVEY_TOPICS.indexOf(topic)] = Math.round(average * 100);
+    averages[SURVEY_TOPICS.indexOf(topic)].push(average);
     answered = Math.max(answered, q.responses ?? 0);
     invited = Math.max(invited, q.registeredStudents ?? 0);
   }
+  // Some years ask two questions about one topic.
+  const scores = averages.map((all) =>
+    all.length === 0 ? 0 : Math.round((all.reduce((a, b) => a + b, 0) / all.length) * 100),
+  );
   while (scores.at(-1) === 0) scores.pop();
   return scores.length === 0 ? null : [term, professor, answered, invited, scores];
 }
