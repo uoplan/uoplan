@@ -138,19 +138,43 @@ function buildCanonicalGroup(input: {
     id: `${input.sourceId}:${input.category}:g${input.groupIndex}`,
     ...(input.group.label ? { label: input.group.label } : {}),
     ...(sessionCode ? { sessionCode } : {}),
-    items: input.group.rows.map((row, rowIndex) =>
-      buildCanonicalItem({
-        sourceId: input.sourceId,
-        category: input.category,
-        row,
-        groupIndex: input.groupIndex,
-        rowIndex,
-        context: input.context,
-        sourcePublished: input.sourcePublished,
-        sourceUrl: input.sourceUrl,
-      }),
+    items: beforeNextYear(
+      input.group.rows.map((row, rowIndex) =>
+        buildCanonicalItem({
+          sourceId: input.sourceId,
+          category: input.category,
+          row,
+          groupIndex: input.groupIndex,
+          rowIndex,
+          context: input.context,
+          sourcePublished: input.sourcePublished,
+          sourceUrl: input.sourceUrl,
+        }),
+      ),
     ),
   };
+}
+
+/**
+ * "April 30: Course schedule posted" is the spring before the term when the row below it,
+ * the first day to enrol, is "May 19, 2026".
+ */
+export function beforeNextYear(items: ImportantDateItem[]): ImportantDateItem[] {
+  return items.map((item, i) => {
+    const next = items[i + 1];
+    const hasYear = (text: string) => /\d{4}/.test(text);
+    if (!item.interval || !next?.interval || hasYear(item.dateText) || !hasYear(next.dateText)) {
+      return item;
+    }
+    if (!/schedule posted/i.test(item.topic)) return item;
+    if (item.interval.startDate <= next.interval.startDate) return item;
+    const earlier = (iso: string) => `${Number(iso.slice(0, 4)) - 1}${iso.slice(4)}`;
+    const { startDate, endDate } = item.interval;
+    return {
+      ...item,
+      interval: { ...item.interval, startDate: earlier(startDate), endDate: earlier(endDate) },
+    };
+  });
 }
 
 function buildCanonicalItem(input: {

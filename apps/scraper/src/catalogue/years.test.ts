@@ -4,7 +4,7 @@ import path from "node:path";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { BotChallengeError } from "../shared/errors.ts";
 import type { Catalogue } from "./schema.ts";
-import { academicYear, scrapeYears } from "./years.ts";
+import { academicYear, PARSER, scrapeYears } from "./years.ts";
 import type { YearsPlan } from "./years.ts";
 
 const data = vi.hoisted(() => ({ root: "" }));
@@ -46,7 +46,7 @@ describe("scrapeYears", () => {
     await scrapeYears(
       plan(async (year) => ({ catalogue: catalogue(`ABC ${year}`), missing: ["b", "a"] })),
     );
-    expect(read("catalogue.json")).toEqual({ years: [2026, 2025, 2024, 2023] });
+    expect(read("catalogue.json")).toEqual({ years: [2026, 2025, 2024, 2023], parser: PARSER });
     expect(read("catalogue.2026.json")).toEqual(catalogue("ABC 2025"));
     expect(read("catalogue.missing.json")).toMatchObject({ 2023: ["a", "b"], 2026: ["a", "b"] });
     expect(JSON.parse(readFileSync(path.join(data.root, "uottawa/indices.json"), "utf8"))).toEqual({
@@ -65,6 +65,22 @@ describe("scrapeYears", () => {
     scrape.mockClear();
     await scrapeYears(plan(scrape, true));
     expect(scrape.mock.calls).toEqual([[2023], [2024], [2025]]);
+  });
+
+  it("reads archived years again after a change to the parser", async () => {
+    const scrape = vi.fn(async () => ({ catalogue: catalogue("ABC 1000"), missing: [] }));
+    await scrapeYears(plan(scrape));
+    const old = JSON.stringify({ years: [2025, 2024, 2023], parser: PARSER - 1 });
+    writeFileSync(path.join(folder(), "catalogue.json"), old);
+    scrape.mockClear();
+    const blocked = vi.fn(async () => {
+      throw new BotChallengeError("https://example.test");
+    });
+    await scrapeYears(plan(blocked));
+    expect(read("catalogue.json")).toMatchObject({ parser: PARSER - 1 });
+    await scrapeYears(plan(scrape));
+    expect(scrape.mock.calls).toEqual([[2023], [2024], [2025]]);
+    expect(read("catalogue.json")).toMatchObject({ parser: PARSER });
   });
 
   it("writes no file for a year without courses", async () => {

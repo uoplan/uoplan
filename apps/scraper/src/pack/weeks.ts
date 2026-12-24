@@ -29,11 +29,12 @@ export function termWeeks(ranges: [IsoDate, IsoDate][], regular?: [IsoDate, IsoD
   const starts = regular?.[0] ?? mostCommon(ranges.map((r) => r[0]));
   const ends = regular?.[1] ?? mostCommon(ranges.map((r) => r[1]));
   const middle = toDay(starts);
-  // A stray date months away (a thesis, a typo) must not stretch the term.
-  const near = ranges.map((r) => r.map(toDay)).filter(([a]) => Math.abs(a - middle) <= 5 * 7);
-  const from = Math.min(middle, ...near.map((r) => r[0]));
-  const last = Math.max(toDay(ends), ...near.map((r) => r[1]));
+  // A class that began months before (a thesis, a typo) must not stretch the term.
+  const days = ranges.map((r) => r.map(toDay)).filter(([a]) => middle - a <= 5 * 7);
+  const from = Math.min(middle, ...days.map(([a]) => a));
   const monday = from - weekday(from);
+  // Pharmacy lists classes of the winter in the fall, so all that fit in a mask are kept.
+  const last = Math.max(toDay(ends), ...days.map(([, b]) => b));
   const weeks = Math.min(MAX_WEEKS, Math.floor((last - monday) / 7) + 1);
   return { firstMonday: toIso(monday), weeks, starts, ends };
 }

@@ -48,6 +48,12 @@ const FRENCH: Record<string, string> = {
   "No classes or examinations take place": "Aucun cours ni examen",
 };
 
+/** A closure that ends at 8:45 a.m. does not take that day's classes. */
+function lastDay({ endDate, endMinutes = 1440 }: NonNullable<SourceDate["interval"]>): string {
+  if (endMinutes > 10 * 60) return endDate;
+  return new Date(Date.parse(endDate) - 86_400_000).toISOString().slice(0, 10);
+}
+
 export function daysOff(
   termId: string,
   dates: { en?: SourceDates; fr?: SourceDates },
@@ -66,7 +72,7 @@ export function daysOff(
       i.effect === "no_classes" && i.interval
         ? {
             from: i.interval.startDate,
-            to: i.interval.endDate,
+            to: lastDay(i.interval),
             name: shortName(i.topic),
             nameFr: FRENCH[shortName(i.topic)] ?? shortName(french.get(i.id) ?? i.topic),
           }

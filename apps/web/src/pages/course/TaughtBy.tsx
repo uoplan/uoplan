@@ -31,10 +31,10 @@ const text = defineText({
 export function TaughtBy({ rows = [], people }: { rows?: readonly GradeRow[]; people: People }) {
   const t = useText(text);
   const language = useLanguage();
-  const list = [...new Set(rows.map((row) => row[1]))]
+  const list = [...new Set(rows.flatMap((row) => row[1]))]
     .filter((ref) => people[ref])
     .map((ref) => {
-      const theirs = rows.filter((row) => row[1] === ref);
+      const theirs = rows.filter((row) => row[1].includes(ref));
       const last = theirs.reduce((latest, [term]) => (term > latest ? term : latest), "");
       return { ref, last, counts: addCounts(theirs.map((row) => row[2])) };
     })

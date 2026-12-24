@@ -7,7 +7,7 @@ describe("parseDisciplines", () => {
   it("extracts CourseLeaf subject rows, expands multi-code labels, and attaches known faculties", () => {
     const result = parseDisciplines(readFixture("calendar.courses-index.html"));
 
-    expect(result.sources).toEqual(["https://calendar.carleton.ca/undergrad/courses/"]);
+    expect(result.sources).toContain("https://calendar.carleton.ca/undergrad/courses/");
     expect(result.count).toBeGreaterThan(100);
     expect(result.faculties).toEqual(
       expect.arrayContaining([

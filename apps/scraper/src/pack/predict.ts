@@ -31,10 +31,10 @@ function nameKey(name: string | null | undefined): string {
   return NOBODY.has(key) ? "" : key;
 }
 
-/** Of a term number such as 2271, which is Winter 2027. Others have no guesses. */
+/** Of a term number: 2271 at uOttawa and 202710 at Carleton are Winter 2027. */
 function yearOf(termId: string | number): number | undefined {
-  const year = /^2(\d\d)\d$/.exec(String(termId))?.[1];
-  return year ? 2000 + Number(year) : undefined;
+  const year = /^2(\d\d)\d$|^20(\d\d)[123]0$/.exec(String(termId));
+  return year ? 2000 + Number(year[1] ?? year[2]) : undefined;
 }
 
 /** Classes with a known instructor. */

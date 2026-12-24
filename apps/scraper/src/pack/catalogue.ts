@@ -10,6 +10,9 @@ export interface CatalogueCourse extends SourceCourse {
   aliases: string[];
 }
 
+/** Files of old years can have the next line stuck to this one: "LecturePrerequisite: …". */
+const NOT_COMPONENT = /(?<=[a-zé])(?:Pr[ée]|Exclusion|Note|Coreq|Concomitant).*$/;
+
 /** Every course that ever existed, each as its newest catalogue describes it. */
 export function allCourses(catalogues: readonly SourceCatalogue[]): Map<string, CatalogueCourse> {
   const newest = catalogues.at(-1)!.year;
@@ -18,7 +21,8 @@ export function allCourses(catalogues: readonly SourceCatalogue[]): Map<string, 
     for (const c of list) {
       const code = courseCode(c.code);
       const aliases = (c.aliases ?? []).map(courseCode).filter((a) => a !== code);
-      courses.set(code, { ...c, code, aliases, gone: year !== newest });
+      const component = c.component?.replace(NOT_COMPONENT, "");
+      courses.set(code, { ...c, code, aliases, component, gone: year !== newest });
     }
   }
   return courses;
@@ -87,11 +91,13 @@ export function programLevel(slug: string, title: string): ProgramSummary["level
     : "undergraduate";
 }
 
+const DEGREE =
+  /\b(honours|bachelor|baccalauréat|master|maîtrise|doctorate|doctorat|juris doctor|major|[BM](A|Sc|ASc|Com|Eng|Ed|HSc|SocSc|FA|Mus)|[BM]\.\w)\b/i;
+
 export function programKind(title: string): ProgramSummary["kind"] {
-  if (/^minor\b|\bminor$/i.test(title)) return "minor";
-  return /certificate|microprogram|diploma|option\b|specialization in|stream in|concentration in|^mineure/i.test(
-    title,
-  )
-    ? "other"
-    : "degree";
+  if (/^(advanced )?minor\b|\bminor$|^mineure\b/i.test(title)) return "minor";
+  if (/certificate?\b|microprogram|diploma/i.test(title)) return "other";
+  // "Honours BSc Biology, Physiology Option" is a degree, "Option in Physiology" goes with one.
+  if (DEGREE.test(title)) return "degree";
+  return /option\b|specialization in|stream in|concentration in/i.test(title) ? "other" : "degree";
 }

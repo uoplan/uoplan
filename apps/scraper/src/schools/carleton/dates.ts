@@ -8,6 +8,7 @@ import type {
   ImportantDateEffect,
   ImportantDatesData,
   ImportantDateTerm,
+  ScheduleReplacement,
 } from "../../shared/types.ts";
 
 const { datesUrl } = SCHOOLS.carleton;
@@ -72,7 +73,11 @@ function parseDateText(
   text: string,
   fallbackYear: number,
 ): { startDate: string; endDate: string } | null {
-  const normalized = normalizeWhitespace(text).replace(/\s+through\s+/i, " to ");
+  const normalized = normalizeWhitespace(text)
+    .replace(/\s+through\s+/i, " to ")
+    .replaceAll(/ at noon| inclusive/gi, "")
+    // "October 31-November 1, 2026"
+    .replace(/^([A-Z][a-z]+ \d{1,2})\s*[-–]\s*([A-Z][a-z]+ \d{1,2}), (\d{4})$/, "$1, $3 to $2, $3");
   const range = normalized.match(/^([A-Z][a-z]+)\s+(\d{1,2})(?:\s*[-–]\s*(\d{1,2}))?,\s+(\d{4})$/);
   if (range) {
     const month = MONTHS[range[1]!];
@@ -116,6 +121,38 @@ function parseDateText(
   return null;
 }
 
+/** "October 31-November 1, November 7-8, 2026" is two weekends. */
+function splitDates(text: string): string[] {
+  const parts = text.split(/,\s+(?=[A-Z][a-z]+ \d)/);
+  const year = /, \d{4}$/.exec(text)?.[0] ?? "";
+  return parts.map((part) => (/\d{4}/.test(part) ? part : part + year));
+}
+
+const WEEKDAYS = ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"] as const;
+const weekday = (iso: string) => WEEKDAYS[new Date(`${iso}T00:00:00Z`).getUTCDay()];
+
+/**
+ * "Classes follow a Monday schedule" makes up for the last holiday on a Monday. The page does
+ * not name it.
+ */
+function madeUp(
+  item: RawCarletonTerm["items"][number],
+  items: RawCarletonTerm["items"],
+): ScheduleReplacement | undefined {
+  const day = /\bclasses follow an? (\w\w)\w*day schedule/i.exec(item.activity)?.[1];
+  if (!day || !item.interval) return undefined;
+  const replacementDate = item.interval.startDate;
+  const holiday = items
+    .filter(({ activity, interval }) => /statutory holiday/i.test(activity) && interval)
+    .map(({ interval }) => interval!.startDate)
+    .filter((date) => date < replacementDate && weekday(date) === day)
+    .sort()
+    .at(-1);
+  return holiday === undefined
+    ? undefined
+    : { cancelledDate: holiday, replacementDate, sourceDay: weekday(holiday) };
+}
+
 function classify(activity: string): {
   category: ImportantDateCategory;
   effect: ImportantDateEffect;
@@ -130,7 +167,7 @@ function classify(activity: string): {
     return { category: "tuition", effect: "deadline" };
   }
   if (
-    /\b(?:registration|course changes?|withdraw|applications?|admission|degree program transfer)\b/i.test(
+    /\b(?:registration|course changes?|withdraw(?:al)?|applications?|admission|degree program transfer)\b/i.test(
       activity,
     )
   ) {
@@ -189,13 +226,13 @@ export function parseDates(html: string): ImportantDatesData {
     }
     if (!current || (!first && !second)) return;
     const dateText = first || lastDateText;
-    if (!dateText || !second) return;
+    if (!dateText || !second || second === "Activity") return;
     lastDateText = dateText;
-    current.items.push({
-      dateText,
-      activity: second,
-      interval: parseDateText(dateText, current.year),
-    });
+    for (const part of splitDates(dateText)) {
+      const interval = parseDateText(part, current.year);
+      if (!interval) console.warn(`No date in "${part}" (${second})`);
+      current.items.push({ dateText: part, activity: second, interval });
+    }
   });
 
   const builtTerms = rawTerms.map((raw) => {
@@ -251,14 +288,16 @@ export function parseDates(html: string): ImportantDatesData {
 
     for (const item of raw.items) {
       const { category, effect } = classify(item.activity);
+      const replacement = madeUp(item, raw.items);
       const section = ensureSection(category);
       const items = section.groups[0]!.items;
       items.push({
         id: `${raw.sourceId}:${category}:g0:r${items.length}`,
         topic: item.activity,
         dateText: item.dateText,
-        effect,
+        effect: replacement ? "schedule_replacement" : effect,
         ...(item.interval ? { interval: item.interval } : {}),
+        ...(replacement ? { replacement } : {}),
       });
     }
 

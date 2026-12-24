@@ -3,6 +3,8 @@ import type { ScrapedYear } from "../../../catalogue/years.ts";
 import { getErrorMessage } from "../../../shared/errors.ts";
 import {
   fetchPage,
+  graduateSubjectsUrl,
+  graduateSubjectUrl,
   parseProgramIndex,
   parseSubjectIndex,
   programsUrl,
@@ -45,6 +47,14 @@ export async function scrapeCalendar(options: {
       read(subjectUrl(subject, year), parseSubjectCourses),
     )
   ).flat();
+  if (!year) {
+    const graduate = await read(graduateSubjectsUrl, parseSubjectIndex);
+    const found = await readAll(graduate.flat(), (subject) =>
+      read(graduateSubjectUrl(subject), parseSubjectCourses),
+    );
+    const listed = new Set(courses.map((c) => c.code));
+    courses.push(...found.flat().filter((c) => !listed.has(c.code)));
+  }
 
   const programNames = await read(programsUrl(year), parseProgramIndex);
   const known = new Set(

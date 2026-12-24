@@ -44,7 +44,7 @@ export async function loadTaught(
       if (!course) return [];
       const { detail } = await data.detail(code);
       const counts = addCounts(
-        (detail.grades ?? []).filter((row) => row[1] === professor).map((row) => row[2]),
+        (detail.grades ?? []).filter((row) => row[1].includes(professor)).map((row) => row[2]),
       );
       const surveys = (detail.surveys ?? []).filter((row) => row[1] === professor);
       return [{ course, counts, students: studentsIn(counts), surveys }];

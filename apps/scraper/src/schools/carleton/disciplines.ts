@@ -3,8 +3,7 @@ import { addSubjects } from "../../catalogue/indices.ts";
 import { writeJson } from "../../shared/json.ts";
 import { dataPath } from "../../shared/paths.ts";
 import { normalizeWhitespace } from "../../shared/text.ts";
-
-const COURSES_URL = "https://calendar.carleton.ca/undergrad/courses/";
+import { fetchPage, graduateSubjectsUrl, subjectsUrl } from "./calendar/client.ts";
 
 type DisciplineRow = {
   code: string;
@@ -87,6 +86,7 @@ const FACULTY_BY_CODE: Record<string, string> = {
   ARCY: "arts-social-sciences",
   ARTH: "arts-social-sciences",
   ASLA: "arts-social-sciences",
+  CGSC: "arts-social-sciences",
   CDNS: "arts-social-sciences",
   CHIN: "arts-social-sciences",
   CLCV: "arts-social-sciences",
@@ -151,6 +151,38 @@ const FACULTY_BY_CODE: Record<string, string> = {
   POLM: "public-global-affairs",
   PSCI: "public-global-affairs",
   SOWK: "public-global-affairs",
+
+  // Graduate only.
+  ARCT: "engineering-and-design",
+  BIOM: "engineering-and-design",
+  BLDG: "engineering-and-design",
+  CIVJ: "engineering-and-design",
+  EACJ: "engineering-and-design",
+  ECMP: "engineering-and-design",
+  EGEN: "engineering-and-design",
+  ENVJ: "engineering-and-design",
+  EWEX: "engineering-and-design",
+  MAAJ: "engineering-and-design",
+  SERG: "engineering-and-design",
+  TIMG: "engineering-and-design",
+  ACCT: "sprott-school-of-business",
+  FINA: "sprott-school-of-business",
+  IBUS: "sprott-school-of-business",
+  ITIS: "sprott-school-of-business",
+  MGMT: "sprott-school-of-business",
+  MKTG: "sprott-school-of-business",
+  STGY: "sprott-school-of-business",
+  TOMS: "sprott-school-of-business",
+  CLMD: "arts-social-sciences",
+  CURA: "arts-social-sciences",
+  NRTH: "arts-social-sciences",
+  TEAL: "arts-social-sciences",
+  EPAF: "public-global-affairs",
+  IDMG: "public-global-affairs",
+  IPIS: "public-global-affairs",
+  PANL: "public-global-affairs",
+  PECO: "public-global-affairs",
+  PHYJ: "science",
 };
 
 function parseDisciplineLine(line: string): DisciplineRow[] {
@@ -166,28 +198,39 @@ function parseDisciplineLine(line: string): DisciplineRow[] {
   }));
 }
 
-export function parseDisciplines(html: string): DisciplinesData {
-  const $ = cheerio.load(html);
-  const sourceHtml = $("#textcontainer").html() ?? $.root().html() ?? "";
-  const text = cheerio
-    .load(`<div>${sourceHtml.replaceAll(/<br\s*\/?>/gi, "\n")}</div>`)("div")
-    .text();
+/** The lists of undergraduate and graduate subjects. The first name of a subject counts. */
+export function parseDisciplines(...pages: string[]): DisciplinesData {
+  const text = pages
+    .map((html) => {
+      const $ = cheerio.load(html);
+      const list = $("#textcontainer").html() ?? $.root().html() ?? "";
+      const lines = list.replaceAll(/<br\s*\/?>|<\/(?:li|p|td|div)>/gi, "\n");
+      return cheerio.load(`<div>${lines}</div>`)("div").text();
+    })
+    .join("\n");
   const byCode = new Map<string, DisciplineRow>();
   for (const line of text.split("\n")) {
-    for (const discipline of parseDisciplineLine(line)) byCode.set(discipline.code, discipline);
+    for (const discipline of parseDisciplineLine(line)) {
+      if (!byCode.has(discipline.code)) byCode.set(discipline.code, discipline);
+    }
   }
   const disciplines = [...byCode.values()].sort((a, b) => a.code.localeCompare(b.code, "en"));
   const usedFacultyIds = new Set(disciplines.map((d) => d.faculty).filter(Boolean));
   const faculties = FACULTIES.filter((faculty) => usedFacultyIds.has(faculty.id));
-  return { sources: [COURSES_URL], count: disciplines.length, faculties, disciplines };
+  return {
+    sources: [subjectsUrl(), graduateSubjectsUrl],
+    count: disciplines.length,
+    faculties,
+    disciplines,
+  };
 }
 
 export async function scrapeDisciplines(): Promise<void> {
-  const response = await fetch(COURSES_URL, {
-    headers: { "User-Agent": "uoplan-scraper/1.0 (+https://uoplan.party; Carleton CourseLeaf)" },
-  });
-  if (!response.ok) throw new Error(`Failed to fetch ${COURSES_URL}: HTTP ${response.status}`);
-  const data = parseDisciplines(await response.text());
+  const [undergraduate, graduate] = await Promise.all([
+    fetchPage(subjectsUrl()),
+    fetchPage(graduateSubjectsUrl),
+  ]);
+  const data = parseDisciplines(undergraduate, graduate);
   await writeJson(dataPath("carleton", "disciplines.json"), data);
   await addSubjects(
     "carleton",

@@ -37,11 +37,9 @@ left out). These commands ask the schools' websites, so run them only when you n
 | `ratemyprofessors` | `ratemyprofessors.json`             | RateMyProfessors                 | RateMyProfessors         |
 | `feedback`         | `feedback/*.json`                   | S-Reports, needs a sign-in       | not available            |
 | `grades`           | `grades.json`                       | Excel files from the registrar   | not available            |
-| `professors`       | `professors.json`                   | the files above                  | the files above          |
 | `check`            | nothing; fails if data looks broken |                                  |                          |
 
-Order matters: `terms` and `catalogue` come before `schedules`, and `professors` after everything
-that names instructors.
+Order matters: `terms` and `catalogue` come before `schedules`.
 
 Useful options: `--terms=2271,2275`, `--subject=CSI` and `--number=2110` limit `schedules` (with
 a subject it writes a smaller file, so do not commit that), and `--force` scrapes archived
@@ -56,14 +54,21 @@ last commit there is a scrape's, it is amended, so that the branch does not grow
 megabytes. `check-new-terms.yml` looks for a new uOttawa term every hour, and then scrapes and
 [notifies](./notifications.md).
 
-uOttawa's `disciplines`, `feedback`, `grades` and `professors` are not part of the daily run. Run
-them by hand and commit the files to the `data` branch.
+uOttawa's `disciplines`, `feedback` and `grades` are not part of the daily run. Run them by hand
+and commit the files to the `data` branch.
 
 ### Catalogue years
 
 Students follow the rules of the year in which they started, so there is a file per year. A year
-begins in September. Archived years never change and are read once; only the current one is read
-again every day. `indices.json` lists every course and program there has ever been.
+begins in September. The schools keep the old ones in an archive that never changes, so archived
+years are read once and only the current one every day. `indices.json` lists every course and
+program there has ever been.
+
+**After changing how a catalogue page is read, raise `PARSER` in `src/catalogue/years.ts`.** The
+next run then reads the archived years again with the new code. Changes to how prerequisites are
+understood do not need that: the packer reads the sentences again each time.
+
+Carleton's graduate courses are read for the current year only.
 
 The uOttawa catalogue sometimes answers GitHub with a bot challenge: an empty page. The scraper
 does not try to get around it. It keeps the last file and leaves a warning on the workflow run.
@@ -96,6 +101,21 @@ the registrar's files do not name them.
 2. `pnpm scrape feedback` downloads the list of reports of every term and writes the data files.
    With `--stats` it also opens every report for the answers, which takes hours. Pages are kept in
    `apps/scraper/.cache`, so it can be stopped and started again.
+
+### Professors
+
+There is no file for them. The packer makes one list from RateMyProfessors, the grades, the
+surveys and the timetables, so nobody is missing (`src/professors/registry.ts`). People are the same
+if the first and last word of their names are, except for double first names: Jean-Pierre Couture is
+not Jean-François Couture.
+
+### What the numbers mean
+
+- An incomplete (EIN) and an absence (ABS) count as an F, as in the
+  [university's rules](https://www.uottawa.ca/about-us/leadership-governance/policies-regulations/a-3-grading-system).
+- A section taught by two professors counts once for the course and once for each of them.
+- Survey averages are worked out from the answers, without "No feedback" and "Not applicable". The
+  averages in the reports count those as the worst answer.
 
 ## Adding a school
 

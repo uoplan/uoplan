@@ -18,7 +18,7 @@ const hash = (text: string) =>
 
 /** Returns the name of the school's index file. */
 async function packSchool(school: SchoolId, out: string): Promise<string> {
-  const source = await readSource(dataPath(school));
+  const source = await readSource(school);
   const files = new Map<string, string>();
   const save: Save = {
     file(name, content) {

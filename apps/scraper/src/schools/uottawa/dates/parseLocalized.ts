@@ -1,9 +1,55 @@
 // Merges the French-localized term structure onto the canonical (English) term,
 // asserting the two locales share the exact same section/group/row shape.
 
-import type { ImportantDateTerm } from "../../../shared/types.ts";
+import type { ImportantDateItem, ImportantDateTerm } from "../../../shared/types.ts";
 import type { CanonicalTerm, LocalizedPage, LocalizedTerm } from "./parseTypes.ts";
 import { structuralDriftError } from "./parseText.ts";
+
+const FRENCH_MONTHS = [
+  "janvier",
+  "février",
+  "mars",
+  "avril",
+  "mai",
+  "juin",
+  "juillet",
+  "août",
+  "septembre",
+  "octobre",
+  "novembre",
+  "décembre",
+];
+
+/** The first day in a French text, as "10-25" for "25 au 29 octobre". */
+function frenchDay(text: string): string | undefined {
+  const match = /(\d{1,2})(?:er)?(?: au \d{1,2}(?:er)?)? (\p{L}+)/u.exec(
+    text.replaceAll(/\s+/g, " ").toLowerCase(),
+  );
+  const month = FRENCH_MONTHS.indexOf(match?.[2] ?? "") + 1;
+  if (!match || month === 0) return undefined;
+  return `${String(month).padStart(2, "0")}-${match[1].padStart(2, "0")}`;
+}
+
+/** The French rows are now and then in another order. Those go where their date is. */
+export function inOrderOf<Row extends { dateText: string }>(
+  items: readonly Pick<ImportantDateItem, "interval">[],
+  rows: readonly Row[],
+): Row[] {
+  const dayOf = (i: number) => items[i]?.interval?.startDate.slice(5);
+  const fits = (row: Row, i: number) => {
+    const day = frenchDay(row.dateText);
+    return !day || !dayOf(i) || day === dayOf(i);
+  };
+  const ordered = [...rows];
+  for (let i = 0; i < ordered.length; i++) {
+    if (fits(ordered[i], i)) continue;
+    const j = ordered.findIndex(
+      (row, at) => at > i && !fits(row, at) && frenchDay(row.dateText) === dayOf(i),
+    );
+    if (j > i) [ordered[i], ordered[j]] = [ordered[j], ordered[i]];
+  }
+  return ordered;
+}
 
 export function buildLocalizedTerm(input: {
   canonicalTerm: CanonicalTerm;
@@ -33,8 +79,9 @@ export function buildLocalizedTerm(input: {
         });
       }
 
+      const rows = inOrderOf(canonicalGroup.items, localizedGroup.rows);
       const items = canonicalGroup.items.map((canonicalItem, rowIndex) => {
-        const localizedRow = localizedGroup.rows[rowIndex];
+        const localizedRow = rows[rowIndex];
         if (!localizedRow) {
           if (input.canonicalTerm.sourcePublished === "false") {
             return {

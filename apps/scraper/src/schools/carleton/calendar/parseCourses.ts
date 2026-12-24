@@ -28,7 +28,10 @@ function description($: cheerio.CheerioAPI, block: CheerioNode): string {
   return normalizeWhitespace(clone.text());
 }
 
-/** "COMP 1005 [0.5 credit] Introduction to Computer Science I" */
+/**
+ * "COMP 1005 [0.5 credit] Introduction to Computer Science I". Graduate courses shared with
+ * uOttawa have its code first: "COMP 5001 [0.5 credit] (CSI 5113) Foundations of…".
+ */
 function parseTitle($: cheerio.CheerioAPI, block: CheerioNode) {
   const title = $(block).find(".courseblocktitle").first();
   const source = title.length > 0 ? title : $(block).find("strong").first();
@@ -39,7 +42,7 @@ function parseTitle($: cheerio.CheerioAPI, block: CheerioNode) {
   if (!match) throw new Error(`Failed to parse Carleton course title: ${text}`);
   return {
     code: normalizeCourseCode(match[1]),
-    title: match[3],
+    title: match[3].replace(/^\([A-Z]{3,4} ?\d{4}[^)]*\)\s*/, ""),
     credits: Number.parseFloat(match[2]),
   };
 }

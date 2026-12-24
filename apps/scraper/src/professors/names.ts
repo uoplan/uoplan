@@ -1,8 +1,10 @@
 import { fold } from "@uoplan/data/words";
 import { normalizeWhitespace } from "../shared/text.ts";
 
-function words(name: string): string[] {
-  return fold(name).match(/[a-z0-9]+/g) ?? [];
+/** "St-Amant", "Saint-Amant" and "St Amant" are one word. */
+export function words(name: string): string[] {
+  const plain = fold(name).replaceAll(/\b(?:saint|st)(e?)[\s.-]+(?=[a-z])/g, "st$1");
+  return plain.match(/[a-z0-9]+/g) ?? [];
 }
 
 /**
@@ -12,6 +14,19 @@ function words(name: string): string[] {
 export function matchKey(name: string): string {
   const all = words(name);
   return all.length > 1 ? `${all[0]}|${all.at(-1)}` : (all[0] ?? "");
+}
+
+/**
+ * The first name when it is a double one: "jeanpierre" for "Jean-Pierre Couture" and "Jean
+ * Pierre Couture", who is not Jean-François Couture. "" for any other name.
+ */
+export function doubleFirstName(name: string): string {
+  const [first, second, ...rest] = words(name);
+  if (rest.length === 0) return "";
+  const hyphenated = fold(name).trim().startsWith(`${first}-`);
+  const usual = /^(?:jean|marie)$/.test(first) && second.length > 2 && !PARTICLES.has(second);
+  // "Philippe" and "Phillippe" are the same.
+  return hyphenated || usual ? (first + second).replaceAll(/(.)\1/g, "$1") : "";
 }
 
 /** Without points and commas around it: ".Klempan," → "Klempan". */
@@ -47,6 +62,23 @@ const SHORT_NAMES = new Set(["ED", "HU", "LI", "NG", "OH", "XU", "YU"]);
 const NOT_NAMES = /^(?:III?|IV|TBD|XXX)$/;
 /** Accented letters that were read in the wrong encoding: "Ã©" is "é". */
 const MISREAD: Record<string, string> = { "©": "é", "¨": "è", ˆ: "È", "‰": "É" };
+const ACCENTS: Record<string, string> = {
+  acute: "\u0301",
+  grave: "\u0300",
+  circ: "\u0302",
+  uml: "\u0308",
+  cedil: "\u0327",
+};
+
+/** "Andreacute Vellino" was "Andr&eacute; Vellino". Real names can look like that too. */
+export function readEntities(name: string): string {
+  return name
+    .replaceAll(
+      /([aceiou])(acute|grave|circ|uml|cedil)/gi,
+      (_, letter: string, accent: string) => letter + ACCENTS[accent.toLowerCase()],
+    )
+    .normalize("NFC");
+}
 
 function fixWord(word: string, index: number): string {
   if (!/^\p{L}{2,}$/u.test(word)) return word;
@@ -63,11 +95,18 @@ function fixWord(word: string, index: number): string {
  * and "David McDonald". Words with both small letters and capitals stay as they are.
  */
 export function formatName(name: string): string {
-  return name
-    .replaceAll(/[Ãã]([©¨ˆ‰])/g, (_, c: string) => MISREAD[c])
-    .replace(/\s+x$/i, "")
-    .split(/([\s-]+)/)
-    .map(fixWord)
-    .join("")
-    .replaceAll(/\bMc(\p{Ll})/gu, (_, c: string) => `Mc${c.toUpperCase()}`);
+  return (
+    name
+      .replaceAll(/[Ãã]([©¨ˆ‰])/g, (_, c: string) => MISREAD[c])
+      .replace(/\s+x$/i, "")
+      .replace(/^(?:professor|prof\.|dr\.)\s+/i, "")
+      .replaceAll(/\s*\(\w?\)/g, "")
+      // "Rachel Kozlowski Kozlowski"
+      .replace(/(\s)(\S+)\s+\2$/i, "$1$2")
+      .replace(/^(\S+\s.*?)\s+\1$/i, "$1")
+      .split(/([\s-]+)/)
+      .map(fixWord)
+      .join("")
+      .replaceAll(/\bMc(\p{Ll})/gu, (_, c: string) => `Mc${c.toUpperCase()}`)
+  );
 }

@@ -1,4 +1,5 @@
 import type { SchoolScraper } from "../types.ts";
+import { parseCarletonPrereqs } from "./calendar/parsePrereqs.ts";
 import { scrapeCatalogue } from "./catalogue.ts";
 import { scrapeDates } from "./dates.ts";
 import { scrapeDisciplines } from "./disciplines.ts";
@@ -9,6 +10,7 @@ export const carleton: SchoolScraper = {
   rateMyProfessorsId: 1420,
   frenchDates: false,
   instructorName: firstNameFirst,
+  parsePrerequisites: parseCarletonPrereqs,
   fetchTerms,
   steps: {
     catalogue: scrapeCatalogue,

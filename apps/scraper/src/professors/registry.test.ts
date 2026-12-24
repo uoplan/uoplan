@@ -48,22 +48,32 @@ describe("buildProfessorRegistry", () => {
     expect(find("Staff")).toBeNull();
   });
 
-  it("force-split override separates legacyIds sharing a first+last key", () => {
-    const registry = buildProfessorRegistry({
-      rmp: [
-        { name: "John Smith", legacyId: 1, rating: 4, numRatings: 10 },
-        { name: "John Smith", legacyId: 2, rating: 2, numRatings: 10 },
-      ],
-      grades: [],
-      schedules: [],
-      feedback: [],
-      overrides: { split: [{ key: "john|smith", groups: [[2]] }] },
-    });
-    const smiths = registry.filter((e) => e.slug.startsWith("john-smith"));
-    expect(smiths.map((e) => [e.slug, e.legacyIds])).toEqual([
-      ["john-smith", [1]],
-      ["john-smith-2", [2]],
+  const names = (...schedules: string[]) =>
+    buildProfessorRegistry({ rmp: [], grades: [], schedules, feedback: [] }).map((e) => e.name);
+
+  it("keeps people with other double first names apart", () => {
+    expect(
+      names("Jean-Pierre Couture", "Jean-François Couture", "Jean-F. Couture", "Jean Couture"),
+    ).toEqual(["Jean Couture", "Jean-François Couture", "Jean-Pierre Couture"]);
+    expect(names("Jean Stéphane Roy", "Jean Francois Roy")).toHaveLength(2);
+    expect(names("Marc-Henry Pierre", "Marc St-Pierre")).toHaveLength(2);
+  });
+
+  it("joins a double first name with a short one when there is no doubt", () => {
+    expect(names("Marc-Alexandre Roy", "Marc Roy")).toEqual(["Marc-Alexandre Roy"]);
+  });
+
+  it("joins names in another order or with other spaces", () => {
+    expect(names("Jaskolka Jason", "Jason Jaskolka", "Jason Lee")).toEqual([
+      "Jason Jaskolka",
+      "Jason Lee",
     ]);
+    expect(names("Lina AlHassan", "Lina Al Hassan")).toEqual(["Lina Al Hassan"]);
+  });
+
+  it("reads lost accents only when that is a known name", () => {
+    expect(names("Andreacute Vellino", "André Vellino")).toEqual(["André Vellino"]);
+    expect(names("Sam Dacirco")).toEqual(["Sam Dacirco"]);
   });
 });
 
@@ -78,5 +88,17 @@ describe("professorFinder", () => {
     expect(registry).toHaveLength(1);
     expect(registry[0].name).toBe("Hind Moutai");
     expect(professorFinder(registry)("Hind Moutai x")).toBe(0);
+  });
+
+  it("knows two people with the same first and last word apart", () => {
+    const registry = buildProfessorRegistry({
+      rmp: [],
+      grades: [],
+      schedules: ["Jean-Pierre Couture", "Jean-François Couture"],
+      feedback: [],
+    });
+    const find = professorFinder(registry);
+    expect(registry[find("Jean Pierre Couture")!].name).toBe("Jean-Pierre Couture");
+    expect(registry[find("Jean-Francois Couture")!].name).toBe("Jean-François Couture");
   });
 });

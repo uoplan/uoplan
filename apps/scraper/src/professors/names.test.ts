@@ -5,8 +5,8 @@ describe("matchKey", () => {
   it.each([
     ["Geneviève Tellier", "genevieve|tellier"],
     ["Andrea Siebra Vinet", "andrea|vinet"],
-    ["Alain Saint-Amant", "alain|amant"],
-    ["Alain St-Amant", "alain|amant"],
+    ["Alain Saint-Amant", "alain|stamant"],
+    ["Alain St-Amant", "alain|stamant"],
     ["Carlos Gomes Da Silva", "carlos|silva"],
     ["O'Brien, Renée", "o|renee"],
     ["Cher", "cher"],
@@ -38,6 +38,9 @@ describe("formatName", () => {
     ["Marie-Ãˆve Sylvestre", "Marie-Ève Sylvestre"],
     ["Pierre Lã©vy", "Pierre Lévy"],
     ["Adolfo de Bold", "Adolfo de Bold"],
+    ["Professor Ada Lovelace", "Ada Lovelace"],
+    ["Rachel Kozlowski Kozlowski", "Rachel Kozlowski"],
+    ["Yoko Azuma (p) Yoko Azuma (p)", "Yoko Azuma"],
     ["Ann MacDonald-O'Brien", "Ann MacDonald-O'Brien"],
   ])("%j → %j", (raw, name) => {
     expect(formatName(raw)).toBe(name);

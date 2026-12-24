@@ -1,3 +1,4 @@
+import type { CoursePrereqNode } from "../catalogue/schema.ts";
 import type { Options } from "../shared/options.ts";
 import type { Term } from "../shared/types.ts";
 
@@ -17,6 +18,8 @@ export interface SchoolScraper {
   frenchDates: boolean;
   /** Puts an instructor's name as the timetable has it in the form "First Last". */
   instructorName?: (name: string) => string;
+  /** Reads the catalogue's prerequisite sentence. */
+  parsePrerequisites: (text: string) => CoursePrereqNode | undefined;
   /** The terms one can plan now, as the school's class search lists them. */
   fetchTerms: () => Promise<Term[]>;
   steps: Partial<Record<SchoolStep, (options: Options) => Promise<void>>>;

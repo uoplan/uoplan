@@ -2,6 +2,11 @@
 
 import { readdir, readFile } from "node:fs/promises";
 import path from "node:path";
+import type { SchoolId } from "@uoplan/data/school";
+import { buildProfessorRegistry } from "../professors/registry.ts";
+import type { NamedInput, ProfessorRegistryEntry } from "../professors/registry.ts";
+import { SCRAPERS } from "../schools/index.ts";
+import { dataPath } from "../shared/paths.ts";
 
 export interface SourcePrerequisite {
   type: "course" | "and_group" | "or_group" | "non_course";
@@ -97,15 +102,6 @@ export interface SourceGrades {
   }[];
 }
 
-export interface SourceProfessor {
-  slug: string;
-  name: string;
-  legacyIds: number[];
-  rating?: number;
-  numRatings?: number;
-  aliases: string[];
-}
-
 export interface SourceSurveys {
   term: string;
   courses: {
@@ -141,6 +137,7 @@ export interface SourceDates {
 interface Interval {
   startDate: string;
   endDate: string;
+  endMinutes?: number;
 }
 
 export interface SourceDate {
@@ -163,7 +160,7 @@ export interface Source {
   terms: { termId: string; name: string }[];
   schedules: SourceSchedule[];
   grades: SourceGrades[];
-  professors: SourceProfessor[];
+  professors: ProfessorRegistryEntry[];
   surveys: SourceSurveys[];
   dates: { en?: SourceDates; fr?: SourceDates };
 }
@@ -198,9 +195,27 @@ async function must<T>(file: string): Promise<T> {
   return content;
 }
 
-export async function readSource(dir: string): Promise<Source> {
-  const at = (...parts: string[]) => path.join(dir, ...parts);
-  const [catalogues, disciplines, terms, schedules, grades, registry, surveys, en, fr] =
+/**
+ * The catalogues keep the sentence and what was read from it at the time. It is read again
+ * here, so that a better parser reaches the site without asking for ten old catalogues.
+ */
+function readPrerequisites(school: SchoolId, catalogues: SourceCatalogue[]): void {
+  const { parsePrerequisites } = SCRAPERS[school];
+  const read = new Map<string, SourcePrerequisite | undefined>();
+  for (const course of catalogues.flatMap((c) => c.courses)) {
+    const text = course.prereqText;
+    if (!text) continue;
+    if (!read.has(text)) read.set(text, parsePrerequisites(text));
+    course.prerequisites = read.get(text);
+  }
+}
+
+const sectionsOf = (schedules: SourceSchedule[]) =>
+  schedules.flatMap((s) => s.schedules.flatMap((c) => Object.values(c.components).flat()));
+
+export async function readSource(school: SchoolId): Promise<Source> {
+  const at = (...parts: string[]) => dataPath(school, ...parts);
+  const [catalogues, disciplines, terms, schedules, grades = [], rated, surveys, en, fr] =
     await Promise.all([
       readNumbered<Omit<SourceCatalogue, "year">, SourceCatalogue>(
         at("catalogue"),
@@ -211,7 +226,7 @@ export async function readSource(dir: string): Promise<Source> {
       must<Pick<Source, "terms">>(at("terms.json")),
       readNumbered<SourceSchedule, SourceSchedule>(at("schedules"), "schedules", (_, s) => s),
       read<SourceGrades[]>(at("grades.json")),
-      must<{ professors: SourceProfessor[] }>(at("professors.json")),
+      read<{ professors: NamedInput[] }>(at("ratemyprofessors.json")),
       readNumbered<SourceSurveys["courses"], SourceSurveys>(
         at("feedback"),
         "feedback",
@@ -220,15 +235,40 @@ export async function readSource(dir: string): Promise<Source> {
       read<SourceDates>(at("important-dates.en.json")),
       read<SourceDates>(at("important-dates.fr.json")),
     ]);
-  if (catalogues.length === 0) throw new Error(`No catalogue in ${dir}`);
+  if (catalogues.length === 0) throw new Error(`No catalogue for ${school}`);
+  readPrerequisites(school, catalogues);
+
+  const { instructorName = (name: string) => name } = SCRAPERS[school];
+  const instructors = new Set<string>();
+  for (const section of sectionsOf(schedules)) {
+    section.instructors = section.instructors?.map(instructorName);
+    for (const time of section.times) time.instructor &&= instructorName(time.instructor);
+    for (const name of instructorsOf(section)) instructors.add(name);
+  }
+  const graded = grades.flatMap((course) =>
+    course.sections.flatMap(({ name, legacyId }) =>
+      name ? [{ name, legacyId: legacyId ?? undefined }] : [],
+    ),
+  );
+  const answered = surveys.flatMap((s) => s.courses.flatMap((c) => c.sections));
+  const professors = buildProfessorRegistry({
+    rmp: rated?.professors ?? [],
+    grades: graded,
+    schedules: [...instructors],
+    feedback: [...new Set(answered.map((s) => s.professor).filter(Boolean))],
+  });
   return {
     catalogues,
     disciplines,
     terms: terms.terms,
     schedules,
-    grades: grades ?? [],
-    professors: registry.professors,
+    grades,
+    professors,
     surveys,
     dates: { en, fr },
   };
+}
+
+export function instructorsOf(section: SourceSection): string[] {
+  return section.instructors ?? section.times.flatMap((t) => t.instructor ?? []);
 }

@@ -167,12 +167,12 @@ export type Letter = (typeof LETTERS)[number];
 export const LETTER_POINTS = [10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0] as const;
 
 /**
- * Grades of one section. `counts` follows {@link LETTERS}, trailing zeros left
- * off; `dropped` students withdrew; `professor` is -1 when unknown; `other` got a pass, fail or incomplete mark.
+ * Grades of one section. `counts` follows {@link LETTERS}, trailing zeros left off, where an
+ * incomplete or an absence is an F; `dropped` students withdrew; `other` only passed or failed.
  */
 export type GradeRow = [
   term: TermId,
-  professor: ProfessorRef,
+  professors: ProfessorRef[],
   counts: number[],
   dropped?: number,
   other?: number,

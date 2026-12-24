@@ -10,6 +10,10 @@ const USER_AGENT =
 const page = (path: string, year?: string) =>
   `${ROOT}${year ? `/calendars/${year}` : ""}/undergrad/${path}`;
 
+/** Graduate courses are only read for the current year: programs need just the others. */
+export const graduateSubjectsUrl = `${ROOT}/grad/courses/`;
+export const graduateSubjectUrl = (subject: string) => `${graduateSubjectsUrl}${subject}/`;
+
 export const subjectsUrl = (year?: string) => page("courses/", year);
 export const subjectUrl = (subject: string, year?: string) => page(`courses/${subject}/`, year);
 export const programsUrl = (year?: string) => page("undergradprograms/", year);

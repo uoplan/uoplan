@@ -3,6 +3,8 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { parseImportantDatesPages } from "./parse.ts";
+import { beforeNextYear } from "./parseCanonical.ts";
+import { inOrderOf } from "./parseLocalized.ts";
 import { extractTermPageLinks } from "./parseExtract.ts";
 import type { TermPageInput } from "./parseTypes.ts";
 
@@ -119,5 +121,37 @@ describe("parseImportantDatesPages", () => {
 
     expect(() => parse(pages)).toThrow(/unsupported current schedule-change/i);
     expect(() => parse(pages)).toThrow(/spring-summer-2027/);
+  });
+});
+
+describe("rows that do not say enough", () => {
+  const on = (startDate: string) => ({ startDate, endDate: startDate });
+
+  it("puts the posting of the timetable before the first day to enrol", () => {
+    const item = (topic: string, dateText: string, startDate: string) => ({
+      id: topic,
+      topic,
+      dateText,
+      effect: "deadline" as const,
+      interval: on(startDate),
+    });
+    const [posted] = beforeNextYear([
+      item("Course schedule posted in uoZone", "April 30", "2027-04-30"),
+      item("First day to enrol", "May 19, 2026", "2026-05-19"),
+    ]);
+    expect(posted.interval).toEqual(on("2026-04-30"));
+  });
+
+  it("puts French rows in the order of the English dates", () => {
+    const rows = ["24 septembre", "1er octobre", "25 au 29 octobre", "À déterminer"].map(
+      (dateText) => ({ dateText }),
+    );
+    const english = ["2027-09-24", "2027-10-25", "2027-10-01"].map((d) => ({ interval: on(d) }));
+    expect(inOrderOf([...english, {}], rows).map((r) => r.dateText)).toEqual([
+      "24 septembre",
+      "25 au 29 octobre",
+      "1er octobre",
+      "À déterminer",
+    ]);
   });
 });

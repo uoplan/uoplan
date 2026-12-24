@@ -3,7 +3,6 @@
 import { SCHOOLS } from "@uoplan/data/school";
 import { check } from "./check.ts";
 import { packAll } from "./pack/write.ts";
-import { buildProfessors } from "./professors/build.ts";
 import { scrapeRateMyProfessors } from "./professors/ratemyprofessors.ts";
 import { SCRAPERS } from "./schools/index.ts";
 import type { SchoolStep } from "./schools/types.ts";
@@ -30,7 +29,6 @@ const STEPS: Record<string, Step> = {
   ratemyprofessors: ({ school }) => scrapeRateMyProfessors(school),
   feedback: own("feedback"),
   grades: own("grades"),
-  professors: ({ school }) => buildProfessors(school),
   check: ({ school }) => check(school),
   pack: ({ out }) => packAll(out),
 };

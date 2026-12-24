@@ -10,6 +10,11 @@ on:
         description: The whole content of terms.json, to use instead of asking the class search
         required: false
         default: ""
+      force:
+        description: Read the catalogues of all years again, not only this year's
+        type: boolean
+        required: false
+        default: false
 
 concurrency:
   # Shared with the Carleton scrape, as both push to the `data` branch. This one can take
@@ -42,7 +47,7 @@ jobs:
       - if: inputs.terms == ''
         run: pnpm scrape terms
 
-      - run: pnpm scrape catalogue
+      - run: pnpm scrape catalogue ${{ inputs.force && '--force' || '' }}
 
       - id: terms
         run: echo "terms=$(jq -c '[.terms[].termId]' "$DATA/terms.json")" >> "$GITHUB_OUTPUT"

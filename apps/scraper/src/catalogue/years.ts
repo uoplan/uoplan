@@ -11,6 +11,12 @@ export function academicYear(today = new Date()): number {
   return today.getMonth() >= 8 ? today.getFullYear() : today.getFullYear() - 1;
 }
 
+/**
+ * Raise this after changing how the pages of the catalogue are read. Archived years are then
+ * read once more. Prerequisites do not count, because the packer reads those again itself.
+ */
+export const PARSER = 2;
+
 export interface ScrapedYear {
   catalogue: Catalogue;
   /** Addresses the site links to but does not have. */
@@ -21,7 +27,7 @@ export interface YearsPlan {
   school: SchoolId;
   /** The oldest year the school's site still has in a form we can read. */
   firstYear: number;
-  /** Archived years do not change, so they are read once, unless forced. */
+  /** Read the archived years again, though they do not change. */
   force: boolean;
   /** Reads a year. Null when the site has no such archive, which ends the search for more. */
   scrape: (year: number) => Promise<ScrapedYear | null>;
@@ -39,6 +45,11 @@ export interface YearsPlan {
 export async function scrapeYears(plan: YearsPlan): Promise<void> {
   const { school, end } = plan;
   const file = (name: string | number) => dataPath(school, "catalogue", `catalogue.${name}.json`);
+  const manifest = await readJsonIfPresent<{ parser?: number }>(
+    dataPath(school, "catalogue", "catalogue.json"),
+  );
+  const keepOld = !plan.force && manifest?.parser === PARSER;
+  let parser: number | undefined = PARSER;
   const missing = (await readJsonIfPresent<Record<string, string[]>>(file("missing"))) ?? {};
   const current = academicYear();
 
@@ -56,8 +67,18 @@ export async function scrapeYears(plan: YearsPlan): Promise<void> {
   };
 
   for (let year = plan.firstYear; year < current; year++) {
-    if (!plan.force && (await exists(file(year)))) continue;
-    const result = await plan.scrape(year);
+    const has = await exists(file(year));
+    if (keepOld && has) continue;
+    let result: ScrapedYear | null;
+    try {
+      result = await plan.scrape(year);
+    } catch (error) {
+      if (!(error instanceof BotChallengeError) || !has) throw error;
+      // The next run tries again, since the list of years keeps its old number.
+      console.warn(`::warning title=Archive blocked::${error.message}. Keeping the last files.`);
+      parser = manifest?.parser;
+      break;
+    }
     if (!result) {
       console.warn(`There is no archive of ${year}, so no later one is tried.`);
       break;
@@ -92,6 +113,6 @@ export async function scrapeYears(plan: YearsPlan): Promise<void> {
 
   await writeJson(file("missing"), missing, end);
   const years = (await catalogueYears(school)).reverse();
-  await writeJson(dataPath(school, "catalogue", "catalogue.json"), { years }, end);
+  await writeJson(dataPath(school, "catalogue", "catalogue.json"), { years, parser }, end);
   await updateIndices(school);
 }

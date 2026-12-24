@@ -27,7 +27,8 @@ import { courseCode, splitCode, trimRow } from "./codes.ts";
 import { daysOff, packDates, season } from "./dates.ts";
 import { Average, gradeRow, surveyRow, surveyScore } from "./marks.ts";
 import { packSections, scheduleWeeks } from "./sections.ts";
-import type { Source, SourceSection } from "./source.ts";
+import { instructorsOf } from "./source.ts";
+import type { Source } from "./source.ts";
 import { packSearch } from "./words.ts";
 
 export interface Save {
@@ -47,21 +48,41 @@ export function pack(school: SchoolId, source: Source, today: string, save: Save
     raw && !UNKNOWN.test(raw.trim()) ? (find(raw, id ?? undefined) ?? -1) : -1;
 
   // Grades and surveys, by course.
+  const surveys = new Map<string, SurveyRow[]>();
+  /** Who the surveys say taught a section. */
+  const surveyed = new Map<string, Set<number>>();
+  const sectionKey = (term: string | number, code: string, section: string) =>
+    [term, courseCode(code), section.trim().toUpperCase()].join("|");
+  for (const { term, courses: list } of source.surveys) {
+    for (const { code, sections } of list) {
+      const rows = new Map<string, SurveyRow>();
+      for (const s of sections) {
+        const professor = nameOf(s.professor);
+        const key = sectionKey(term, code, s.section);
+        if (professor >= 0) {
+          surveyed.set(key, (surveyed.get(key) ?? new Set()).add(professor));
+        }
+        const row = surveyRow(term, professor, s);
+        // A report about several sections of a course is listed with each of them.
+        if (row) rows.set(JSON.stringify(s.questions) + professor, row);
+      }
+      push(surveys, courseCode(code), [...rows.values()]);
+    }
+  }
   const grades = new Map<string, GradeRow[]>();
   for (const { code, sections } of source.grades) {
-    const rows = sections
-      .map((s) => gradeRow(String(s.termId), nameOf(s.name, s.legacyId), s.distribution ?? {}))
-      .filter((row) => row !== null);
-    push(grades, courseCode(code), rows);
-  }
-  const surveys = new Map<string, SurveyRow[]>();
-  for (const { term, courses: surveyed } of source.surveys) {
-    for (const { code, sections } of surveyed) {
-      const rows = sections
-        .map((s) => surveyRow(term, nameOf(s.professor), s))
-        .filter((row) => row !== null);
-      push(surveys, courseCode(code), rows);
-    }
+    // A section with several professors is listed once for each.
+    const bySection = Map.groupBy(sections, (s) => sectionKey(s.termId, code, s.section));
+    const rows = [...bySection].map(([key, same]) => {
+      const named = same.map((s) => nameOf(s.name, s.legacyId)).filter((ref) => ref >= 0);
+      const professors = [...(surveyed.get(key) ?? new Set(named))];
+      return gradeRow(String(same[0].termId), professors, same[0].distribution ?? {});
+    });
+    push(
+      grades,
+      courseCode(code),
+      rows.filter((row) => row !== null),
+    );
   }
   /** What a file that mentions these professors needs to show them. */
   const about = (refs: Iterable<number>): People =>
@@ -111,7 +132,7 @@ export function pack(school: SchoolId, source: Source, today: string, save: Save
       },
       grade: (code, refs) => {
         const rows = grades.get(code) ?? [];
-        const own = average(rows.filter((r) => refs.includes(r[1])));
+        const own = average(rows.filter((r) => r[1].some((ref) => refs.includes(ref))));
         return (own.students > 0 ? own : average(rows)).value || undefined;
       },
     });
@@ -166,7 +187,7 @@ export function pack(school: SchoolId, source: Source, today: string, save: Save
       const course = courses.get(full)!;
       const courseGrades = grades.get(full) ?? [];
       const courseSurveys = surveys.get(full) ?? [];
-      const refs = [...courseGrades, ...courseSurveys].map((row) => row[1]);
+      const refs = [...courseGrades, ...courseSurveys].flatMap((row) => row[1]);
       for (const ref of refs) taught(ref, full);
 
       const file = `${code}-${number[0]}`;
@@ -208,7 +229,8 @@ export function pack(school: SchoolId, source: Source, today: string, save: Save
   const allRequires: RequiresFile = {};
   for (const [code, course] of courses) {
     const rule: Requires | null = course.prerequisites ? requires(course.prerequisites) : null;
-    if (rule) allRequires[code] = rule;
+    // A few entries list only the course itself as its prerequisite.
+    if (rule && !(rule.type === "course" && rule.code === code)) allRequires[code] = rule;
   }
 
   const programYears = source.catalogues
@@ -229,9 +251,9 @@ export function pack(school: SchoolId, source: Source, today: string, save: Save
     .reverse();
 
   const byProfessor = new Map<number, Average>();
-  for (const [, professor, counts] of [...grades.values()].flat()) {
-    if (professor < 0) continue;
-    byProfessor.set(professor, (byProfessor.get(professor) ?? new Average()).add(counts));
+  for (const [, refs, counts] of [...grades.values()].flat()) {
+    for (const ref of refs)
+      byProfessor.set(ref, (byProfessor.get(ref) ?? new Average()).add(counts));
   }
   const professors = source.professors.map((p, ref): ProfessorRow => {
     const { value, students } = byProfessor.get(ref) ?? new Average();
@@ -277,10 +299,6 @@ export function pack(school: SchoolId, source: Source, today: string, save: Save
         : {}),
     },
   };
-}
-
-function instructorsOf(section: SourceSection): string[] {
-  return section.instructors ?? section.times.flatMap((t) => t.instructor ?? []);
 }
 
 function trends(grades: Map<string, GradeRow[]>, surveys: Map<string, SurveyRow[]>): TrendsFile {

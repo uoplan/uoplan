@@ -1,7 +1,7 @@
 import fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import type { SectionsFile, SubjectFile } from "@uoplan/data/schema";
-import { requires } from "./catalogue.ts";
+import { allCourses, programKind, requires } from "./catalogue.ts";
 import { trimRow } from "./codes.ts";
 import { answerAverage, Average, gradeRow, surveyRow, surveyTopic } from "./marks.ts";
 import { pack } from "./pack.ts";
@@ -121,10 +121,15 @@ describe("lectureGroups", () => {
 
 describe("marks", () => {
   it("averages letters only", () => {
-    const row = gradeRow("2261", 4, { "A+": 1, B: 1, F: 0, DR: 2, S: 3 })!;
-    expect(row).toEqual(["2261", 4, [1, 0, 0, 0, 1], 2, 3]);
+    const row = gradeRow("2261", [4], { "A+": 1, B: 1, F: 0, DR: 2, S: 3 })!;
+    expect(row).toEqual(["2261", [4], [1, 0, 0, 0, 1], 2, 3]);
     expect(new Average().add(row[2]).value).toBe(800);
-    expect(gradeRow("2261", 4, { A: 0 })).toBeNull();
+    expect(gradeRow("2261", [], { A: 0 })).toBeNull();
+  });
+
+  it("counts an incomplete and an absence as an F", () => {
+    const [, , counts] = gradeRow("2261", [], { "A+": 1, F: 1, EIN: 1, ABS: 1 })!;
+    expect(counts).toEqual([1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3]);
   });
 
   it("reads both survey wordings", () => {
@@ -154,7 +159,30 @@ it("drops prerequisite groups that hold one thing", () => {
   expect(requires({ type: "or_group", children: [] })).toBeNull();
 });
 
+it.each([
+  ["Minor in History", "minor"],
+  ["Mineure en lettres françaises", "minor"],
+  ["Advanced Minor in Theatre", "minor"],
+  ["Certificat Rédaction professionnelle et édition", "other"],
+  ["Option in Management", "other"],
+  ["Honours BSc Computer Science, Data Science Option", "degree"],
+  ["Biology with Concentration in Physiology B.Sc. Honours", "degree"],
+])("%s is a %s", (title, kind) => {
+  expect(programKind(title)).toBe(kind);
+});
+
 describe("pack", () => {
+  const question = {
+    question: "The professor is well prepared",
+    registeredStudents: 20,
+    responses: 2,
+    // Counts the "no feedback" that nobody should count.
+    average: 1,
+    options: [
+      { label: "agree", count: 2 },
+      { label: "disagree", count: 0 },
+    ],
+  };
   const source: Source = {
     catalogues: [
       { year: 2025, courses: [{ code: "CSI 1000", title: "Old" }], programs: [] },
@@ -200,11 +228,35 @@ describe("pack", () => {
     grades: [
       {
         code: "CSI 2110",
-        sections: [{ termId: 2261, section: "A", name: "Ada Lovelace", distribution: { A: 10 } }],
+        // Taught by two, so listed twice.
+        sections: ["Ada Lovelace", "Alan Turing"].map((name) => ({
+          termId: 2261,
+          section: "A",
+          name,
+          distribution: { A: 10 },
+        })),
       },
     ],
-    professors: [{ slug: "ada-2", name: "Ada Lovelace", legacyIds: [], rating: 4.5, aliases: [] }],
-    surveys: [],
+    professors: [
+      { slug: "ada-2", name: "Ada Lovelace", legacyIds: [], rating: 4.5, aliases: [] },
+      { slug: "alan-turing", name: "Alan Turing", legacyIds: [], aliases: [] },
+    ],
+    surveys: [
+      {
+        term: "2261",
+        courses: [
+          {
+            code: "CSI 2110",
+            // One report about both sections.
+            sections: ["B", "C"].map((name) => ({
+              section: name,
+              professor: "Ada Lovelace",
+              questions: [question],
+            })),
+          },
+        ],
+      },
+    ],
     dates: {},
   };
   const files = new Map<string, unknown>();
@@ -219,7 +271,7 @@ describe("pack", () => {
 
   it("lists current courses, and keeps old ones apart", () => {
     expect(index.subjects.map((s) => [s.code, s.courses])).toEqual([
-      ["CSI", [["2110", "Data Structures", 3, 1, 900, 10]]],
+      ["CSI", [["2110", "Data Structures", 3, 1, 900, 10, 500]]],
       ["NEW", [["1100", "Brand New", 0, 1]]],
     ]);
     expect(files.get("retired")).toEqual({ CSI: [["1000", "Old"]] });
@@ -235,7 +287,23 @@ describe("pack", () => {
       grade: 900,
     });
     const subject = files.get("subjects/CSI-2") as SubjectFile;
-    expect(subject.courses["2110"].grades).toEqual([["2261", 0, [0, 10]]]);
-    expect(subject.people).toEqual(sections.people);
+    expect(subject.courses["2110"].grades).toEqual([["2261", [0, 1], [0, 10]]]);
+    expect(subject.courses["2110"].surveys).toEqual([["2261", 0, 2, 20, [0, 0, 500]]]);
+    expect(subject.people).toEqual({ ...sections.people, 1: ["Alan Turing"] });
   });
+});
+
+it("cuts the line stuck to the class types in files of old years", () => {
+  const course = (component: string) => ({
+    code: "ADM 1100",
+    title: "",
+    description: "",
+    component,
+  });
+  const read = (component: string) =>
+    allCourses([{ year: 2017, courses: [course(component)], programs: [] }]).get("ADM 1100")
+      ?.component;
+  expect(read("Discussion Group, LecturePrerequisite: ADM 1100")).toBe("Discussion Group, Lecture");
+  expect(read("Cours magistralPréalable : MAT 1700")).toBe("Cours magistral");
+  expect(read("Laboratory, Lecture")).toBe("Laboratory, Lecture");
 });

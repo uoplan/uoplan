@@ -24,17 +24,19 @@ export class Average {
 
 export function gradeRow(
   term: string,
-  professor: number,
+  professors: number[],
   distribution: Record<string, number>,
 ): GradeRow | null {
   const counts = LETTERS.map((letter) => distribution[letter] ?? 0);
+  // The university counts an incomplete (EIN) and an absence (ABS) as an F.
+  counts[LETTERS.indexOf("F")] += (distribution.EIN ?? 0) + (distribution.ABS ?? 0);
   const dropped = distribution.DR ?? 0;
   const all = Object.values(distribution).reduce((a, b) => a + b, 0);
   const other = all - dropped - counts.reduce((a, b) => a + b, 0);
   if (all === 0) return null;
   while (counts.at(-1) === 0) counts.pop();
-  if (other > 0) return [term, professor, counts, dropped, other];
-  return dropped > 0 ? [term, professor, counts, dropped] : [term, professor, counts];
+  if (other > 0) return [term, professors, counts, dropped, other];
+  return dropped > 0 ? [term, professors, counts, dropped] : [term, professors, counts];
 }
 
 /** The questions changed wording over the years; both wordings share a topic. */
@@ -61,9 +63,12 @@ export function surveyTopic(question: string): SurveyTopic | undefined {
   return TOPIC_OF_QUESTION.find(([pattern]) => pattern.test(question))?.[1];
 }
 
-/** Older reports list answers best first instead of giving an average. */
 const NO_ANSWER = /not applicable|no feedback|no classroom/;
 
+/**
+ * Out of 5, from answers listed best first. The average in the report itself counts "No
+ * feedback" as the worst answer, and gives four answers 5 to 2 points, but five 5 to 1.
+ */
 export function answerAverage(options: { label: string; count: number | null }[]): number | null {
   const answers = options.filter((o) => !NO_ANSWER.test(o.label));
   const total = answers.reduce((sum, o) => sum + (o.count ?? 0), 0);
@@ -88,7 +93,7 @@ export function surveyRow(
   for (const q of section.questions ?? []) {
     const topic = surveyTopic(q.question);
     if (!topic) continue;
-    const average = q.average ?? answerAverage(q.options);
+    const average = answerAverage(q.options) ?? q.average;
     if (average === null) continue;
     scores[SURVEY_TOPICS.indexOf(topic)] = Math.round(average * 100);
     answered = Math.max(answered, q.responses ?? 0);

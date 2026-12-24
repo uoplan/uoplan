@@ -67,7 +67,7 @@ const computing: SubjectFile = {
     "2110": {
       description: "Trees and graphs. See also CSI 2132.",
       requires: "Prerequisite: ITI 1121.",
-      grades: [["2259", 0, [30, 20, 10, 10, 5, 5, 5, 5, 5, 3, 2]]],
+      grades: [["2259", [0], [30, 20, 10, 10, 5, 5, 5, 5, 5, 3, 2]]],
     },
   },
 };

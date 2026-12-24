@@ -14,12 +14,21 @@ describe("scrapeCalendar", () => {
     vi.spyOn(console, "log").mockImplementation(() => {});
     vi.spyOn(console, "warn").mockImplementation(() => {});
     const fetch = async (url: string) => {
+      if (url.endsWith("/grad/courses/")) return `(<a href="COMP/">COMP</a>)`;
+      if (url.endsWith("/grad/courses/COMP/")) {
+        return PAGES["/courses/COMP/"]
+          .replace("1005", "5001")
+          .replace("Intro", "(CSI 5113)<br/>Languages");
+      }
       const page = PAGES[url.slice(SITE.length)];
       if (!page) throw new Error("boom");
       return page;
     };
     const { catalogue, missing } = await scrapeCalendar({ fetch });
-    expect(catalogue.courses.map((c) => c.code)).toEqual(["COMP 1005"]);
+    expect(catalogue.courses.map((c) => [c.code, c.title])).toEqual([
+      ["COMP 1005", "Intro"],
+      ["COMP 5001", "Languages"],
+    ]);
     expect(catalogue.programs.map((p) => p.slug)).toEqual(["computerscience#Program_A"]);
     expect(missing).toEqual([`${SITE}/courses/FAIL/`]);
   });

@@ -43,4 +43,39 @@ describe("parseDates", () => {
       effect: "deadline",
     });
   });
+
+  const items = (rows: string) =>
+    parseDates(`<table><tr><td>FALL TERM 2026</td></tr>${rows}</table>`)
+      .terms.flatMap((t) => t.sections)
+      .filter((s) => s.category !== "overview")
+      .flatMap((s) => s.groups[0]!.items);
+
+  it("reads two weekends in one cell, and ends in another month", () => {
+    const found = items(`
+      <tr><th>Date</th><th>Activity</th></tr>
+      <tr><td>October 31-November 1, November 7-8, 2026</td><td>Final examinations.</td></tr>
+      <tr><td>December 24, 2026 at noon through January 1, 2027 inclusive</td><td>University closed.</td></tr>
+    `);
+    expect(found.map((i) => [i.interval?.startDate, i.interval?.endDate])).toEqual([
+      ["2026-10-31", "2026-11-01"],
+      ["2026-11-07", "2026-11-08"],
+      ["2026-12-24", "2027-01-01"],
+    ]);
+  });
+
+  it("finds the holiday that a make-up day is for", () => {
+    const found = items(`
+      <tr><td>September 7, 2026</td><td>Statutory holiday. University closed.</td></tr>
+      <tr><td>October 12, 2026</td><td>Statutory holiday. University closed.</td></tr>
+      <tr><td>December 11, 2026</td><td>Classes follow a Monday schedule.</td></tr>
+    `);
+    expect(found.at(-1)).toMatchObject({
+      effect: "schedule_replacement",
+      replacement: {
+        cancelledDate: "2026-10-12",
+        replacementDate: "2026-12-11",
+        sourceDay: "Mo",
+      },
+    });
+  });
 });

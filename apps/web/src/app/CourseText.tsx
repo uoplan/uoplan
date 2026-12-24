@@ -9,11 +9,13 @@ export function CourseText({ children }: { children: string }) {
   // Splitting by a group keeps the codes, at every second place.
   const parts = children.split(/\b([A-Z]{3,4} ?\d{4,5}[A-Z]?)\b/);
   return parts.map((part, i) => {
-    const course = i % 2 === 1 ? data?.course(normalizeCode(part)) : undefined;
-    if (!course) return part;
+    if (i % 2 === 0) return part;
+    const code = normalizeCode(part);
+    const course = data?.course(code);
+    if (!course) return code;
     return (
       <Link key={i} to="/explore/course/$course" params={{ course: courseSlug(course.code) }}>
-        {part}
+        {code}
       </Link>
     );
   });

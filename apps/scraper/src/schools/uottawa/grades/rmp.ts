@@ -1,3 +1,4 @@
+import { doubleFirstName } from "../../../professors/names.ts";
 import { readJsonIfPresent } from "../../../shared/json.ts";
 import { dataPath } from "../../../shared/paths.ts";
 
@@ -64,7 +65,9 @@ export function createProfessorResolver(professors: RmpProfessor[]): ProfessorRe
     }
     const key = fuzzyKey(normalized);
     const fuzzyMatch = key ? fuzzy.get(key) : undefined;
-    if (fuzzyMatch) {
+    // Jean-Marc Renaud is not Jean-François Renaud.
+    const [a, b] = [feedbackName, fuzzyMatch?.name ?? ""].map(doubleFirstName);
+    if (fuzzyMatch && (!a || !b || a.startsWith(b) || b.startsWith(a))) {
       return { name: fuzzyMatch.name, legacyId: fuzzyMatch.legacyId };
     }
     return { name: feedbackName.trim() };

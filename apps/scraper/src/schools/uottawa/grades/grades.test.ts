@@ -159,7 +159,13 @@ describe("createProfessorResolver", () => {
     // Ambiguous (first, last) = (chris, smith): two distinct people.
     { name: "Chris Smith", legacyId: 333 },
     { name: "Chris A. Smith", legacyId: 444 },
+    { name: "Jean-Marc Renaud", legacyId: 555 },
   ]);
+
+  it("does not take one double first name for another", () => {
+    expect(resolver("Jean-François Renaud")).toEqual({ name: "Jean-François Renaud" });
+    expect(resolver("Jean Marc Renaud").legacyId).toBe(555);
+  });
 
   it("matches exactly, ignoring accents and punctuation", () => {
     expect(resolver("Emmanuelle Frechette")).toEqual({
