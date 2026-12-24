@@ -1,0 +1,22 @@
+{
+  "name": "@uoplan/degree",
+  "version": "1.0.0",
+  "private": true,
+  "description": "What a student has left to do for a degree, and which courses they can take next.",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsgo --noEmit -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@uoplan/data": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "^25.5.0",
+    "fast-check": "^4.3.0",
+    "vitest": "^4.1.7"
+  }
+}
