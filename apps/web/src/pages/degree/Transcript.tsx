@@ -10,18 +10,14 @@ import css from "./Transcript.module.css";
 
 const text = defineText({
   en: {
-    upload: "Upload your transcript",
     drop: "Or drop in your transcript",
-    does: "It fills in your program and the courses you passed. The PDF never leaves your device.",
     reading: "Reading your transcript",
     found: (n: number) => `Found ${n} passed courses.`,
     choose: "Now search for your program above.",
     unreadable: "No courses found in this file. Choose the PDF of your transcript.",
   },
   fr: {
-    upload: "Téléversez votre relevé de notes",
     drop: "Ou déposez votre relevé de notes",
-    does: "Il remplit votre programme et vos cours réussis. Le PDF ne quitte jamais votre appareil.",
     reading: "Lecture de votre relevé",
     found: (n) => `${n} cours réussis trouvés.`,
     choose: "Cherchez maintenant votre programme ci-dessus.",
@@ -41,14 +37,8 @@ export function withTranscript(degree: Degree, found: FromTranscript): Degree {
   };
 }
 
-interface Props {
-  onRead: (found: FromTranscript) => void;
-  /** A place to drop it on, for next to a search field. */
-  drop?: boolean;
-}
-
-/** Reads the PDF of a transcript, as a line of text with a link in it. */
-export function Transcript({ onRead, drop }: Props) {
+/** Reads the PDF of a transcript, for next to a field that asks the same. */
+export function Transcript({ onRead }: { onRead: (found: FromTranscript) => void }) {
   const t = useText(text);
   const [status, setStatus] = useState<string>();
   const read = async (file: File) => {
@@ -68,14 +58,10 @@ export function Transcript({ onRead, drop }: Props) {
   };
   return (
     <div className={css.transcript}>
-      <FileButton
-        look={drop ? undefined : "link"}
-        accept=".pdf"
-        onChoose={(file) => void read(file)}
-      >
-        {drop ? t.drop : t.upload}
+      <FileButton accept=".pdf" onChoose={(file) => void read(file)}>
+        {t.drop}
       </FileButton>
-      <p role="status">{status ?? (drop ? "" : t.does)}</p>
+      <p role="status">{status}</p>
     </div>
   );
 }

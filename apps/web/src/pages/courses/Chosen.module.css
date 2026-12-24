@@ -38,7 +38,6 @@
     var(--panel) calc(20% - 4px) 20%
   );
   color: var(--mute);
-  text-align: center;
 }
 
 .empty p {

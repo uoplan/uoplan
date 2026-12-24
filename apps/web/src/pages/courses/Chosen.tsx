@@ -7,8 +7,8 @@ import { ChosenCourses, CourseCount } from "../timetable/Sidebar.tsx";
 import css from "./Chosen.module.css";
 
 const text = defineText({
-  en: { open: "Open timetable", empty: "The courses you add show up here." },
-  fr: { open: "Ouvrir l’horaire", empty: "Les cours que vous ajoutez apparaissent ici." },
+  en: { open: "Open timetable", empty: "No courses yet" },
+  fr: { open: "Ouvrir l’horaire", empty: "Aucun cours" },
 });
 
 /** The timetable so far, beside the course list. */

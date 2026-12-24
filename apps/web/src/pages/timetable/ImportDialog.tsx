@@ -16,24 +16,24 @@ import { ImportSteps } from "./ImportSteps.tsx";
 const text = defineText({
   en: {
     title: "Import a timetable",
-    replaces: "Replaces that term’s courses. You can undo it.",
-    file: "Choose the saved page",
-    or: "or paste a uEnroll link",
+    file: "Choose",
+    or: "Or paste a uEnroll link",
     link: "uEnroll share link",
     open: "Import",
-    private: "The page never leaves your device.",
+    notes:
+      "The page never leaves your device. It replaces that term’s courses, and you can undo that.",
     unreadable: "No timetable found in there. Check that it is the right page or link.",
     otherTerm: "That timetable is for a term we no longer have.",
     offline: "Could not load the courses. Check your connection, then try again.",
   },
   fr: {
     title: "Importer un horaire",
-    replaces: "Remplace les cours de cette session. Vous pourrez annuler.",
-    file: "Choisir la page enregistrée",
-    or: "ou collez un lien uEnroll",
+    file: "Choisir",
+    or: "Ou collez un lien uEnroll",
     link: "Lien de partage uEnroll",
     open: "Importer",
-    private: "La page ne quitte jamais votre appareil.",
+    notes:
+      "La page ne quitte jamais votre appareil. Elle remplace les cours de cette session, ce que vous pourrez annuler.",
     unreadable: "Aucun horaire trouvé. Vérifiez que c’est la bonne page ou le bon lien.",
     otherTerm: "Cet horaire est pour une session que nous n’avons plus.",
     offline: "Impossible de charger les cours. Vérifiez votre connexion, puis réessayez.",
@@ -68,30 +68,28 @@ export default function ImportDialog({ onClose }: { onClose: () => void }) {
     }
   };
   return (
-    <Dialog title={t.title} sub={t.replaces} onClose={onClose}>
-      <section className="stack">
-        <ImportSteps />
-        <FileButton
-          look="primary"
-          accept=".html,.htm"
-          onChoose={async (file) => open(readUoZone(await file.text()))}
-        >
-          {t.file}
-        </FileButton>
-        <p className={`mute small ${css.private}`}>{t.private}</p>
-      </section>
-      <form className="stack" action={(form) => open(readUEnroll(form.get("link") as string))}>
-        <p className={css.or}>{t.or}</p>
-        <div className={css.link}>
-          <input name="link" required aria-label={t.link} placeholder="https://uenroll.ca/…" />
-          <Button type="submit">{t.open}</Button>
-        </div>
+    <Dialog title={t.title} onClose={onClose}>
+      <ImportSteps
+        choose={
+          <FileButton
+            small
+            accept=".html,.htm"
+            onChoose={async (file) => open(readUoZone(await file.text()))}
+          >
+            {t.file}
+          </FileButton>
+        }
+      />
+      <form className={css.link} action={(form) => open(readUEnroll(form.get("link") as string))}>
+        <input name="link" required aria-label={t.link} placeholder={t.or} />
+        <Button type="submit">{t.open}</Button>
       </form>
       {problem && (
         <p role="alert" className={css.problem}>
           {problem}
         </p>
       )}
+      <p className="mute small">{t.notes}</p>
     </Dialog>
   );
 }

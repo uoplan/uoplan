@@ -1,6 +1,6 @@
-/** How to save the timetable page of uoZone: the steps, each drawn while its number fills up. */
+/** How to bring a timetable from uoZone: the steps, played by one drawing while their numbers fill up. */
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
 import { defineText, useText } from "../../app/text.ts";
 import css from "./ImportSteps.module.css";
@@ -17,7 +17,7 @@ const text = defineText({
     steps: [
       "In uoZone, open My Class Schedule in English and choose List View",
       isPhone ? `On a computer, save the page with ${keys}` : `Save the page with ${keys}`,
-      "Choose the saved page here",
+      "Choose that page",
     ],
   },
   fr: {
@@ -26,30 +26,42 @@ const text = defineText({
       isPhone
         ? `Sur un ordinateur, enregistrez la page avec ${keys}`
         : `Enregistrez la page avec ${keys}`,
-      "Choisissez ici la page enregistrée",
+      "Choisissez cette page",
     ],
   },
 });
 
-const SCENES = [ListView, SavePage, ChooseFile];
+/** Each class as [column, top, height] of the week, and how much is written beside it in the list. */
+const CLASSES = [
+  [0, 60, 34, 150],
+  [1, 84, 44, 186],
+  [2, 60, 34, 128],
+  [3, 104, 50, 168],
+  [4, 72, 40, 142],
+] as const;
+const COLUMN = 53.6;
 
-export function ImportSteps() {
+const BEFORE = -1;
+
+/** `choose` is what the last step asks to press. */
+export function ImportSteps({ choose }: { choose: ReactNode }) {
   const t = useText(text);
-  const [step, setStep] = useState(0);
   // Whoever chooses a step wants to look at it, so it stays.
   const [plays, setPlays] = useState(() => !matchMedia("(prefers-reduced-motion: reduce)").matches);
-  const Scene = SCENES[step];
+  // It opens as it ends, so that the first step moves too.
+  const [step, setStep] = useState(plays ? BEFORE : 0);
+  useEffect(() => {
+    const frame = requestAnimationFrame(() => setStep((now) => Math.max(now, 0)));
+    return () => cancelAnimationFrame(frame);
+  }, []);
   return (
     <div className={css.steps} data-plays={plays || undefined}>
-      <svg key={step} className={css.stage} viewBox="0 0 400 200" aria-hidden="true">
-        <Scene />
-      </svg>
+      <Drawing scene={step === BEFORE ? t.steps.length - 1 : step} />
       <ol className={css.list}>
         {t.steps.map((name, i) => (
-          <li key={name}>
+          <li key={name} aria-current={i === step ? "step" : undefined}>
             <button
               type="button"
-              aria-current={i === step ? "step" : undefined}
               onClick={() => {
                 setPlays(false);
                 setStep(i);
@@ -58,13 +70,14 @@ export function ImportSteps() {
               <span className={css.glass}>
                 <i
                   onTransitionEnd={() => {
-                    if (plays && i === step) setStep((step + 1) % SCENES.length);
+                    if (plays && i === step) setStep((step + 1) % t.steps.length);
                   }}
                 />
                 <b>{i + 1}</b>
               </span>
               {name}
             </button>
+            {i === t.steps.length - 1 && choose}
           </li>
         ))}
       </ol>
@@ -72,129 +85,74 @@ export function ImportSteps() {
   );
 }
 
-// The drawings show how each scene ends; the style sheet says how it gets there.
-
-function ListView() {
+/**
+ * The same page in all steps: a week that becomes a list, a saved page, and a week again.
+ * Everything is always there, and the style sheet says where it is in each scene.
+ */
+function Drawing({ scene }: { scene: number }) {
+  const isList = scene < 2;
   return (
-    <Window>
-      <text x="82" y="68" className={css.heading}>
-        My Class Schedule
-      </text>
-      <circle cx="88" cy="88" r="6" className={css.radio} />
-      <circle cx="88" cy="88" r="3" className={`${css.dot} ${css.picked}`} />
-      <text x="100" y="92">
-        List View
-      </text>
-      <circle cx="172" cy="88" r="6" className={css.radio} />
-      <circle cx="172" cy="88" r="3" className={`${css.dot} ${css.unpicked}`} />
-      <text x="184" y="92">
-        Weekly Calendar View
-      </text>
-      <g className={css.classes}>
-        <Classes />
-      </g>
-      <circle cx="88" cy="88" r="14" className={css.click} />
-      <Pointer className={css.toListView} x={88} y={88} />
-    </Window>
-  );
-}
-
-function SavePage() {
-  return (
-    <>
-      <Window>
-        <g opacity="0.3">
-          <Classes />
-        </g>
-      </Window>
-      <Key x={showsMac ? 132 : 112} width={showsMac ? 56 : 76} label={showsMac ? "⌘" : "Ctrl"} />
-      <Key x={200} width={56} label="S" />
-      <Page className={css.saved} x={286} y={92} />
-    </>
-  );
-}
-
-function ChooseFile() {
-  return (
-    <>
-      <Window>
-        {[140, 198, 256, 314].map((x) => (
-          <path key={x} d={`M${x} 52v148`} className={css.line} />
-        ))}
-        {[
-          [0, 86, 62, 34],
-          [1, 144, 84, 44],
-          [0, 202, 62, 34],
-          [2, 260, 108, 50],
-          [3, 86, 120, 40],
-          [1, 202, 128, 44],
-        ].map(([color, x, y, height]) => (
+    <svg className={css.stage} viewBox="0 0 400 190" data-scene={scene} aria-hidden="true">
+      <g className={css.sheet}>
+        <rect x="50" y="12" width="300" height="166" rx="14" className={css.paper} />
+        <text x="66" y="37" className={`${css.site} ${css.theirs}`}>
+          uoZone
+        </text>
+        <text x="66" y="37" className={`${css.site} ${css.ours}`}>
+          uoplan
+        </text>
+        <g className={css.views}>
+          <rect x="160" y="22" width="178" height="22" rx="11" className={css.track} />
           <rect
-            key={`${x} ${y}`}
-            className={css.class}
-            x={x}
-            y={y}
-            width={50}
-            height={height}
-            rx={6}
-            fill={`var(--c${color})`}
+            x={isList ? 163 : 221}
+            y="25"
+            width={isList ? 58 : 114}
+            height="16"
+            rx="8"
+            className={css.thumb}
           />
+          <text x="192" y="36.5">
+            List View
+          </text>
+          <text x="278" y="36.5">
+            Weekly Calendar View
+          </text>
+        </g>
+        {[1, 2, 3, 4].map((i) => (
+          <path key={i} d={`M${63 + i * COLUMN} 56v110`} className={css.column} />
         ))}
-      </Window>
-      <g className={css.dropped}>
-        <Page x={180} y={84} />
-        <Pointer x={206} y={128} />
+        {CLASSES.map(([column, top, height, words], i) => (
+          <g key={column}>
+            <rect
+              className={css.class}
+              x={66 + (isList ? 0 : column * COLUMN)}
+              y={isList ? 58 + i * 22 : top}
+              width={isList ? 38 : COLUMN - 6}
+              height={isList ? 14 : height}
+              rx={isList ? 5 : 7}
+              fill={`var(--c${i})`}
+            />
+            <rect className={css.words} x="114" y={62 + i * 22} width={words} height="6" rx="3" />
+          </g>
+        ))}
       </g>
-    </>
+      <text x="268" y="158" className={css.file}>
+        My Class Schedule.html
+      </text>
+      <Key x={showsMac ? 62 : 44} width={showsMac ? 40 : 58} label={showsMac ? "⌘" : "Ctrl"} />
+      <Key x={110} width={40} label="S" />
+      <path d="M0 0v19l4.6-4.2 3.2 7.4 3.8-1.6-3.2-7.3 6.6-.4z" className={css.pointer} />
+    </svg>
   );
 }
-
-const Window = ({ children }: { children: ReactNode }) => (
-  <>
-    <path d="M64 200V36a12 12 0 0112-12h248a12 12 0 0112 12v164" className={css.window} />
-    <path d="M64 46h272" className={css.line} />
-    {[80, 92, 104].map((x) => (
-      <circle key={x} cx={x} cy="35" r="3.5" className={css.button} />
-    ))}
-    {children}
-  </>
-);
-
-/** The page's list: a course's name, then its times. */
-const Classes = () =>
-  [0, 1, 2].map((i) => (
-    <g key={i} transform={`translate(82 ${108 + i * 32})`}>
-      <rect width="84" height="9" rx="4.5" fill={`var(--c${i}-ink)`} opacity="0.75" />
-      <rect y="14" width="236" height="7" rx="3.5" className={css.words} />
-    </g>
-  ));
-
-const Page = ({ x, y, className }: { x: number; y: number; className?: string }) => (
-  <g transform={`translate(${x} ${y})`}>
-    <g className={className}>
-      <path d="M6 0h22l14 14v34a6 6 0 01-6 6H6a6 6 0 01-6-6V6a6 6 0 016-6z" className={css.page} />
-      <path d="M10 24h22M10 32h22M10 40h14" className={css.pageLines} />
-    </g>
-  </g>
-);
 
 const Key = ({ x, width, label }: { x: number; width: number; label: string }) => (
-  <g transform={`translate(${x} 92)`}>
-    <rect y="5" width={width} height="50" rx="11" className={css.keyFoot} />
+  <g transform={`translate(${x} 62)`}>
     <g className={css.key}>
-      <rect width={width} height="50" rx="11" className={css.keyTop} />
-      <text x={width / 2} y="32" className={css.keyLabel}>
+      <rect width={width} height="40" rx="10" />
+      <text x={width / 2} y="25">
         {label}
       </text>
     </g>
-  </g>
-);
-
-const Pointer = ({ x, y, className }: { x: number; y: number; className?: string }) => (
-  <g transform={`translate(${x} ${y})`}>
-    <path
-      d="M0 0v19l4.6-4.2 3.2 7.4 3.8-1.6-3.2-7.3 6.6-.4z"
-      className={`${css.pointer} ${className ?? ""}`}
-    />
   </g>
 );

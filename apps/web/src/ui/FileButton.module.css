@@ -17,27 +17,13 @@
   background: var(--hover);
 }
 
-.primary,
-.primary:hover {
-  min-height: 50px;
-  border: 0;
-  background: var(--accent);
-  color: var(--on-accent);
-}
-
-.link,
-.link:hover {
-  display: inline-flex;
-  min-height: 0;
-  padding: 0;
-  border: 0;
-  border-radius: 6px;
-  background: transparent;
-}
-
-.link:hover {
-  text-decoration: underline;
-  text-underline-offset: 3px;
+.small {
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--panel);
+  color: var(--ink);
 }
 
 .file:focus-within {

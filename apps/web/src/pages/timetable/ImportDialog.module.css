@@ -1,36 +1,25 @@
-.private {
-  text-align: center;
-}
-
-/* Words between two lines. */
-.or {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  color: var(--mute);
-  font-size: 0.875rem;
-}
-
-.or::before,
-.or::after {
-  content: "";
-  flex: 1;
-  border-top: 1px solid var(--line);
-}
-
+/* One field, with its button in it. */
 .link {
   display: flex;
-  gap: 8px;
+  align-items: center;
+  padding: 4px;
+  border: 1px solid var(--field);
+  border-radius: 14px;
+}
+
+.link:focus-within {
+  outline: 2px solid var(--accent);
+  outline-offset: -1px;
 }
 
 .link input {
   flex: 1;
   min-width: 0;
   height: 44px;
-  padding: 0 14px;
-  border: 1px solid var(--field);
-  border-radius: 12px;
-  background: var(--panel);
+  padding: 0 12px;
+  border: 0;
+  outline: 0;
+  background: none;
 }
 
 .problem {

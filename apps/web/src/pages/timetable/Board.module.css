@@ -57,8 +57,6 @@
   display: grid;
   place-content: center;
   color: var(--mute);
-  text-align: center;
-  text-wrap: balance;
   pointer-events: none;
 }
 

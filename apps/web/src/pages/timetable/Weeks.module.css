@@ -6,6 +6,8 @@
 .strip {
   display: flex;
   gap: 5px;
+  /* For the months, which stand above their first week. */
+  padding-top: 18px;
 }
 
 .strip button {
@@ -27,22 +29,19 @@
     color 0.15s;
 }
 
-/* Out of the way of the number, which stays in the middle. */
-.strip small,
-.strip i {
-  position: absolute;
-  left: 50%;
-  transform: translateX(-50%);
-}
-
 .strip small {
-  top: 4px;
-  font-size: 0.625rem;
+  position: absolute;
+  bottom: calc(100% + 5px);
+  left: 2px;
+  color: var(--mute);
+  font-size: 0.75rem;
   font-weight: 500;
 }
 
 .strip i {
+  position: absolute;
   bottom: 5px;
+  left: calc(50% - 2px);
   width: 4px;
   height: 4px;
   border-radius: 50%;
@@ -92,7 +91,7 @@
 @media (max-width: 760px) {
   .strip {
     margin: 0 -12px;
-    padding: 0 12px 4px;
+    padding: 18px 12px 4px;
     overflow-x: auto;
     scrollbar-width: none;
   }

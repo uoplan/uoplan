@@ -21,11 +21,6 @@
   font-size: clamp(2rem, 1.5rem + 2.2vw, 2.75rem);
 }
 
-.ask > p {
-  margin-bottom: 10px;
-  text-wrap: balance;
-}
-
 .ask input {
   height: 56px;
 }

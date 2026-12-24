@@ -1,51 +1,57 @@
 .steps {
-  --scene: 4.5s;
+  --scene: 4.2s;
 }
 
 .stage {
   width: 100%;
-  border-radius: 14px;
-  background: var(--soft);
+  border-radius: 18px;
+  background: var(--bg);
 }
 
 .stage text {
-  fill: var(--ink);
-  font-size: 11px;
-  font-weight: 500;
+  fill: var(--mute);
+  font-size: 10px;
+  font-weight: 600;
 }
 
-.stage .heading {
+.paper {
+  fill: var(--panel);
+}
+
+.column {
+  stroke: var(--line);
+}
+
+.words,
+.track {
+  fill: var(--bg);
+}
+
+.thumb {
+  fill: var(--panel);
+}
+
+.views text,
+.file,
+.key text {
+  text-anchor: middle;
+}
+
+.stage .site {
+  fill: var(--ink);
   font-size: 13px;
   font-weight: 700;
 }
 
-.window {
+.key rect {
   fill: var(--panel);
   stroke: var(--line);
-}
-
-.line {
-  fill: none;
-  stroke: var(--line);
-}
-
-.button,
-.words {
-  fill: var(--line);
-}
-
-.radio {
-  fill: var(--panel);
-  stroke: var(--field);
   stroke-width: 1.5;
 }
 
-.dot {
-  fill: var(--accent);
-}
-
-.unpicked {
-  opacity: 0;
+.stage .key text {
+  fill: var(--ink);
+  font-size: 14px;
 }
 
 .pointer {
@@ -53,211 +59,101 @@
   stroke: var(--panel);
   stroke-width: 1.5;
   stroke-linejoin: round;
-}
-
-.click {
-  fill: var(--accent);
   opacity: 0;
 }
 
-.page {
-  fill: var(--panel);
-  stroke: var(--accent);
-  stroke-width: 2;
+/* --- Movement. A scene says where things are, and when they set off. --- */
+
+.stage * {
+  transition: 0.7s cubic-bezier(0.5, 0, 0.15, 1);
+  transition-property: x, y, width, height, rx, opacity, transform;
 }
 
-.pageLines {
-  fill: none;
-  stroke: var(--accent);
-  stroke-width: 3;
-  stroke-linecap: round;
-  opacity: 0.45;
+.sheet {
+  transform-origin: 200px 95px;
 }
 
-.keyFoot {
-  fill: var(--field);
+/* 1: the list view is chosen, and the week becomes a list. */
+[data-scene="0"] :is(.thumb, .class, .words, .column) {
+  transition-delay: 1.2s;
 }
 
-.keyTop {
-  fill: var(--panel);
-  stroke: var(--field);
+[data-scene="0"] .words {
+  transition-delay: 1.5s;
 }
 
-.stage .keyLabel {
-  font-size: 18px;
-  font-weight: 700;
-  text-anchor: middle;
+[data-scene="0"] .pointer {
+  animation: point var(--scene) var(--ease) both;
 }
 
-/* The page has been dropped by the time the classes show. */
-.dropped {
+/* 2: the page is put aside, saved with the keys, and gets its name. */
+[data-scene="1"] .sheet {
+  transform: translate(68px, -16px) scale(0.6);
+}
+
+[data-scene="1"] .file {
+  transition-delay: 1.5s;
+}
+
+[data-scene="1"] .key {
+  transition-delay: 0.3s;
+  animation: press 0.4s 1.2s ease-in-out;
+}
+
+/* 3: it opens again as a week, here. */
+[data-scene="2"] :is(.class, .column) {
+  transition-delay: 0.5s;
+}
+
+[data-scene="2"] :is(.theirs, .views),
+:is([data-scene="0"], [data-scene="1"]) :is(.ours, .column),
+[data-scene="2"] .words,
+:is([data-scene="0"], [data-scene="2"]) :is(.file, .key) {
   opacity: 0;
 }
 
-/* --- Movement: every scene takes `--scene`, and keyframes end where the drawing is. --- */
-
-.toListView,
-.picked,
-.unpicked,
-.classes,
-.click,
-.key,
-.saved,
-.dropped,
-.class {
-  animation: var(--scene) var(--ease) both;
+:is([data-scene="0"], [data-scene="2"]) .key {
+  transform: translateY(12px);
 }
 
-.class,
-.click,
-.saved {
-  transform-box: fill-box;
-  transform-origin: center;
-}
-
-.toListView {
-  animation-name: to-list-view;
-}
-
-.picked {
-  animation-name: picked;
-}
-
-.unpicked {
-  animation-name: unpicked;
-}
-
-.classes {
-  animation-name: list;
-}
-
-.click {
-  animation-name: click;
-}
-
-.key {
-  animation-name: press;
-}
-
-.saved {
-  animation-name: saved;
-}
-
-.dropped {
-  animation-name: drop;
-}
-
-.class {
-  animation-name: class;
-}
-
-@keyframes to-list-view {
-  0%,
+@keyframes point {
+  0% {
+    opacity: 0;
+    transform: translate(300px, 150px);
+  }
   8% {
-    transform: translate(170px, 70px);
-  }
-  36% {
-    transform: none;
-  }
-}
-
-@keyframes click {
-  0%,
-  38% {
-    opacity: 0.35;
-    transform: scale(0);
-  }
-  52% {
-    opacity: 0;
-    transform: scale(1);
-  }
-}
-
-@keyframes picked {
-  0%,
-  39% {
-    opacity: 0;
-  }
-  40% {
     opacity: 1;
   }
-}
-
-@keyframes unpicked {
-  0%,
-  39% {
+  24% {
     opacity: 1;
+    transform: translate(206px, 34px);
   }
-  40% {
-    opacity: 0;
+  28% {
+    opacity: 1;
+    transform: translate(206px, 34px) scale(0.8);
   }
-}
-
-@keyframes list {
-  0%,
+  32%,
   44% {
-    opacity: 0;
-    transform: translateY(8px);
-  }
-  58% {
     opacity: 1;
-    transform: none;
+    transform: translate(206px, 34px);
+  }
+  56%,
+  100% {
+    opacity: 0;
+    transform: translate(214px, 52px);
   }
 }
 
 @keyframes press {
-  0%,
-  18% {
-    transform: none;
-  }
-  24%,
-  34% {
-    transform: translateY(5px);
-  }
-  42% {
-    transform: none;
+  50% {
+    transform: translateY(4px) scale(0.96);
   }
 }
 
-@keyframes saved {
-  0%,
-  36% {
-    opacity: 0;
-    transform: translate(-60px, -10px) scale(0.5);
-  }
-  54% {
-    opacity: 1;
-    transform: none;
-  }
-}
-
-@keyframes drop {
-  0%,
-  6% {
-    opacity: 1;
-    transform: translate(-170px, 60px);
-  }
-  36%,
-  42% {
-    opacity: 1;
-    transform: none;
-  }
-  48%,
-  100% {
-    opacity: 0;
-    transform: none;
-  }
-}
-
-@keyframes class {
-  0%,
-  46% {
-    opacity: 0;
-    transform: scale(0.7);
-  }
-  62% {
-    opacity: 1;
-    transform: none;
+@media (prefers-reduced-motion: reduce) {
+  .stage * {
+    transition: none;
+    animation: none;
   }
 }
 
@@ -269,22 +165,30 @@
   margin-top: 8px;
 }
 
-.list button {
+.list li {
   display: flex;
   align-items: center;
-  gap: 12px;
-  width: 100%;
-  min-height: 52px;
-  padding: 7px 12px;
-  border: 0;
+  gap: 8px;
+  padding-right: 8px;
   border-radius: 14px;
-  background: transparent;
   color: var(--mute);
-  line-height: 1.3;
-  text-align: left;
   transition:
     background-color 0.3s,
     color 0.3s;
+}
+
+.list button {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 12px;
+  min-height: 52px;
+  padding: 7px 0 7px 12px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  line-height: 1.3;
+  text-align: left;
 }
 
 /* The next one waits until the last one is empty. */

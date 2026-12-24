@@ -1,8 +1,10 @@
-.transcript {
+.transcript p {
+  padding: 8px 4px 0;
   color: var(--mute);
   line-height: 1.4;
+  text-align: left;
 }
 
-.transcript > label + p {
-  margin-top: 8px;
+.transcript p:empty {
+  display: none;
 }

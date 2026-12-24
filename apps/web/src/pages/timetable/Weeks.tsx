@@ -107,7 +107,7 @@ export function Weeks({ term, plan, week, onChoose }: Props) {
               className={off ? css.off : undefined}
               onClick={() => onChoose(facts.week === week ? null : facts.week)}
             >
-              <small>{isNewMonth && month(monday)}</small>
+              {isNewMonth && <small>{month(monday)}</small>}
               {Number(monday.slice(8))}
               <i data-differs={note !== "" || undefined} />
             </button>

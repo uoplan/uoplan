@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { Failed } from "../../app/Failed.tsx";
 import { termName } from "../../app/format.ts";
@@ -42,15 +43,20 @@ const text = defineText({
 export function Home() {
   const t = useText(text);
   const navigate = useNavigate();
-  const { courses, colors } = usePlan();
+  const plan = usePlan();
   const language = useLanguage();
   const term = useTerm();
   const degree = usePlanner((s) => s.degree);
-  const { list } = useSuggestions();
+  const { list: suggested } = useSuggestions();
+  const now = { courses: plan.courses, colors: plan.colors, list: suggested };
+  // The page stays as it is while the timetable opens.
+  const [left, setLeft] = useState<typeof now>();
+  const { courses, colors, list } = left ?? now;
   const failed = usePlanner((s) => s.status === "failed");
   useTitle("");
   if (failed && !term) return <Failed isPage />;
   const add = ({ code }: { code: string }) => {
+    setLeft(now);
     void planner.add(code);
     void navigate({ to: "/schedule" });
   };

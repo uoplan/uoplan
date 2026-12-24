@@ -28,7 +28,7 @@ export function Passed({ passed }: Pick<Degree, "passed">) {
         }
       />
       {school.has.transcripts && (
-        <Transcript drop onRead={(found) => editDegree((now) => withTranscript(now, found))} />
+        <Transcript onRead={(found) => editDegree((now) => withTranscript(now, found))} />
       )}
       <CourseTags
         codes={codes}

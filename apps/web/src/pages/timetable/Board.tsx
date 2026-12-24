@@ -30,7 +30,7 @@ const text = defineText({
     stays: "Nothing else moves",
     moves: (courses: string) => `Moves ${courses}`,
     noTime: "No set class time:",
-    empty: "Your classes go here. Add a course, or drag over the hours you want to keep free.",
+    empty: "Drag over hours to keep them free",
   },
   fr: {
     after10: "Après 10 h",
@@ -46,8 +46,7 @@ const text = defineText({
     stays: "Rien d’autre ne bouge",
     moves: (courses) => `Déplace ${courses}`,
     noTime: "Sans horaire fixe :",
-    empty:
-      "Vos cours iront ici. Ajoutez un cours, ou glissez sur les heures que vous voulez garder libres.",
+    empty: "Glissez sur des heures pour les garder libres",
   },
 });
 

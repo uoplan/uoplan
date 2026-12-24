@@ -60,9 +60,18 @@ export function Weeks({ term, plan, week, onChoose }: Props) {
               onPress={() => onChoose(chosen ? null : number)}
               style={[styles.week, chosen && { backgroundColor: colors.accent }]}
             >
-              <Words size={12} line={1.15} color={color} weight={500} maxFontSizeMultiplier={1.2}>
-                {isNewMonth ? month(monday) : " "}
-              </Words>
+              {isNewMonth && (
+                <Words
+                  size={12}
+                  line={1.15}
+                  color={colors.mute}
+                  weight={500}
+                  maxFontSizeMultiplier={1.2}
+                  style={styles.month}
+                >
+                  {month(monday)}
+                </Words>
+              )}
               <Words size={15} line={1.15} color={color} weight={600} maxFontSizeMultiplier={1.2}>
                 {Number(monday.slice(8))}
               </Words>
@@ -97,9 +106,12 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     width: WIDTH,
-    height: 50,
-    borderRadius: 10,
+    height: WIDTH,
+    marginTop: 18,
+    borderRadius: 12,
   },
-  dot: { width: 5, height: 5, marginTop: 2, borderRadius: 3 },
+  // Above the first week of the month.
+  month: { position: "absolute", bottom: WIDTH + 2, left: 6 },
+  dot: { position: "absolute", bottom: 5, width: 5, height: 5, borderRadius: 3 },
   note: { flexDirection: "row", flexWrap: "wrap", columnGap: 14, paddingVertical: 4 },
 });
