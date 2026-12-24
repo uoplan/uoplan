@@ -1,69 +1,113 @@
 .average {
-  display: block;
+  width: fit-content;
+  margin-top: 10px;
+  padding: 4px 12px;
+  border-radius: 20px;
+  background: var(--panel);
+  font-size: 0.9375rem;
+  font-weight: 600;
 }
 
-.list {
-  margin-top: 8px;
-  border: 1px solid var(--line);
-  border-radius: 14px;
-  overflow: hidden;
+.classes {
+  margin-top: -4px;
 }
 
-.option {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  width: 100%;
-  min-height: 56px;
-  padding: 9px 16px;
-  border: 0;
-  background: transparent;
-  line-height: 1.35;
-  text-align: left;
-  transition: background-color 0.15s;
-}
-
-.option + .option,
-.option + .more {
+.classes > li + li {
   border-top: 1px solid var(--line);
 }
 
-.option b,
-.option span span {
+.class {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 0;
+}
+
+.details {
+  line-height: 1.4;
+}
+
+.details > * {
   display: block;
 }
 
-.option span span,
-.id,
-.type {
+.details span {
   color: var(--mute);
-  font-size: 0.875rem;
+  font-size: 0.9375rem;
 }
 
-.type {
-  flex: none;
-  width: 72px;
-}
-
-.option .moves {
+.details .moves {
   color: var(--ink);
 }
 
-/* A circle to choose with, as in a list of radio buttons. */
-.mark {
-  display: grid;
-  place-items: center;
-  flex: none;
-  width: 22px;
-  height: 22px;
-  border: 2px solid var(--field);
-  border-radius: 50%;
+.details i {
+  margin-left: 8px;
+  color: var(--mute);
+  font-size: 0.875rem;
+  font-style: normal;
+  font-weight: 400;
 }
 
-.option[aria-pressed="true"] .mark {
-  border-color: var(--accent);
-  background: var(--accent);
-  color: var(--on-accent);
+.details em {
+  margin-left: 8px;
+  padding: 2px 8px;
+  border-radius: 8px;
+  background: var(--c2);
+  color: var(--c2-ink);
+  font-size: 0.8125rem;
+  font-style: normal;
+}
+
+.change {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex: none;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.change svg,
+.unfit summary svg {
+  transition: transform 0.2s;
+}
+
+.change[aria-expanded="true"] svg,
+.unfit[open] summary svg {
+  transform: rotate(180deg);
+}
+
+.others {
+  margin-bottom: 16px;
+  border-radius: 18px;
+  background: var(--bg);
+  overflow: hidden;
+  transition: opacity 0.2s;
+}
+
+@starting-style {
+  .others {
+    opacity: 0;
+  }
+}
+
+.option {
+  display: block;
+  width: 100%;
+  padding: 11px 16px;
+  border: 0;
+  background: transparent;
+  text-align: left;
+}
+
+.option + .option,
+.option + .more,
+.option + .unfit {
+  border-top: 1px solid var(--line);
 }
 
 .more {
@@ -75,21 +119,16 @@
   font-weight: 600;
 }
 
-.status {
-  padding: 2px 8px;
-  border-radius: 8px;
-  background: var(--c2);
-  color: var(--c2-ink);
-  font-size: 0.8125rem;
-  font-weight: 600;
-  white-space: nowrap;
+.more + .unfit {
+  border-top: 1px solid var(--line);
 }
 
 .unfit summary {
   display: flex;
   align-items: center;
   gap: 4px;
-  min-height: 44px;
+  min-height: 48px;
+  padding: 0 16px;
   color: var(--mute);
   font-size: 0.9375rem;
   cursor: pointer;
@@ -100,25 +139,18 @@
   display: none;
 }
 
-.unfit summary svg {
-  transition: transform 0.2s;
+.unfit p {
+  padding: 0 16px 8px;
 }
 
-.unfit[open] summary svg {
-  transform: rotate(180deg);
+.unfit b {
+  color: var(--mute);
 }
 
-/* Stays in reach however many sections there are. */
 .actions {
-  position: sticky;
-  z-index: 1;
-  bottom: 0;
   display: grid;
   grid-template-columns: 1fr 1fr 1.3fr;
   gap: 8px;
-  margin: 0 calc(-1 * var(--pad)) calc(-1 * var(--pad-bottom, var(--pad)));
-  padding: 12px var(--pad) var(--pad-bottom, var(--pad));
-  background: var(--panel);
 }
 
 .actions > * {
@@ -129,7 +161,7 @@
 
 .never {
   min-height: 36px;
-  margin-bottom: -8px;
+  margin-block: -4px -8px;
   border: 0;
   background: transparent;
   color: var(--mute);
@@ -139,7 +171,7 @@
 @media (hover: hover) {
   button.option:hover,
   .more:hover {
-    background: var(--bg);
+    background: var(--soft);
   }
   .never:hover {
     color: var(--ink);

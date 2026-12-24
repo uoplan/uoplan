@@ -331,4 +331,7 @@
   background: var(--soft);
   color: var(--accent);
   font-size: 0.8125rem;
+  line-height: 1;
+  /* Digits stand on the line, so the room below it would push them up. */
+  text-box: trim-both cap alphabetic;
 }

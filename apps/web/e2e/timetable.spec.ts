@@ -55,6 +55,21 @@ test("dragging over free time blocks it", async ({ page }) => {
   await expect(page.getByRole("button", { name: /^Unblock Friday/ })).toHaveCount(1);
 });
 
+test("another time can be chosen for a class", async ({ page }) => {
+  await add(page, COURSES[2]);
+  await classes(page, COURSES[2]).first().click();
+  const dialog = page.getByRole("dialog");
+  const lecture = dialog.getByRole("listitem").filter({ hasText: "Lecture" }).first();
+  const before = await lecture.innerText();
+  await dialog.getByRole("button", { name: "Change the lecture" }).click();
+  await lecture
+    .getByRole("button", { name: /\d:\d\d/ })
+    .first()
+    .click();
+  await expect(lecture).not.toHaveText(before);
+  await expect(lecture.getByRole("button", { name: /\d:\d\d/ })).toHaveCount(0);
+});
+
 test("a shared link shows the timetable to someone else", async ({ page, browser }) => {
   await add(page, COURSES[0]);
   await expect(classes(page, COURSES[0]).first()).toBeVisible();

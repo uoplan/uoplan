@@ -20,11 +20,12 @@ import { openSide } from "./side.ts";
 
 const text = defineText({
   en: {
-    choose: "Section",
+    change: "Change",
+    changeOf: (type: string) => `Change the ${type.toLowerCase()}`,
     moves: (courses: string) => `Moves ${courses}`,
     more: (n: number) => `Show ${n} more`,
-    unfit: (n: number) => `${n} that don’t fit`,
-    unfitWhy: "They overlap your other classes, or your preferences rule them out.",
+    unfit: (n: number) => `${n} not available`,
+    unfitWhy: "Full, overlapping your other classes, or ruled out by your preferences.",
     full: "Full",
     waitlist: "Waitlist",
     closed: "Closed",
@@ -37,11 +38,12 @@ const text = defineText({
     free: "Let uoplan choose the sections again",
   },
   fr: {
-    choose: "Section",
+    change: "Changer",
+    changeOf: (type) => `Changer : ${type.toLowerCase()}`,
     moves: (courses) => `Déplace ${courses}`,
     more: (n) => `En afficher ${n} de plus`,
-    unfit: (n) => `${n} qui ne conviennent pas`,
-    unfitWhy: "Elles chevauchent vos autres cours, ou vos préférences les excluent.",
+    unfit: (n) => (n > 1 ? `${n} non disponibles` : `${n} non disponible`),
+    unfitWhy: "Complètes, en conflit avec vos autres cours ou exclues par vos préférences.",
     full: "Complète",
     waitlist: "Liste d’attente",
     closed: "Fermée",
@@ -57,7 +59,6 @@ const text = defineText({
 
 export default function CourseDialog({ code, onClose }: { code: string; onClose: () => void }) {
   const t = useText(text);
-  const language = useLanguage();
   const plan = usePlan();
   const course = useData()?.course(code);
   const snapshot = plan.snapshots[code];
@@ -67,12 +68,7 @@ export default function CourseDialog({ code, onClose }: { code: string; onClose:
   );
   if (!snapshot) return null;
   const { sections, people } = snapshot;
-  const types = [...new Set(sections.map((s) => s.type))].map((type) => ({
-    type,
-    list: sections.filter((s) => s.type === type),
-  }));
-  // Where there is one section there is nothing to choose, so these share a list.
-  const only = types.filter(({ list }) => list.length === 1);
+  const types = [...new Set(sections.map((s) => s.type))];
   const act = (action: () => void) => () => {
     action();
     onClose();
@@ -82,45 +78,33 @@ export default function CourseDialog({ code, onClose }: { code: string; onClose:
   return (
     <Dialog
       title={code}
+      color={plan.colors[code]}
       sub={
         <>
           {snapshot.title}
-          {average && <span className={css.average}>{average}</span>}
+          {average && <div className={css.average}>{average}</div>}
         </>
       }
       onClose={onClose}
     >
-      {only.length > 0 && (
-        <ul className={css.list}>
-          {only.map(({ type, list: [section] }) => (
-            <li key={type} className={css.option}>
-              <span className={css.type}>{classType(language, type)}</span>
-              <Details section={section} people={people} />
-            </li>
-          ))}
-        </ul>
-      )}
-      {types
-        .filter((t) => !only.includes(t))
-        .map(({ type, list }) => (
-          <Choice
+      <ul className={css.classes}>
+        {types.map((type) => (
+          <Class
             key={type}
             code={code}
-            title={types.length > 1 ? classType(language, type) : t.choose}
-            sections={list}
+            type={type}
+            sections={sections}
             people={people}
             mine={chosen[type]}
             swapFor={(id) => swaps && (swapTo(swaps, chosen, type, id) ?? null)}
           />
         ))}
+      </ul>
       {plan.pins[code] && (
         <Button look="quiet" onClick={() => void planner.unpin(code)}>
           {t.free}
         </Button>
       )}
-      <button type="button" className={css.never} onClick={act(() => void planner.never(code))}>
-        {t.never}
-      </button>
       <div className={css.actions}>
         <Button icon="swap" onClick={act(() => openSide({ show: "swap", code }))}>
           {t.swap}
@@ -134,13 +118,17 @@ export default function CourseDialog({ code, onClose }: { code: string; onClose:
           {t.page}
         </LinkButton>
       </div>
+      <button type="button" className={css.never} onClick={act(() => void planner.never(code))}>
+        {t.never}
+      </button>
     </Dialog>
   );
 }
 
-interface ChoiceProps {
+interface ClassProps {
   code: string;
-  title: string;
+  type: string;
+  /** Those of the whole course. */
   sections: Section[];
   people: People;
   mine: string | undefined;
@@ -148,94 +136,126 @@ interface ChoiceProps {
   swapFor: (id: string) => Swap | null | undefined;
 }
 
-const FEW = 4;
+const FEW = 5;
 
-/** The sections of one type: the chosen one, those that fit, and the rest when asked for. */
-function Choice({ code, title, sections, people, mine, swapFor }: ChoiceProps) {
+/** The lecture, say: when it is, and when it could be instead. */
+function Class({ code, type, sections, people, mine, swapFor }: ClassProps) {
   const t = useText(text);
   const language = useLanguage();
+  const [open, setOpen] = useState(false);
   const [count, setCount] = useState(FEW);
-  const options = sections.map((section) => ({ section, swap: swapFor(section.id) }));
-  const isMine = ({ section }: { section: Section }) => section.id === mine;
-  const fitting = [...options.filter(isMine), ...options.filter((o) => !isMine(o) && o.swap)];
-  const unfit = options.filter((o) => !isMine(o) && o.swap === null);
+  const name = classType(language, type);
+  const current = sections.find((s) => s.type === type && s.id === mine);
+  const others = sections
+    .filter((s) => s.type === type && s !== current)
+    .map((section) => ({ section, swap: swapFor(section.id) }));
+  const fitting = others.filter((o) => o.swap);
+  const unfit = others.filter((o) => o.swap === null);
   return (
-    <section>
-      <h3>{title}</h3>
-      <div className={css.list}>
-        {fitting.slice(0, count).map(({ section, swap }) => (
+    <li>
+      <div className={css.class}>
+        {current ? (
+          <Details section={current} people={people} name={name} />
+        ) : (
+          <b className="grow">{name}</b>
+        )}
+        {others.length > 0 && (
           <button
-            key={section.id}
             type="button"
-            aria-pressed={section.id === mine}
-            className={css.option}
-            onClick={() => {
-              if (section.id !== mine && swap) void planner.take(code, swap);
-            }}
+            className={css.change}
+            aria-label={t.changeOf(name)}
+            aria-expanded={open}
+            onClick={() => setOpen(!open)}
           >
-            <span className={css.mark}>
-              {section.id === mine && <Icon name="check" size={13} />}
-            </span>
-            <Details
-              section={section}
-              people={people}
-              note={swap && swap.moves.length > 0 ? t.moves(listOf(language, swap.moves)) : ""}
-            />
-          </button>
-        ))}
-        {fitting.length > count && (
-          <button type="button" className={css.more} onClick={() => setCount(fitting.length)}>
-            {t.more(fitting.length - count)}
+            {t.change}
+            <Icon name="down" size={16} />
           </button>
         )}
       </div>
-      {unfit.length > 0 && (
-        <details className={css.unfit}>
-          <summary>
-            {t.unfit(unfit.length)}
-            <Icon name="down" size={16} />
-          </summary>
-          <p className="mute small">{t.unfitWhy}</p>
-          <ul className={css.list}>
-            {unfit.map(({ section }) => (
-              <li key={section.id} className={css.option}>
-                <Details section={section} people={people} />
-              </li>
-            ))}
-          </ul>
-        </details>
+      {open && (
+        <div className={css.others}>
+          {fitting.slice(0, count).map(({ section, swap }) => (
+            <button
+              key={section.id}
+              type="button"
+              className={css.option}
+              onClick={() => {
+                if (swap) void planner.take(code, swap);
+                setOpen(false);
+              }}
+            >
+              <Details
+                section={section}
+                people={people}
+                note={swap && swap.moves.length > 0 ? t.moves(listOf(language, swap.moves)) : ""}
+              />
+            </button>
+          ))}
+          {fitting.length > count && (
+            <button type="button" className={css.more} onClick={() => setCount(fitting.length)}>
+              {t.more(fitting.length - count)}
+            </button>
+          )}
+          {unfit.length > 0 && (
+            <details className={css.unfit} open={fitting.length === 0}>
+              <summary>
+                {t.unfit(unfit.length)}
+                <Icon name="down" size={16} />
+              </summary>
+              <p className="mute small">{t.unfitWhy}</p>
+              {unfit.map(({ section }) => (
+                <div key={section.id} className={css.option}>
+                  <Details section={section} people={people} />
+                </div>
+              ))}
+            </details>
+          )}
+        </div>
       )}
-    </section>
+    </li>
   );
 }
 
+interface DetailsProps {
+  section: Section;
+  people: People;
+  /** What kind of class it is, where that is not clear. */
+  name?: string;
+  note?: string;
+}
+
 /** When a section meets, then who teaches it. */
-function Details({ section, people, note }: { section: Section; people: People; note?: string }) {
+function Details({ section, people, name, note }: DetailsProps) {
   const t = useText(text);
   const language = useLanguage();
   const term = useTerm();
   const professors = (section.professors ?? section.likely ?? []).map((ref) => {
-    const [name, stars] = people[ref] ?? ["", 0];
-    return stars ? `${name} ${rating(language, stars)}/5` : name;
+    const [who, stars] = people[ref] ?? ["", 0];
+    return stars ? `${who} ${rating(language, stars)}/5` : who;
   });
   const pattern = term && section.meetings[0] && patternOf(term, section.meetings[0]);
   const often = pattern ? patternText(language, pattern) : "";
-  const taught = professors.length > 0 && (section.professors ? "" : `${t.usually} `);
+  const taught = professors.length > 0 && !section.professors ? `${t.usually} ` : "";
   return (
-    <>
-      <span className="grow">
-        <b>{[sectionTimes(language, section), often].filter(Boolean).join(", ")}</b>
-        {section.topic && <span>{section.topic}</span>}
-        {professors.length > 0 && (
-          <span>
-            {taught}
-            {professors.join(", ")}
-          </span>
-        )}
-        {note && <span className={css.moves}>{note}</span>}
-      </span>
-      {section.status && <span className={css.status}>{t[section.status]}</span>}
-      <span className={css.id}>{section.id}</span>
-    </>
+    <span className={`grow ${css.details}`}>
+      {name && (
+        <span>
+          {name} {section.id}
+        </span>
+      )}
+      <b>
+        {[sectionTimes(language, section), often].filter(Boolean).join(", ")}
+        {!name && <i>{section.id}</i>}
+        {section.status && <em>{t[section.status]}</em>}
+      </b>
+      {section.topic && <span>{section.topic}</span>}
+      {professors.length > 0 && (
+        <span>
+          {taught}
+          {professors.join(", ")}
+        </span>
+      )}
+      {note && <span className={css.moves}>{note}</span>}
+    </span>
   );
 }

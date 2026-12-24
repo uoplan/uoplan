@@ -52,6 +52,15 @@
   font-size: 1.625rem;
 }
 
+.tinted {
+  margin: calc(-1 * var(--pad)) calc(-1 * var(--pad)) 0;
+  padding: var(--pad);
+}
+
+.tinted button {
+  border: 0;
+}
+
 @media (max-width: 760px) {
   .dialog {
     width: 100%;
@@ -64,6 +73,10 @@
     --pad: 24px;
     --pad-bottom: calc(24px + env(safe-area-inset-bottom));
     padding: 28px var(--pad) var(--pad-bottom);
+  }
+  .tinted {
+    margin-top: -28px;
+    padding-block: 28px 22px;
   }
   @starting-style {
     .dialog[open] {
