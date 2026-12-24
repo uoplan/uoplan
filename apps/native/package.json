@@ -27,7 +27,7 @@
     "expo-calendar": "~56.0.8",
     "expo-constants": "~56.0.18",
     "expo-document-picker": "~56.0.4",
-    "expo-file-system": "~56.0.8",
+    "expo-file-system": "~59.0.0",
     "expo-font": "~56.0.6",
     "expo-linking": "~56.0.14",
     "expo-localization": "~56.0.6",
