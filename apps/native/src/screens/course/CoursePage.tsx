@@ -100,7 +100,7 @@ function Loaded({ course }: { course: Course }) {
         course.average > 0 && !failed && <Skeleton height={376} />
       )}
       {course.terms.length > 0 && <SectionsCard course={course} />}
-      <BeforeCard course={course} wording={detail?.requires} />
+      <BeforeCard course={course} wording={detail?.requires} precludes={detail?.precludes} />
       {value && <TaughtBy rows={value.detail.grades} people={value.people} />}
       {detail?.surveys && <Surveys rows={detail.surveys} />}
     </>

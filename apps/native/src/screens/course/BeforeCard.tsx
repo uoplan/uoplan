@@ -1,5 +1,6 @@
 import { knowsPast } from "@site/app/degree";
 import { recordOf } from "@site/app/record";
+import { saysAll } from "@site/pages/course/rules";
 import type { Course } from "@uoplan/data";
 import { opensDoorTo, prerequisiteStatus } from "@uoplan/degree";
 import type { Met } from "@uoplan/degree";
@@ -22,6 +23,7 @@ const text = defineText({
     tick: "A tick means you have passed it.",
     opens: "Opens the door to",
     wording: "In the school’s words:",
+    precludes: "No credit together with:",
   },
   fr: {
     title: "Avant de le suivre",
@@ -29,6 +31,7 @@ const text = defineText({
     tick: "Un crochet indique un cours que vous avez réussi.",
     opens: "Ouvre la porte à",
     wording: "Selon l’établissement :",
+    precludes: "Aucun crédit en plus de :",
   },
 });
 
@@ -48,7 +51,15 @@ const metText: Text<Record<Met, string>> = defineText({
 });
 
 /** What a course asks for first, and which courses ask for it. */
-export function BeforeCard({ course, wording }: { course: Course; wording?: string }) {
+export function BeforeCard({
+  course,
+  wording,
+  precludes,
+}: {
+  course: Course;
+  wording?: string;
+  precludes?: string;
+}) {
   const t = useText(text);
   const met = useText(metText);
   const { value, failed } = useLoaded("requires", async (data) => ({
@@ -68,8 +79,6 @@ export function BeforeCard({ course, wording }: { course: Course; wording?: stri
     ? opensDoorTo(value.requires, course.code).filter((code) => value.data.courses.has(code))
     : [];
   const knowsStudent = degree !== null && knowsPast(degree);
-  // Codes joined by "and" say it all. Longer rules are worth reading in the original too.
-  const isPlain = status && status.of.every((part) => part.rule.type === "course");
   return (
     <Card>
       <Heading>{t.title}</Heading>
@@ -79,12 +88,17 @@ export function BeforeCard({ course, wording }: { course: Course; wording?: stri
           {met[status.met]} {degree.passed.length > 0 && t.tick}
         </Words>
       )}
-      {wording && !isPlain && (
+      {wording && !(rule && saysAll(rule, wording)) && (
         <CourseText size={14} mute>
           {status ? `${t.wording} ${wording}` : wording}
         </CourseText>
       )}
       {!status && !wording && <Words mute>{t.none}</Words>}
+      {precludes && (
+        <CourseText size={14} mute>
+          {`${t.precludes} ${precludes}`}
+        </CourseText>
+      )}
       {opened.length > 0 && (
         <>
           <Heading style={{ marginTop: 6 }}>{t.opens}</Heading>

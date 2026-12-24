@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { processRequirements } from "./requirements.ts";
+import { parseElectiveRequirement, processRequirements } from "./requirements.ts";
 import type { ProgramRequirement } from "./schema.ts";
 
 describe("processRequirements catalogue fixes", () => {
@@ -202,5 +202,45 @@ describe("processRequirements catalogue fixes", () => {
         options: [{ type: "course", code: "PSY 7103", credits: 3 }],
       },
     ]);
+  });
+
+  it("keeps the rows of an option when only its header is indented", () => {
+    const rules = processRequirements([
+      { type: "group", title: "One option from the following:", credits: 6, options: [] },
+      { type: "section", title: "Option 1:", indented: true },
+      { type: "course", code: "CRM 4100", credits: 3 },
+      { type: "course", code: "CRM 4200", credits: 3 },
+      { type: "section", title: "Option 2:", indented: true },
+      { type: "course", code: "FEM 4100", credits: 6 },
+    ]);
+    expect(rules).toHaveLength(1);
+    expect(rules[0].options).toMatchObject([
+      { title: "Option 1:", options: [{ code: "CRM 4100" }, { code: "CRM 4200" }] },
+      { title: "Option 2:", options: [{ code: "FEM 4100" }] },
+    ]);
+  });
+
+  it("puts indented headings next to each other and not in one another", () => {
+    const rules = processRequirements([
+      { type: "section", title: "Area of Expertise" },
+      { type: "section", title: "Clinical Trials", indented: true },
+      { type: "course", code: "EPI 5100" },
+      { type: "section", title: "Health Data", indented: true },
+      { type: "course", code: "EPI 5200" },
+    ]);
+    expect(rules).toMatchObject([
+      {
+        title: "Area of Expertise",
+        options: [{ title: "Clinical Trials" }, { title: "Health Data" }],
+      },
+    ]);
+  });
+
+  it("reads '3000-4000 level' as both levels", () => {
+    const text = "6 course units from the 3000-4000 level in Indigenous Studies (EAS)";
+    expect(parseElectiveRequirement(text)).toMatchObject({
+      type: "discipline_elective",
+      disciplineLevels: [{ discipline: "EAS", levels: [3000, 4000] }],
+    });
   });
 });

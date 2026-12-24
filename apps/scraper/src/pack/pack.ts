@@ -200,6 +200,7 @@ export function pack(school: SchoolId, source: Source, today: string, save: Save
       level.courses[number] = {
         ...(course.description ? { description: course.description } : {}),
         ...(course.prereqText ? { requires: course.prereqText } : {}),
+        ...(course.precludes ? { precludes: course.precludes } : {}),
         ...(course.component ? { parts: course.component } : {}),
         ...(courseGrades.length > 0 ? { grades: courseGrades } : {}),
         ...(courseSurveys.length > 0 ? { surveys: courseSurveys } : {}),

@@ -15,6 +15,14 @@ function textOf(html: string, br: string): string {
     .text();
 }
 
+/** What stands on the last line that begins with `label`. */
+const after = (lines: string[], label: RegExp) =>
+  lines.findLast((line) => label.test(line))?.replace(label, "");
+
+/** Older years write "Prerequisite:". */
+const PREREQUISITES = /^Prerequisite(?:s|\(s\))?\s*:\s*/i;
+const PRECLUDES = /^Precludes(?: addit\w+)?(?: credit)?(?: for)*\b[\s:,.]*(?:None\.?$)?/i;
+
 /** The lines below the description: prerequisites, class hours and so on. */
 function extraLines($: cheerio.CheerioAPI, block: CheerioNode): string[] {
   const html = $(block).find(".coursedescadditional").first().html() ?? "";
@@ -56,14 +64,14 @@ export function parseSubjectCourses(html: string): Course[] {
       const aliases = lines
         .filter((line) => /^Also listed as\b/i.test(line))
         .flatMap(extractCourseCodes);
-      const prereqText = lines
-        .findLast((line) => /^Prerequisite\(s\):/i.test(line))
-        ?.replace(/^Prerequisite\(s\):\s*/i, "");
+      const prereqText = after(lines, PREREQUISITES);
+      const precludes = after(lines, PRECLUDES);
       return {
         ...parseTitle($, block),
         description: description($, block),
         ...(aliases.length > 0 ? { aliases: [...new Set(aliases)] } : {}),
         ...(prereqText ? { prereqText, prerequisites: parseCarletonPrereqs(prereqText) } : {}),
+        ...(precludes ? { precludes } : {}),
       };
     });
 }

@@ -29,6 +29,7 @@ export interface SourceCourse {
   description?: string;
   component?: string;
   prereqText?: string;
+  precludes?: string;
   prerequisites?: SourcePrerequisite;
   aliases?: string[];
 }

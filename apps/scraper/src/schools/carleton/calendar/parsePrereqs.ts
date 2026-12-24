@@ -1,96 +1,53 @@
+/**
+ * Turns Carleton's prerequisite sentences into a tree. What is not understood stays in it as
+ * text, so that a student always sees the whole condition.
+ */
+
 import type { CoursePrereqNode } from "../../../catalogue/schema.ts";
-import { normalizeCourseCode, normalizeWhitespace } from "../../../shared/text.ts";
-import { classifyNonCourse, parseCoursePrerequisites } from "../../../catalogue/prerequisites.ts";
+import { cleanText, sentences, withoutGrades } from "./prereqClean.ts";
+import { group, readClause } from "./prereqGrammar.ts";
+import { readPhrase } from "./prereqPhrase.ts";
 
-function stripTrailingPeriod(text: string): string {
-  return text.replace(/[.;]\s*$/, "").trim();
-}
-
-// "(all|each) with a minimum grade of C- or higher in (each)". An *average*
-// grade is a condition of its own, so it is left alone.
-const GRADE_PHRASE =
-  /(?<!average\s)(?:,?\s*\b(?:all|each)\s+)?(?:,?\s*\bwith\s+)?(?:\ban?\s+)?(?:\b(?:minimum|overall)\s+)?\bgrade\s+of\s+[A-F](?:\s?[+\-–])?(?![A-Za-z])(?:\s*(?:or\s+)*(?:higher|better|above)\b)?(?:\s+(?:in(?:\s+(?:each|either))?|each)\b)?/gi;
-
-/** A concurrency ban is a restriction, not something the student has to take. */
-const CONCURRENCY_BAN = /[^.;]*\bmay not be taken concurrently\b[^.;]*(?:[.;]|$)/gi;
-
-function stripNonRequirements(text: string): string {
-  return text.replaceAll(CONCURRENCY_BAN, "").replaceAll(GRADE_PHRASE, "").trim();
-}
-
-function cleanNode(node: CoursePrereqNode): CoursePrereqNode {
-  if (node.children) node.children = node.children.map(cleanNode);
-  for (const key of Object.keys(node) as Array<keyof CoursePrereqNode>) {
-    if (node[key] === undefined) delete node[key];
-  }
-  return node;
-}
-
-function classifyCarletonNonCourse(text: string): CoursePrereqNode | undefined {
-  if (/^(?:first|second|third|fourth)[- ]year standing$/i.test(text)) {
-    return { type: "non_course", text, kind: "standing" };
-  }
-  return undefined;
-}
-
-function parseLevels(text: string): number[] | undefined {
-  const levelMatch = text.match(/\bat\s+the\s+(\d000)[- ]level(?:\s+or\s+above)?\b/i);
-  if (!levelMatch) return undefined;
-  const level = Number.parseInt(levelMatch[1], 10);
-  if (!/or\s+above/i.test(levelMatch[0])) return [level];
-  const levels: number[] = [];
-  for (let next = level; next <= 4000; next += 1000) levels.push(next);
-  return levels;
-}
-
-function parseDisciplineCreditPool(text: string): CoursePrereqNode | undefined {
-  const match = text.match(
-    /^(\d+(?:\.\d+)?)\s+credits?\s+in\s+([A-Z]{3,4})(?:\s+at\s+the\s+\d000[- ]level(?:\s+or\s+above)?)?$/i,
-  );
-  if (!match) return undefined;
-  const node: CoursePrereqNode = {
-    type: "non_course",
-    text,
-    credits: Number.parseFloat(match[1]),
-    disciplines: [match[2].toUpperCase()],
-  };
-  const levels = parseLevels(text);
-  if (levels) node.disciplineLevels = [{ discipline: match[2].toUpperCase(), levels }];
-  return node;
-}
-
-function normalizeNodeCodes(node: CoursePrereqNode): CoursePrereqNode {
-  if (node.code) node.code = normalizeCourseCode(node.code);
-  if (node.children) {
-    for (const child of node.children) normalizeNodeCodes(child);
-  }
-  return node;
-}
-
-function annotateOpaque(node: CoursePrereqNode): CoursePrereqNode {
-  if (node.type === "non_course" && !node.kind && node.text) {
-    const kind = classifyNonCourse(node.text);
-    if (kind) node.kind = kind;
-  }
-  if (node.children) {
-    for (const child of node.children) annotateOpaque(child);
-  }
-  return node;
-}
+/** Advice and remarks: nobody is kept out of a course by them. */
+const ADVICE =
+  /\brecom+ended\b|\bhours a week$|\bstrongly encouraged\b|^(?:Note\b|This course is an? |Certain projects|A supplementary|Four-month|Instructions|Permission will|Not repeatable)|\bmay not be repeated\b|\brequired to repeat\b|\bfree elective\b|\bto repeat a particular\b|\bis not the equivalent of\b/i;
+/** Sentences that say something about students or the course, rather than list conditions. */
+const REMARK =
+  /^(?:this course|these courses|students?|applicants|not open|no credit|all \w+ requirements|for .* only$|vary)\b|^[\w. ]+ students (?:require|should)\b|\bmay also be used\b/i;
 
 export function parseCarletonPrereqs(text: string): CoursePrereqNode | undefined {
-  const withoutLabel = normalizeWhitespace(text).replace(/^Prerequisite\(s\):\s*/i, "");
-  const body = stripTrailingPeriod(stripNonRequirements(withoutLabel));
-  if (!body) return undefined;
+  const body = cleanText(text);
+  if (/^none\.?$/i.test(body)) return undefined;
 
-  const creditPool = parseDisciplineCreditPool(body);
-  if (creditPool) return creditPool;
-  const carletonNonCourse = classifyCarletonNonCourse(body);
-  if (carletonNonCourse) return carletonNonCourse;
+  let conditions: CoursePrereqNode | undefined;
+  const advice: CoursePrereqNode[] = [];
+  const and = (node: CoursePrereqNode | undefined) => {
+    if (node) conditions = conditions ? group("and_group", [conditions, node]) : node;
+  };
+  const or = (node: CoursePrereqNode | undefined) => {
+    if (node) conditions = conditions ? group("or_group", [conditions, node]) : node;
+  };
 
-  const parsed = parseCoursePrerequisites(body);
-  if (!parsed) {
-    return annotateOpaque({ type: "non_course", text: body });
+  for (const sentence of sentences(body)) {
+    if (ADVICE.test(sentence)) {
+      advice.push({ type: "non_course", text: sentence, kind: "recommended" });
+      continue;
+    }
+    const isOther = /^or\b/i.test(sentence) || /\bmay also be used\b/.test(sentence);
+    if (REMARK.test(sentence)) {
+      (isOther ? or : and)(readPhrase(sentence));
+      continue;
+    }
+    // "For students in Engineering: SYSC 2100. For students in Computer Science: COMP 2401."
+    const who = sentence.match(/^(For students in [^:]*?)(?:: |, (?=\(?[A-Z]{4} \d))/i);
+    const clause = withoutGrades(sentence.slice(who?.[0].length ?? 0).replace(/^or\s+/i, ""));
+    const { node, permission } = readClause(clause);
+    if (who) {
+      const parts = [readPhrase(who[1]), ...(node ? [node] : [])];
+      or(group("and_group", parts));
+    } else (isOther ? or : and)(node);
+    or(permission);
   }
-  return cleanNode(annotateOpaque(normalizeNodeCodes(parsed)));
+  if (advice.length === 0) return conditions;
+  return group("and_group", [...(conditions ? [conditions] : []), ...advice]);
 }

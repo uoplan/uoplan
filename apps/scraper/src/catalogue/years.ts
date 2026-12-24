@@ -15,7 +15,7 @@ export function academicYear(today = new Date()): number {
  * Raise this after changing how the pages of the catalogue are read. Archived years are then
  * read once more. Prerequisites do not count, because the packer reads those again itself.
  */
-export const PARSER = 2;
+export const PARSER = 3;
 
 export interface ScrapedYear {
   catalogue: Catalogue;

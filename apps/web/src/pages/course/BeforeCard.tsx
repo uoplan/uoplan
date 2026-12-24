@@ -21,6 +21,7 @@ const text = defineText<{
   tick: string;
   opens: string;
   wording: string;
+  precludes: string;
   met: Record<Met, string>;
 }>({
   en: {
@@ -29,6 +30,7 @@ const text = defineText<{
     tick: "A tick means you have passed it.",
     opens: "Opens the door to",
     wording: "In the school’s words:",
+    precludes: "No credit together with:",
     met: {
       yes: "You have what you need.",
       planned: "You will have what you need once you pass your planned courses.",
@@ -42,6 +44,7 @@ const text = defineText<{
     tick: "Un crochet indique un cours que vous avez réussi.",
     opens: "Ouvre la porte à",
     wording: "Selon l’établissement :",
+    precludes: "Aucun crédit en plus de :",
     met: {
       yes: "Vous avez tout ce qu’il faut.",
       planned: "Vous aurez tout ce qu’il faut une fois vos cours prévus réussis.",
@@ -52,7 +55,15 @@ const text = defineText<{
 });
 
 /** What a course asks for first, and which courses ask for it. */
-export function BeforeCard({ course, wording }: { course: Course; wording?: string }) {
+export function BeforeCard({
+  course,
+  wording,
+  precludes,
+}: {
+  course: Course;
+  wording?: string;
+  precludes?: string;
+}) {
   const t = useText(text);
   const { value, failed } = useLoaded("requires", async (data) => ({
     data,
@@ -94,6 +105,11 @@ export function BeforeCard({ course, wording }: { course: Course; wording?: stri
         </p>
       )}
       {!status && !wording && <p className="mute">{t.none}</p>}
+      {precludes && (
+        <p className="mute small">
+          {t.precludes} <CourseText>{precludes}</CourseText>
+        </p>
+      )}
       {opened.length > 0 && (
         <>
           <h2 className={own.second}>{t.opens}</h2>

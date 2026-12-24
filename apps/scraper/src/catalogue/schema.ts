@@ -60,6 +60,7 @@ export const CourseSchema = z.object({
   aliases: z.array(z.string()).optional(),
   prereqText: z.string().optional(),
   prerequisites: CoursePrereqNodeSchema.optional(),
+  precludes: z.string().optional(),
 });
 export type Course = z.infer<typeof CourseSchema>;
 

@@ -6,13 +6,23 @@ import {
   parseLevelsFromClause,
 } from "./prerequisites.ts";
 
+/** The levels a text names, also in "from the 3000-4000 level". */
+function levelsIn(text: string): number[] | undefined {
+  const spelled = text.replaceAll(/\b([1-6])000 ?[-–/] ?([1-6])000\b/g, (range, from, to) => {
+    const levels: string[] = [];
+    for (let level = Number(from); level <= Number(to); level++) levels.push(`${level}000`);
+    return levels.length > 0 ? levels.join(" or ") : range;
+  });
+  return parseLevelsFromClause(spelled.replace(/\bfrom the (?=[1-6]000\b)/, "at the "));
+}
+
 /**
  * The levels of the courses, as in "at the 3000 or 4000 level", if they apply to all of the
  * credits. "Of which at least 12 units must be at the 3000 level" says less than that, and is
  * left out.
  */
 function wholeRequirementLevels(text: string): number[] | undefined {
-  const levels = parseLevelsFromClause(text);
+  const levels = levelsIn(text);
   if (!levels) return undefined;
   const levelClause = text.match(/\b(?:at the|de niveau|au niveau)\b/i);
   const before = levelClause ? text.slice(0, levelClause.index ?? 0) : text;
@@ -56,7 +66,7 @@ export function parseElectiveRequirement(text: string, credits?: number): Progra
       for (const part of orParts) {
         const p = part.replace(/^\s*(and|or)\s+/i, "").trim();
         const partDisciplines = extractDisciplines(p);
-        const partLevels = parseLevelsFromClause(p);
+        const partLevels = levelsIn(p);
         const partCourses = extractCourseCodes(p);
         for (const d of partDisciplines) {
           allOptions.push({
@@ -137,7 +147,7 @@ export function parseElectiveRequirement(text: string, credits?: number): Progra
     };
   }
 
-  const levels = parseLevelsFromClause(trimmed);
+  const levels = levelsIn(trimmed);
 
   if (disciplines.length > 0 || explicitCourses.length > 0) {
     const options: ProgramRequirement[] = [];
@@ -266,12 +276,14 @@ export function processRequirements(reqs: ProgramRequirement[]): ProgramRequirem
       if (r.type === "section") {
         closeOptionsGroup();
         foldedOptions.push(r);
-      } else if (currentOptionIndented && !r.indented) {
+      } else if (currentOptionIndented && !r.indented && optionList.length > 0) {
         // The option's children are indented; this non-indented requirement is
         // outside the option (and the whole options group).
         closeOptionsGroup();
         foldedOptions.push(r);
       } else {
+        // Only the headers are indented when the first row of an option is not.
+        if (!r.indented) currentOptionIndented = false;
         optionList.push(r);
       }
     } else {
@@ -281,6 +293,7 @@ export function processRequirements(reqs: ProgramRequirement[]): ProgramRequirem
 
   const foldedSections: ProgramRequirement[] = [];
   let sectionStack: ProgramRequirement[] = [];
+  const indentedSections = new Set<ProgramRequirement>();
 
   const isYearSection = (title: string): boolean => /^years?\b/i.test(title.trim());
   const isTermSection = (title: string): boolean =>
@@ -321,9 +334,12 @@ export function processRequirements(reqs: ProgramRequirement[]): ProgramRequirem
           options: [],
         };
 
+        if (r.indented) indentedSections.add(nextSection);
         let parentIndex = -1;
         if (r.indented && sectionStack.length > 0) {
-          parentIndex = sectionStack.length - 1;
+          // Indented headings one after the other are next to each other.
+          const parent = sectionStack.findLastIndex((section) => !indentedSections.has(section));
+          parentIndex = Math.max(0, parent);
         } else {
           for (let j = sectionStack.length - 1; j >= 0; j--) {
             if (isChildSection(sectionStack[j].title, r.title)) {

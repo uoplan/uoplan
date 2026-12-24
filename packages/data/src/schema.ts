@@ -223,6 +223,8 @@ export interface CourseDetail {
   description?: string;
   /** The catalogue's own prerequisite wording. */
   requires?: string;
+  /** Courses that give no credit beside this one, in the catalogue's words. */
+  precludes?: string;
   /** "Lecture, Laboratory" */
   parts?: string;
   grades?: GradeRow[];

@@ -52,3 +52,31 @@ describe("parseSubjectCourses line breaks", () => {
     expect(courses[0].description).toBe("First sentence. Second.");
   });
 });
+
+describe("parseSubjectCourses extra lines", () => {
+  const read = (...lines: string[]) =>
+    parseSubjectCourses(
+      `<div class="courseblock"><strong>COMP 1005 [0.5 credit]<br/>Intro</strong><br/>Text.
+      <div class="coursedescadditional">${lines.join("<br/>")}</div></div>`,
+    )[0];
+
+  it("keeps which courses give no credit beside this one", () => {
+    const course = read(
+      'Precludes additional credit for <a href="/x">ITEC 1400</a> (no longer offered), SYSC 1005.',
+      "Prerequisite(s): MATH 0005.",
+    );
+    expect(course.precludes).toBe("ITEC 1400 (no longer offered), SYSC 1005.");
+    expect(course.prereqText).toBe("MATH 0005.");
+    expect(read("Precludes additional credit for None.")).not.toHaveProperty("precludes");
+  });
+
+  it.each(["Prerequisite:", "Prerequisites:", "Prerequisite(s):"])(
+    "reads the label %s",
+    (label) => {
+      expect(read(`${label} MATH 0005.`)).toMatchObject({
+        prereqText: "MATH 0005.",
+        prerequisites: { type: "course", code: "MATH 0005" },
+      });
+    },
+  );
+});

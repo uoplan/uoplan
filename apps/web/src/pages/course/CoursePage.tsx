@@ -116,7 +116,7 @@ function Loaded({ course }: { course: Course }) {
           {value && <TaughtBy rows={value.detail.grades} people={value.people} />}
         </div>
         <div>
-          <BeforeCard course={course} wording={detail?.requires} />
+          <BeforeCard course={course} wording={detail?.requires} precludes={detail?.precludes} />
           {detail?.surveys && <Surveys rows={detail.surveys} />}
         </div>
       </div>
