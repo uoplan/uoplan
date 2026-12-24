@@ -62,6 +62,9 @@ function codeScore(code: string, typed: string): number {
   return /^\d{3,}/.test(typed) && code.replace(/^\D+/, "").startsWith(typed) ? 60 : 0;
 }
 
+/** What may stand between "introduction" and what it is about, in both languages. */
+const JOINING = new Set(["to", "the", "a", "au", "aux", "la", "le", "les", "l"]);
+
 function titleScore(words: string[], terms: string[], code: string): number {
   let score = 0;
   for (const term of terms) {
@@ -73,9 +76,12 @@ function titleScore(words: string[], terms: string[], code: string): number {
     if (best === 0) return 0;
     score += best;
   }
-  // "Calculus I" is a better answer to "calculus" than a title of ten words.
-  const start = words[0]?.startsWith(terms[0]) ? 6 : 0;
-  return 25 + score / terms.length + start - Math.min(5, words.length - terms.length);
+  // "Calculus I" is a better answer to "calculus" than a title of ten words, and
+  // "Introduction to Psychology" the best one to "psychology".
+  const isIntroduction = words[0]?.startsWith("introduc") && !words[0].startsWith(terms[0]);
+  const first = isIntroduction ? words.findIndex((w, i) => i > 0 && !JOINING.has(w)) : 0;
+  const start = words[first]?.startsWith(terms[0]) ? (isIntroduction ? 8 : 6) : 0;
+  return 25 + score / terms.length + start - Math.min(5, words.length - first - terms.length);
 }
 
 /** One letter wrong, missing or extra, in a word long enough to be sure. */

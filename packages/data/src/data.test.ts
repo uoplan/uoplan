@@ -91,6 +91,17 @@ describe("CourseSearch", () => {
     ["informatique", "CSI 2110"],
   ])("%s finds %s first", (query, code) => expect(codes(query)[0]).toBe(code));
 
+  it("puts the introduction to a subject before its narrower courses", () => {
+    const course = (number: string, title: string) => [number, title, 3, 0b1, 650, 100];
+    const courses = [
+      course("3121", "Psychology of Women and Gender"),
+      course("1101", "Introduction to Psychology: Foundations"),
+    ];
+    const subjects = [{ code: "PSY", name: "Psychology", nameFr: "Psychologie", courses }];
+    const data = new SchoolData({ ...index, subjects } as unknown as typeof index, vi.fn());
+    expect(new CourseSearch(data).find("psychology")[0].code).toBe("PSY 1101");
+  });
+
   it("finds nothing for nothing", () => {
     expect(codes("  ")).toEqual([]);
     expect(codes("zzz")).toEqual([]);
