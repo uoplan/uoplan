@@ -1,7 +1,3 @@
-.headline {
-  max-width: 18em;
-}
-
 .filters {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));

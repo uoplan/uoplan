@@ -119,13 +119,11 @@ function Card({ data, card, missing }: CardProps) {
         </ul>
       )}
       {isOpen && state === "next" && courses.length === 0 && (
-        <Slot icon="plus" large onClick={() => void open(term)}>
+        <Slot icon="plus" onClick={() => void open(term)}>
           {t.choose}
         </Slot>
       )}
-      {!isOpen && state === "later" && key && (
-        <AddCourse term={key} isEmpty={courses.length === 0} />
-      )}
+      {!isOpen && state === "later" && key && <AddCourse term={key} />}
       {card.isOver && key && (
         <Slot icon="check" onClick={() => editDegree((degree) => passTerm(degree, key, courses))}>
           {t.passed}

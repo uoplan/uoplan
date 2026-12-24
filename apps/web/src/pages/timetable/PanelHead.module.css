@@ -22,7 +22,8 @@
 .head:not(.tinted) {
   position: sticky;
   z-index: 2;
-  top: 0;
+  /* Counted from inside the padding of the panel. */
+  top: calc(-1 * var(--pad-top));
   margin: calc(-1 * var(--pad-top)) calc(-1 * var(--pad)) -8px;
   padding: var(--pad-top) var(--pad) 8px;
   background: var(--panel);

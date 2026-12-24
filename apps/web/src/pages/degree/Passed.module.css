@@ -28,8 +28,6 @@
 
 @media (max-width: 760px) {
   .passed {
-    /* Before what is left. */
-    order: -2;
     grid-template-columns: minmax(0, 1fr);
     align-items: start;
   }

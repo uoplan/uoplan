@@ -34,6 +34,12 @@
   text-align: left;
 }
 
+/* There from the start, so that nothing moves when it says something. */
+.ask [role="status"]:empty {
+  display: block;
+  min-height: calc(1.375em + 8px);
+}
+
 .making .ask {
   justify-items: center;
 }

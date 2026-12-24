@@ -63,9 +63,14 @@ export function popularCourses(
   const wanted = language ?? reader;
   const score = (course: Course) => {
     const sameSubject = subjects.has(course.subject) ? 3 : 1;
-    // Without grades there are no student numbers; then earlier courses go first.
-    return (course.students || 1) * sameSubject;
+    // Without grades there are no student numbers. A large subject has large first courses.
+    const size = course.students || (data.subjects.get(course.subject)?.courses.length ?? 1);
+    return size * sameSubject;
   };
+  const taken = new Set<string>();
+  /** Of a subject nothing says which course is the best known, so only its first is there. */
+  const isFirst = ({ subject, students }: Course) =>
+    students > 0 || (!taken.has(subject) && taken.add(subject));
   return [...data.courses.values()]
     .filter(
       (c) =>
@@ -76,5 +81,6 @@ export function popularCourses(
         (taughtIn(c) ?? wanted) === wanted,
     )
     .sort((a, b) => score(b) - score(a))
+    .filter(isFirst)
     .slice(0, 6);
 }

@@ -64,7 +64,7 @@ export function SectionsCard({ course }: { course: Course }) {
   const { value, failed, retry } = useLoaded(`${course.code} ${id}`, (d) =>
     d.sections(id, course.subject),
   );
-  if (failed) return <Failed retry={retry} />;
+  if (failed) return <Failed small retry={retry} />;
   const list = sectionRows(value?.courses.find((c) => c.code === course.code)?.sections ?? []);
   return (
     <section className={`card stack ${css.sections}`}>

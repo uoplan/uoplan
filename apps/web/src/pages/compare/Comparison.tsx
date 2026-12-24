@@ -1,3 +1,4 @@
+import { useRef } from "react";
 import type { ReactNode } from "react";
 import { Failed } from "../../app/Failed.tsx";
 import type { Loaded } from "../../app/data.ts";
@@ -53,6 +54,7 @@ export function Comparison<T extends Item>(props: Props<T>) {
   const { what, ids, onChange, loaded, titleOf, rows, picker, chart } = props;
   const t = useText(text);
   const words = useText(headlineText);
+  const field = useRef<HTMLDivElement>(null);
   const { value, failed, retry } = loaded;
   const title = (value && headline(words, value)) ?? t.title;
   const items = value ?? [];
@@ -73,11 +75,15 @@ export function Comparison<T extends Item>(props: Props<T>) {
           <CompareTable
             items={items.map((item) => ({ id: item.id, name: item.name, title: titleOf(item) }))}
             rows={rows}
-            onRemove={(id) => onChange(ids.filter((other) => other !== id))}
+            onRemove={(id) => {
+              onChange(ids.filter((other) => other !== id));
+              // Its button goes, and the focus with it.
+              field.current?.querySelector("input")?.focus({ preventScroll: true });
+            }}
           />
         </div>
       )}
-      <div className={css.add}>
+      <div className={css.add} ref={field}>
         {value && items.length < 2 && <p className="mute">{t.empty}</p>}
         {ids.length < MOST ? picker : <p className="mute">{t.full}</p>}
       </div>

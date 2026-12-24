@@ -136,6 +136,8 @@ function Overview({ degree, editing, onEdit, making, isNew, onMade }: OverviewPr
       ? progress.requirements.map((r) => ({ ...r, title: programTitle(r.title) }))
       : [{ id: "", title: t.needs, children: progress.requirements }];
   const plain = !hasTotal || progress.total === 0;
+  // Only a transcript says when a course was passed, and it lists them all.
+  const hasTranscript = degree.passed.some((course) => course.when);
   const mover: Mover = (code, close) => (
     <MovePlaces code={code} requirements={progress.requirements} onClose={close} />
   );
@@ -151,7 +153,11 @@ function Overview({ degree, editing, onEdit, making, isNew, onMade }: OverviewPr
           {t.gone}
         </p>
       )}
-      {!editing && asks && <Passed passed={degree.passed} />}
+      {asks && (
+        <Fold open={!editing && !hasTranscript} gap="var(--gap)" className={css.settings}>
+          <Passed passed={degree.passed} />
+        </Fold>
+      )}
       <Terms
         data={data}
         courses={courses}

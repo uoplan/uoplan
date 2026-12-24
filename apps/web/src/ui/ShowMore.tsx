@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
-import { useSwap } from "../app/motion.ts";
+import { animate } from "../app/motion.ts";
+import { useHere } from "../app/place.ts";
 import { defineText, useText } from "../app/text.ts";
 import { Button } from "./Button.tsx";
 
@@ -15,12 +16,15 @@ interface Props {
 /** A long list in steps. Give it a `key` that changes when the list does. */
 export function ShowMore({ total, step, children }: Props) {
   const t = useText(text);
-  const [shown, setShown] = useSwap(step);
+  const [shown, setShown] = useHere(`shown ${total} ${step}`, step);
   return (
     <>
       {children(shown)}
       {total > shown && (
-        <Button style={{ alignSelf: "flex-start" }} onClick={() => setShown(shown + step)}>
+        <Button
+          style={{ alignSelf: "flex-start" }}
+          onClick={() => animate("swap", () => setShown(shown + step))}
+        >
           {t.more}
         </Button>
       )}

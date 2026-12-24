@@ -22,12 +22,11 @@
   padding: 0 var(--gap);
 }
 
+/* Right above its bar. */
 .value {
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
-  /* Room for one line. A second one goes up into the space above the chart. */
-  height: 20px;
+  position: absolute;
+  inset-inline: 0;
+  padding-bottom: 4px;
   font-size: 0.875rem;
   font-weight: 600;
   line-height: 20px;
@@ -63,9 +62,12 @@
 
 .bars {
   display: flex;
+  position: relative;
   align-items: flex-end;
   gap: 2px;
   width: 100%;
+  /* Room for the value of the highest one. */
+  margin-top: 24px;
   height: var(--height);
 }
 
@@ -110,9 +112,8 @@
   border-radius: 4px;
 }
 
-.chart[data-brief] .value {
-  position: absolute;
-  top: -20px;
+.chart[data-brief] .bars {
+  margin-top: 0;
 }
 
 .chart[data-brief] .grade:not(:hover) .value {

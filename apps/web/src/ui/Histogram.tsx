@@ -61,12 +61,15 @@ export function Histogram({ series, height = 170, brief, fill }: Props) {
     >
       {columns.map(({ letter, i }) => (
         <div key={letter} className={css.grade} data-peak={i === peak || undefined}>
-          <span className={css.value}>
-            {shares.map((share, s) => (
-              <span key={s}>{percent(language, share[i])}</span>
-            ))}
-          </span>
           <span className={css.bars}>
+            <span
+              className={css.value}
+              style={{ bottom: `${(Math.max(...shares.map((share) => share[i])) / top) * 100}%` }}
+            >
+              {shares.map((share, s) => (
+                <span key={s}>{percent(language, share[i])}</span>
+              ))}
+            </span>
             {shares.map((share, s) => (
               <i key={s} style={{ height: `${(share[i] / top) * 100}%` }} />
             ))}

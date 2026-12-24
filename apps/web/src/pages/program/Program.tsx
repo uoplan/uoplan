@@ -105,10 +105,10 @@ async function requirementsOf(data: SchoolData, slug: string, year: number): Pro
 }
 
 async function newestYearWith(data: SchoolData, slug: string): Promise<number | undefined> {
-  for (const { year } of data.index.programYears) {
-    if ((await data.programs(year)).some((p) => p.slug === slug)) return year;
-  }
-  return undefined;
+  const years = await Promise.all(
+    data.index.programYears.map(async ({ year }) => ({ year, all: await data.programs(year) })),
+  );
+  return years.find(({ all }) => all.some((p) => p.slug === slug))?.year;
 }
 
 function Overview({

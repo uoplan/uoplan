@@ -6,7 +6,7 @@ interface Props<T> {
   hideLabel?: boolean;
   options: readonly (readonly [value: T, label: string])[];
   value: T | readonly T[];
-  onChoose: (value: T) => void;
+  onChoose: (value: T, button: HTMLElement) => void;
   columns?: number;
 }
 
@@ -29,7 +29,7 @@ export function Choice<T extends string | number | boolean | undefined>({
             key={String(option)}
             type="button"
             aria-pressed={chosen(option)}
-            onClick={() => onChoose(option)}
+            onClick={(event) => onChoose(option, event.currentTarget)}
           >
             {name}
           </button>

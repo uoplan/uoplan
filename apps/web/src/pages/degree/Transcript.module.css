@@ -1,7 +1,7 @@
 .transcript p {
   padding: 8px 4px 0;
   color: var(--mute);
-  line-height: 1.4;
+  line-height: 1.375;
   text-align: left;
 }
 

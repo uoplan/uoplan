@@ -24,8 +24,8 @@ export interface Filters {
 
 export const GRADUATE = 5;
 const HIGH = 800;
-/** An average of fewer students says little, so it does not lead the list. */
-const ENOUGH_STUDENTS = 30;
+/** An average of fewer students says little, so it does not lead the list. Only some answer a survey. */
+const ENOUGH_STUDENTS = { grades: 30, rating: 100 };
 
 /** Kept outside the page, so that they are still set after a look at a course. */
 export const useFilters = create<Filters>(() => ({}));
@@ -35,6 +35,10 @@ export const clearFilters = (): void => useFilters.setState({}, true);
 
 export const isFiltering = (filters: Filters): boolean =>
   Object.values(filters).some((value) => value !== undefined && value !== false);
+
+/** Those that only the panel shows. */
+export const countInPanel = ({ level, language, term, credits, sort }: Filters): number =>
+  [level, language, term, credits, sort].filter((value) => value !== undefined).length;
 
 export function passes(course: Course, filters: Filters): boolean {
   const { level, language, term, credits, highGrades } = filters;
@@ -51,8 +55,8 @@ export function passes(course: Course, filters: Filters): boolean {
 export function sorted(courses: Course[], sort: Filters["sort"]): Course[] {
   if (!sort) return courses;
   const score = (course: Course) => {
-    if (sort === "rating") return course.survey;
-    return course.average - (course.students < ENOUGH_STUDENTS ? 10_000 : 0);
+    const value = sort === "rating" ? course.survey : course.average;
+    return value - (course.students < ENOUGH_STUDENTS[sort] ? 10_000 : 0);
   };
   return courses.toSorted((a, b) => score(b) - score(a));
 }

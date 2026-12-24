@@ -6,8 +6,11 @@ import { createRoot } from "react-dom/client";
 import { startAnalytics } from "./app/analytics.ts";
 import { reloadOnce } from "./app/data.ts";
 import { watchKeyboard } from "./app/keyboard.ts";
+import { keepPlaces } from "./app/place.ts";
 import { planner } from "./app/planner.ts";
 import { router } from "./routes.tsx";
+
+keepPlaces(router);
 
 createRoot(document.querySelector("#root")!).render(
   <StrictMode>

@@ -1,46 +1,15 @@
-.slot,
-.large {
+.slot {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 10px;
   border: 0;
   border-radius: 10px;
   background: var(--bg);
   color: var(--mute);
-  transition: color 0.15s;
-}
-
-.slot {
-  min-height: 44px;
-  padding: 0 10px;
   text-align: left;
-}
-
-.words {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.large {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 14px;
-  min-height: 190px;
-  padding: 12px;
-}
-
-.large .words {
-  height: 44px;
-  font-weight: 600;
-}
-
-.picture {
-  overflow: visible;
-}
-
-.picture rect {
-  transition: transform 0.3s var(--ease);
+  transition: color 0.15s;
 }
 
 /* The same size as the words it replaces, so that nothing around it moves. */
@@ -64,22 +33,7 @@
 }
 
 @media (hover: hover) {
-  .slot:hover,
-  .large:hover {
+  .slot:hover {
     color: var(--ink);
-  }
-
-  .large:hover .picture rect:nth-child(odd) {
-    transform: translateX(-6px);
-  }
-
-  .large:hover .picture rect:nth-child(2) {
-    transform: translateX(6px);
-  }
-}
-
-@media (max-width: 760px) {
-  .large {
-    min-height: 150px;
   }
 }

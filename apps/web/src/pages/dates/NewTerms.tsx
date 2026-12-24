@@ -15,9 +15,9 @@ const text = defineText({
     failed: "That did not work. Try again in a moment.",
   },
   fr: {
-    label: "M’avertir des nouveaux trimestres",
-    on: "Cet appareil recevra une notification quand les cours d’un nouveau trimestre seront publiés.",
-    off: "Plus de notifications sur les nouveaux trimestres.",
+    label: "M’avertir des nouvelles sessions",
+    on: "Cet appareil recevra une notification quand les cours d’une nouvelle session seront publiés.",
+    off: "Plus de notifications sur les nouvelles sessions.",
     blocked:
       "Votre navigateur bloque les notifications de uoplan. Autorisez-les d’abord dans ses paramètres.",
     install: "Ajoutez d’abord uoplan à votre écran d’accueil, puis ouvrez-le à partir de là.",

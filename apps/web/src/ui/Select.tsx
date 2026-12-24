@@ -65,7 +65,10 @@ export function Select<T>({ label, options, value, onChoose, look = "field", dis
     const isNew = now - typed.current.at > TYPING;
     const text = (isNew ? "" : typed.current.text) + letter.toLowerCase();
     typed.current = { text, at: now };
-    const found = options.findIndex(([, name]) => name.toLowerCase().startsWith(text));
+    const names = options.map(([, name]) => name.toLowerCase());
+    const first = names.findIndex((name) => name.startsWith(text));
+    // "CSI, Computer Science" is found by both.
+    const found = first < 0 ? names.findIndex((name) => name.includes(` ${text}`)) : first;
     if (found >= 0) setAt(found);
   };
   const onKeyDown = (event: KeyboardEvent) => {

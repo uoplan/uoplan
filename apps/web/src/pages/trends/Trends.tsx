@@ -47,7 +47,7 @@ const text = defineText({
       `Only ${courses ? "courses" : "subjects"} with at least ${count} grades are ranked.`,
   },
   fr: {
-    title: "Tendances des notes",
+    title: "Évolution des notes",
     jumped: "Les notes ont bondi en 2020 et ne sont jamais tout à fait redescendues",
     courses: "Cours",
     subject: "Matière",
@@ -76,8 +76,6 @@ export function Trends() {
     data,
     trends: await data.trends(),
   }));
-  const jumped = value?.trends && stayedUpSince2020(schoolAverages(value.trends, "regular"));
-  const title = jumped ? t.jumped : t.title;
   if (!school.has.grades) {
     return (
       <Page title={t.title} narrow>
@@ -94,13 +92,18 @@ export function Trends() {
   return (
     <Page title={t.title}>
       <BackLink to="/explore">{t.courses}</BackLink>
-      {value || failed ? (
-        <h1 className={css.headline}>{title}</h1>
-      ) : (
-        <Skeleton width={480} height={78} />
-      )}
+      <h1>{t.title}</h1>
       {failed && <Failed retry={retry} />}
-      {!failed && !value && <GradeChart averages={undefined} />}
+      {!failed && !value && (
+        <>
+          <div className={css.filters}>
+            {[0, 1, 2].map((i) => (
+              <Skeleton key={i} height={76} />
+            ))}
+          </div>
+          <GradeChart averages={undefined} />
+        </>
+      )}
       {value?.trends && <Explorer data={value.data} trends={value.trends} />}
     </Page>
   );
@@ -161,6 +164,9 @@ function Explorer({ data, trends }: { data: SchoolData; trends: TrendsFile }) {
     return { highest: highest.map(bar), lowest: lowest.map(bar) };
   };
 
+  const ranked = ranking();
+  // Only of the whole school can this be said.
+  const jumped = !subject && period === "regular" && stayedUpSince2020(averages() ?? []);
   return (
     <>
       <div className={css.filters}>
@@ -173,7 +179,7 @@ function Explorer({ data, trends }: { data: SchoolData; trends: TrendsFile }) {
           }}
           options={[
             ["", t.allSubjects],
-            ...subjects.map((s) => [s.code, `${nameIn(language, s)} (${s.code})`] as const),
+            ...subjects.map((s) => [s.code, `${s.code}, ${nameIn(language, s)}`] as const),
           ]}
         />
         <Select<Period>
@@ -200,11 +206,13 @@ function Explorer({ data, trends }: { data: SchoolData; trends: TrendsFile }) {
         <Failed retry={grades.retry} />
       ) : (
         <>
-          <GradeChart averages={averages()} />
-          <Extremes {...ranking()} loading={subject !== "" && !grades.value} />
-          <p className="mute small">
-            {t.least(number(language, subject ? LEAST.course : LEAST.subject), subject !== "")}
-          </p>
+          <GradeChart averages={averages()} note={jumped ? t.jumped : undefined} />
+          <Extremes {...ranked} loading={subject !== "" && !grades.value} />
+          {ranked.highest.length > 0 && (
+            <p className="mute small">
+              {t.least(number(language, subject ? LEAST.course : LEAST.subject), subject !== "")}
+            </p>
+          )}
         </>
       )}
     </>

@@ -6,7 +6,7 @@ import type { Requirement } from "@uoplan/degree";
 const NUMBER = /^(?:note\s*:\s*|(?:\d+\s*[a-z]?|[ivx]{2,4}|[a-zA-Z])[.)]\s+)/i;
 const CREDITS =
   /^\d+(?:\.\d+)?\s+(?:[^\d\s]+\s+){0,3}?(?:credits?|units?|crédits?)\b(?:\s+(?:of|in|from|de|en|parmi)\b)?\s*/i;
-const BULLET = /^[\s:&*-]+/;
+const BULLET = /^[\s:&*,-]+/;
 /** "(33 units)", "3.0 credits in", "satisfying": the sentence goes on in what is under it. */
 const END =
   /\s*(?:\(\d+(?:\.\d+)?\s+(?:credits?|units?)\)|:\s*\d+(?:\.\d+)?\s+credits?\s+(?:in|from)|,?\s+(?:satisfying|as follows|consisting of)|(?<![.\s]\w)\.)?\s*:?\s*$/i;

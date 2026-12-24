@@ -15,7 +15,7 @@ const text = defineText({
     student: "student",
     students: "students",
     average: "Average",
-    rating: "Rating",
+    rating: "RateMyProfessors",
   },
   fr: {
     title: "Qui l’a donné",
@@ -23,7 +23,7 @@ const text = defineText({
     student: "étudiant",
     students: "étudiants",
     average: "Moyenne",
-    rating: "Évaluation",
+    rating: "RateMyProfessors",
   },
 });
 

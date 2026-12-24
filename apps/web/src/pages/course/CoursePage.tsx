@@ -84,7 +84,7 @@ function Loaded({ course }: { course: Course }) {
           </h1>
           <Facts course={course} />
           {detail?.description && <Description>{detail.description}</Description>}
-          {!detail && !failed && <Skeleton width="min(100%, 560px)" height={24} />}
+          {!detail && !failed && <Skeleton width="min(100%, 560px)" height={44} />}
           <div className={css.links}>
             <Link
               to="/explore/compare/$what"

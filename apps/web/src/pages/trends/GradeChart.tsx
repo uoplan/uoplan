@@ -28,10 +28,12 @@ interface Props {
   /** Absent while loading. */
   averages: readonly TermAverage[] | undefined;
   height?: number;
+  /** What there is to see in it. */
+  note?: string;
 }
 
 /** A card with average grades over the years. */
-export function GradeChart({ averages, height = 240 }: Props) {
+export function GradeChart({ averages, height = 240, note }: Props) {
   const t = useText(text);
   const language = useLanguage();
   const points = averages?.map(({ term, average }) => ({
@@ -55,6 +57,7 @@ export function GradeChart({ averages, height = 240 }: Props) {
           </span>
         )}
       </div>
+      {note && <p>{note}</p>}
       {!points && (
         <div className={css.loading}>
           <Skeleton height={height} />

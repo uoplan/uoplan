@@ -34,7 +34,7 @@ const text = defineText({
   },
   fr: {
     title: "Dates importantes",
-    term: "Trimestre",
+    term: "Session",
     addAll: "Tout ajouter au calendrier",
     undated: "Autres dates",
     past: "Déjà passées",
@@ -63,12 +63,8 @@ export function Dates() {
   return (
     <Page title={t.title}>
       {file && <Terms file={file} />}
-      {file === null && (
-        <>
-          <h1>{t.title}</h1>
-          <p>{t.none}</p>
-        </>
-      )}
+      {(file === null || failed) && <h1>{t.title}</h1>}
+      {file === null && <p>{t.none}</p>}
       {failed && <Failed retry={retry} />}
       {file === undefined && !failed && <Loading />}
     </Page>

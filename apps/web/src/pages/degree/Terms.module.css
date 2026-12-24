@@ -1,6 +1,8 @@
 .terms {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  /* Each as high as what is in it, so that an empty term is a small card. */
+  align-items: start;
   gap: 12px;
 }
 

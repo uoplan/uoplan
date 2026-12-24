@@ -109,7 +109,7 @@ export function MenuButton() {
               ["dark", t.dark],
             ]}
             value={theme ?? "auto"}
-            onChoose={(chosen) => setTheme(chosen === "auto" ? null : chosen)}
+            onChoose={(chosen, button) => setTheme(chosen === "auto" ? null : chosen, button)}
           />
           <div className={css.links}>
             <Link to="/important-dates-and-deadlines">{t.dates}</Link>

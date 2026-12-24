@@ -106,7 +106,5 @@
 
   .columns {
     gap: 16px;
-    /* The floating button needs room under the last card. */
-    padding-bottom: 60px;
   }
 }

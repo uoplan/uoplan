@@ -7,6 +7,7 @@ import { Page } from "../../app/Page.tsx";
 import { usePlanner } from "../../app/planner.ts";
 import { defineText, plural, useLanguage, useText } from "../../app/text.ts";
 import { Button } from "../../ui/Button.tsx";
+import { Fold } from "../../ui/Fold.tsx";
 import { SearchField } from "../../ui/SearchField.tsx";
 import { ShowMore } from "../../ui/ShowMore.tsx";
 import { Skeleton } from "../../ui/Skeleton.tsx";
@@ -15,7 +16,7 @@ import { Chosen } from "./Chosen.tsx";
 import { CourseList } from "./CourseRow.tsx";
 import css from "./Courses.module.css";
 import { FilterPanel } from "./FilterPanel.tsx";
-import { isFiltering, setFilters, useFilters } from "./filters.ts";
+import { countInPanel, isFiltering, setFilters, useFilters } from "./filters.ts";
 import { Professors, useProfessors } from "./Professors.tsx";
 import { useResults } from "./useResults.ts";
 
@@ -114,6 +115,7 @@ function Finder() {
   const filters = useFilters();
   const hasDegree = usePlanner((s) => (s.degree?.programs.length ?? 0) > 0);
   const hasCourses = usePlanner((s) => (s.term && s.plans[s.term]?.courses.length) || 0) > 0;
+  const inPanel = countInPanel(filters);
   const [isOpen, setOpen] = useState(false);
 
   const results = useResults(data, typed, subject, filters);
@@ -153,8 +155,14 @@ function Finder() {
           {hasDegree && toggle("needed")}
           {hasCourses && toggle("fits")}
           {school.has.grades && toggle("highGrades")}
-          <Button icon="tune" aria-expanded={isOpen} onClick={() => setOpen(!isOpen)}>
+          <Button
+            icon="tune"
+            pressed={inPanel > 0 || undefined}
+            aria-expanded={isOpen}
+            onClick={() => setOpen(!isOpen)}
+          >
             {t.more}
+            {inPanel > 0 && ` (${inPanel})`}
           </Button>
         </div>
         {!isStart && courses && (
@@ -164,8 +172,10 @@ function Finder() {
           </span>
         )}
       </div>
-      {isOpen && data && (
-        <FilterPanel data={data} filters={filters} subject={subject} onSubject={chooseSubject} />
+      {data && (
+        <Fold open={isOpen} gap="14px">
+          <FilterPanel data={data} filters={filters} subject={subject} onSubject={chooseSubject} />
+        </Fold>
       )}
       {base.failed ? (
         <Failed retry={base.retry} />

@@ -29,6 +29,11 @@
     transform: translateX(-50%) scale(0.97);
   }
 
+  /* The end of the page can be scrolled clear of it. */
+  :global(#page):has(.large) {
+    padding-bottom: 70px;
+  }
+
   .chosen {
     border-color: transparent;
     background: var(--soft);

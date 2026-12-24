@@ -1,10 +1,12 @@
 import { Link } from "@tanstack/react-router";
 import { useEffect } from "react";
 import { Lost } from "../ui/Lost.tsx";
+import { useTitle } from "./Page.tsx";
 import { defineText, useText } from "./text.ts";
 
 const text = defineText({
   en: {
+    title: "Page not found",
     failed: "This part did not load.",
     why: "It will come back with your connection, or you can",
     retry: "try again",
@@ -13,6 +15,7 @@ const text = defineText({
     home: "your timetable",
   },
   fr: {
+    title: "Page introuvable",
     failed: "Cette partie n’a pas pu se charger.",
     why: "Elle reviendra avec votre connexion, ou vous pouvez",
     retry: "réessayer",
@@ -49,6 +52,7 @@ export function Failed({ retry = () => location.reload(), isPage, small }: Props
 
 export function NotFound() {
   const t = useText(text);
+  useTitle(t.title);
   useEffect(() => {
     // Search engines should not keep addresses that lead nowhere.
     const meta = document.createElement("meta");
