@@ -41,13 +41,11 @@ pub fn parse_cart(html: &str) -> Vec<CartItem> {
         let instructor = row
             .select(&instr_sel)
             .next()
-            .map(|e| e.text().collect::<String>().trim().to_owned())
-            .unwrap_or_default();
+            .map_or_else(String::new, |e| e.text().collect::<String>().trim().to_owned());
         let class_text = row
             .select(&class_sel)
             .next()
-            .map(|e| e.text().collect::<String>().trim().to_owned())
-            .unwrap_or_default();
+            .map_or_else(String::new, |e| e.text().collect::<String>().trim().to_owned());
         raws.push(RawRow {
             bufnum,
             has_checkbox,

@@ -115,30 +115,27 @@ pub fn parse_search_results(xml: &str) -> Vec<SearchResult> {
         let section = doc
             .select(&sec_sel)
             .next()
-            .map(|e| {
+            .map_or_else(String::new, |e| {
                 e.text()
                     .collect::<String>()
                     .split_whitespace()
                     .collect::<Vec<_>>()
                     .join(" ")
-            })
-            .unwrap_or_default();
+            });
         let days = doc
             .select(&day_sel)
             .next()
-            .map(|e| {
+            .map_or_else(String::new, |e| {
                 e.text()
                     .collect::<String>()
                     .split_whitespace()
                     .collect::<Vec<_>>()
                     .join(" ")
-            })
-            .unwrap_or_default();
+            });
         let instr_text = doc
             .select(&instr_sel)
             .next()
-            .map(|e| e.text().collect::<String>())
-            .unwrap_or_default();
+            .map_or_else(String::new, |e| e.text().collect::<String>());
         let mut seen: Vec<String> = Vec::new();
         for line in instr_text.lines() {
             let l = line.trim().to_owned();
@@ -213,8 +210,7 @@ pub fn parse_companion_tables(xml: &str) -> Vec<CompanionTable> {
             let txt = |i: usize| {
                 cells
                     .get(i)
-                    .map(|c| c.text().collect::<String>().trim().to_owned())
-                    .unwrap_or_default()
+                    .map_or_else(String::new, |c| c.text().collect::<String>().trim().to_owned())
             };
             let section = txt(2);
             let schedule = txt(3);
@@ -283,8 +279,7 @@ pub fn parse_all_class_numbers(xml: &str) -> HashMap<String, ClassMapping> {
         let section_text = doc
             .select(&sec_sel)
             .next()
-            .map(|e| e.text().collect::<String>().trim().to_owned())
-            .unwrap_or_default();
+            .map_or_else(String::new, |e| e.text().collect::<String>().trim().to_owned());
         if let Some(caps) = sec_re.captures(&section_text) {
             let section = caps
                 .get(1)

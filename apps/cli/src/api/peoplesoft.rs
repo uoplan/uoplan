@@ -119,13 +119,11 @@ pub fn parse_terms_from_html(html: &str) -> Vec<Term> {
         let name = row
             .select(&term_sel)
             .next()
-            .map(|e| e.text().collect::<String>().trim().to_owned())
-            .unwrap_or_default();
+            .map_or_else(String::new, |e| e.text().collect::<String>().trim().to_owned());
         let career = row
             .select(&career_sel)
             .next()
-            .map(|e| e.text().collect::<String>().trim().to_owned())
-            .unwrap_or_default();
+            .map_or_else(String::new, |e| e.text().collect::<String>().trim().to_owned());
         out.push(Term {
             index: bufnum,
             name,
