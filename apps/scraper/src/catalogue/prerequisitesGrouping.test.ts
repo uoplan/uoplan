@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { extractPrereqSentence, parseCoursePrerequisites } from "./prerequisites.ts";
 
-describe("F1 leading one-of lists", () => {
+describe("leading one-of lists", () => {
   it("parses MAT 1320's leading one-of prerequisite as a disjunction", () => {
     expect(
       parseCoursePrerequisites(
@@ -20,7 +20,7 @@ describe("F1 leading one-of lists", () => {
   });
 });
 
-describe("F2 parenthesized disjunctions", () => {
+describe("parenthesized disjunctions", () => {
   it("keeps ECO 3127's parenthesized math/statistics alternatives as an or_group", () => {
     expect(
       parseCoursePrerequisites(
@@ -168,7 +168,7 @@ describe("F2 parenthesized disjunctions", () => {
   });
 });
 
-describe("F3 or branches with one course and a credit clause", () => {
+describe("or branches with one course and a credit clause", () => {
   it("asks for ART 4919's credits whichever course was taken", () => {
     expect(
       parseCoursePrerequisites("ART 3916 ou ART 3917 et 3 crédits (P) de niveau 3000"),
@@ -225,7 +225,7 @@ describe("F3 or branches with one course and a credit clause", () => {
   });
 });
 
-describe("F4a explicit credit pools", () => {
+describe("explicit credit pools", () => {
   it("parses ART 2191 as credits from a listed set of courses", () => {
     expect(
       parseCoursePrerequisites("9 course units from ART 1311, ART1321, ART 1331, ART 1341"),
@@ -295,7 +295,7 @@ describe("F4a explicit credit pools", () => {
   });
 });
 
-describe("F4b including credit gates", () => {
+describe("including credit gates", () => {
   it("parses APA 4501 as a global credit gate and an included alternative", () => {
     expect(
       parseCoursePrerequisites("54 crédits universitaires incluant APA 1702 ou LSR 1500"),
@@ -317,7 +317,7 @@ describe("F4b including credit gates", () => {
   });
 });
 
-describe("F5 prerequisite label typos", () => {
+describe("prerequisite label typos", () => {
   it("recognizes ALG 4905's misspelled English label and keeps only the first language", () => {
     const sentence = extractPrereqSentence(
       "Cours magistral / LecturePréalable : ALG 3901 ou l'équivalent et permission du Département. / Prererequisite: ALG 3901 or equivalent and permission of the Department.",

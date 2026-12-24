@@ -58,7 +58,7 @@ function codesOf(node: ProgramRequirement | null | undefined): Set<string> {
   return out;
 }
 
-describe("program requirement parser regression (frozen corpus)", () => {
+describe("program requirements of every catalogue read the same as before", () => {
   it("produces output structurally identical to the frozen oracle (levels-additive)", () => {
     const changed: Array<{ title: string }> = [];
     for (const entry of corpus) {

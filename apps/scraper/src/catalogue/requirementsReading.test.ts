@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { parseElectiveRequirement, processRequirements } from "./requirements.ts";
 import type { ProgramRequirement } from "./schema.ts";
 
-describe("processRequirements catalogue fixes", () => {
+describe("program requirements as a person reads them", () => {
   it("keeps non-indented option children inside their option branch", () => {
     const flat: ProgramRequirement[] = [
       { type: "section", title: "Coursework or Project" },

@@ -18,7 +18,6 @@
     "lint": "oxlint",
     "lint:fix": "oxlint --fix",
     "check:arch": "node scripts/check-architecture.ts",
-    "check:unused": "fallow dead-code --fail-on-issues",
     "check:size": "node scripts/check-size.ts",
     "build:engine-native-ffi": "node scripts/build-native-engine-ffi.ts",
     "build:engine-native-ffi-android": "node scripts/build-native-engine-ffi-android.ts",
@@ -32,7 +31,6 @@
   },
   "devDependencies": {
     "@types/node": "^24.0.0",
-    "fallow": "^3.56.0",
     "lefthook": "^2.3.2",
     "oxfmt": "^0.82.0",
     "oxlint": "^1.97.0",

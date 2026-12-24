@@ -60,7 +60,7 @@ function canonicalize(node: CoursePrereqNode | null | undefined): unknown {
   return out;
 }
 
-describe("prerequisite parser regression (frozen corpus)", () => {
+describe("prerequisites of every catalogue read the same as before", () => {
   it("never drops a course code the old parser captured", () => {
     const regressions: Array<{ text: string; dropped: string[] }> = [];
     for (const entry of corpus) {
