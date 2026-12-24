@@ -12,7 +12,7 @@ import { MenuButton } from "./Menu.tsx";
 import { closeOverlay, useOverlay } from "./overlay.ts";
 import css from "./Shell.module.css";
 import { defineText, useText } from "./text.ts";
-import { setTheme, useIsDark } from "./theme.ts";
+import { toggleTheme, useIsDark } from "./theme.ts";
 import { Toast } from "./Toast.tsx";
 
 const text = defineText({
@@ -109,7 +109,8 @@ function ThemeButton({ label }: { label: string }) {
       icon={isDark ? "sun" : "moon"}
       size={20}
       label={label}
-      onClick={(event) => setTheme(isDark ? "light" : "dark", event.currentTarget)}
+      data-theme-button
+      onClick={(event) => toggleTheme(event.currentTarget)}
       className={css.theme}
     />
   );

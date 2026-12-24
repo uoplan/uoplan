@@ -152,21 +152,13 @@ html:active-view-transition-type(unfold) {
 
 /* --- The other theme: it eats up the old one in a growing circle --------------- */
 
-@keyframes splash {
-  from {
-    clip-path: circle(0 at var(--x) var(--y));
-  }
-  to {
-    clip-path: circle(150vmax at var(--x) var(--y));
-  }
-}
-
 html:active-view-transition-type(theme) {
   &::view-transition-old(root) {
     animation: none;
   }
   &::view-transition-new(root) {
-    animation: splash 0.7s cubic-bezier(0.4, 0, 0.3, 1) both;
+    /* `app/theme.ts` draws the circle. */
+    animation: none;
     mix-blend-mode: normal;
   }
 }
@@ -219,10 +211,6 @@ html:active-view-transition-type(close, dismiss) {
 }
 
 @media (min-width: 761px) {
-  ::view-transition-group(side) {
-    overflow: clip;
-    border-radius: 20px;
-  }
   /* Their heights differ, and stretching either would look wrong. */
   ::view-transition-old(side),
   ::view-transition-new(side) {

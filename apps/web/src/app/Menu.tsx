@@ -101,16 +101,18 @@ export function MenuButton() {
             value={language}
             onChoose={setLanguage}
           />
-          <Choice
-            label={t.appearance}
-            options={[
-              ["auto", t.device],
-              ["light", t.light],
-              ["dark", t.dark],
-            ]}
-            value={theme ?? "auto"}
-            onChoose={(chosen, button) => setTheme(chosen === "auto" ? null : chosen, button)}
-          />
+          <div data-theme-button style={{ display: "contents" }}>
+            <Choice
+              label={t.appearance}
+              options={[
+                ["auto", t.device],
+                ["light", t.light],
+                ["dark", t.dark],
+              ]}
+              value={theme ?? "auto"}
+              onChoose={(chosen, button) => setTheme(chosen === "auto" ? null : chosen, button)}
+            />
+          </div>
           <div className={css.links}>
             <Link to="/important-dates-and-deadlines">{t.dates}</Link>
             {school.has.grades && <Link to="/trends">{t.trends}</Link>}

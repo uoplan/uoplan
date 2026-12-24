@@ -23,16 +23,16 @@ export const wantsLess = () => matchMedia("(prefers-reduced-motion: reduce)").ma
 let waiting: (() => void)[] | undefined;
 
 /** Makes a change to the page with a transition from what was there. */
-export function animate(kind: Kind, change: () => void): void {
+export function animate(kind: Kind, change: () => void): ViewTransition | undefined {
   if (waiting) {
     waiting.push(change);
-    return;
+    return undefined;
   }
   const busy = CAN && document.documentElement.matches(":active-view-transition");
   // A second transition would cut the first one short, so the change just happens.
   if (!CAN || busy || wantsLess() || document.hidden) {
     change();
-    return;
+    return undefined;
   }
   const changes = [change];
   waiting = changes;
@@ -42,9 +42,10 @@ export function animate(kind: Kind, change: () => void): void {
       for (const make of changes) make();
     });
   };
-  const { ready } = document.startViewTransition({ update, types: [kind] });
+  const transition = document.startViewTransition({ update, types: [kind] });
   // Fails when the page is hidden meanwhile; the change is made all the same.
-  ready.catch(() => {});
+  transition.ready.catch(() => {});
+  return transition;
 }
 
 /**

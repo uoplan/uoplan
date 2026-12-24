@@ -222,3 +222,44 @@ test("the colours change with the button", async ({ page }) => {
   await expect.poll(paper).not.toBe(before);
   expect(await button.innerHTML()).not.toBe(icon);
 });
+
+test("the colours change back when the button is pressed again meanwhile", async ({ page }) => {
+  const paper = () => page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+  const isMoving = () =>
+    page.evaluate(() => document.documentElement.matches(":active-view-transition"));
+  const box = await page
+    .getByRole("button", { name: "Switch between light and dark" })
+    .boundingBox();
+  if (!box) throw new Error("No button");
+  const press = () => page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+  const before = await paper();
+  await press();
+  await expect.poll(paper).not.toBe(before);
+  await press();
+  expect(await isMoving()).toBe(true);
+  await expect.poll(isMoving).toBe(false);
+  expect(await paper()).toBe(before);
+});
+
+test("says what is in the way when nothing fits, and removes it", async ({ page }) => {
+  await add(page, COURSES[0]);
+  await page.getByRole("button", { name: "Preferences" }).click();
+  await page.getByRole("button", { name: "Block a time" }).click();
+  await page.getByRole("combobox", { name: "To" }).click();
+  await page.keyboard.press("End");
+  await page.keyboard.press("Enter");
+  await page.getByRole("combobox", { name: "From" }).click();
+  await page.keyboard.press("Home");
+  await page.keyboard.press("Enter");
+  for (const day of ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"]) {
+    await page.getByRole("combobox", { name: "Day" }).click();
+    await page.getByRole("option", { name: day }).click();
+    await page.getByRole("button", { name: "Block", exact: true }).click();
+    await page.getByRole("button", { name: "Block a time" }).click();
+  }
+  const note = page.getByRole("alert");
+  await expect(note).toContainText(/PSY.1101 always overlaps a time you blocked/);
+  await note.getByRole("button", { name: "Clear blocked time" }).click();
+  await expect(note).toHaveCount(0);
+  await expect(classes(page, COURSES[0]).first()).toBeVisible();
+});
