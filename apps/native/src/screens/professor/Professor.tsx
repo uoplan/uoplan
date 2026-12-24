@@ -18,7 +18,6 @@ import { Skeleton } from "../../ui/Skeleton";
 import { Heading, Words } from "../../ui/Words";
 import { Evaluations } from "./Evaluations";
 import { TaughtCourses } from "./TaughtCourses";
-import { Teaching } from "./Teaching";
 
 const text = defineText({
   en: {
@@ -85,16 +84,17 @@ function Found({ data, row, at, colleagues: others }: FoundProps) {
     <>
       <Heading level={1}>{row[0]}</Heading>
       <Facts data={data} row={row} taught={taught} />
-      <Link onPress={() => openSite(`/explore/compare/professors?ids=${professorSlug(row)}`)}>
-        {t.compare}
-      </Link>
+      <Button
+        title={t.compare}
+        style={{ alignSelf: "flex-start" }}
+        onPress={() => openSite(`/explore/compare/professors?ids=${professorSlug(row)}`)}
+      />
       {codes.length === 0 && <Words mute>{t.none}</Words>}
       {failed && <Failed retry={retry} />}
       {codes.length > 0 && !taught && !failed && <Cards count={Math.min(codes.length, 3)} />}
       {taught && (
         <>
-          <Teaching terms={taught.teaching} />
-          <TaughtCourses courses={taught.courses} listed={taught.listed} />
+          <TaughtCourses taught={taught} />
           <Evaluations surveys={taught.surveys} />
         </>
       )}

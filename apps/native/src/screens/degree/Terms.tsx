@@ -9,7 +9,7 @@ import type { CourseCode, Term } from "@uoplan/data/schema";
 import type { PrerequisiteStatus } from "@uoplan/degree";
 import { useRouter } from "expo-router";
 import { useState } from "react";
-import { Pressable, ScrollView, StyleSheet, View } from "react-native";
+import { Pressable, StyleSheet, View } from "react-native";
 import { openSheet } from "../../state/overlay";
 import { planner, usePlanner } from "../../state/planner";
 import { defineText, useLanguage, useText } from "../../state/text";
@@ -19,7 +19,7 @@ import type { ButtonProps } from "../../ui/Button";
 import { Card } from "../../ui/Card";
 import { Icon } from "../../ui/Icon";
 import { Heading, Words } from "../../ui/Words";
-import { CourseLink } from "./CourseLine";
+import { CourseLink } from "./Courses";
 import { PlanTermSheet } from "./PlanTermSheet";
 
 const text = defineText({
@@ -55,27 +55,14 @@ interface Props {
   missing?: ReadonlyMap<CourseCode, PrerequisiteStatus>;
 }
 
-const WIDTH = 236;
-const GAP = 10;
-
-/** Every term of the degree side by side, starting at the one coming up. */
+/** Every term of the degree: the one coming up first, and those that are over last. */
 export function Terms({ data, courses, upNext, missing }: Props) {
   const [now] = useState(() => new Date());
   const cards = termCards(courses, keyOf(upNext), now);
-  const first = cards.findIndex((card) => card.state !== "done");
-  return (
-    <ScrollView
-      horizontal
-      showsHorizontalScrollIndicator={false}
-      contentOffset={{ x: Math.max(0, first) * (WIDTH + GAP), y: 0 }}
-      style={{ marginHorizontal: -14 }}
-      contentContainerStyle={{ gap: GAP, paddingHorizontal: 14 }}
-    >
-      {cards.map((card) => (
-        <OneTerm key={card.key ?? ""} data={data} card={card} missing={missing} />
-      ))}
-    </ScrollView>
-  );
+  const isDone = (card: TermCard) => card.state === "done";
+  return [...cards.filter((c) => !isDone(c)), ...cards.filter(isDone)].map((card) => (
+    <OneTerm key={card.key ?? ""} data={data} card={card} missing={missing} />
+  ));
 }
 
 function OneTerm({ data, card, missing }: Pick<Props, "data" | "missing"> & { card: TermCard }) {
@@ -104,7 +91,7 @@ function OneTerm({ data, card, missing }: Pick<Props, "data" | "missing"> & { ca
   };
   const name = key ? termName(language, slotOf(key)) : t.earlier;
   return (
-    <Card style={[{ width: WIDTH, gap: 8 }, state === "done" && { opacity: 0.7 }]}>
+    <Card style={[{ gap: 8, padding: 16 }, state === "done" && { opacity: 0.7 }]}>
       <Pressable
         disabled={!isOpen}
         accessibilityRole={isOpen ? "button" : undefined}
@@ -122,22 +109,18 @@ function OneTerm({ data, card, missing }: Pick<Props, "data" | "missing"> & { ca
         )}
         {isOpen && <Icon name="right" size={16} />}
       </Pressable>
-      {courses.map((course, i) => {
-        const problem = problemOf(course);
-        return (
-          <View key={`${course.code} ${i}`} style={{ gap: 4 }}>
-            <Chip course={course} isNext={state === "next"} />
-            {problem && (
-              <View style={styles.problem}>
-                <Icon name="warning" size={14} />
-                <Words size={14} style={{ flex: 1 }}>
-                  {problem}
-                </Words>
-              </View>
-            )}
-          </View>
-        );
-      })}
+      {courses.length > 0 && (
+        <View style={styles.courses}>
+          {courses.map((course, i) => (
+            <Chip
+              key={`${course.code} ${i}`}
+              course={course}
+              isNext={state === "next"}
+              problem={problemOf(course)}
+            />
+          ))}
+        </View>
+      )}
       {isOpen && state === "next" && courses.length === 0 && (
         <Slot icon="plus" title={t.choose} onPress={() => void open(term)} />
       )}
@@ -157,19 +140,28 @@ function OneTerm({ data, card, missing }: Pick<Props, "data" | "missing"> & { ca
 
 /** An empty place under the courses of a term, the size of a course. */
 function Slot(props: Pick<ButtonProps, "icon" | "title" | "onPress">) {
-  const { bg, mute } = useColors();
-  return (
-    <Button look="quiet" color={mute} style={[styles.slot, { backgroundColor: bg }]} {...props} />
-  );
+  const { mute } = useColors();
+  return <Button color={mute} style={styles.slot} {...props} />;
 }
 
-function Chip({ course, isNext }: { course: StudiedCourse; isNext: boolean }) {
+interface ChipProps {
+  course: StudiedCourse;
+  isNext: boolean;
+  /** Why it may not be possible to take it then. */
+  problem: string | undefined;
+}
+
+function Chip({ course, isNext, problem }: ChipProps) {
   const t = useText(text);
   const { bg, ink } = useColors();
   const courseColors = useCourseColors();
   const { code, from, term = "", color } = course;
   const [background, words] =
-    isNext && color !== undefined ? courseColors(color) : ([bg, ink] as const);
+    isNext && color !== undefined
+      ? courseColors(color)
+      : problem
+        ? courseColors(4)
+        : ([bg, ink] as const);
   const remove = () =>
     editDegree((degree) =>
       planLater(
@@ -180,12 +172,25 @@ function Chip({ course, isNext }: { course: StudiedCourse; isNext: boolean }) {
     );
   return (
     <View style={[styles.chip, { backgroundColor: background }]}>
-      {from === "passed" && <Icon name="check" color={words} />}
-      <View style={{ flex: 1 }}>
+      {from === "passed" && <Icon name="check" size={16} color={words} />}
+      <View style={styles.words}>
         <CourseLink code={code} color={words} />
+        {problem && (
+          <Words size={13} line={1.3} color={words}>
+            {problem}
+          </Words>
+        )}
       </View>
       {from === "later" && (
-        <Button iconOnly look="quiet" icon="close" title={t.remove(code)} onPress={remove} />
+        <Button
+          iconOnly
+          look="quiet"
+          icon="close"
+          iconSize={14}
+          color={words}
+          title={t.remove(code)}
+          onPress={remove}
+        />
       )}
     </View>
   );
@@ -203,14 +208,16 @@ async function addPlanned(data: SchoolData, term: Term): Promise<void> {
 
 const styles = StyleSheet.create({
   head: { flexDirection: "row", alignItems: "center", gap: 8, minHeight: 32 },
-  slot: { justifyContent: "flex-start", paddingHorizontal: 12, borderRadius: 12 },
-  problem: { flexDirection: "row", alignItems: "center", gap: 6 },
+  slot: { alignSelf: "flex-start", borderStyle: "dashed", borderRadius: 12 },
+  courses: { flexDirection: "row", flexWrap: "wrap", gap: 6 },
+  words: { flexShrink: 1, paddingVertical: 8, paddingRight: 12 },
   chip: {
     flexDirection: "row",
     alignItems: "center",
     gap: 8,
     minHeight: 44,
     paddingLeft: 12,
+    maxWidth: "100%",
     borderRadius: 12,
   },
 });

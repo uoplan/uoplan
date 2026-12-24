@@ -27,15 +27,23 @@ export function ClassBlock({ course, note, label, color, lifted, onPress, ...res
       accessibilityLabel={label}
       disabled={!onPress}
       onPress={onPress}
-      style={[
+      style={({ pressed }) => [
         styles.block,
         { backgroundColor: background },
         color === null && { borderColor: field, borderStyle: "dashed" },
+        pressed && { transform: [{ scale: 0.96 }] },
         lifted && { boxShadow: "0 12px 28px rgba(0, 0, 0, 0.28)" },
       ]}
       {...rest}
     >
-      <Words size={13} weight={700} line={1.1} color={ink} maxFontSizeMultiplier={1.2}>
+      <Words
+        size={12}
+        weight={700}
+        line={1.1}
+        color={ink}
+        maxFontSizeMultiplier={1.15}
+        style={styles.code}
+      >
         {course}
       </Words>
       {note !== "" && (
@@ -50,11 +58,13 @@ export function ClassBlock({ course, note, label, color, lifted, onPress, ...res
 const styles = StyleSheet.create({
   block: {
     flex: 1,
-    paddingVertical: 3,
-    paddingHorizontal: 5,
+    // "MAT 1341" is just as wide as a day on a small phone.
+    paddingVertical: 5,
+    paddingHorizontal: 3,
     overflow: "hidden",
     borderWidth: 1,
     borderColor: "transparent",
     borderRadius: 8,
   },
+  code: { letterSpacing: -0.3 },
 });

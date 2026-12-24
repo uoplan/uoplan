@@ -43,7 +43,10 @@ export function AddCourse({ course, large }: { course: Course; large?: boolean }
         title={large ? t.addedLong : t.added}
         accessibilityLabel={t.removeName(code)}
         color={ink}
-        style={{ backgroundColor: background, borderColor: background }}
+        style={[
+          { backgroundColor: background, borderColor: background },
+          large && { alignSelf: "flex-start" },
+        ]}
         onPress={() => void planner.remove(code)}
       />
     );
@@ -56,6 +59,7 @@ export function AddCourse({ course, large }: { course: Course; large?: boolean }
   return (
     <Button
       look={large ? "primary" : "plain"}
+      style={large && { alignSelf: "flex-start" }}
       title={large ? t.addLong : t.add}
       accessibilityLabel={t.addName(code)}
       onPress={() => void planner.add(code)}

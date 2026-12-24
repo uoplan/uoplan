@@ -5,7 +5,7 @@ import { View } from "react-native";
 import { defineText, useText } from "../../state/text";
 import { Button } from "../../ui/Button";
 import { Words } from "../../ui/Words";
-import { CourseLine } from "./CourseLine";
+import { ToTake } from "./Courses";
 
 const text = defineText({
   en: {
@@ -22,25 +22,24 @@ const text = defineText({
   },
 });
 
-const FEW = 8;
+const FEW = 6;
 
 /** The courses that could still fill a requirement, and where to look for others. */
 export function CourseNeeds({ needs }: { needs: readonly Need[] }) {
   const t = useText(text);
   const [showsAll, setShowsAll] = useState(false);
   const codes = [...new Set(needs.flatMap((need) => need.courses))];
-  const shown = showsAll ? codes : codes.slice(0, FEW);
+  // Nobody wants to press a button for the last two.
+  const shown = showsAll || codes.length <= FEW + 2 ? codes : codes.slice(0, FEW);
   const filters = needs.flatMap((need) => need.filters);
   const subjects = [...new Set(filters.flatMap((f) => f.subjects?.map((s) => s.subject) ?? []))];
   const links =
-    subjects.length > 0 && subjects.length <= FEW
+    subjects.length > 0 && subjects.length <= 8
       ? subjects.map((code) => [t.subject(code), `/explore?subject=${code}` as const] as const)
       : [[t.browse, "/explore"] as const];
   return (
     <>
-      {shown.map((code) => (
-        <CourseLine key={code} codes={[code]} />
-      ))}
+      <ToTake choices={shown.map((code) => [code])} />
       {shown.length < codes.length && (
         <Button
           title={t.all(codes.length)}

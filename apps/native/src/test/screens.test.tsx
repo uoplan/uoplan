@@ -71,20 +71,18 @@ test("shows a course with its grades, sections and prerequisites", async () => {
 
 test("shows a professor", async () => {
   await open("/explore/professor/ada-martin");
-  expect(await screen.findByText("Grades by course")).toBeOnTheScreen();
+  expect(await screen.findByText("Courses taught")).toBeOnTheScreen();
 });
 
 test("an unknown course is not found", async () => {
   await open("/explore/course/abc-9999");
-  expect(await screen.findByText("There is nothing here")).toBeOnTheScreen();
+  expect(await screen.findByText("Nothing is planned at this address.")).toBeOnTheScreen();
 });
 
 test("sets a degree and shows what is left", async () => {
   await open("/degree");
-  await press("Set your degree");
   await fireEvent.changeText(await screen.findByPlaceholderText("Search programs"), "comput");
   await press("Honours Computing");
-  await press("Show what I need");
   expect(await screen.findByText("0 of 9 credits done")).toBeOnTheScreen();
   await press(/^Required courses/);
   expect((await screen.findAllByText("ITI 1121")).length).toBeGreaterThan(0);

@@ -14,15 +14,20 @@ interface Props {
   title: string;
   /** One line under the title. */
   sub?: string;
+  /** More of the head, below that line. */
+  facts?: ReactNode;
+  /** Background and text of the head, for a sheet about one course. */
+  tint?: readonly [background: string, ink: string];
   children: ReactNode;
   /** As high as the screen allows, so that it does not jump while its content changes. */
   tall?: boolean;
 }
 
 /** What `openSheet` shows. It comes up from the bottom. */
-export function Sheet({ title, sub, children, tall }: Props) {
+export function Sheet({ title, sub, facts, tint, children, tall }: Props) {
   const t = useText(text);
   const colors = useColors();
+  const [headColor, ink] = tint ?? [];
   const insets = useSafeAreaInsets();
   return (
     <KeyboardAvoidingView behavior="padding" style={styles.place}>
@@ -31,10 +36,17 @@ export function Sheet({ title, sub, children, tall }: Props) {
         accessibilityViewIsModal
         style={[styles.sheet, tall && styles.tall, { backgroundColor: colors.panel }]}
       >
-        <View style={styles.head}>
+        <View style={[styles.head, tint && styles.tinted, { backgroundColor: headColor }]}>
           <View style={styles.titles}>
-            <Heading size={24}>{title}</Heading>
-            {sub ? <Words mute>{sub}</Words> : null}
+            <Heading size={24} color={ink}>
+              {title}
+            </Heading>
+            {sub ? (
+              <Words mute color={ink}>
+                {sub}
+              </Words>
+            ) : null}
+            {facts}
           </View>
           <Button iconOnly icon="close" title={t.close} onPress={closeSheet} />
         </View>
@@ -60,11 +72,14 @@ const styles = StyleSheet.create({
     maxWidth: 560,
     maxHeight: "90%",
     marginHorizontal: "auto",
-    borderTopLeftRadius: 20,
-    borderTopRightRadius: 20,
+    // The head and the list stay within the round corners.
+    overflow: "hidden",
+    borderTopLeftRadius: 40,
+    borderTopRightRadius: 40,
   },
   tall: { height: "90%" },
-  head: { flexDirection: "row", alignItems: "flex-start", gap: 12, padding: 18, paddingTop: 22 },
+  head: { flexDirection: "row", alignItems: "flex-start", gap: 12, padding: 24, paddingBottom: 18 },
+  tinted: { marginBottom: 14 },
   titles: { flex: 1 },
-  body: { gap: 16, paddingHorizontal: 18 },
+  body: { gap: 16, paddingHorizontal: 24 },
 });

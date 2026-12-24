@@ -39,7 +39,7 @@ export function Choice<T extends string | number | boolean | undefined>({
               accessibilityRole={several ? "checkbox" : "radio"}
               accessibilityState={{ checked: on }}
               onPress={() => onChoose(option)}
-              style={{
+              style={({ pressed }) => ({
                 // A little less than its part, for the gaps. An uneven last row stays in line.
                 ...(columns ? { width: `${100 / columns - 1.5}%` } : { flex: 1 }),
                 alignItems: "center",
@@ -48,16 +48,17 @@ export function Choice<T extends string | number | boolean | undefined>({
                 paddingHorizontal: 4,
                 borderWidth: 1,
                 borderRadius: 12,
-                borderColor: on ? colors.accent : colors.line,
-                backgroundColor: on ? colors.accent : undefined,
-              }}
+                borderColor: on ? "transparent" : colors.line,
+                backgroundColor: on ? colors.soft : pressed ? colors.bg : undefined,
+                transform: [{ scale: pressed ? 0.97 : 1 }],
+              })}
             >
               <Words
                 size={15}
                 weight={600}
                 line={1.2}
                 center
-                color={on ? colors.onAccent : undefined}
+                color={on ? colors.accent : undefined}
               >
                 {name}
               </Words>

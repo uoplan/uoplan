@@ -10,13 +10,13 @@ import { school, useData, useLoaded } from "../../state/data";
 import { openAddress, openSite } from "../../state/links";
 import { defineText, plural, useLanguage, useText } from "../../state/text";
 import { AddCourse } from "../../ui/AddCourse";
-import { CourseText } from "../../ui/CourseText";
 import { Failed, NotFound } from "../../ui/Failed";
 import { Link } from "../../ui/Link";
 import { Skeleton } from "../../ui/Skeleton";
 import { Surveys } from "../../ui/Surveys";
 import { Heading, Words } from "../../ui/Words";
 import { BeforeCard } from "./BeforeCard";
+import { Description } from "./Description";
 import { GradesCard } from "./GradesCard";
 import { SectionsCard } from "./SectionsCard";
 import { TaughtBy } from "./TaughtBy";
@@ -83,8 +83,8 @@ function Loaded({ course }: { course: Course }) {
         </Words>
         <Facts course={course} />
       </View>
-      {detail?.description && <CourseText>{detail.description}</CourseText>}
-      {!detail && !failed && <Skeleton height={96} />}
+      {detail?.description && <Description>{detail.description}</Description>}
+      {!detail && !failed && <Skeleton height={24} />}
       {!course.retired && <AddCourse large course={course} />}
       <View style={{ gap: 12, paddingVertical: 4 }}>
         <Link onPress={() => openSite(`/explore/compare/courses?ids=${slugify(course.code)}`)}>

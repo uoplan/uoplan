@@ -6,15 +6,15 @@ import type { ReactNode } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
 import { defineText, plural, useLanguage, useText } from "../../state/text";
 import { useColors } from "../../state/theme";
+import { Fold } from "../../ui/Fold";
 import { Icon } from "../../ui/Icon";
-import { Heading, Words } from "../../ui/Words";
+import { Words } from "../../ui/Words";
 import { AmountRing } from "./AmountRing";
-import { CourseLine } from "./CourseLine";
 import { CourseNeeds } from "./CourseNeeds";
+import { Taken, ToTake } from "./Courses";
 
 const text = defineText({
   en: {
-    of: (done: string, total: string) => `${done} of ${total}`,
     ofCredits: (done: string, total: string) => `${done} of ${total} credits`,
     credit: "credit",
     credits: "credits",
@@ -22,12 +22,12 @@ const text = defineText({
     list: "Courses from a list",
     electives: "Electives",
     oneOf: "One of these options",
+    option: (n: number) => `Option ${n}`,
     part: "More requirements",
     checks: "Check these yourself",
     yours: "Fits your courses best",
   },
   fr: {
-    of: (done, total) => `${done} sur ${total}`,
     ofCredits: (done, total) => `${done} crédits sur ${total}`,
     credit: "crédit",
     credits: "crédits",
@@ -35,6 +35,7 @@ const text = defineText({
     list: "Cours à choisir dans une liste",
     electives: "Cours au choix",
     oneOf: "Une de ces options",
+    option: (n) => `Option ${n}`,
     part: "Autres exigences",
     checks: "À vérifier vous-même",
     yours: "Correspond le mieux à vos cours",
@@ -63,7 +64,7 @@ interface Shared {
   onMove: (code: string) => void;
 }
 
-/** One row per requirement, which opens to show the courses. */
+/** One row per requirement, which opens to show the courses. Every level looks the same. */
 export function Requirements({
   requirements,
   ...shared
@@ -72,7 +73,7 @@ export function Requirements({
   const nameOf = useRequirementName();
   const { required, others, checks } = arrange(requirements);
   return (
-    <View style={{ gap: 4 }}>
+    <View>
       {required.length > 0 && (
         <Row name={t.required} plain={shared.plain} amounts={required}>
           <Singles requirements={required} onMove={shared.onMove} />
@@ -88,7 +89,7 @@ export function Requirements({
           <Body requirement={requirement} {...shared} />
         </Row>
       ))}
-      {checks.length > 0 && <Checks checks={checks} />}
+      <Checks checks={checks} plain={shared.plain} />
     </View>
   );
 }
@@ -98,28 +99,42 @@ const sum = (amounts: readonly Requirement[], part: "credits" | "done" | "planne
 
 interface RowProps {
   name: string;
+  /** Under the name, after the credits. */
+  note?: string;
   plain: boolean;
-  amounts: readonly Requirement[];
+  /** Whether it shows its courses at once. */
+  open?: boolean;
+  /** Absent for what has no credits. */
+  amounts?: readonly Requirement[];
   children: ReactNode;
 }
 
-function Row({ name, plain, amounts, children }: RowProps) {
+function Row({ name, note, plain, open = false, amounts = [], children }: RowProps) {
+  const t = useText(text);
+  const language = useLanguage();
   const { mute } = useColors();
-  const [isOpen, setOpen] = useState(false);
-  const isComplete = !plain && amounts.every((amount) => amount.complete);
+  const [isOpen, setOpen] = useState(open);
+  const isComplete = !plain && amounts.length > 0 && amounts.every((amount) => amount.complete);
+  const show = (credits: number) => number(language, credits, 2);
+  const total = sum(amounts, "credits");
+  const covered = sum(amounts, "done") + sum(amounts, "planned");
+  const credits = plain
+    ? `${show(total)} ${plural(language, total, t.credit, t.credits)}`
+    : t.ofCredits(show(covered), show(total));
+  const under = [total > 0 && credits, note].filter(Boolean).join(", ");
   return (
-    <View style={{ gap: 6 }}>
+    <View>
       <Pressable
         accessibilityRole="button"
         accessibilityState={{ expanded: isOpen }}
         onPress={() => setOpen(!isOpen)}
-        style={styles.row}
+        style={({ pressed }) => [styles.row, pressed && { opacity: 0.6 }]}
       >
-        {!plain && (
+        {!plain && amounts.length > 0 && (
           <AmountRing
             done={sum(amounts, "done")}
             planned={sum(amounts, "planned")}
-            total={sum(amounts, "credits")}
+            total={total}
             isComplete={isComplete}
           />
         )}
@@ -127,35 +142,20 @@ function Row({ name, plain, amounts, children }: RowProps) {
           <Words weight={600} mute={isComplete}>
             {name}
           </Words>
-          <Amount amounts={amounts} plain={plain} long />
+          {under !== "" && (
+            <Words size={14} mute>
+              {under}
+            </Words>
+          )}
         </View>
         <View style={isOpen && { transform: [{ rotate: "180deg" }] }}>
           <Icon name="down" size={16} color={mute} />
         </View>
       </Pressable>
-      {isOpen && children}
+      <Fold open={isOpen}>
+        <View style={styles.body}>{children}</View>
+      </Fold>
     </View>
-  );
-}
-
-interface AmountProps extends Pick<RowProps, "amounts" | "plain"> {
-  /** Says that these are credits. */
-  long?: boolean;
-}
-
-function Amount({ amounts, plain, long }: AmountProps) {
-  const t = useText(text);
-  const language = useLanguage();
-  const show = (credits: number) => number(language, credits, 2);
-  const total = sum(amounts, "credits");
-  if (total === 0) return null;
-  const covered = sum(amounts, "done") + sum(amounts, "planned");
-  return (
-    <Words mute size={long ? 14 : undefined}>
-      {plain
-        ? `${show(total)} ${plural(language, total, t.credit, t.credits)}`
-        : (long ? t.ofCredits : t.of)(show(covered), show(total))}
-    </Words>
   );
 }
 
@@ -163,98 +163,82 @@ interface SinglesProps extends Pick<Shared, "onMove"> {
   requirements: readonly Requirement[];
 }
 
-const Singles = ({ requirements, onMove }: SinglesProps) => (
-  <View>
-    {requirements.map((requirement) => {
-      const [taken] = requirement.courses;
-      return (
-        <CourseLine
-          key={requirement.id}
-          codes={taken ? [taken.code] : (singleCourses(requirement) ?? [])}
-          status={taken?.status}
-          onMove={onMove}
-        />
-      );
-    })}
-  </View>
-);
-
-function Body({ requirement, ...shared }: Shared & { requirement: Requirement }) {
-  const t = useText(text);
-  const { kind, courses, needs, children, chosen } = requirement;
-  if (kind === "courses") {
-    return (
-      <View>
-        {courses.map(({ code, status }, i) => (
-          <CourseLine key={`${code} ${i}`} codes={[code]} status={status} onMove={shared.onMove} />
-        ))}
-        <CourseNeeds needs={needs} />
-      </View>
-    );
-  }
-  if (kind === "one") {
-    return children.map((child, i) => (
-      <Part
-        key={child.id}
-        requirement={child}
-        note={i === chosen && courses.length > 0 ? t.yours : undefined}
-        {...shared}
-      />
-    ));
-  }
-  const { required, others, checks } = arrange(children);
+/** What is left first, as that is the question. */
+function Singles({ requirements, onMove }: SinglesProps) {
+  const left = requirements.flatMap((requirement) => {
+    const codes = singleCourses(requirement);
+    if (!codes) return requirement.needs.map((need) => need.courses);
+    return requirement.courses.length === 0 ? [codes] : [];
+  });
+  const taken = requirements.flatMap((requirement) =>
+    requirement.courses.slice(0, singleCourses(requirement) ? 1 : undefined),
+  );
   return (
     <>
-      {required.length > 0 && <Singles requirements={required} onMove={shared.onMove} />}
-      {others.map((child) => (
-        <Part key={child.id} requirement={child} {...shared} />
-      ))}
-      {checks.length > 0 && <Checks checks={checks} />}
+      <ToTake choices={left} />
+      <Taken courses={taken} onMove={onMove} />
     </>
   );
 }
 
-function Part({
-  requirement,
-  note,
-  ...shared
-}: Shared & { requirement: Requirement; note?: string }) {
+function Body({ requirement, plain, onMove }: Shared & { requirement: Requirement }) {
+  const t = useText(text);
   const nameOf = useRequirementName();
-  const { bg } = useColors();
+  const { kind, courses, needs, children, chosen } = requirement;
+  if (kind === "courses") {
+    return (
+      <>
+        <CourseNeeds needs={needs} />
+        <Taken courses={courses} onMove={onMove} />
+      </>
+    );
+  }
+  const { required, others, checks } =
+    kind === "one" ? { required: [], others: children, checks: [] } : arrange(children);
   return (
-    <View style={[styles.part, { backgroundColor: bg }]}>
-      <View style={styles.head}>
-        <View style={{ flex: 1 }}>
-          <Words weight={600}>{nameOf(requirement)}</Words>
-          {note && (
-            <Words size={14} mute>
-              {note}
-            </Words>
-          )}
-        </View>
-        <Amount amounts={[requirement]} plain={shared.plain} />
-      </View>
-      <Body requirement={requirement} {...shared} />
-    </View>
+    <>
+      <Singles requirements={required} onMove={onMove} />
+      {others.map((child, i) => {
+        const isYours = kind === "one" && courses.length > 0 && children[chosen ?? 0] === child;
+        return (
+          <Row
+            key={child.id}
+            // Options without a name of their own differ in what is in them.
+            name={kind === "one" && !tidyTitle(child.title) ? t.option(i + 1) : nameOf(child)}
+            note={isYours ? t.yours : undefined}
+            plain={plain}
+            // One press is enough to see what there is, unless that is a lot.
+            open={isYours || others.length < 3}
+            amounts={[child]}
+          >
+            <Body requirement={child} plain={plain} onMove={onMove} />
+          </Row>
+        );
+      })}
+      <Checks checks={checks} plain={plain} open />
+    </>
   );
 }
 
-function Checks({ checks }: { checks: readonly string[] }) {
+interface ChecksProps extends Pick<RowProps, "plain" | "open"> {
+  checks: readonly string[];
+}
+
+function Checks({ checks, ...row }: ChecksProps) {
   const t = useText(text);
+  if (checks.length === 0) return null;
   return (
-    <View style={{ gap: 4 }}>
-      <Heading level={3}>{t.checks}</Heading>
+    <Row name={t.checks} {...row}>
       {[...new Set(checks)].map((check) => (
         <Words key={check} mute>
           {check}
         </Words>
       ))}
-    </View>
+    </Row>
   );
 }
 
 const styles = StyleSheet.create({
-  row: { flexDirection: "row", alignItems: "center", gap: 14, minHeight: 56 },
-  head: { flexDirection: "row", alignItems: "center", gap: 10 },
-  part: { gap: 6, padding: 14, borderRadius: 12 },
+  row: { flexDirection: "row", alignItems: "center", gap: 14, minHeight: 60, paddingVertical: 6 },
+  body: { gap: 8, paddingBottom: 12 },
 });

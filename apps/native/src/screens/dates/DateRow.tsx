@@ -45,10 +45,11 @@ export function DateRow({ entry, day, next }: Props) {
   const { from, to, title, detail } = entry;
   const t = useText(text);
   const language = useLanguage();
-  const { accent } = useColors();
+  const { accent, onAccent, panel, soft } = useColors();
   const [isOpen, setOpen] = useState(false);
   const over = from !== undefined && isOver(entry, day);
   const isRunning = !over && from !== undefined && from < day;
+  const dayColor = next ? onAccent : isRunning ? accent : undefined;
   const days = from ? daysUntil(day, from) : 0;
   const wait = days === 0 ? t.today : days === 1 ? t.tomorrow : t.inDays(days);
   const when = [
@@ -57,19 +58,27 @@ export function DateRow({ entry, day, next }: Props) {
   ];
   const isLong = detail.length > LONG;
   return (
-    <View style={[styles.row, over && { opacity: 0.65 }]}>
+    <View style={[styles.row, next && { backgroundColor: soft }, over && { opacity: 0.65 }]}>
       {from && (
-        <View style={styles.day}>
-          <Words size={22} weight={700} line={1.1} color={next ? accent : undefined}>
+        <View
+          style={[
+            styles.day,
+            isRunning && { backgroundColor: soft },
+            next && { backgroundColor: accent },
+          ]}
+        >
+          <Words size={22} weight={700} line={1.1} color={dayColor}>
             {Number(from.slice(8))}
           </Words>
-          <Words size={14} mute>
+          <Words size={14} mute color={next ? onAccent : undefined}>
             {date(language, from, { month: "short" })}
           </Words>
         </View>
       )}
       <View style={{ flex: 1 }}>
-        <Words weight={600}>{title}</Words>
+        <Words size={next ? 18 : 16} weight={next ? 700 : 600}>
+          {title}
+        </Words>
         {from && (
           <Words size={15} mute>
             {when.filter(Boolean).join(", ")}
@@ -86,7 +95,12 @@ export function DateRow({ entry, day, next }: Props) {
           </Link>
         )}
         {(next || isRunning) && (
-          <Words size={15} weight={600} color={accent}>
+          <Words
+            size={15}
+            weight={600}
+            color={accent}
+            style={next && [styles.wait, { backgroundColor: panel }]}
+          >
             {next ? wait : t.now}
           </Words>
         )}
@@ -96,6 +110,21 @@ export function DateRow({ entry, day, next }: Props) {
 }
 
 const styles = StyleSheet.create({
-  row: { flexDirection: "row", gap: 14 },
-  day: { alignItems: "center", width: 40 },
+  row: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
+    paddingVertical: 14,
+    paddingHorizontal: 12,
+    borderRadius: 16,
+  },
+  day: { alignItems: "center", width: 48, paddingVertical: 8, borderRadius: 14 },
+  wait: {
+    alignSelf: "flex-start",
+    overflow: "hidden",
+    marginTop: 8,
+    paddingVertical: 6,
+    paddingHorizontal: 12,
+    borderRadius: 12,
+  },
 });

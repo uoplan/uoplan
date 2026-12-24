@@ -1,8 +1,6 @@
 /** A chosen course: its sections, and what can be done with it. */
 
-import { classType } from "@site/app/classTypes";
 import { letter, titleIn } from "@site/app/format";
-import type { Section } from "@uoplan/data/schema";
 import { swapTo } from "@uoplan/planner";
 import { StyleSheet, View } from "react-native";
 import { openCourse } from "../../state/links";
@@ -10,15 +8,17 @@ import { closeSheet, openSheet } from "../../state/overlay";
 import { planner, school, usePlan } from "../../state/planner";
 import { defineText, useLanguage, useText } from "../../state/text";
 import { useData, useLoaded } from "../../state/data";
+import { useColors, useCourseColors } from "../../state/theme";
 import { Button } from "../../ui/Button";
+import { Lines } from "../../ui/Lines";
+import { Link } from "../../ui/Link";
 import { Sheet } from "../../ui/Sheet";
-import { Heading, Words } from "../../ui/Words";
-import { SectionOption } from "./SectionOption";
+import { Words } from "../../ui/Words";
+import { ClassChoice } from "./ClassChoice";
 import { SwapSheet } from "./SwapSheet";
 
 const text = defineText({
   en: {
-    choose: "Choose a section",
     average: "average",
     swap: "Swap",
     remove: "Remove",
@@ -27,7 +27,6 @@ const text = defineText({
     free: "Let uoplan choose the sections again",
   },
   fr: {
-    choose: "Choisir une section",
     average: "moyenne",
     swap: "Remplacer",
     remove: "Retirer",
@@ -47,6 +46,10 @@ export function CourseSheet({ code }: { code: string }) {
   const { value: swaps } = useLoaded(`${code} ${JSON.stringify(plan.timetable)}`, () =>
     planner.swaps(code),
   );
+  const { panel, mute } = useColors();
+  const tint = useCourseColors()(plan.colors[code]);
+  const average =
+    course && course.average > 0 && school.has.grades && `${letter(course.average)} ${t.average}`;
   const sections = snapshot?.sections ?? [];
   const types = [...new Set(sections.map((s) => s.type))];
   const act = (action: () => void) => () => {
@@ -54,28 +57,36 @@ export function CourseSheet({ code }: { code: string }) {
     action();
   };
   return (
-    <Sheet title={code} sub={titleIn(language, snapshot ?? course ?? { title: "" })}>
-      {course && course.average > 0 && school.has.grades && (
-        <Words>
-          <Words weight={600}>{letter(course.average)}</Words> {t.average}
-        </Words>
-      )}
-      {types.map((type) => (
-        <View key={type} style={{ gap: 6 }}>
-          <Heading level={3}>{types.length > 1 ? classType(language, type) : t.choose}</Heading>
-          {chosenFirst(sections, type, chosen[type]).map((section) => (
-            <SectionOption
-              key={section.id}
-              code={code}
-              section={section}
-              people={snapshot.people}
-              mine={chosen[type] === section.id}
-              swap={swaps && (swapTo(swaps, chosen, type, section.id) ?? null)}
-              onTake={(swap) => void planner.take(code, swap)}
-            />
-          ))}
+    <Sheet
+      title={code}
+      sub={titleIn(language, snapshot ?? course ?? { title: "" })}
+      tint={tint}
+      facts={
+        <View style={styles.facts}>
+          {average && (
+            <Words size={15} weight={600} style={[styles.average, { backgroundColor: panel }]}>
+              {average}
+            </Words>
+          )}
+          <Link size={15} color={tint[1]} style={styles.page} onPress={act(() => openCourse(code))}>
+            {t.page}
+          </Link>
         </View>
-      ))}
+      }
+    >
+      <Lines>
+        {types.map((type) => (
+          <ClassChoice
+            key={type}
+            code={code}
+            type={type}
+            sections={sections}
+            people={snapshot.people}
+            mine={chosen[type]}
+            swapFor={(id) => swaps && (swapTo(swaps, chosen, type, id) ?? null)}
+          />
+        ))}
+      </Lines>
       {plan.pins[code] && (
         <Button look="quiet" title={t.free} onPress={() => void planner.unpin(code)} />
       )}
@@ -92,18 +103,20 @@ export function CourseSheet({ code }: { code: string }) {
           onPress={act(() => void planner.remove(code))}
         />
       </View>
-      <Button title={t.page} onPress={act(() => openCourse(code))} />
-      <Button look="quiet" title={t.never} onPress={act(() => void planner.never(code))} />
+      <Button
+        look="quiet"
+        color={mute}
+        title={t.never}
+        onPress={act(() => void planner.never(code))}
+      />
     </Sheet>
   );
 }
 
-function chosenFirst(sections: Section[], type: string, chosen: string | undefined): Section[] {
-  const list = sections.filter((s) => s.type === type);
-  return [...list.filter((s) => s.id === chosen), ...list.filter((s) => s.id !== chosen)];
-}
-
 const styles = StyleSheet.create({
+  facts: { flexDirection: "row", alignItems: "center", gap: 14, marginTop: 4 },
+  page: { paddingVertical: 11 },
+  average: { overflow: "hidden", paddingVertical: 4, paddingHorizontal: 12, borderRadius: 14 },
   actions: { flexDirection: "row", gap: 8 },
   action: { flex: 1, paddingHorizontal: 8 },
 });

@@ -25,11 +25,11 @@ export const Stats = ({ items }: { items: [label: string, value: string][] }) =>
       ([label, value]) =>
         value !== "" && (
           <View key={label} style={{ width: "50%" }}>
-            <Words size={14} mute>
-              {label}
-            </Words>
             <Words size={24} weight={700} line={1.2}>
               {value}
+            </Words>
+            <Words size={14} mute>
+              {label}
             </Words>
           </View>
         ),

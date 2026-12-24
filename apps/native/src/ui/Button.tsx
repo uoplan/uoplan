@@ -37,9 +37,16 @@ export function Button({
   ...rest
 }: ButtonProps) {
   const colors = useColors();
-  const filled = look === "primary" || pressed === true;
+  const filled = look === "primary";
+  const quiet = look === "quiet";
   const color =
-    ownColor ?? (filled ? colors.onAccent : look === "quiet" ? colors.accent : colors.ink);
+    ownColor ?? (filled ? colors.onAccent : quiet || pressed ? colors.accent : colors.ink);
+  const background = (held: boolean) => {
+    if (filled) return colors.accent;
+    if (pressed) return colors.soft;
+    if (held) return quiet ? colors.faint : colors.bg;
+    return quiet ? undefined : colors.panel;
+  };
   return (
     <Pressable
       accessibilityRole="button"
@@ -50,8 +57,8 @@ export function Button({
         styles.button,
         iconOnly && styles.square,
         {
-          backgroundColor: filled ? colors.accent : look === "quiet" ? undefined : colors.panel,
-          borderColor: filled ? colors.accent : look === "quiet" ? "transparent" : colors.line,
+          backgroundColor: background(state.pressed),
+          borderColor: filled || quiet || pressed ? "transparent" : colors.line,
           opacity: disabled ? 0.45 : 1,
           transform: [{ scale: state.pressed ? 0.97 : 1 }],
         },

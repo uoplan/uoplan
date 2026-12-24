@@ -1,14 +1,13 @@
 import { termName } from "@site/app/format";
+import { router } from "expo-router";
 import { ScrollView, StyleSheet, View } from "react-native";
-import { openSheet } from "../../state/overlay";
 import { planner, usePlanner, useTerm } from "../../state/planner";
 import { useSuggestions } from "@site/app/suggestions";
 import { defineText, useLanguage, useText } from "../../state/text";
+import { useColors } from "../../state/theme";
 import { Button } from "../../ui/Button";
-import { Row } from "../../ui/Row";
 import { Skeleton } from "../../ui/Skeleton";
 import { Heading, Words } from "../../ui/Words";
-import { DegreeSheet } from "../degree/DegreeSheet";
 import { AddCourse } from "./AddCourse";
 import { TermPicker } from "./TermPicker";
 
@@ -16,15 +15,13 @@ const text = defineText({
   en: {
     title: (term: string) => `What are you taking in ${term}?`,
     noTerm: "What are you taking next term?",
-    degree: "Not sure yet? Set your degree",
-    degreeSub: "We’ll suggest courses you still need",
+    degree: "For my degree",
     other: "Planning another term?",
   },
   fr: {
     title: (term) => `Quels cours suivrez-vous à la session ${term.toLowerCase()} ?`,
     noTerm: "Quels cours suivrez-vous à la prochaine session ?",
-    degree: "Pas encore sûr ? Choisissez votre programme",
-    degreeSub: "Nous suggérerons les cours qu’il vous reste",
+    degree: "Pour mon programme",
     other: "Une autre session ?",
   },
 });
@@ -35,6 +32,7 @@ export function Start() {
   const language = useLanguage();
   const term = useTerm();
   const degree = usePlanner((s) => s.degree);
+  const { accent, field } = useColors();
   const { list } = useSuggestions();
   return (
     <ScrollView contentContainerStyle={styles.start}>
@@ -45,7 +43,7 @@ export function Start() {
       <View style={styles.chips}>
         {list
           ? list
-              .slice(0, 4)
+              .slice(0, degree ? 4 : 3)
               .map(({ code }) => (
                 <Button
                   key={code}
@@ -54,18 +52,19 @@ export function Start() {
                   onPress={() => void planner.add(code)}
                 />
               ))
-          : Array.from({ length: 4 }, (_, i) => <Skeleton key={i} width={122} height={44} />)}
+          : Array.from({ length: degree ? 4 : 3 }, (_, i) => (
+              <Skeleton key={i} width={122} height={44} />
+            ))}
+        {!degree && (
+          <Button
+            icon="degree"
+            title={t.degree}
+            color={accent}
+            style={{ borderColor: field, borderStyle: "dashed", backgroundColor: "transparent" }}
+            onPress={() => router.navigate("/degree")}
+          />
+        )}
       </View>
-      {!degree && (
-        <Row
-          raised
-          icon="degree"
-          title={t.degree}
-          sub={t.degreeSub}
-          action="right"
-          onPress={() => openSheet(<DegreeSheet />)}
-        />
-      )}
       <View style={styles.other}>
         <Words mute>{t.other}</Words>
         <TermPicker />
@@ -90,7 +89,6 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     flexWrap: "wrap",
     alignItems: "center",
-    justifyContent: "center",
     gap: 6,
   },
 });

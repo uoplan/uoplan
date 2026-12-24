@@ -13,7 +13,7 @@ interface Props extends Omit<PressableProps, "children" | "style"> {
   sub?: string;
   /** On the right: an icon that says what a press does. */
   action?: IconName;
-  /** `true` where the background is the page's, not a card's. */
+  /** On the page itself, where a white row needs no outline. */
   raised?: boolean;
   /** More below the words. */
   children?: ReactNode;
@@ -30,7 +30,9 @@ export function Row({ icon, title, sub, action, raised, children, disabled, ...r
       style={({ pressed }) => [
         styles.row,
         {
-          backgroundColor: pressed ? colors.soft : raised ? colors.panel : colors.bg,
+          backgroundColor: pressed ? colors.bg : colors.panel,
+          borderColor: raised && !pressed ? "transparent" : colors.line,
+          transform: [{ scale: pressed ? 0.98 : 1 }],
           opacity: disabled ? 0.6 : 1,
         },
       ]}
@@ -59,6 +61,7 @@ const styles = StyleSheet.create({
     minHeight: 57,
     paddingVertical: 10,
     paddingHorizontal: 16,
+    borderWidth: 1,
     borderRadius: 14,
   },
   words: { flex: 1 },

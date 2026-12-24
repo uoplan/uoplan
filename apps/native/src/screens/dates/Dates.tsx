@@ -2,16 +2,16 @@ import { termName } from "@site/app/format";
 import { currentTerm, entriesOf, isOver, openTerms } from "@site/pages/dates/entries";
 import type { DatesFile } from "@uoplan/data/schema";
 import { useState } from "react";
-import { Platform, ScrollView } from "react-native";
+import { Platform, ScrollView, StyleSheet, View } from "react-native";
 import { Screen } from "../../frame/Screen";
 import { school, useLoaded } from "../../state/data";
 import { openAddress } from "../../state/links";
 import { schoolDay } from "../../state/schoolTime";
 import { defineText, useLanguage, useText } from "../../state/text";
+import { useColors } from "../../state/theme";
 import { Button } from "../../ui/Button";
 import { Card } from "../../ui/Card";
 import { Failed } from "../../ui/Failed";
-import { Lines } from "../../ui/Lines";
 import { Link } from "../../ui/Link";
 import { Skeleton } from "../../ui/Skeleton";
 import { Heading, Words } from "../../ui/Words";
@@ -22,7 +22,7 @@ const text = defineText({
   en: {
     title: "Important dates",
     undated: "Other dates",
-    past: "Already past",
+    past: "Already passed",
     none: "No dates are published yet.",
     check: "Always check with the university",
     why: "Dates can change, and some depend on your program.",
@@ -73,6 +73,7 @@ const keyOf = (term: DatesFile["terms"][number]) => `${term.year} ${term.season}
 function Terms({ file }: { file: DatesFile }) {
   const t = useText(text);
   const language = useLanguage();
+  const { line } = useColors();
   const day = schoolDay();
   const terms = openTerms(file, day);
   const first = currentTerm(terms, day) ?? terms[terms.length - 1];
@@ -116,13 +117,18 @@ function Terms({ file }: { file: DatesFile }) {
       {lists.map(
         ([title, list]) =>
           list.length > 0 && (
-            <Card key={title}>
-              {title !== "" && <Heading>{title}</Heading>}
-              <Lines>
-                {list.map((entry) => (
-                  <DateRow key={entry.id} entry={entry} day={day} next={entry === next} />
-                ))}
-              </Lines>
+            <Card key={title} style={styles.list}>
+              {title !== "" && <Heading style={styles.title}>{title}</Heading>}
+              {list.map((entry, i) => {
+                // The next one has a background of its own, so no line beside it.
+                const hasLine = i > 0 && entry !== next && list[i - 1] !== next;
+                return (
+                  <View key={entry.id}>
+                    <View style={[styles.line, hasLine && { backgroundColor: line }]} />
+                    <DateRow entry={entry} day={day} next={entry === next} />
+                  </View>
+                );
+              })}
             </Card>
           ),
       )}
@@ -134,3 +140,9 @@ function Terms({ file }: { file: DatesFile }) {
     </>
   );
 }
+
+const styles = StyleSheet.create({
+  list: { gap: 0, padding: 6 },
+  title: { padding: 12 },
+  line: { height: 1, marginHorizontal: 12 },
+});
