@@ -1,3 +1,4 @@
+import { openNeeds } from "@uoplan/degree";
 import type { CourseStatus } from "@uoplan/degree";
 import type { Degree as SavedDegree } from "@uoplan/planner";
 import { defaultTerm } from "@uoplan/planner";
@@ -44,8 +45,10 @@ const text = defineText({
     gone: "Your program is not in the catalogue of that year. Change your degree to choose another.",
     needs: "What you still need",
     all: "You have a course for every requirement.",
+    unlisted: "The catalogue does not list the courses of this program. Ask your faculty.",
     unused: "Not counted",
-    unusedSub: "These do not fit a requirement. If your faculty accepts one, move it.",
+    unusedSub:
+      "No requirement asks for these. If your faculty accepts one, click it to choose where it counts.",
     official: "This is a guide, not an official audit. Check with your faculty before you decide.",
   },
   fr: {
@@ -62,9 +65,10 @@ const text = defineText({
     gone: "Votre programme n’est pas dans l’annuaire de cette année-là. Changez de programme pour en choisir un autre.",
     needs: "Ce qu’il vous reste",
     all: "Vous avez un cours pour chaque exigence.",
+    unlisted: "L’annuaire n’énumère pas les cours de ce programme. Demandez à votre faculté.",
     unused: "Non comptés",
     unusedSub:
-      "Ces cours ne correspondent à aucune exigence. Si votre faculté en accepte un, déplacez-le.",
+      "Aucune exigence ne demande ces cours. Si votre faculté en accepte un, cliquez dessus pour le compter.",
     official:
       "Ceci est un guide, et non une vérification officielle. Consultez votre faculté avant de décider.",
   },
@@ -131,13 +135,14 @@ function Overview({ degree, editing, onEdit, making, isNew, onMade }: OverviewPr
     summaries.length > 1
       ? progress.requirements.map((r) => ({ ...r, title: programTitle(r.title) }))
       : [{ id: "", title: t.needs, children: progress.requirements }];
+  const plain = !hasTotal || progress.total === 0;
   const mover: Mover = (code, close) => (
     <MovePlaces code={code} requirements={progress.requirements} onClose={close} />
   );
   return (
     <>
       <Head {...{ degree, editing, onEdit, value }} />
-      <Fold open={editing}>
+      <Fold open={editing} gap="var(--gap)" className={css.settings}>
         <Settings degree={degree} onClose={() => onEdit(false)} />
       </Fold>
       {summaries.length < degree.programs.length && (
@@ -160,8 +165,9 @@ function Overview({ degree, editing, onEdit, making, isNew, onMade }: OverviewPr
             cards.map(({ id, title, children }) => (
               <section key={id} className={`card ${css.needs}`}>
                 <h2>{title}</h2>
-                {progress.complete && <p>{t.all}</p>}
-                <Requirements requirements={children} plain={!hasTotal} mover={mover} />
+                {!plain && progress.complete && <p>{t.all}</p>}
+                {children.length === 0 && <p className="mute">{t.unlisted}</p>}
+                <Requirements requirements={children} plain={plain} mover={mover} />
               </section>
             ))}
           {progress.unused.length > 0 && (
@@ -179,7 +185,11 @@ function Overview({ degree, editing, onEdit, making, isNew, onMade }: OverviewPr
           )}
         </div>
         <div className={css.side}>
-          <NextCourses />
+          {!(progress.complete && !plain) && (
+            <NextCourses
+              onlyElectives={!plain && openNeeds(progress).every((n) => n.courses.length === 0)}
+            />
+          )}
           {degree.immersion && (
             <Immersion
               taken={taken}
@@ -222,6 +232,7 @@ function Head({ degree, editing, onEdit, value }: EditingProps & { value: Value 
           </p>
           <button
             type="button"
+            id="program-button"
             className={`${css.program} phone-only`}
             aria-label={`${program}. ${t.change}`}
             aria-expanded={editing}

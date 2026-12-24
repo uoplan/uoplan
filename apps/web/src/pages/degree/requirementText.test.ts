@@ -33,6 +33,16 @@ describe("tidyTitle", () => {
     ["A. Credits Included in the Major CGPA (16.5 credits)", "Credits Included in the Major CGPA"],
     ["First Year: Civil Law (33 units)", "First Year: Civil Law"],
     ["One option from the following:", "One option from the following"],
+    ["A) 4.5 credits in:", ""],
+    ["ii. 1.0 credit in:", ""],
+    ["Performance: 3.0 credits in", "Performance"],
+    ["Free electives.", "Free electives"],
+    ["Note: ask the B.A. office.", "Ask the B.A. office"],
+    ["MUSI, satisfying:", "MUSI"],
+    [
+      "The Introduction to Disciplines requirement must be met through the successful completion of:",
+      "Introduction to Disciplines",
+    ],
   ])("%s", (title, tidy) => expect(tidyTitle(title)).toBe(tidy));
 });
 
@@ -53,6 +63,11 @@ describe("arrange", () => {
         requirement({ kind: "all", title: "Requirements:", children: [list, single("A 1")] }),
       ]).others,
     ).toEqual([list]));
+  it("leaves out parts that have no name", () =>
+    expect(
+      arrange([requirement({ kind: "all", title: "2. 6 units:", children: [single("A 1")] }), list])
+        .required,
+    ).toEqual([single("A 1")]));
   it("names the courses to choose between", () =>
     expect(singleCourses(either)).toEqual(["MAT 1141", "MAT 1341"]));
   it("offers only the chosen option as a place", () =>

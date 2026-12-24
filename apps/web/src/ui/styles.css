@@ -34,6 +34,10 @@
   --c4-ink: #5c4000;
   --c5: #ffd9e6;
   --c5-ink: #7c1440;
+  --c6: #c6eeee;
+  --c6-ink: #0b4a50;
+  --c7: #dde2ea;
+  --c7-ink: #2c384a;
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
   /* Under the pointer: a little grayer, on a card and on the page. */
   --hover: color-mix(in srgb, var(--ink) 4%, var(--panel));
@@ -68,6 +72,10 @@
   --c4-ink: #fbe39b;
   --c5: #552a3c;
   --c5-ink: #ffc9db;
+  --c6: #17454b;
+  --c6-ink: #b0eef2;
+  --c7: #343d4c;
+  --c7-ink: #dbe3f0;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -97,6 +105,10 @@
     --c4-ink: #fbe39b;
     --c5: #552a3c;
     --c5-ink: #ffc9db;
+    --c6: #17454b;
+    --c6-ink: #b0eef2;
+    --c7: #343d4c;
+    --c7-ink: #dbe3f0;
   }
 }
 
@@ -274,7 +286,9 @@ svg {
   *,
   ::before,
   ::after {
+    animation-delay: 0s !important;
     animation-duration: 0.01ms !important;
+    transition-delay: 0s !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
@@ -333,7 +347,7 @@ svg {
   white-space: nowrap;
 }
 
-/* A course's own colours: `color-0` to `color-5`. */
+/* A course's own colours: `color-0` to `color-7`. */
 .color-0 {
   background: var(--c0);
   color: var(--c0-ink);
@@ -357,6 +371,14 @@ svg {
 .color-5 {
   background: var(--c5);
   color: var(--c5-ink);
+}
+.color-6 {
+  background: var(--c6);
+  color: var(--c6-ink);
+}
+.color-7 {
+  background: var(--c7);
+  color: var(--c7-ink);
 }
 
 .phone-only {

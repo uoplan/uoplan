@@ -22,8 +22,13 @@ export function Dialog({ title, sub, onClose, children, wide }: Props) {
   const heading = useId();
   useEffect(() => {
     const dialog = ref.current;
+    const opener = document.activeElement;
     dialog?.showModal();
-    return () => dialog?.close();
+    return () => {
+      dialog?.close();
+      // The browser does this only for a dialog that is still on the page.
+      if (opener instanceof HTMLElement) opener.focus({ preventScroll: true });
+    };
   }, []);
   return (
     // The keyboard closes it with Escape, which the browser handles.

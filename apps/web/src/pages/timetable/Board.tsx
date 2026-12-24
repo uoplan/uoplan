@@ -3,13 +3,22 @@ import type { ClassSlot, Plan } from "@uoplan/planner";
 import { useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import { openOverlay } from "../../app/overlay.ts";
+import { hasMouse } from "../../app/media.ts";
 import { planner, usePlan, usePlanner, useTerm } from "../../app/planner.ts";
 import { defineText, useLanguage, useText } from "../../app/text.ts";
 import { listOf } from "../../app/patterns.ts";
 import { Button, IconButton } from "../../ui/Button.tsx";
 import css from "./Board.module.css";
 import { NoFit } from "./NoFit.tsx";
-import { closeSide, openSide, point, toggleCourse, usePointed, useSide } from "./side.ts";
+import {
+  closeSide,
+  openSide,
+  point,
+  takeFocus,
+  toggleCourse,
+  usePointed,
+  useSide,
+} from "./side.ts";
 import { TermSelect } from "./TermSelect.tsx";
 import { Week } from "./Week.tsx";
 import type { Spot } from "./Week.tsx";
@@ -30,7 +39,9 @@ const text = defineText({
     stays: "Nothing else moves",
     moves: (courses: string) => `Moves ${courses}`,
     noTime: "No set class time:",
-    empty: "Drag over hours to keep them free",
+    empty: hasMouse
+      ? "Drag over hours to keep them free"
+      : "Hold, then drag over hours to keep them free",
   },
   fr: {
     after10: "Après 10 h",
@@ -46,7 +57,9 @@ const text = defineText({
     stays: "Rien d’autre ne bouge",
     moves: (courses) => `Déplace ${courses}`,
     noTime: "Sans horaire fixe :",
-    empty: "Glissez sur des heures pour les garder libres",
+    empty: hasMouse
+      ? "Glissez sur des heures pour les garder libres"
+      : "Maintenez, puis glissez sur des heures pour les garder libres",
   },
 });
 
@@ -69,6 +82,12 @@ export function Board() {
         : termWeeks(term, allMeetings(timetable, snapshots)).find((w) => w.week === week);
     return classSlots(term, timetable, snapshots, facts);
   }, [term, timetable, snapshots, week]);
+
+  const results = usePlanner((s) => s.results?.timetables);
+  const hours = useMemo(
+    () => (term && results ? results.flatMap((one) => classSlots(term, one, snapshots)) : []),
+    [term, results, snapshots],
+  );
 
   if (!term) return null;
 
@@ -120,13 +139,13 @@ export function Board() {
         <h1>
           <TermSelect />
         </h1>
-        <div className={`${css.toggles} wide-only`}>
-          <QuickToggles />
-        </div>
         {courses.length > 0 && (
           <>
+            <div className={`${css.toggles} wide-only`}>
+              <QuickToggles />
+            </div>
             <Stepper />
-            <SaveButton />
+            <SaveButton disabled={problem !== null} />
           </>
         )}
       </div>
@@ -137,6 +156,7 @@ export function Board() {
           colors={colors}
           blocked={blocked}
           faded={problem !== null}
+          hours={hours}
           lit={pointed ?? opened}
           onPoint={point}
           actions={{
@@ -208,6 +228,7 @@ export function QuickToggles() {
         label={t.preferences}
         aria-expanded={open}
         className={css.tune}
+        ref={(button) => takeFocus("preferences", button)}
         onClick={() => (open ? closeSide() : openSide({ show: "preferences" }))}
       />
     </>
@@ -240,10 +261,15 @@ function Stepper() {
 }
 
 /** On a phone it sits in the bar at the top. */
-function SaveButton() {
+function SaveButton({ disabled }: { disabled: boolean }) {
   const t = useText(text);
   const button = (className: string) => (
-    <Button look="primary" className={className} onClick={() => openOverlay({ show: "save" })}>
+    <Button
+      look="primary"
+      disabled={disabled}
+      className={className}
+      onClick={() => openOverlay({ show: "save" })}
+    >
       {t.save}
     </Button>
   );

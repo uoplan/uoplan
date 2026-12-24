@@ -56,6 +56,10 @@ describe("findPrograms", () => {
   });
 });
 
+it.each(["informatique", "informat", "Informatique, mineure"])("finds %s", (query) =>
+  expect(find(query)).toContain("Minor in Computer Science"),
+);
+
 describe("matchPrograms", () => {
   it("finds the degree and the minor of a transcript", () =>
     expect(
@@ -64,6 +68,10 @@ describe("matchPrograms", () => {
         "Honours Bachelor of Science in Computer Science with Minor in Mathematics",
       ),
     ).toEqual(["Honours BSc Computer Science", "Minor in Mathematics"]));
+  it("does not take a minor for the degree", () =>
+    expect(
+      matchPrograms(programs, "Bachelor of Social Sciences in Alchemy with Minor in Mathematics"),
+    ).toEqual([]));
   it("does not guess", () =>
     expect(matchPrograms(programs, "Baccalauréat ès sciences")).toEqual([]));
 });

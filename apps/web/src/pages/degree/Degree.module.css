@@ -155,7 +155,7 @@
     gap: 16px;
   }
   .top,
-  .top + section,
+  .settings,
   .warning {
     order: -2;
   }

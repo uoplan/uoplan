@@ -6,13 +6,14 @@
  * long press, so that a swipe still scrolls.
  */
 
-import { daysShown, hoursShown } from "@uoplan/planner";
+import { daysShown, hoursShown, merged } from "@uoplan/planner";
 import type { Block, ClassSlot } from "@uoplan/planner";
 import { useMemo, useRef, useState } from "react";
 import type { CSSProperties, PointerEvent as ReactPointerEvent } from "react";
 import { classType } from "../../app/classTypes.ts";
 import { dayName, time } from "../../app/format.ts";
 import { useLeaving } from "../../app/motion.ts";
+import { usePhone } from "../../app/media.ts";
 import { say } from "../../app/overlay.ts";
 import { patternText, shortPattern } from "../../app/patterns.ts";
 import { defineText, useLanguage, useText } from "../../app/text.ts";
@@ -71,6 +72,8 @@ interface Props {
     block: (blocked: Block[]) => void;
   };
   faded?: boolean;
+  /** Hours to show in any case, so that the week keeps its size from one timetable to the next. */
+  hours?: readonly Block[];
   /** The course whose classes stand out: its panel is open, or the pointer is on it. */
   lit?: string;
   onPoint?: (course?: string) => void;
@@ -90,6 +93,11 @@ interface Drag {
 
 const STEP = 30;
 
+const keyOfBlock = ({ day, start }: Block) => `${day} ${start}`;
+/** The browser starts an element that changes places with its neighbours anew, so none does. */
+const inOrder = <T extends { key: string }>(list: T[]) =>
+  list.toSorted((a, b) => (a.key < b.key ? -1 : 1));
+
 /** A class keeps its key when its section changes, so that it slides over. */
 function withKeys(slots: ClassSlot[], colors: Record<string, number>) {
   const seen = new Map<string, number>();
@@ -101,27 +109,51 @@ function withKeys(slots: ClassSlot[], colors: Record<string, number>) {
   });
 }
 
-export function Week({ slots, colors, blocked = [], actions, faded, lit, onPoint }: Props) {
+export function Week({
+  slots,
+  colors,
+  blocked = [],
+  actions,
+  faded,
+  hours: always = [],
+  lit,
+  onPoint,
+}: Props) {
   const t = useText(text);
   const language = useLanguage();
   const grid = useRef<HTMLDivElement>(null);
   const [drag, setDrag] = useState<Drag | null>(null);
   const [painting, setPainting] = useState<Block | null>(null);
   const [resizing, setResizing] = useState<{ index: number; end: number } | null>(null);
+  /** The block that was just painted, which is there already. */
+  const [painted, setPainted] = useState<string>();
   /** The half hour under the mouse, which a drag would start to block. */
   const [hint, setHint] = useState<Block | null>(null);
   /** The click that ends a drag must not open the class. */
   const dragged = useRef(false);
 
+  const classes = inOrder(
+    useLeaving(
+      useMemo(() => withKeys(slots, colors), [slots, colors]),
+      (one) => one.key,
+    ),
+  );
+  const blocks = inOrder(useLeaving(blocked, keyOfBlock));
+
   // A class can also move past the last hour, so more hours may show while it is dragged.
-  const shown = [...slots, ...blocked, ...(drag?.spots ?? [])];
+  // One that leaves keeps its day until it is gone.
+  const shown = [...classes.map((c) => c.item.slot), ...blocked, ...(drag?.spots ?? [])];
   const days = daysShown(shown);
-  const [from, to] = hoursShown(shown);
+  const [from, to] = hoursShown([...shown, ...always]);
+  // On a phone other hours make the week longer, which must not move a class whose time is the same.
+  const isPhone = usePhone();
+  const tall = (minutes: number) =>
+    isPhone ? `calc(var(--hour) * ${minutes / 60})` : `${(minutes / (to - from)) * 100}%`;
   const place = ({ day, start, end }: Block, lane = 0, lanes = 1): CSSProperties => ({
     left: `${((day + lane / lanes) / days.length) * 100}%`,
     width: `${100 / days.length / lanes}%`,
-    top: `${((start - from) / (to - from)) * 100}%`,
-    height: `${((end - start) / (to - from)) * 100}%`,
+    top: tall(start - from),
+    height: tall(end - start),
   });
   /** The day and time under the pointer. */
   const spotAt = ({ clientX, clientY }: { clientX: number; clientY: number }) => {
@@ -154,6 +186,8 @@ export function Week({ slots, colors, blocked = [], actions, faded, lit, onPoint
     startDrag(event, {
       start: () => {
         dragged.current = true;
+        onPoint?.();
+        say(null);
         const height = grid.current!.clientHeight;
         const from = { left, top, width: offsetWidth, height: offsetHeight };
         setDrag({ key: slot.key, height, from, x: 0, y: 0, spots });
@@ -177,6 +211,7 @@ export function Week({ slots, colors, blocked = [], actions, faded, lit, onPoint
 
   const paint = (event: ReactPointerEvent) => {
     if (!actions) return;
+    setPainted(undefined);
     const first = spotAt(event);
     const base = Math.floor(first.minute / STEP) * STEP;
     let block: Block = { day: first.day, start: base, end: Math.min(to, base + STEP) };
@@ -194,7 +229,13 @@ export function Week({ slots, colors, blocked = [], actions, faded, lit, onPoint
       },
       end: (dropped) => {
         setPainting(null);
-        if (dropped) actions.block([...blocked, block]);
+        if (!dropped) return;
+        const all = merged([...blocked, block]);
+        const whole = all.find(
+          (b) => b.day === block.day && b.start <= block.start && block.start < b.end,
+        );
+        setPainted(whole && keyOfBlock(whole));
+        actions.block(all);
       },
     });
   };
@@ -232,11 +273,6 @@ export function Week({ slots, colors, blocked = [], actions, faded, lit, onPoint
   };
 
   const hours = Array.from({ length: (to - from) / 60 + 1 }, (_, i) => from + i * 60);
-  const classes = useLeaving(
-    useMemo(() => withKeys(slots, colors), [slots, colors]),
-    (one) => one.key,
-  );
-  const blocks = useLeaving(blocked, ({ day, start }) => `${day} ${start}`);
   const dragging = drag && slots.find((s) => s.key === drag.key);
 
   return (
@@ -309,6 +345,7 @@ export function Week({ slots, colors, blocked = [], actions, faded, lit, onPoint
               key={key}
               className={css.place}
               style={place(shown)}
+              data-still={key === painted || shown !== block || undefined}
               data-leaving={leaving || undefined}
               inert={leaving}
             >
@@ -337,7 +374,7 @@ export function Week({ slots, colors, blocked = [], actions, faded, lit, onPoint
           );
         })}
         {painting && (
-          <div className={css.place} style={place(painting)}>
+          <div className={css.place} style={place(painting)} data-still>
             <div className={css.blocked}>
               <span>
                 {t.blocked}
@@ -395,7 +432,9 @@ export function Week({ slots, colors, blocked = [], actions, faded, lit, onPoint
                 aria-label={t.label([slot.course, type, note].filter(Boolean).join(", "), when)}
                 title={`${when}${slot.online ? `, ${t.online}` : ""}`}
                 className={slot.held ? `${css.class} color-${color}` : `${css.class} ${css.away}`}
-                onPointerEnter={(event) => event.pointerType === "mouse" && onPoint?.(slot.course)}
+                onPointerEnter={(event) => {
+                  if (event.pointerType === "mouse" && !drag) onPoint?.(slot.course);
+                }}
                 onPointerLeave={() => onPoint?.()}
                 onPointerDown={dragClass(slot)}
                 onClick={(event) => {

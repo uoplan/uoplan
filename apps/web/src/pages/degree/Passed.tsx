@@ -17,6 +17,8 @@ const text = defineText({
 export function Passed({ passed }: Pick<Degree, "passed">) {
   const t = useText(text);
   const codes = passed.map((course) => course.code);
+  // The others are in the card of their term.
+  const loose = passed.filter((course) => !course.when);
   return (
     <section className={css.passed} aria-label={t.label}>
       <CourseSearch
@@ -31,12 +33,12 @@ export function Passed({ passed }: Pick<Degree, "passed">) {
         <Transcript onRead={(found) => editDegree((now) => withTranscript(now, found))} />
       )}
       <CourseTags
-        codes={codes}
+        codes={loose.map((course) => course.code)}
         slots={4}
         onRemove={(at) =>
           editDegree((degree) => ({
             ...degree,
-            passed: degree.passed.filter((_, i) => i !== at),
+            passed: degree.passed.filter((course) => course !== loose[at]),
           }))
         }
       />

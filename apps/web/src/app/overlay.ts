@@ -12,7 +12,7 @@ export const useOverlay = create<{ overlay: Overlay | null; message: string | nu
 
 export const openOverlay = (overlay: Overlay): void => useOverlay.setState({ overlay });
 export const closeOverlay = (): void =>
-  animate("close", () => useOverlay.setState({ overlay: null }));
+  animate("dismiss", () => useOverlay.setState({ overlay: null }));
 
 /** Shows a message for a few seconds. */
 export const say = (message: string | null): void => useOverlay.setState({ message });

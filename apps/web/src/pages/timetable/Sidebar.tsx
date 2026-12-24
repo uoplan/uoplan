@@ -4,16 +4,17 @@ import { courseCredits } from "../../app/credits.ts";
 import { number } from "../../app/format.ts";
 import { useLeaving } from "../../app/motion.ts";
 import { say } from "../../app/overlay.ts";
+import { hasMouse } from "../../app/media.ts";
 import { planner, usePlan, usePlanner } from "../../app/planner.ts";
 import { courseTimes } from "../../app/sections.ts";
-import { pickElective, useSuggestions } from "../../app/suggestions.ts";
+import { addSuggested, pickElective, useSuggestions } from "../../app/suggestions.ts";
 import { defineText, plural, useLanguage, useText } from "../../app/text.ts";
 import { Button } from "../../ui/Button.tsx";
 import { CourseSearch } from "../../ui/CourseSearch.tsx";
 import { Icon } from "../../ui/Icon.tsx";
 import { Skeleton } from "../../ui/Skeleton.tsx";
 import { CourseCard } from "./CourseCard.tsx";
-import { openSide, point, toggleCourse, usePointed } from "./side.ts";
+import { openSide, point, takeFocus, toggleCourse, usePointed } from "./side.ts";
 import type { CourseSide } from "./side.ts";
 import css from "./Sidebar.module.css";
 
@@ -50,9 +51,6 @@ const text = defineText({
   },
 });
 
-/** On a phone the keyboard would cover half of the page. */
-const hasMouse = matchMedia("(hover: hover)").matches;
-
 const intoView = (card: HTMLElement | null) => card?.scrollIntoView({ block: "nearest" });
 
 const add = (course: Course) => void planner.add(course.code);
@@ -63,8 +61,12 @@ export function Sidebar({ open }: { open: CourseSide | null }) {
   const status = usePlanner((s) => s.status);
   return (
     <>
-      <CourseSearch autoFocus={hasMouse && courses.length <= 1} onPick={add} except={courses} />
-      <div className={`${css.below} quiet-bar`}>
+      <CourseSearch // On a phone the keyboard would cover half of the page.
+        autoFocus={hasMouse && courses.length <= 1}
+        onPick={add}
+        except={courses}
+      />
+      <div className={`${css.below} quiet-bar`} data-rows>
         <div>
           <ChosenCourses open={open} />
           {courses.length > 0 && (
@@ -118,14 +120,20 @@ export function ChosenCourses({ swap = true, open }: ChosenProps) {
   const plan = usePlan();
   const changed = usePlanner((s) => s.changed);
   const rows = useMemo(
-    () => plan.courses.map((code) => ({ code, color: plan.colors[code] })),
-    [plan.courses, plan.colors],
+    () =>
+      plan.courses.map((code) => ({
+        code,
+        color: plan.colors[code],
+        // Kept for a row on its way out.
+        sub: courseTimes(language, plan, code) || plan.snapshots[code]?.title,
+      })),
+    [plan, language],
   );
   const pointed = usePointed((s) => s.course);
   const shown = useLeaving(rows, (row) => row.code);
   return (
     <ul className={css.courses}>
-      {shown.map(({ item: { code, color }, leaving }) =>
+      {shown.map(({ item: { code, color, sub }, leaving }) =>
         open?.code === code && !leaving ? (
           <li key={code} className={css.card} data-row ref={intoView}>
             <CourseCard side={open} />
@@ -144,11 +152,12 @@ export function ChosenCourses({ swap = true, open }: ChosenProps) {
             <button
               type="button"
               className={css.open}
+              ref={(button) => takeFocus(code, button)}
               aria-label={t.open(code)}
               onClick={() => toggleCourse(code)}
             >
               <b>{code}</b>
-              <span>{courseTimes(language, plan, code) || plan.snapshots[code]?.title}</span>
+              <span>{sub}</span>
               {changed.includes(code) && (
                 <span className={css.changed}>
                   <Icon name="warning" size={14} />
@@ -172,7 +181,11 @@ export function ChosenCourses({ swap = true, open }: ChosenProps) {
               className={css.action}
               aria-label={`${t.remove}: ${code}`}
               title={t.remove}
-              onClick={() => void planner.remove(code)}
+              onClick={(event) => {
+                void planner.remove(code);
+                // With the keyboard, one would otherwise start again at the top of the page.
+                if (event.detail === 0) document.querySelector<HTMLElement>("#side input")?.focus();
+              }}
             >
               <Icon name="close" size={16} />
             </button>
@@ -192,7 +205,7 @@ export function Suggestions({ count }: { count: number }) {
       <h2>{forDegree ? t.needed : t.popular}</h2>
       {list
         ? list.slice(0, count).map((course) => (
-            <button key={course.code} type="button" onClick={() => add(course)}>
+            <button key={course.code} type="button" onClick={() => addSuggested(course)}>
               <span className="grow">
                 <b>{course.code}</b>
                 <span>{course.title}</span>
@@ -219,7 +232,7 @@ function ElectiveButton() {
     }
   };
   return (
-    <Button icon="plus" disabled={busy} onClick={() => void pick()}>
+    <Button icon="plus" data-row disabled={busy} onClick={() => void pick()}>
       {t.elective}
     </Button>
   );

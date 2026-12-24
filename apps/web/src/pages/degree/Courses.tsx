@@ -18,12 +18,14 @@ const text = defineText({
     done: "Done",
     planned: "Planned",
     or: "or",
+    hint: "Click to count it elsewhere",
     move: (code: string) => `Count ${code} toward something else`,
   },
   fr: {
     done: "Réussi",
     planned: "Prévu",
     or: "ou",
+    hint: "Cliquez pour le compter ailleurs",
     move: (code) => `Compter ${code} ailleurs`,
   },
 });
@@ -68,7 +70,7 @@ export function Taken({ courses, mover }: TakenProps) {
                   type="button"
                   aria-label={t.move(code)}
                   aria-expanded={moving === code}
-                  title={t[status]}
+                  title={`${t[status]}. ${t.hint}`}
                   onClick={() => setMoving(moving === code ? null : code)}
                 >
                   {inside}

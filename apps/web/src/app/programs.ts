@@ -38,8 +38,86 @@ const lengthen = (text: string): string =>
     plain(text),
   );
 
+/** The catalogues name programs in English, also for those who search or study in French. */
+const SUBJECTS = Object.entries({
+  "sciences infirmieres": "nursing",
+  "science politique": "political science",
+  "sciences politiques": "political science",
+  "sciences sociales": "social sciences",
+  "sciences de la sante": "health sciences",
+  "relations internationales": "international",
+  "ressources humaines": "human resource",
+  "travail social": "social work",
+  "genie informatique": "computer engineering",
+  "genie logiciel": "software engineering",
+  "genie civil": "civil engineering",
+  "genie electrique": "electrical engineering",
+  "genie mecanique": "mechanical engineering",
+  "genie chimique": "chemical engineering",
+  informatique: "computer science",
+  mathematiques: "mathematics",
+  statistique: "statistics",
+  genie: "engineering",
+  physique: "physics",
+  chimie: "chemistry",
+  biochimie: "biochemistry",
+  biologie: "biology",
+  biomedicales: "biomedical",
+  psychologie: "psychology",
+  sociologie: "sociology",
+  criminologie: "criminology",
+  anthropologie: "anthropology",
+  linguistique: "linguistics",
+  philosophie: "philosophy",
+  histoire: "history",
+  geographie: "geography",
+  geologie: "geology",
+  economie: "economics",
+  "science economique": "economics",
+  comptabilite: "accounting",
+  finances: "finance",
+  gestion: "management",
+  commerce: "commerce",
+  droit: "law",
+  education: "education",
+  musique: "music",
+  theatre: "theatre",
+  "arts visuels": "visual arts",
+  journalisme: "journalism",
+  communication: "communication",
+  traduction: "translation",
+  nutrition: "nutrition",
+  environnement: "environment",
+  environnementales: "environmental",
+  mineure: "minor",
+  majeure: "major",
+  specialisee: "honours",
+}).toSorted(([a], [b]) => b.length - a.length);
+
+/** "informati" and "Génie logiciel" in English. Null when nothing in it is known. */
+function inEnglish(text: string): string | null {
+  const said = plain(text).trim();
+  const begun = said.length >= 4 && SUBJECTS.find(([french]) => french.startsWith(said));
+  if (begun) return begun[1];
+  let rest = said;
+  for (const [french, english] of SUBJECTS) {
+    rest = rest.replace(new RegExp(`\\b${french}\\b`), english);
+  }
+  return rest === said ? null : rest;
+}
+
 /** Programs with a word starting with each word typed, the likeliest first. */
 export function findPrograms(
+  programs: readonly ProgramSummary[],
+  query: string,
+  how: { minors: boolean; limit?: number },
+): ProgramSummary[] {
+  const found = search(programs, query, how);
+  const english = found.length === 0 && inEnglish(query);
+  return english ? search(programs, english, how) : found;
+}
+
+function search(
   programs: readonly ProgramSummary[],
   query: string,
   { minors, limit = 8 }: { minors: boolean; limit?: number },
@@ -66,11 +144,17 @@ export function findPrograms(
 
 const FILLERS = new Set(["in", "of", "the", "and", "en", "et"]);
 
-/** The programs a transcript names: "Honours Bachelor of Science in Biology with Minor in Music". */
+/**
+ * The programs a transcript names: "Honours Bachelor of Science in Biology with Minor in Music".
+ * None when the first is not clear, as a minor alone is no degree.
+ */
 export function matchPrograms(programs: readonly ProgramSummary[], named: string): string[] {
   const significant = (text: string) =>
-    new Set(wordsOf(shorten(text)).filter((word) => !FILLERS.has(word)));
-  return named.split(/\s(?:with|avec|and(?= (?:Major|Minor)))\s/).flatMap((part) => {
+    new Set(
+      // "Juris Doctor (JD)"
+      wordsOf(shorten(text.replace(/\s*\([A-Z]+\)$/, ""))).filter((word) => !FILLERS.has(word)),
+    );
+  const matched = named.split(/\s(?:with|avec|and(?= (?:Major|Minor)))\s/).map((part) => {
     const wanted = significant(part);
     const scored = programs.map(({ slug, title }) => {
       const words = significant(title);
@@ -78,6 +162,7 @@ export function matchPrograms(programs: readonly ProgramSummary[], named: string
       return { slug, score: (2 * shared) / (words.size + wanted.size) };
     });
     const best = scored.reduce((a, b) => (b.score > a.score ? b : a), { slug: "", score: 0 });
-    return best.score >= 0.85 ? [best.slug] : [];
+    return best.score >= 0.85 ? best.slug : undefined;
   });
+  return matched[0] ? matched.filter((slug) => slug !== undefined) : [];
 }

@@ -98,7 +98,8 @@
   }
 }
 
-@media (max-width: 760px) {
+/* The board is too narrow for all weeks at a good size. */
+@container (max-width: 690px) {
   .strip {
     margin: 0 -12px;
     padding: 18px 12px 4px;

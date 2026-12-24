@@ -1,6 +1,7 @@
 import { useSearch } from "@tanstack/react-router";
 import { termName } from "../../app/format.ts";
 import { useTitle } from "../../app/Page.tsx";
+import { usePlannedCourses } from "../../app/planned.ts";
 import { usePhone } from "../../app/media.ts";
 import { usePlan, useTerm } from "../../app/planner.ts";
 import { defineText, useLanguage, useText } from "../../app/text.ts";
@@ -21,6 +22,7 @@ export function Timetable() {
 }
 
 function MyTimetable() {
+  usePlannedCourses();
   const t = useText(text);
   const language = useLanguage();
   const plan = usePlan();
@@ -36,7 +38,7 @@ function MyTimetable() {
       {side && (
         // Escape and the button in the panel close it too.
         // oxlint-disable-next-line jsx-a11y/no-static-element-interactions, jsx-a11y/click-events-have-key-events
-        <div className={css.shade} aria-hidden="true" onClick={closeSide} />
+        <div id="shade" className={css.shade} aria-hidden="true" onClick={closeSide} />
       )}
       <aside
         id="side"

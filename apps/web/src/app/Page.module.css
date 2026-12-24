@@ -1,7 +1,8 @@
 .page {
   display: flex;
   flex-direction: column;
-  gap: 22px;
+  --gap: 22px;
+  gap: var(--gap);
   width: 100%;
   max-width: 1240px;
   margin: 0 auto;
@@ -16,7 +17,7 @@
 
 @media (max-width: 760px) {
   .page {
-    gap: 16px;
+    --gap: 16px;
     padding: 18px 16px 24px;
   }
 }

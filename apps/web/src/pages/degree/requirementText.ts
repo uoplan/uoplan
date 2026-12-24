@@ -3,18 +3,28 @@
 import type { CourseCode } from "@uoplan/data/schema";
 import type { Requirement } from "@uoplan/degree";
 
-const NUMBER = /^(?:\d+\s*[a-z]?|[a-zA-Z])[.)]\s+/;
+const NUMBER = /^(?:note\s*:\s*|(?:\d+\s*[a-z]?|[ivx]{2,4}|[a-zA-Z])[.)]\s+)/i;
 const CREDITS =
   /^\d+(?:\.\d+)?\s+(?:[^\d\s]+\s+){0,3}?(?:credits?|units?|crédits?)\b(?:\s+(?:of|in|from|de|en|parmi)\b)?\s*/i;
 const BULLET = /^[\s:&*-]+/;
-const END = /\s*(?:\(\d+(?:\.\d+)?\s+(?:credits?|units?)\))?\s*:?\s*$/i;
+/** "(33 units)", "3.0 credits in", "satisfying": the sentence goes on in what is under it. */
+const END =
+  /\s*(?:\(\d+(?:\.\d+)?\s+(?:credits?|units?)\)|:\s*\d+(?:\.\d+)?\s+credits?\s+(?:in|from)|,?\s+(?:satisfying|as follows|consisting of)|(?<![.\s]\w)\.)?\s*:?\s*$/i;
+const COMPLETION =
+  /^(?:the (.+?) requirement must be met through the )?(?:the )?successful completion of$/i;
 
 /**
  * "6 optional course units in communication (CMN)" → "Communication (CMN)":
  * the credits are shown beside it. Empty when nothing else is said.
  */
 export function tidyTitle(title: string): string {
-  const rest = title.replace(NUMBER, "").replace(CREDITS, "").replace(BULLET, "").replace(END, "");
+  let rest = title.trim();
+  // "A) 4.5 credits in": each part can have another behind it.
+  for (let before = ""; before !== rest;) {
+    before = rest;
+    rest = rest.replace(NUMBER, "").replace(CREDITS, "").replace(BULLET, "").replace(END, "");
+    rest = rest.replace(COMPLETION, "$1");
+  }
   return rest.charAt(0).toUpperCase() + rest.slice(1);
 }
 
@@ -40,6 +50,13 @@ export function singleCourses(requirement: Requirement): CourseCode[] | null {
   return isOne && code && (needs[0]?.filters.length ?? 0) === 0 ? [code] : null;
 }
 
+/** Several courses without a name for them, each of which has to be taken. */
+const areAllRequired = ({ kind, title, needs }: Requirement): boolean =>
+  kind === "courses" &&
+  !tidyTitle(title) &&
+  needs.length > 1 &&
+  needs.every((need) => need.courses.length === 1 && need.filters.length === 0);
+
 export interface Arranged {
   /** Single courses that all have to be taken. */
   required: Requirement[];
@@ -54,10 +71,16 @@ export function arrange(requirements: readonly Requirement[]): Arranged {
   if (only?.kind === "all" && more.every((r) => r.kind === "check") && only.children.length > 1) {
     return arrange([...only.children, ...more]);
   }
+  // A part without a name is only there for the catalogue's layout.
+  const isNameless = (r: Requirement) => r.kind === "all" && !tidyTitle(r.title);
+  if (requirements.some(isNameless)) {
+    return arrange(requirements.flatMap((r) => (isNameless(r) ? r.children : [r])));
+  }
   const rest = requirements.filter((r) => r.kind !== "check");
+  const isRequired = (r: Requirement) => singleCourses(r) !== null || areAllRequired(r);
   return {
-    required: rest.filter((r) => singleCourses(r)),
-    others: rest.filter((r) => !singleCourses(r)),
+    required: rest.filter(isRequired),
+    others: rest.filter((r) => !isRequired(r)),
     checks: requirements.filter((r) => r.kind === "check").map((r) => tidyTitle(r.title)),
   };
 }

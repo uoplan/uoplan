@@ -244,7 +244,7 @@ export class Planner {
   }
 
   async block(blocked: Block[]): Promise<void> {
-    this.change({ blocked });
+    this.change({ blocked: merged(blocked) });
     await this.arrange({ near: true });
   }
 
@@ -399,6 +399,18 @@ export class Planner {
     const { preferences } = this.state;
     this.store.setState({ undo: { what, course, plan: this.plan, preferences }, changed: [] });
   }
+}
+
+/** Blocks that overlap become one. */
+export function merged(blocks: readonly Block[]): Block[] {
+  const all: Block[] = [];
+  for (const block of blocks.toSorted((a, b) => a.day - b.day || a.start - b.start)) {
+    const last = all.at(-1);
+    if (last && last.day === block.day && block.start < last.end) {
+      all[all.length - 1] = { ...last, end: Math.max(last.end, block.end) };
+    } else all.push(block);
+  }
+  return all;
 }
 
 /** The way of taking a course with this section that changes the least. */

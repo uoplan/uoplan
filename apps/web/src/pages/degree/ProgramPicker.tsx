@@ -28,16 +28,18 @@ interface Props {
   minors?: boolean;
   autoFocus?: boolean;
   onPick: (slug: string) => void;
+  /** Escape or a click elsewhere, with nothing typed. */
+  onLeave?: () => void;
 }
 
 /** Finds a program by typing part of its name. */
-export function ProgramPicker({ year, except, minors = false, autoFocus, onPick }: Props) {
+export function ProgramPicker({ year, except, minors = false, autoFocus, onPick, onLeave }: Props) {
   const t = useText(text);
   const [query, setQuery] = useState("");
   const { value, failed, retry } = usePrograms(year);
   if (failed) return <Failed small retry={retry} />;
   const others = value?.filter((p) => !except.includes(p.slug)) ?? [];
-  return (
+  const picker = (
     <Combobox
       placeholder={t.search}
       query={query}
@@ -51,6 +53,16 @@ export function ProgramPicker({ year, except, minors = false, autoFocus, onPick 
       autoFocus={autoFocus}
       onPick={onPick}
     />
+  );
+  if (!onLeave) return picker;
+  return (
+    <div
+      role="presentation"
+      onKeyDown={(event) => event.key === "Escape" && query === "" && onLeave()}
+      onBlur={() => query === "" && onLeave()}
+    >
+      {picker}
+    </div>
   );
 }
 

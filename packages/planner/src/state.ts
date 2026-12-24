@@ -5,7 +5,7 @@ import type { SchoolId } from "@uoplan/data/school";
 import type { Snapshots } from "./calendar.ts";
 import type { Block, Priority, Timetable } from "./engine.ts";
 
-export const COLORS = 6;
+export const COLORS = 8;
 
 /** One term's timetable. */
 export interface Plan {

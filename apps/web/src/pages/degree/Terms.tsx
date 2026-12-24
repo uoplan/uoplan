@@ -85,7 +85,6 @@ function Card({ data, card, missing }: CardProps) {
   const open = async (chosen: Term) => {
     void navigate({ to: "/schedule" });
     await planner.chooseTerm(chosen.id);
-    await addPlanned(data, chosen);
   };
   const name = key ? termName(language, slotOf(key)) : t.earlier;
   return (
@@ -165,20 +164,5 @@ function Chip({ course, isNext, problem }: ChipProps) {
       )}
       {problem && <p>{problem}</p>}
     </div>
-  );
-}
-
-/** Moves the courses planned for a term into its timetable, now that it has one. */
-async function addPlanned(data: SchoolData, term: Term): Promise<void> {
-  const codes = planner.store.getState().degree?.later[keyOf(term)] ?? [];
-  const isGiven = (code: CourseCode) => data.course(code)?.terms.includes(term.id) ?? false;
-  if (!codes.some(isGiven)) return;
-  for (const code of codes.filter(isGiven)) await planner.add(code);
-  editDegree((degree) =>
-    planLater(
-      degree,
-      keyOf(term),
-      codes.filter((code) => !isGiven(code)),
-    ),
   );
 }

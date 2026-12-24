@@ -2,22 +2,27 @@
   position: fixed;
   z-index: 30;
   bottom: calc(28px + var(--keyboard, 0px));
-  left: 50%;
-  transform: translateX(-50%);
+  inset-inline: 0;
+  display: grid;
+  justify-items: center;
+  pointer-events: none;
 }
 
 .toast {
+  /* Where the last one still is, on its way out. */
+  grid-area: 1 / 1;
   display: flex;
   align-items: center;
   gap: 4px;
   min-height: 52px;
+  max-width: calc(100vw - 24px);
   padding: 4px 18px;
   border-radius: 26px;
   background: var(--ink);
   color: var(--panel);
   box-shadow: 0 10px 30px rgb(0 0 0 / 25%);
   font-weight: 500;
-  white-space: nowrap;
+  pointer-events: auto;
   transition:
     opacity 0.2s,
     transform 0.28s var(--ease);
@@ -30,13 +35,9 @@
   }
 }
 
-/* The next message takes its place at once. */
 .toast[data-leaving] {
-  position: absolute;
-  bottom: 0;
-  left: 50%;
   opacity: 0;
-  transform: translate(-50%, 16px);
+  transform: translateY(16px);
 }
 
 .toast button {

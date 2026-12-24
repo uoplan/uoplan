@@ -3,6 +3,7 @@ import type { Priority, Preferences as Values } from "@uoplan/planner";
 import { useSwap } from "../../app/motion.ts";
 import { school } from "../../app/data.ts";
 import { dayName, time } from "../../app/format.ts";
+import { hasMouse } from "../../app/media.ts";
 import { planner, usePlan, usePlanner } from "../../app/planner.ts";
 import { defineText, useLanguage, useText } from "../../app/text.ts";
 import { Button, IconButton } from "../../ui/Button.tsx";
@@ -29,7 +30,9 @@ const text = defineText({
     daysOff: "Days off",
     blocked: "Blocked times",
     clear: "Clear all",
-    howToBlock: "Drag over any empty part of the week to keep it free.",
+    howToBlock: hasMouse
+      ? "Drag over any empty part of the week to keep it free."
+      : "Hold, then drag over an empty part of the week to keep it free.",
     unblock: "Unblock",
     block: "Block a time",
     day: "Day",
@@ -64,7 +67,9 @@ const text = defineText({
     daysOff: "Jours libres",
     blocked: "Plages bloquées",
     clear: "Tout effacer",
-    howToBlock: "Glissez sur une partie vide de la semaine pour la garder libre.",
+    howToBlock: hasMouse
+      ? "Glissez sur une partie vide de la semaine pour la garder libre."
+      : "Maintenez, puis glissez sur une partie vide de la semaine pour la garder libre.",
     unblock: "Débloquer",
     block: "Bloquer une plage",
     day: "Jour",

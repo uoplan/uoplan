@@ -57,6 +57,8 @@ export function Shell() {
   const t = useText(text);
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const active = tabOf(pathname);
+  // The page that is still shown while the next one loads.
+  const shown = useRouterState({ select: (s) => (s.resolvedLocation ?? s.location).pathname });
   const links = (className: string, icons: boolean) =>
     TABS.map(({ tab, to, icon }) => (
       <Link
@@ -89,7 +91,7 @@ export function Shell() {
       </header>
       <div id="page" className={css.page} tabIndex={-1}>
         <Outlet />
-        {active !== "timetable" && <Footer />}
+        {tabOf(shown) !== "timetable" && <Footer />}
       </div>
       <nav id="tabs" aria-label={t.main} className={`${css.tabs} phone-only`}>
         {links(css.tab, true)}

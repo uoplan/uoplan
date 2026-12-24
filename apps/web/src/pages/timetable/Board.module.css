@@ -6,6 +6,14 @@
   padding: 18px 20px 20px;
   border-radius: 20px;
   background: var(--panel);
+  container-type: inline-size;
+}
+
+/* No room for all of them on one line; they are in the preferences too. */
+@container (max-width: 790px) {
+  .toggles > :not(.tune) {
+    display: none;
+  }
 }
 
 .head {
@@ -13,6 +21,7 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 8px;
+  min-height: 44px;
 }
 
 .head h1 {

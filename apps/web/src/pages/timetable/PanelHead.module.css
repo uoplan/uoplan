@@ -17,3 +17,13 @@
 .tinted button {
   border: 0;
 }
+
+/* Stays while a long panel scrolls under it. */
+.head:not(.tinted) {
+  position: sticky;
+  z-index: 2;
+  top: 0;
+  margin: calc(-1 * var(--pad-top)) calc(-1 * var(--pad)) -8px;
+  padding: var(--pad-top) var(--pad) 8px;
+  background: var(--panel);
+}

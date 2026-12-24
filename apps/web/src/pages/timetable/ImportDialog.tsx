@@ -42,6 +42,7 @@ const text = defineText({
 
 export default function ImportDialog({ onClose }: { onClose: () => void }) {
   const t = useText(text);
+  const [link, setLink] = useState("");
   const [problem, setProblem] = useState("");
 
   const open = async (imported: ImportedTimetable | null) => {
@@ -80,16 +81,20 @@ export default function ImportDialog({ onClose }: { onClose: () => void }) {
           </FileButton>
         }
       />
-      <form className={css.link} action={(form) => open(readUEnroll(form.get("link") as string))}>
-        <input name="link" required aria-label={t.link} placeholder={t.or} />
+      <form className={css.link} action={() => open(readUEnroll(link))}>
+        <input
+          value={link}
+          onChange={(event) => setLink(event.target.value)}
+          required
+          aria-label={t.link}
+          placeholder={t.or}
+        />
         <Button type="submit">{t.open}</Button>
       </form>
-      {problem && (
-        <p role="alert" className={css.problem}>
-          {problem}
-        </p>
-      )}
-      <p className="mute small">{t.notes}</p>
+      {/* In the place of the note, so that the window keeps its size. */}
+      <p role={problem ? "alert" : undefined} className={problem ? css.problem : "mute small"}>
+        {problem || t.notes}
+      </p>
     </Dialog>
   );
 }

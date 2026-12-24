@@ -104,7 +104,7 @@ export function Weeks({ term, plan, week, onChoose }: Props) {
             onClick={() => {
               const isChosen = facts.week === week;
               onChoose(isChosen ? null : facts.week);
-              if (!isChosen && note) say(note);
+              say(isChosen ? null : note || null);
             }}
           >
             {isNewMonth && <small>{month(monday)}</small>}

@@ -45,6 +45,15 @@ export function useSuggestions(): Suggestions {
   };
 }
 
+let addedAt = -Infinity;
+
+/** The list moves up at once, so a double click would also take the one that comes after. */
+export function addSuggested({ code }: Course): void {
+  if (performance.now() - addedAt < 400) return;
+  addedAt = performance.now();
+  void planner.add(code);
+}
+
 async function suggest(data: SchoolData, reader: Language): Promise<Suggestions> {
   const state = planner.store.getState();
   const { term, degree, preferences } = state;

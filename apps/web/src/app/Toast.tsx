@@ -1,5 +1,5 @@
 import { useLocation } from "@tanstack/react-router";
-import { useEffect } from "react";
+import { useEffect, useMemo } from "react";
 import css from "./Toast.module.css";
 import { useLeaving } from "./motion.ts";
 import { say, useOverlay } from "./overlay.ts";
@@ -32,29 +32,41 @@ export function Toast() {
   const message = useOverlay((s) => s.message);
   useEffect(() => {
     if (!undo && !message) return;
-    const timer = setTimeout(() => {
-      say(null);
-      planner.forgetUndo();
-    }, 6000);
+    const timer = setTimeout(
+      () => {
+        say(null);
+        planner.forgetUndo();
+      },
+      // What cannot be undone only has to be read.
+      undo ? 6000 : 4500,
+    );
     return () => clearTimeout(timer);
   }, [undo, message]);
   // On the timetable everyone sees the course appear, so it is only read aloud.
-  const seen =
+  const isSeen =
     useLocation({ select: (at) => at.pathname === "/schedule" }) && undo?.what === "added";
-  const words = message ?? (undo && t[undo.what](undo.course ?? ""));
-  const shown = useLeaving(words ? [words] : [], String);
+  const change = undo && t[undo.what](undo.course ?? "");
+  const words = message ?? (isSeen ? null : change);
+  const canUndo = undo !== null && !isSeen;
+  const toasts = useMemo(() => (words ? [{ words, canUndo }] : []), [words, canUndo]);
+  const shown = useLeaving(toasts, (toast) => toast.words);
   return (
-    <div role="status" className={seen && !message ? "hidden" : css.place}>
-      {shown.map(({ key, leaving }) => (
-        <div key={key} className={css.toast} data-leaving={leaving || undefined} inert={leaving}>
-          {key}
-          {!message && !seen && (
-            <button type="button" onClick={() => void planner.undo()}>
-              {t.undo}
-            </button>
-          )}
-        </div>
-      ))}
-    </div>
+    <>
+      <div role="status" className={css.place}>
+        {shown.map(({ key, item, leaving }) => (
+          <div key={key} className={css.toast} data-leaving={leaving || undefined} inert={leaving}>
+            {key}
+            {item.canUndo && (
+              <button type="button" onClick={() => void planner.undo()}>
+                {t.undo}
+              </button>
+            )}
+          </div>
+        ))}
+      </div>
+      <p role="status" className="hidden">
+        {isSeen && change}
+      </p>
+    </>
   );
 }

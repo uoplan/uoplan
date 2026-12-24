@@ -164,9 +164,11 @@ function distinct(taken: TakenCourse[], catalogue: Catalogue) {
   const repeated: TakenCourse[] = [];
   for (const course of sorted) {
     const code = catalogue.course(course.code)?.code ?? course.code;
-    const isRepeat = seen.has(code) && !REPEATABLE.test(code);
+    // The same course in the other language is a repeat too.
+    const key = courseKey(code, catalogue);
+    const isRepeat = seen.has(key) && !REPEATABLE.test(code);
     (isRepeat ? repeated : counted).push(course);
-    seen.add(code);
+    seen.add(key);
   }
   return { counted, repeated };
 }

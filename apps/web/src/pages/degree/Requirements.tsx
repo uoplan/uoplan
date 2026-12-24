@@ -20,6 +20,7 @@ const text = defineText({
     list: "Courses from a list",
     electives: "Electives",
     oneOf: "One of these options",
+    option: (n: number) => `Option ${n}`,
     part: "More requirements",
     checks: "Check these yourself",
     yours: "Fits your courses best",
@@ -32,6 +33,7 @@ const text = defineText({
     list: "Cours à choisir dans une liste",
     electives: "Cours au choix",
     oneOf: "Une de ces options",
+    option: (n) => `Option ${n}`,
     part: "Autres exigences",
     checks: "À vérifier vous-même",
     yours: "Correspond le mieux à vos cours",
@@ -155,11 +157,17 @@ function Row({ name, note, plain, open: isOpen = false, amounts = [], children }
 
 /** What is left first, as that is the question. */
 function Singles({ requirements, mover }: { requirements: readonly Requirement[]; mover?: Mover }) {
-  const left = requirements.filter(({ courses }) => courses.length === 0);
+  const left = requirements.flatMap((requirement) => {
+    if (!singleCourses(requirement)) return requirement.needs.map((need) => need.courses);
+    return requirement.courses.length === 0 ? [singleCourses(requirement) ?? []] : [];
+  });
+  const taken = requirements.flatMap((requirement) =>
+    requirement.courses.slice(0, singleCourses(requirement) ? 1 : undefined),
+  );
   return (
     <>
-      <ToTake choices={left.map((requirement) => singleCourses(requirement) ?? [])} />
-      <Taken courses={requirements.flatMap(({ courses }) => courses.slice(0, 1))} mover={mover} />
+      <ToTake choices={left} />
+      <Taken courses={taken} mover={mover} />
     </>
   );
 }
@@ -185,12 +193,13 @@ function Body({ requirement, plain, mover }: BodyProps) {
       <Singles requirements={required} mover={mover} />
       {others.length > 0 && (
         <div className={css.rows}>
-          {others.map((child) => {
+          {others.map((child, i) => {
             const isYours = kind === "one" && courses.length > 0 && children[chosen ?? 0] === child;
             return (
               <Row
                 key={child.id}
-                name={nameOf(child)}
+                // Options without a name of their own differ in what is in them.
+                name={kind === "one" && !tidyTitle(child.title) ? t.option(i + 1) : nameOf(child)}
                 note={isYours ? t.yours : undefined}
                 plain={plain}
                 // One click is enough to see what there is, unless that is a lot.

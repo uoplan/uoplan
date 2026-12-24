@@ -5,7 +5,7 @@ import { createEngine } from "@uoplan/engine";
 import fc from "fast-check";
 import { beforeEach, describe, expect, it } from "vitest";
 import { Arranger } from "./engine.ts";
-import { defaultTerm, Planner } from "./planner.ts";
+import { defaultTerm, merged, Planner } from "./planner.ts";
 
 const wasm = new WebAssembly.Module(
   readFileSync(new URL("../../engine/engine.wasm", import.meta.url)),
@@ -236,3 +236,17 @@ it("opens on the next term to start", () => {
   expect(now("2027-03-01")).toBe("2275");
   expect(now("2028-01-01")).toBe("2275");
 });
+
+it("joins blocks that overlap, and no others", () =>
+  expect(
+    merged([
+      { day: 1, start: 600, end: 720 },
+      { day: 0, start: 600, end: 660 },
+      { day: 1, start: 540, end: 630 },
+      { day: 1, start: 720, end: 780 },
+    ]),
+  ).toEqual([
+    { day: 0, start: 600, end: 660 },
+    { day: 1, start: 540, end: 720 },
+    { day: 1, start: 720, end: 780 },
+  ]));

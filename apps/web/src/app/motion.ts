@@ -9,11 +9,11 @@ import { flushSync } from "react-dom";
  * - `degree` and `unfold`: a program was chosen, and its page is ready.
  * - `theme`: the other colours spread over the page.
  * - `list`: a row of a list opens or closes, and the others make room.
- * - `open` and `close`: a panel or a dialog comes or goes.
+ * - `open` and `close`: a panel comes or goes, and `dismiss`: a dialog goes.
  *
  * `ui/motion.css` has what each looks like; the router adds `page`.
  */
-type Kind = "load" | "swap" | "degree" | "unfold" | "theme" | "list" | "open" | "close";
+type Kind = "load" | "swap" | "degree" | "unfold" | "theme" | "list" | "open" | "close" | "dismiss";
 
 /** Not in older browsers, and not in unit tests, which have no page. */
 const CAN = globalThis.CSS?.supports("selector(:active-view-transition-type(a))") ?? false;

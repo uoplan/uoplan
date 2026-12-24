@@ -13,5 +13,8 @@ function useMedia(query: string): boolean {
   );
 }
 
+/** Without a mouse a drag begins with a long press. */
+export const hasMouse = globalThis.matchMedia?.("(hover: hover)").matches ?? true;
+
 export const usePhone = (): boolean => useMedia("(max-width: 760px)");
 export const useDeviceIsDark = (): boolean => useMedia("(prefers-color-scheme: dark)");

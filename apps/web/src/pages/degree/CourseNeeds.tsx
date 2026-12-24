@@ -14,6 +14,7 @@ const text = defineText({
     credits: "credits",
     from: (n: string, credits: string) => `${n} ${credits} from these`,
     all: (n: number) => `Show all ${n} courses`,
+    fewer: "Show fewer",
     browse: "Browse courses",
     subject: (code: string) => `Browse ${code} courses`,
     approval: "The catalogue does not say exactly which courses count. Ask your faculty.",
@@ -23,6 +24,7 @@ const text = defineText({
     credits: "crédits",
     from: (n, credits) => `${n} ${credits} parmi ceux-ci`,
     all: (n) => `Afficher les ${n} cours`,
+    fewer: "En afficher moins",
     browse: "Parcourir les cours",
     subject: (code) => `Parcourir les cours ${code}`,
     approval: "L’annuaire ne dit pas exactement quels cours comptent. Demandez à votre faculté.",
@@ -93,14 +95,17 @@ function CourseList({ courses, credits }: Pick<Need, "credits" | "courses">) {
       <ToTake choices={choices.slice(0, first)} />
       {first < choices.length && (
         <>
-          <Fold open={showsAll}>
+          <Fold open={showsAll} gap="6px">
             <ToTake choices={choices.slice(first)} />
           </Fold>
-          {!showsAll && (
-            <button type="button" className={css.all} onClick={() => setShowsAll(true)}>
-              {t.all(choices.length)}
-            </button>
-          )}
+          <button
+            type="button"
+            className={css.all}
+            aria-expanded={showsAll}
+            onClick={() => setShowsAll(!showsAll)}
+          >
+            {showsAll ? t.fewer : t.all(choices.length)}
+          </button>
         </>
       )}
     </div>

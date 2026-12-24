@@ -11,7 +11,11 @@
   flex-direction: column;
   gap: 14px;
   width: min(320px, calc(100vw - 28px));
+  /* Between the two bars of a phone. */
+  max-height: calc(100dvh - 140px);
   padding: 16px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
   border: 1px solid var(--line);
   border-radius: 18px;
   background: var(--panel);

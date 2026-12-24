@@ -62,10 +62,15 @@
 }
 
 @starting-style {
-  .place {
+  .place:not([data-still]) {
     opacity: 0;
     transform: scale(0.94);
   }
+}
+
+/* Follows the pointer. */
+.place[data-still] {
+  transition: none;
 }
 
 .place[data-leaving] {
@@ -84,8 +89,13 @@
   box-shadow: 0 12px 28px rgb(0 0 0 / 28%);
 }
 
-.place[data-sibling] {
-  opacity: 0.6;
+/* Where it could go lies over the other classes, which step back. */
+.dragging .place[data-spot] {
+  z-index: 3;
+}
+
+.dragging .place:not([data-spot], [data-dragged]) .class {
+  opacity: 0.45;
 }
 
 /* Goes along with the class that is dragged, so its place is free. */
@@ -165,6 +175,37 @@
   }
 }
 
+/* Beside others, there is room for the code. */
+@container (max-width: 92px) {
+  .class {
+    padding-inline: 6px;
+  }
+  .class b {
+    font-size: 0.8125rem;
+    white-space: nowrap;
+  }
+  .class span {
+    display: none;
+  }
+}
+
+@container (max-height: 30px) {
+  .class span,
+  .blocked span,
+  .blocked i {
+    display: none;
+  }
+  /* All of it is the button. */
+  .blocked {
+    padding: 0;
+  }
+  .blocked button {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+  }
+}
+
 @media (hover: hover) {
   .class:hover:not(:disabled, :active) {
     box-shadow:
@@ -211,7 +252,7 @@
   border-radius: 10px;
   font-size: 0.8125rem;
   line-height: 1.25;
-  opacity: 0.75;
+  opacity: 0.9;
 }
 
 .spot[data-over] {
@@ -250,6 +291,7 @@
 .blocked button {
   display: grid;
   place-items: center;
+  flex: none;
   width: 28px;
   height: 28px;
   margin: -3px 0;
@@ -280,6 +322,13 @@
   background: var(--mute);
   transition: width 0.2s var(--ease);
   transform: translateX(-50%);
+}
+
+/* A phone on its side: rather scroll than read half a line. */
+@media (max-height: 500px) {
+  .week {
+    --hour: 32px;
+  }
 }
 
 @media (max-width: 760px) {

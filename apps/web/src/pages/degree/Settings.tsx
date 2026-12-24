@@ -121,7 +121,15 @@ function Programs({ degree: { programs, year } }: { degree: Degree }) {
     setSearching(undefined);
   };
   const picker = (at: number) => (
-    <ProgramPicker key={at} autoFocus year={year} except={programs} minors={at > 0} onPick={pick} />
+    <ProgramPicker
+      key={at}
+      autoFocus
+      year={year}
+      except={programs}
+      minors={at > 0}
+      onPick={pick}
+      onLeave={() => setSearching(undefined)}
+    />
   );
   return (
     <div className={css.programs}>

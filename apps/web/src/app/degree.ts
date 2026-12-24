@@ -149,14 +149,18 @@ export async function neededCourses(
   ]);
   const { never, language } = state.preferences;
   const known = before(courses, keyOf(term));
-  const highest = yearOfStudy(state.degree, term, known.length) + 1;
+  const year = yearOfStudy(state.degree, term, known.length);
+  const { programs } = state.degree;
+  const isGraduate = (await data.programs(state.degree.year)).some(
+    ({ slug, level }) => level === "graduate" && programs.includes(slug),
+  );
   const chosen = new Set([...never, ...courses.map((c) => c.code)]);
   const offered = [...data.courses.values()].filter(
     (c) =>
       c.terms.includes(term.id) &&
       !chosen.has(c.code) &&
-      // Few first-years may take an honours project. Graduate courses are for programs of their own.
-      (levelOf(c) <= highest || levelOf(c) >= 5) &&
+      // Few first-years may take an honours project. Graduate courses are for graduate programs.
+      (isGraduate ? levelOf(c) >= 5 : levelOf(c) <= Math.min(4, year + 1)) &&
       (!language || (taughtIn(c) ?? language) === language),
   );
   const found = suggestCourses({
@@ -165,8 +169,17 @@ export async function neededCourses(
     requires,
     offered: offered.map((c) => c.code),
     french: (language ?? reader) === "fr",
-    limit: 24,
-  }).flatMap(({ code }) => data.course(code) ?? []);
+    limit: 60,
+  })
+    .flatMap(({ code, prerequisites }) => {
+      const course = data.course(code);
+      // "Second-year standing" is one of the things that only the student can tell.
+      const isTooEarly = course && !isGraduate && levelOf(course) > year;
+      return course && !(isTooEarly && prerequisites === "unknown") ? [{ course, isTooEarly }] : [];
+    })
+    .toSorted((a, b) => Number(a.isTooEarly) - Number(b.isTooEarly))
+    .slice(0, 24)
+    .map(({ course }) => course);
   // A course given only in the other language is still better than none.
   const isReaders = (c: Course) => (taughtIn(c) ?? reader) === reader;
   return [...found.filter(isReaders), ...found.filter((c) => !isReaders(c))];

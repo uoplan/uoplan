@@ -20,7 +20,7 @@ import { Fold } from "../../ui/Fold.tsx";
 import { Icon } from "../../ui/Icon.tsx";
 import css from "./CoursePanel.module.css";
 import { PanelHead } from "./PanelHead.tsx";
-import { closeSide, openSide } from "./side.ts";
+import { closeSide, closeWith, openSide } from "./side.ts";
 
 const text = defineText({
   en: {
@@ -28,8 +28,10 @@ const text = defineText({
     changeOf: (type: string) => `Change the ${type.toLowerCase()}`,
     moves: (courses: string) => `Moves ${courses}`,
     more: (n: number) => `Show ${n} more`,
+    fewer: "Show fewer",
     unfit: (n: number) => `${n} not available`,
     unfitWhy: "Full, overlapping your other classes, or ruled out by your preferences.",
+    noFit: "Does not fit",
     full: "Full",
     waitlist: "Waitlist",
     closed: "Closed",
@@ -46,8 +48,10 @@ const text = defineText({
     changeOf: (type) => `Changer : ${type.toLowerCase()}`,
     moves: (courses) => `Déplace ${courses}`,
     more: (n) => `En afficher ${n} de plus`,
+    fewer: "En afficher moins",
     unfit: (n) => (n > 1 ? `${n} non disponibles` : `${n} non disponible`),
     unfitWhy: "Complètes, en conflit avec vos autres cours ou exclues par vos préférences.",
+    noFit: "N’entre pas dans l’horaire",
     full: "Complète",
     waitlist: "Liste d’attente",
     closed: "Fermée",
@@ -73,10 +77,7 @@ export function CoursePanel({ code }: { code: string }) {
   if (!snapshot) return null;
   const { sections, people } = snapshot;
   const types = [...new Set(sections.map((s) => s.type))];
-  const act = (action: () => void) => () => {
-    action();
-    closeSide();
-  };
+  const act = (action: () => void) => () => closeWith(action);
   const average =
     course && course.average > 0 && school.has.grades && `${letter(course.average)} ${t.average}`;
   return (
@@ -187,7 +188,10 @@ function Class({ code, type, sections, people, mine, swapFor }: ClassProps) {
         {current ? (
           <Details code={code} section={current} people={people} name={name} />
         ) : (
-          <b className="grow">{name}</b>
+          <span className={`grow ${css.details}`}>
+            <span>{name}</span>
+            <b>{t.noFit}</b>
+          </span>
         )}
         {others.length > 0 && (
           <button
@@ -207,14 +211,18 @@ function Class({ code, type, sections, people, mine, swapFor }: ClassProps) {
           {fitting.slice(0, FEW).map(option)}
           {fitting.length > FEW && (
             <>
-              <Fold open={showsAll}>
+              <Fold open={showsAll} gap="6px">
                 <div className={css.rest}>{fitting.slice(FEW).map(option)}</div>
               </Fold>
-              {!showsAll && (
-                <button type="button" className={css.more} onClick={() => setShowsAll(true)}>
-                  {t.more(fitting.length - FEW)}
-                </button>
-              )}
+              <button
+                type="button"
+                className={css.more}
+                aria-expanded={showsAll}
+                onClick={() => setShowsAll(!showsAll)}
+              >
+                {showsAll ? t.fewer : t.more(fitting.length - FEW)}
+                <Icon name="down" size={16} />
+              </button>
             </>
           )}
           {unfit.length > 0 && (
@@ -228,7 +236,7 @@ function Class({ code, type, sections, people, mine, swapFor }: ClassProps) {
                 {t.unfit(unfit.length)}
                 <Icon name="down" size={16} />
               </button>
-              <Fold open={hasUnfitOpen}>
+              <Fold open={hasUnfitOpen} gap="6px">
                 <div className={css.rest}>
                   <p className="mute small">{t.unfitWhy}</p>
                   {unfit.map(({ section }) => (

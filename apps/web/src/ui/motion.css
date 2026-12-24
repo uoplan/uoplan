@@ -99,7 +99,7 @@ html:active-view-transition-type(degree, unfold) {
   #ring {
     view-transition-name: ring;
   }
-  #program,
+  #program:not(:has(+ #program-button)),
   [role="option"][aria-selected="true"] b {
     view-transition-name: program;
   }
@@ -107,8 +107,15 @@ html:active-view-transition-type(degree, unfold) {
     view-transition-name: match-element;
     view-transition-class: leaves;
   }
+  /* One goes before the other comes, or their words would lie over each other. */
+  &::view-transition-old(root) {
+    animation: fade-out 0.12s ease-out both;
+  }
+  &::view-transition-new(root) {
+    animation: rise-in 0.3s 0.14s var(--ease) both;
+  }
   &::view-transition-old(*.leaves) {
-    animation: leave 0.25s ease-in both;
+    animation: leave 0.14s ease-in both;
   }
   &::view-transition-group(ring),
   &::view-transition-group(program) {
@@ -124,9 +131,22 @@ html:active-view-transition-type(degree, unfold) {
   }
 }
 
+/* The name is a button on a phone. */
+@media (min-width: 761px) {
+  html:active-view-transition-type(degree, unfold) #program {
+    view-transition-name: program;
+  }
+}
+
+@media (max-width: 760px) {
+  html:active-view-transition-type(degree, unfold) #program-button {
+    view-transition-name: program;
+  }
+}
+
 html:active-view-transition-type(unfold) {
   &::view-transition-old(ring) {
-    animation: leave 0.25s ease-in both;
+    animation: leave 0.14s ease-in both;
   }
 }
 
@@ -153,7 +173,7 @@ html:active-view-transition-type(theme) {
 
 /* --- Panels and dialogs ----------------------------------------------------- */
 
-html:active-view-transition-type(open, close) {
+html:active-view-transition-type(open, close, dismiss) {
   /* The rest of the page is no picture meanwhile, so it can be used at once. */
   view-transition-name: none;
   &::view-transition {
@@ -161,6 +181,10 @@ html:active-view-transition-type(open, close) {
   }
   #side {
     view-transition-name: side;
+  }
+  /* Only on a phone. */
+  #shade {
+    view-transition-name: shade;
   }
   dialog[open] {
     view-transition-name: dialog;
@@ -175,7 +199,21 @@ html:active-view-transition-type(open) {
   --to: -16px;
 }
 
-html:active-view-transition-type(close) {
+/* The shade of a dialog goes at once, so the page is shaded for as long as it takes. */
+html:active-view-transition-type(dismiss)::view-transition {
+  animation: unshade 0.2s ease-out both;
+}
+
+@keyframes unshade {
+  from {
+    background: var(--shade);
+  }
+  to {
+    background: transparent;
+  }
+}
+
+html:active-view-transition-type(close, dismiss) {
   --from: -16px;
   --to: 16px;
 }
@@ -208,7 +246,7 @@ html:active-view-transition-type(close) {
   ::view-transition-old(side):only-child {
     animation: sheet-out 0.2s ease-in both;
   }
-  html:active-view-transition-type(close)::view-transition-old(dialog):only-child {
+  html:active-view-transition-type(dismiss)::view-transition-old(dialog):only-child {
     animation: sheet-out 0.2s ease-in both;
   }
 }
@@ -229,6 +267,20 @@ html:active-view-transition-type(list) {
   }
   [data-leaving] {
     display: none;
+  }
+  /* The rows stay inside the list, which may be scrolled, and under the search. */
+  [data-rows] {
+    view-transition-name: rows;
+    view-transition-group: contain;
+  }
+  #side > :first-child {
+    view-transition-name: search;
+  }
+  &::view-transition-group-children(rows) {
+    overflow: clip;
+  }
+  &::view-transition-group(search) {
+    z-index: 1;
   }
   &::view-transition-group(*.row) {
     overflow: clip;

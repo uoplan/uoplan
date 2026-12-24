@@ -6,8 +6,16 @@ import css from "./Fold.module.css";
 /** As long as the movement in the styles. */
 const CLOSING = 300;
 
+interface Props {
+  open: boolean;
+  children: ReactNode;
+  /** The gap of the column it is in: closed, it leaves none behind. */
+  gap?: string;
+  className?: string;
+}
+
 /** Opens and closes at its real height, so that the page never jumps. */
-export function Fold({ open, children }: { open: boolean; children: ReactNode }) {
+export function Fold({ open, children, gap, className = "" }: Props) {
   const [shown, setShown] = useState(open);
   // What is open from the start is just there.
   const [moves, setMoves] = useState(!open);
@@ -23,12 +31,13 @@ export function Fold({ open, children }: { open: boolean; children: ReactNode })
   if (!open && !shown) return null;
   return (
     <div
-      className={css.fold}
+      className={`${css.fold} ${className}`}
+      style={gap ? { marginTop: `calc(-1 * ${gap})` } : undefined}
       data-open={open || undefined}
       data-moves={moves || undefined}
       inert={!open}
     >
-      <div>{kept}</div>
+      <div>{gap ? <div style={{ paddingTop: gap }}>{kept}</div> : kept}</div>
     </div>
   );
 }

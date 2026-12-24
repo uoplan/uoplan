@@ -69,7 +69,7 @@ export function suggestCourses(input: SuggestInput): Suggestion[] {
   const found = new Map<CourseCode, Suggestion & { order: number[] }>();
   for (const code of offered) {
     const key = courseKey(code, catalogue);
-    if (record.done.has(key) || record.planned.has(key)) continue;
+    if ([record.done, record.planned, record.sameTerm].some((codes) => codes.has(key))) continue;
     if (found.has(key) && isFrench(code) !== french) continue;
     const use = useOf(code, key);
     if (!use) continue;

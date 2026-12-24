@@ -1,6 +1,7 @@
 .courses {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
+  /* Not a grid, whose gaps a row on its way out could not close. */
+  display: flex;
+  flex-direction: column;
   gap: 6px;
 }
 
@@ -132,6 +133,7 @@
 }
 
 .count {
+  flex: none;
   margin-left: auto;
   padding-right: 4px;
   color: var(--mute);
@@ -143,6 +145,9 @@
   display: flex;
   align-items: center;
   gap: 8px;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
   color: var(--mute);
   font-size: 0.875rem;
 }

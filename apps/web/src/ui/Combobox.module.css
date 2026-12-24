@@ -19,6 +19,7 @@
   border: 1px solid var(--field);
   border-radius: 14px;
   background: var(--panel);
+  text-overflow: ellipsis;
   appearance: none;
 }
 
@@ -41,7 +42,7 @@
   position: absolute;
   z-index: 15;
   inset: 56px auto auto 0;
-  width: max(100%, min(344px, 100vw - 32px));
+  width: max(100%, min(320px, 100vw - 32px));
   max-height: min(420px, var(--visible, 100dvh) / 2);
   overflow-y: auto;
   overscroll-behavior: contain;

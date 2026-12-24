@@ -61,6 +61,8 @@ const COURSES = {
     ["#ebddff", "#46208a"],
     ["#ffedb8", "#5c4000"],
     ["#ffd9e6", "#7c1440"],
+    ["#c6eeee", "#0b4a50"],
+    ["#dde2ea", "#2c384a"],
   ],
   dark: [
     ["#23365f", "#c9daff"],
@@ -69,6 +71,8 @@ const COURSES = {
     ["#3c2e60", "#dfd0ff"],
     ["#4b3e17", "#fbe39b"],
     ["#552a3c", "#ffc9db"],
+    ["#17454b", "#b0eef2"],
+    ["#343d4c", "#dbe3f0"],
   ],
 } as const;
 

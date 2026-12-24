@@ -45,9 +45,9 @@
 }
 
 .button[aria-pressed="true"] {
-  border-color: var(--accent);
-  background: var(--accent);
-  color: var(--on-accent);
+  border-color: transparent;
+  background: var(--soft);
+  color: var(--accent);
 }
 
 .square {
