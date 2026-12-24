@@ -38,12 +38,12 @@ jobs:
       run:
         working-directory: apps/scraper/data/${{ inputs.school }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           ref: data
           fetch-depth: 0
 
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: data-${{ inputs.school }}
           path: apps/scraper/data/${{ inputs.school }}

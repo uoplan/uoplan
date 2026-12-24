@@ -22,7 +22,7 @@ jobs:
       new_terms: ${{ steps.check.outputs.new_terms }}
       terms_json: ${{ steps.check.outputs.terms_json }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: ./.github/actions/setup
       - run: pnpm data:fetch --school=uottawa
       - id: check

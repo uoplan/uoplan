@@ -35,7 +35,7 @@ jobs:
     outputs:
       terms: ${{ steps.terms.outputs.terms }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: ./.github/actions/setup
       - run: pnpm data:fetch --school=uottawa
 
@@ -51,7 +51,7 @@ jobs:
 
       - id: terms
         run: echo "terms=$(jq -c '[.terms[].termId]' "$DATA/terms.json")" >> "$GITHUB_OUTPUT"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: catalogue
           path: ${{ env.DATA }}
@@ -61,10 +61,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: ./.github/actions/setup
       - run: pnpm scrape dates
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: dates
           path: ${{ env.DATA }}/important-dates.*.json
@@ -79,14 +79,14 @@ jobs:
       matrix:
         term: ${{ fromJSON(needs.catalogue.outputs.terms) }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: ./.github/actions/setup
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: catalogue
           path: ${{ env.DATA }}
       - run: pnpm scrape schedules --terms=${{ matrix.term }}
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: schedules-${{ matrix.term }}
           path: ${{ env.DATA }}/schedules/schedules.${{ matrix.term }}.json
@@ -97,10 +97,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 120
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: ./.github/actions/setup
       - run: pnpm scrape ratemyprofessors
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: ratemyprofessors
           path: ${{ env.DATA }}/ratemyprofessors.json
@@ -117,28 +117,28 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: ./.github/actions/setup
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: catalogue
           path: ${{ env.DATA }}
       - if: needs.dates.result == 'success'
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: dates
           path: ${{ env.DATA }}
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           pattern: schedules-*
           path: ${{ env.DATA }}/schedules
           merge-multiple: true
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: ratemyprofessors
           path: ${{ env.DATA }}
       - run: pnpm scrape check
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: data-uottawa
           path: ${{ env.DATA }}
