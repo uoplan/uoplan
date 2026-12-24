@@ -61,7 +61,8 @@ for (const file of files) {
   for (const [, name] of source.matchAll(/["']@uoplan\/([a-z-]+)/g)) {
     if (!allowed.includes(name)) problems.push(`${file} may not use @uoplan/${name}`);
   }
-  if (/from "(\.\.\/)+(apps|packages)\//.test(source)) {
+  // Test files that both sides read are the exception.
+  if (/from "(\.\.\/)+(apps|packages)\/(?!.*\/fixtures\/)/.test(source)) {
     problems.push(`${file} reaches into another package`);
   }
   const fact = SCHOOL_FACTS.exec(source)?.[0];
