@@ -189,17 +189,6 @@
   }
 }
 
-/* A sixth of a phone. */
-@container (max-width: 66px) {
-  .class {
-    padding-inline: 4px;
-  }
-  .class b {
-    font-size: 0.75rem;
-    letter-spacing: -0.01em;
-  }
-}
-
 @container (max-height: 30px) {
   .class span,
   .blocked span,
@@ -380,5 +369,18 @@
   .blocked {
     padding: 3px 2px 3px 5px;
     font-size: 0.75rem;
+  }
+}
+
+/* A sixth of a phone. */
+@container (max-width: 66px) {
+  .class {
+    padding-inline: 3px;
+  }
+  /* "COMP 1405" goes on two lines rather than over the edge. */
+  .class b {
+    font-size: 0.75rem;
+    letter-spacing: -0.02em;
+    white-space: normal;
   }
 }
