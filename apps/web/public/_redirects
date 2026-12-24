@@ -1,12 +1,37 @@
-# Legacy URL migrations to canonical /schedule paths.
-/step/*     /schedule/step/:splat      301
-/calendar/* /schedule/calendar/:splat  301
+# Addresses of older versions of the site. src/routes.tsx has the same list, for
+# links inside the app. The first rule that fits applies, and what follows "?" is kept.
+#
+# Do not send addresses to an .html file here: the host already picks the file, and
+# answers with index.html when there is none (wrangler.json).
 
-# Everything else is handled by Workers Assets:
-#   - prerendered section pages (/, /explore, /graph, /schedule) are served from
-#     their <section>/index.html via html_handling, and
-#   - deep dynamic routes fall back to the SPA via
-#     `assets.not_found_handling = "single-page-application"` in wrangler.json.
-# Do NOT add `/<section> -> /<section>/index.html 200` rewrites here: Workers
-# Assets canonicalises `/<section>/index.html` back to `/<section>`, which
-# re-enters the rewrite and causes an infinite redirect loop.
+/calendar /schedule 301
+/graph /degree 301
+/schedule/graph /degree 301
+/personalize /degree 301
+/professor-graph /explore 301
+/compare /features 301
+/carleton/calendar /carleton/schedule 301
+/carleton/schedule/graph /carleton/degree 301
+/carleton/personalize /carleton/degree 301
+/carleton/professor-graph /carleton/explore 301
+/carleton/compare /carleton/features 301
+/carleton/og-image.png /og-image.png 301
+
+/step/* /schedule 301
+/calendar/* /schedule 301
+/schedule/* /schedule 301
+/personalize/* /degree 301
+/explore/course/:course/feedback /explore/course/:course 301
+/explore/course/:course/schedule /explore/course/:course 301
+/explore/professor/:slug/feedback /explore/professor/:slug 301
+/trends/* /trends 301
+/vs/* /features 301
+/carleton/step/* /carleton/schedule 301
+/carleton/calendar/* /carleton/schedule 301
+/carleton/schedule/* /carleton/schedule 301
+/carleton/personalize/* /carleton/degree 301
+/carleton/explore/course/:course/feedback /carleton/explore/course/:course 301
+/carleton/explore/course/:course/schedule /carleton/explore/course/:course 301
+/carleton/explore/professor/:slug/feedback /carleton/explore/professor/:slug 301
+/carleton/trends/* /carleton/trends 301
+/carleton/vs/* /carleton/features 301

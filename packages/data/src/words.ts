@@ -49,3 +49,6 @@ export function slugify(name: string): string {
     .replaceAll(/[^a-z0-9]+/g, "-")
     .replaceAll(/^-+|-+$/g, "");
 }
+
+/** "CSI 2110" → "csi2110", as in a course's address. */
+export const courseSlug = (code: string): string => code.replace(" ", "").toLowerCase();

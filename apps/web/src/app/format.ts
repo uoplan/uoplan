@@ -26,7 +26,10 @@ export const date = (
   language: Language,
   iso: IsoDate,
   options: Intl.DateTimeFormatOptions = { month: "short", day: "numeric" },
-): string => format(language, options).format(new Date(`${iso}T00:00:00Z`)).replace(".", "");
+): string =>
+  format(language, options)
+    .format(new Date(`${iso}T00:00:00Z`))
+    .replace(".", "");
 
 /** Monday is 0. */
 export const dayName = (

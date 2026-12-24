@@ -66,7 +66,7 @@ export function statedCredits(title: string): number {
   const stated = /\((\d+(?:\.\d+)?)\s*credits?\b/i.exec(title);
   if (stated) return Number(stated[1]);
   const isHonours = /^(?:Joint )?Honours (?:B|Env)|spécialisé/.test(title);
-  const isCombined = / (?:and|et) (?:B|Doc|Juris|Lic)|two years|Second Entry/.test(title);
+  const isCombined = / (?:and|et) (?:B|Doc|Juris|Lic|Master)|two years|Second Entry/.test(title);
   return isHonours && !isCombined ? 120 : UNKNOWN;
 }
 

@@ -1,0 +1,60 @@
+.button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  width: 100%;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-weight: 600;
+  text-align: left;
+}
+
+.button:disabled {
+  color: var(--mute);
+}
+
+.track {
+  flex: none;
+  width: 48px;
+  height: 28px;
+  padding: 4px;
+  border-radius: 14px;
+  background: var(--field);
+  transition: background-color 0.2s;
+}
+
+.track::before {
+  content: "";
+  display: block;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--panel);
+  transition: transform 0.2s var(--ease);
+}
+
+.button[aria-checked="true"] .track {
+  background: var(--accent);
+}
+
+.button[aria-checked="true"] .track::before {
+  transform: translateX(20px);
+}
+
+.button:disabled .track {
+  opacity: 0.5;
+}
+
+/* Colours are gone in high contrast mode, so draw the outlines. */
+@media (forced-colors: active) {
+  .track {
+    padding: 3px;
+    border: 1px solid;
+  }
+  .track::before {
+    background: ButtonText;
+  }
+}

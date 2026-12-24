@@ -48,11 +48,17 @@ export type Fetcher = (path: string) => Promise<unknown>;
 export class StaleDataError extends Error {}
 
 export const fetchFromSite: Fetcher = async (path) => {
-  const response = await fetch(`/data/${path}`);
-  const isJson = response.headers.get("content-type")?.includes("json");
-  if (response.status === 404 || (response.ok && !isJson)) throw new StaleDataError(path);
-  if (!response.ok) throw new Error(`${path}: ${response.status}`);
-  return response.json();
+  const ask = async (cache: RequestCache) => {
+    const response = await fetch(`/data/${path}`, { cache });
+    if (!response.ok && response.status !== 404) throw new Error(`${path}: ${response.status}`);
+    const isJson = response.headers.get("content-type")?.includes("json");
+    return response.ok && isJson ? response.json() : undefined;
+  };
+  // A missing file is answered with the home page, which a browser may have kept from a
+  // moment when the file really was missing. So ask the site itself before giving up.
+  const data = (await ask("default")) ?? (await ask("reload"));
+  if (data === undefined) throw new StaleDataError(path);
+  return data;
 };
 
 export function parseCode(raw: string): { subject: string; number: string } | null {

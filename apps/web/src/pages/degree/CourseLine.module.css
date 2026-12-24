@@ -1,0 +1,34 @@
+.line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;
+  line-height: 1.3;
+}
+
+.line > svg {
+  color: var(--mute);
+}
+
+.code {
+  display: inline-block;
+  padding: 3px 0;
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.title {
+  display: block;
+  margin-top: -3px;
+  color: var(--mute);
+  font-size: 0.875rem;
+}
+
+.status {
+  color: var(--mute);
+  font-size: 0.875rem;
+}
+
+.line[data-status="done"] .code {
+  color: var(--mute);
+}

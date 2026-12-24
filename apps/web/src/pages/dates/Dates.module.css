@@ -1,0 +1,73 @@
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 44px;
+}
+
+.actions {
+  display: flex;
+  gap: 8px;
+}
+
+.terms {
+  display: flex;
+  gap: 8px;
+  /* Room for the focus ring, which scrolling would cut off. */
+  margin: -5px;
+  padding: 5px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.terms button {
+  flex: none;
+}
+
+.columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  gap: 22px;
+  align-items: start;
+}
+
+.list {
+  padding: 8px;
+}
+
+.loading {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  padding: 22px 24px;
+}
+
+.aside {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.lists {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.lists h2 {
+  margin-top: 10px;
+}
+
+@media (max-width: 1000px) {
+  .columns {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+}
+
+@media (max-width: 760px) {
+  .list {
+    padding: 6px;
+  }
+}

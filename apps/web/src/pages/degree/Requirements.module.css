@@ -1,0 +1,126 @@
+.row + .row {
+  border-top: 1px solid var(--line);
+}
+
+.row summary {
+  display: grid;
+  gap: 8px;
+  padding: 14px 0;
+  border-radius: 6px;
+  cursor: pointer;
+  list-style: none;
+}
+
+.row summary::-webkit-details-marker {
+  display: none;
+}
+
+.head {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  font-weight: 600;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.head svg {
+  align-self: center;
+  color: var(--mute);
+}
+
+.head > svg:last-child {
+  transition: transform 0.2s var(--ease);
+}
+
+.row[open] > summary .head > svg:last-child {
+  transform: rotate(180deg);
+}
+
+.row[data-complete] > summary .head {
+  color: var(--mute);
+}
+
+.amount {
+  color: var(--mute);
+  font-weight: 400;
+  white-space: nowrap;
+}
+
+.body {
+  display: grid;
+  gap: 10px;
+  padding-bottom: 16px;
+}
+
+.courses {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr));
+  column-gap: 24px;
+}
+
+.part {
+  display: grid;
+  gap: 6px;
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: var(--bg);
+}
+
+.part .part {
+  background: var(--panel);
+}
+
+h4.head {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.note {
+  display: block;
+  color: var(--mute);
+  font-size: 0.875rem;
+  font-weight: 400;
+}
+
+.all {
+  justify-self: start;
+}
+
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 18px;
+}
+
+.links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+.checks {
+  padding: 14px 0 4px;
+}
+
+.row ~ .checks {
+  border-top: 1px solid var(--line);
+}
+
+.checks h4 {
+  margin: 0 0 4px;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.checks ul {
+  display: grid;
+  gap: 4px;
+  padding-left: 20px;
+  color: var(--mute);
+  list-style: disc;
+}
+
+.checks li {
+  overflow-wrap: anywhere;
+}

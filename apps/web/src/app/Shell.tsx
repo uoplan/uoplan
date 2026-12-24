@@ -108,9 +108,7 @@ function ThemeButton({ label }: { label: string }) {
     const dark = theme ? theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
     setTheme(dark ? "light" : "dark");
   };
-  return (
-    <IconButton icon="moon" size={20} label={label} onClick={flip} className={css.theme} />
-  );
+  return <IconButton icon="moon" size={20} label={label} onClick={flip} className={css.theme} />;
 }
 
 function Overlays() {

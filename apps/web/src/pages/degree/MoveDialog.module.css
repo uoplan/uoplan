@@ -1,0 +1,33 @@
+.places {
+  display: grid;
+  gap: 6px;
+}
+
+.places button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 48px;
+  padding: 8px 14px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--bg);
+  line-height: 1.35;
+  text-align: left;
+}
+
+.places button[aria-pressed="true"] {
+  background: var(--soft);
+  font-weight: 600;
+}
+
+.places svg {
+  color: var(--accent);
+}
+
+@media (hover: hover) {
+  .places button:hover {
+    background: var(--soft);
+  }
+}

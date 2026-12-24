@@ -23,7 +23,7 @@
  * `assign.ts` matches courses to them, and `evaluate.ts` reports the result.
  */
 
-export { catalogueOf, type Catalogue } from "./catalogue.ts";
+export { catalogueOf, languageTwin, type Catalogue } from "./catalogue.ts";
 export {
   evaluateDegree,
   openNeeds,

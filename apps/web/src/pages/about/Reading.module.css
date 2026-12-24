@@ -1,0 +1,76 @@
+/* Pages that are read from top to bottom. */
+
+.reading {
+  display: flex;
+  flex-direction: column;
+  gap: 36px;
+  padding-top: 14px;
+  font-size: 1.125rem;
+}
+
+.reading h1 {
+  font-size: clamp(2.125rem, 1.6rem + 2.4vw, 3rem);
+}
+
+.reading section {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.reading h2 {
+  font-size: 1.625rem;
+}
+
+.reading h2 + time {
+  margin-top: -6px;
+  color: var(--mute);
+  font-size: 1rem;
+}
+
+.reading ul {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-left: 1.2em;
+  list-style: disc;
+}
+
+.reading li::marker {
+  color: var(--mute);
+}
+
+.reading :is(p, li) {
+  max-width: 100%;
+  overflow-wrap: break-word;
+  text-wrap: pretty;
+}
+
+/* Long texts, where the headings only help to find a place. */
+.long {
+  gap: 28px;
+  font-size: 1rem;
+  line-height: 1.6;
+}
+
+.long h2 {
+  font-size: 1.25rem;
+}
+
+@media (max-width: 760px) {
+  .reading {
+    gap: 28px;
+    padding-top: 0;
+    font-size: 1.0625rem;
+  }
+  .reading h2 {
+    font-size: 1.375rem;
+  }
+  .long {
+    font-size: 1rem;
+  }
+  .long h2 {
+    font-size: 1.25rem;
+  }
+}

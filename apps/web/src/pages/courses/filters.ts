@@ -1,0 +1,75 @@
+/** Narrowing down the course list. */
+
+import type { Course } from "@uoplan/data";
+import type { TermId } from "@uoplan/data/schema";
+import { create } from "zustand";
+import { isOffered, levelOf, taughtIn } from "../../app/courses.ts";
+import type { Language } from "../../app/text.ts";
+
+/** The subject is not here: it is in the address, so that other pages can link to it. */
+export interface Filters {
+  /** 1 for the 1000s; {@link GRADUATE} stands for everything above too. */
+  level?: number;
+  language?: Language;
+  term?: TermId;
+  credits?: number;
+  /** Counts toward what the degree still needs. */
+  needed?: boolean;
+  /** An average of A- or more. */
+  highGrades?: boolean;
+  /** Fits around the classes already chosen. */
+  fits?: boolean;
+  sort?: "grades" | "rating";
+}
+
+export const GRADUATE = 5;
+const HIGH = 800;
+/** An average of fewer students says little, so it does not lead the list. */
+const ENOUGH_STUDENTS = 30;
+
+/** Kept outside the page, so that they are still set after a look at a course. */
+export const useFilters = create<Filters>(() => ({}));
+
+export const setFilters = (changes: Partial<Filters>): void => useFilters.setState(changes);
+export const clearFilters = (): void => useFilters.setState({}, true);
+
+export const isFiltering = (filters: Filters): boolean =>
+  Object.values(filters).some((value) => value !== undefined && value !== false);
+
+export function passes(course: Course, filters: Filters): boolean {
+  const { level, language, term, credits, highGrades } = filters;
+  return (
+    (level === undefined || Math.min(GRADUATE, levelOf(course)) === level) &&
+    (language === undefined || taughtIn(course) === language) &&
+    (term === undefined || isOffered(course, term)) &&
+    (credits === undefined || course.credits === credits) &&
+    (!highGrades || course.average >= HIGH)
+  );
+}
+
+/** Best first. Without a `sort` the list stays in its own order. */
+export function sorted(courses: Course[], sort: Filters["sort"]): Course[] {
+  if (!sort) return courses;
+  const score = (course: Course) => {
+    if (sort === "rating") return course.survey;
+    return course.average - (course.students < ENOUGH_STUDENTS ? 10_000 : 0);
+  };
+  return courses.toSorted((a, b) => score(b) - score(a));
+}
+
+/** Most taken first; without grades nobody knows, and the order is by code. */
+export const byStudents = (courses: Course[]): Course[] =>
+  courses.toSorted((a, b) => b.students - a.students || (a.code < b.code ? -1 : 1));
+
+/** The most usual numbers of credits, smallest first. */
+export function usualCredits(courses: Iterable<Course>, count: number): number[] {
+  const times = new Map<number, number>();
+  for (const { credits } of courses) {
+    if (credits > 0) times.set(credits, (times.get(credits) ?? 0) + 1);
+  }
+  return [...times]
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, count)
+    .map(([credits]) => credits)
+    .sort((a, b) => a - b);
+}

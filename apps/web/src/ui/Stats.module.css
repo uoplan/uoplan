@@ -1,0 +1,25 @@
+.stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px 24px;
+}
+
+.stats > div {
+  display: flex;
+  flex: 1 1 100px;
+  flex-direction: column-reverse;
+  justify-content: flex-end;
+  gap: 2px;
+}
+
+.stats dt {
+  color: var(--mute);
+  font-size: 0.875rem;
+}
+
+.stats dd {
+  font-size: 1.875rem;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}

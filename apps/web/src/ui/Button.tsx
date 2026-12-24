@@ -22,14 +22,7 @@ export type ButtonProps = ComponentProps<"button"> &
     pressed?: boolean;
   };
 
-export const Button = ({
-  look,
-  icon,
-  pressed,
-  className,
-  children,
-  ...rest
-}: ButtonProps) => (
+export const Button = ({ look, icon, pressed, className, children, ...rest }: ButtonProps) => (
   <button type="button" aria-pressed={pressed} className={classes(look, className)} {...rest}>
     {icon && <Icon name={icon} />}
     {children}

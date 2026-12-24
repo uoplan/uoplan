@@ -1,0 +1,54 @@
+.bars {
+  display: grid;
+  gap: 4px;
+}
+
+.bars li {
+  display: grid;
+  grid-template-columns: minmax(0, 14rem) minmax(0, 1fr) 2.25rem;
+  align-items: center;
+  gap: 12px;
+  min-height: 32px;
+}
+
+.bars b {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.name {
+  line-height: 1.25;
+}
+
+.name a {
+  color: inherit;
+  font-weight: 500;
+}
+
+.track span {
+  display: block;
+  height: 16px;
+  border-radius: 8px;
+  background: var(--series-1);
+}
+
+/* The bar goes under its name, where it has the whole width. */
+@media (max-width: 480px) {
+  .bars {
+    gap: 12px;
+  }
+
+  .bars li {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 6px 12px;
+  }
+
+  .track {
+    grid-row: 2;
+    grid-column: 1 / -1;
+  }
+
+  .track span {
+    height: 10px;
+  }
+}

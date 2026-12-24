@@ -1,0 +1,87 @@
+.rows {
+  margin: -6px 0;
+}
+
+.rows > li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 16px;
+  padding: 14px 0;
+}
+
+.rows > li + li {
+  border-top: 1px solid var(--line);
+}
+
+.who {
+  flex: 1 1 200px;
+  min-width: 0;
+}
+
+.who a {
+  color: var(--ink);
+}
+
+.who p,
+.when p + p {
+  color: var(--mute);
+  font-size: 0.875rem;
+}
+
+.when {
+  flex: 1 1 170px;
+  line-height: 1.35;
+}
+
+.status {
+  padding: 2px 8px;
+  border-radius: 8px;
+  background: var(--c2);
+  color: var(--c2-ink);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.marks {
+  display: flex;
+  gap: 18px;
+}
+
+.marks > div {
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: flex-end;
+  width: 74px;
+}
+
+/* Keeps the columns in line when one has nothing to say. */
+.marks > div:has(dd:empty) {
+  visibility: hidden;
+}
+
+.marks dt {
+  color: var(--mute);
+  font-size: 0.875rem;
+}
+
+.marks dd {
+  font-weight: 600;
+}
+
+@media (max-width: 760px) {
+  .marks {
+    flex-basis: 100%;
+  }
+
+  .marks > div {
+    flex-direction: row;
+    gap: 5px;
+    width: auto;
+    font-size: 0.875rem;
+  }
+
+  .marks > div:has(dd:empty) {
+    display: none;
+  }
+}

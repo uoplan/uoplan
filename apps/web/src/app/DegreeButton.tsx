@@ -1,6 +1,7 @@
 import { useLoaded } from "./data.ts";
 import { openOverlay } from "./overlay.ts";
 import { usePlanner } from "./planner.ts";
+import { shortTitle } from "./programs.ts";
 import css from "./DegreeButton.module.css";
 import { defineText, useText } from "./text.ts";
 import { Button } from "../ui/Button.tsx";
@@ -20,12 +21,13 @@ export function DegreeButton() {
   );
   const label = degree ? `${program ? shortTitle(program.title) : t.yours}, ${degree.year}` : t.set;
   return (
-    <Button icon="degree" className={css.button} title={label} onClick={() => openOverlay({ show: "degree" })}>
+    <Button
+      icon="degree"
+      className={css.button}
+      title={label}
+      onClick={() => openOverlay({ show: "degree" })}
+    >
       <span>{label}</span>
     </Button>
   );
 }
-
-/** "Honours Bachelor of Science in Computer Science" → "Computer Science" */
-const shortTitle = (title: string): string =>
-  title.replace(/^.*\b(?:Bachelor|Baccalauréat|Major|Minor)\b.*?\b(?:in|en)\s+/, "");

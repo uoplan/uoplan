@@ -1,0 +1,154 @@
+import { Link } from "@tanstack/react-router";
+import type { Course } from "@uoplan/data";
+import type { People, Section, Term } from "@uoplan/data/schema";
+import { patternOf } from "@uoplan/planner";
+import { useState } from "react";
+import { classType } from "../../app/classTypes.ts";
+import { useData, useLoaded } from "../../app/data.ts";
+import { Failed } from "../../app/Failed.tsx";
+import { rating, termName } from "../../app/format.ts";
+import { listOf, patternText } from "../../app/patterns.ts";
+import { usePlanner } from "../../app/planner.ts";
+import { personSlug } from "../../app/professors.ts";
+import { sectionTimes } from "../../app/sections.ts";
+import { defineText, useLanguage, useText } from "../../app/text.ts";
+import { InlineSelect } from "../../ui/InlineSelect.tsx";
+import { ShowMore } from "../../ui/ShowMore.tsx";
+import { Skeleton } from "../../ui/Skeleton.tsx";
+import css from "./CoursePage.module.css";
+import rows from "./Rows.module.css";
+import { sectionRows } from "./sectionRows.ts";
+import type { SectionRow } from "./sectionRows.ts";
+
+const text = defineText({
+  en: {
+    title: "Sections",
+    titleOf: (term: string) => `${term} sections`,
+    term: "Term",
+    section: (id: string) => `Section ${id}`,
+    rated: (stars: string) => `rated ${stars} / 5`,
+    likely: "Often taught by",
+    nobody: "Professor not announced",
+    choices: (count: number) => `${count} times to choose from`,
+    full: "Full",
+    waitlist: "Waitlist",
+    closed: "Closed",
+  },
+  fr: {
+    title: "Sections",
+    titleOf: (term) => `Sections, ${term.toLowerCase()}`,
+    term: "Session",
+    section: (id) => `Section ${id}`,
+    rated: (stars) => `évaluation de ${stars} / 5`,
+    likely: "Souvent donné par",
+    nobody: "Professeur non annoncé",
+    choices: (count) => `${count} plages au choix`,
+    full: "Complète",
+    waitlist: "Liste d’attente",
+    closed: "Fermée",
+  },
+});
+
+/** The sections of a term the course is given in, first the term being planned. */
+export function SectionsCard({ course }: { course: Course }) {
+  const t = useText(text);
+  const language = useLanguage();
+  const data = useData();
+  const planned = usePlanner((s) => s.term);
+  const [chosen, setChosen] = useState<string>();
+  const usual = planned && course.terms.includes(planned) ? planned : course.terms[0];
+  const id = chosen ?? usual;
+  const term = data?.term(id);
+  const terms = course.terms.flatMap((option) => data?.term(option) ?? []);
+  const { value, failed, retry } = useLoaded(`${course.code} ${id}`, (d) =>
+    d.sections(id, course.subject),
+  );
+  if (failed) return <Failed retry={retry} />;
+  const list = sectionRows(value?.courses.find((c) => c.code === course.code)?.sections ?? []);
+  return (
+    <section className={`card stack ${css.sections}`}>
+      <div className={css.cardHead}>
+        <h2>{terms.length === 1 && term ? t.titleOf(termName(language, term)) : t.title}</h2>
+        {terms.length > 1 && (
+          <InlineSelect label={t.term} value={id} onChoose={setChosen}>
+            {terms.map((option) => (
+              <option key={option.id} value={option.id}>
+                {termName(language, option)}
+              </option>
+            ))}
+          </InlineSelect>
+        )}
+      </div>
+      {value && term ? (
+        <ShowMore key={id} total={list.length} step={6}>
+          {(shown) => (
+            <ul className={rows.rows}>
+              {list.slice(0, shown).map((row) => (
+                <Row key={row.main.id} row={row} people={value.people} term={term} />
+              ))}
+            </ul>
+          )}
+        </ShowMore>
+      ) : (
+        <Skeleton height={180} />
+      )}
+    </section>
+  );
+}
+
+function Row({
+  row: { main, others },
+  people,
+  term,
+}: {
+  row: SectionRow;
+  people: People;
+  term: Term;
+}) {
+  const t = useText(text);
+  const language = useLanguage();
+  const professors = (main.professors ?? main.likely ?? []).filter((ref) => people[ref]);
+  const times = (section: Section) => {
+    const often =
+      section.meetings[0] && patternText(language, patternOf(term, section.meetings[0]));
+    return [sectionTimes(language, section), often].filter(Boolean).join(", ");
+  };
+  return (
+    <li>
+      <div className={rows.who}>
+        {professors.length === 0 && t.nobody}
+        {!main.professors && professors.length > 0 && `${t.likely} `}
+        {professors.map((ref, i) => (
+          <span key={ref}>
+            {i > 0 && ", "}
+            <Link to="/explore/professor/$slug" params={{ slug: personSlug(people[ref]) }}>
+              {people[ref][0]}
+            </Link>
+          </span>
+        ))}
+        <p>
+          {[t.section(main.id), main.rating && t.rated(rating(language, main.rating))]
+            .filter(Boolean)
+            .join(", ")}{" "}
+          {main.status && <span className={rows.status}>{t[main.status]}</span>}
+        </p>
+        {main.topic && <p>{main.topic}</p>}
+      </div>
+      <div className={rows.when}>
+        <p>{times(main)}</p>
+        {others.map(({ type, choices }) => {
+          // Labs at the same time in different rooms are one choice of time.
+          const options = [...new Set(choices.map(times))];
+          return (
+            <p key={type}>
+              {classType(language, type)}{" "}
+              {options.length > 2
+                ? `(${t.choices(options.length)})`
+                : listOf(language, options, "or")}
+            </p>
+          );
+        })}
+      </div>
+    </li>
+  );
+}

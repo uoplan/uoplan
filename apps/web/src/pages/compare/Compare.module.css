@@ -1,0 +1,236 @@
+.top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 20px;
+}
+
+.top > a {
+  align-self: center;
+}
+
+.top nav {
+  display: flex;
+  gap: 4px;
+}
+
+.top nav a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 10px;
+  color: var(--mute);
+}
+
+.top nav a:hover {
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.top nav a[aria-current] {
+  background: var(--soft);
+  color: var(--accent);
+}
+
+.title {
+  max-width: 20em;
+}
+
+.cards {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 20px;
+}
+
+.cards > :first-child:not(:last-child) {
+  flex: 3 1 480px;
+}
+
+.cards > :last-child {
+  flex: 2 1 400px;
+  min-width: 0;
+}
+
+/* Alone, a card would stretch over the whole page. */
+.cards > :only-child {
+  flex: 0 1 760px;
+}
+
+/* Three or four need the width for themselves. */
+.cards[data-many] > * {
+  flex: 1 1 100%;
+}
+
+.chart {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+}
+
+.legend li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+}
+
+.legend li::before {
+  content: "";
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+  background: var(--series-1);
+}
+
+.legend li + li::before {
+  background: var(--series-2);
+}
+
+.spreads {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  gap: 18px 32px;
+}
+
+.levels {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+  gap: 24px 32px;
+  margin-bottom: auto;
+}
+
+.add {
+  display: grid;
+  gap: 10px;
+  width: 100%;
+  max-width: 420px;
+}
+
+.table {
+  padding-block: 10px;
+}
+
+.table table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+
+.table td,
+.table th {
+  padding: 13px 12px 13px 0;
+  font-weight: 600;
+  line-height: 1.35;
+  text-align: left;
+  vertical-align: top;
+  overflow-wrap: break-word;
+}
+
+.table tbody tr {
+  border-top: 1px solid var(--line);
+}
+
+.table tbody th {
+  color: var(--mute);
+  font-weight: 400;
+}
+
+.item {
+  display: flex;
+  align-items: flex-start;
+}
+
+.item > span {
+  font-size: 1.0625rem;
+}
+
+.item a {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.item span span {
+  display: block;
+  color: var(--mute);
+  font-size: 0.875rem;
+  font-weight: 400;
+}
+
+.item button {
+  margin: -10px -8px 0 0;
+  color: var(--mute);
+}
+
+@media (max-width: 760px) {
+  .top nav {
+    flex-wrap: wrap;
+    margin: 0 -10px;
+  }
+
+  .top nav a {
+    padding: 0 10px;
+  }
+
+  .cards {
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .cards > :first-child:not(:last-child),
+  .cards > :last-child,
+  .cards > :only-child {
+    flex: none;
+    width: 100%;
+  }
+
+  /* Each label goes above its values, which then have the whole width. */
+  .table tr {
+    display: flex;
+    flex-wrap: wrap;
+    padding: 10px 0;
+  }
+
+  .table thead td {
+    display: none;
+  }
+
+  .table tbody th {
+    width: 100%;
+    padding: 0 0 2px;
+    font-size: 0.875rem;
+  }
+
+  .table td,
+  .table thead th {
+    flex: 1 1 0;
+    min-width: 0;
+    padding: 0 10px 0 0;
+  }
+
+  .table [data-many] {
+    font-size: 0.9375rem;
+  }
+
+  /* No room for course titles in a quarter of a phone. */
+  .table [data-many] .item span span {
+    display: none;
+  }
+
+  .table [data-many] .item {
+    flex-direction: column;
+  }
+
+  .table [data-many] .item button {
+    margin: 0 0 0 -14px;
+  }
+}

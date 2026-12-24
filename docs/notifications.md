@@ -4,7 +4,7 @@ Visitors can ask to be notified when a new term's schedules are on uoplan.
 
 1. The browser creates a push subscription and the web app posts it to the Worker, which stores it in KV.
 2. `check-new-terms.yml` runs every hour. When uOttawa lists a new term, it scrapes the term, waits for the deploy, and runs `notify-term.yml`.
-3. `notify-term.yml` posts the notification to `/api/send`, and the Worker sends it to every subscriber. The service worker (`apps/web/src/workers/sw.ts`) shows it.
+3. `notify-term.yml` posts the notification to `/api/send`, and the Worker sends it to every subscriber. The service worker (`apps/web/public/sw.js`) shows it.
 
 To send a notification by hand, run the **Send term notification** workflow on GitHub.
 
@@ -41,7 +41,6 @@ The code is in `apps/worker/src`: `subscriptions.ts`, `broadcast.ts` and `webpus
 | `VAPID_PRIVATE_KEY`       | Worker secret                                                        |
 | `TURNSTILE_SECRET_KEY`    | Worker secret                                                        |
 | `NOTIFY_SECRET`           | Worker secret, and a GitHub Actions secret with the same value       |
-| `VITE_VAPID_PUBLIC_KEY`   | Build variable; must equal `VAPID_PUBLIC_KEY`                        |
 | `VITE_TURNSTILE_SITE_KEY` | Build variable; optional                                             |
 
 Set Worker secrets with `wrangler secret put <name>`. For local development, copy `.dev.vars.example` to `.dev.vars`.

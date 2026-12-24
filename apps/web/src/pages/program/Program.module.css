@@ -1,0 +1,15 @@
+.head {
+  display: grid;
+  justify-items: start;
+  gap: 10px;
+}
+
+.head > a,
+.head > button {
+  margin-top: 6px;
+}
+
+.note {
+  margin-top: 6px;
+  color: var(--mute);
+}

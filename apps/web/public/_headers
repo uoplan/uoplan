@@ -1,23 +1,18 @@
-# Custom headers for Cloudflare Workers Static Assets.
+# Response headers of the static files.
 # https://developers.cloudflare.com/workers/static-assets/headers/
 #
-# Cloudflare's default for every asset is `Cache-Control: public, max-age=0,
-# must-revalidate` (+ ETag), which makes the browser revalidate every file on
-# every visit. For Vite's content-hashed build output under /assets/* the URL
-# changes whenever the bytes change, so those files are safe to cache forever —
-# this eliminates a per-asset revalidation round-trip on repeat visits.
+# Files are checked for changes on every visit, except where a rule says otherwise.
+
+# scripts/pages.ts puts the hashes of the scripts in index.html in place of the
+# capital letters.
+/*
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'wasm-unsafe-eval' INLINE_SCRIPTS https://challenges.cloudflare.com https://t.uoplan.party; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://t.uoplan.party https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), geolocation=(), microphone=(), payment=()
+
+# The names of these files hold a hash of their content, so they never change.
 /assets/*
   Cache-Control: public, max-age=31536000, immutable
-
-# NOTE: the per-school protobuf datasets are imported through Vite, so they are
-# content-hashed into /assets/* and pick up the immutable cache above. The lookup
-# table that maps a logical, school-namespaced asset id
-# (e.g. "carleton/catalogue.union.pb") to its hashed URL is /data/manifest.json —
-# a stable filename whose contents change on every redeploy. It is deliberately
-# NOT under /assets/*, so it keeps Cloudflare's default revalidating cache. Do not
-# add an immutable rule for /data/* : a stale manifest would point every client at
-# the previous deploy's asset URLs.
-#
-# /fonts/* likewise use stable (non-hashed) filenames whose content can change on
-# redeploy, so they also keep the default revalidating cache
-# (ETag/If-None-Match → 304, no re-download when unchanged).
+/data/*
+  Cache-Control: public, max-age=31536000, immutable

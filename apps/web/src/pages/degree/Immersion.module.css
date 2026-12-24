@@ -1,0 +1,19 @@
+.rows {
+  margin: 4px 0 8px;
+}
+
+.rows li {
+  display: grid;
+  gap: 8px;
+  padding: 12px 0;
+}
+
+.name {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.name > :last-child {
+  white-space: nowrap;
+}

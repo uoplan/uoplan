@@ -1,0 +1,22 @@
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 16px 20px;
+}
+
+.head > :first-child {
+  flex-basis: 420px;
+}
+
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 22px;
+  min-height: 24px;
+  color: var(--mute);
+}
+
+.facts b {
+  color: var(--ink);
+}

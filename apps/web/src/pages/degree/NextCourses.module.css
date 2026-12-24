@@ -1,0 +1,39 @@
+.next ul {
+  display: grid;
+  gap: 8px;
+}
+
+.next button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 57px;
+  padding: 8px 14px 8px 12px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--bg);
+  line-height: 1.3;
+  text-align: left;
+  transition: transform 0.15s;
+}
+
+.next button:active {
+  transform: scale(0.985);
+}
+
+.next svg {
+  color: var(--accent);
+}
+
+.next span span {
+  display: block;
+  color: var(--mute);
+  font-size: 0.875rem;
+}
+
+@media (hover: hover) {
+  .next button:hover {
+    background: var(--soft);
+  }
+}

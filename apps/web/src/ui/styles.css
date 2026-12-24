@@ -110,7 +110,10 @@ body {
   margin: 0;
   background: var(--bg);
   color: var(--ink);
-  font: 400 16px/1.45 Figtree, system-ui, sans-serif;
+  font:
+    400 16px/1.45 Figtree,
+    system-ui,
+    sans-serif;
   -webkit-font-smoothing: antialiased;
 }
 

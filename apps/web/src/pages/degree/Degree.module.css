@@ -1,0 +1,148 @@
+.start {
+  display: grid;
+  justify-items: start;
+  gap: 16px;
+  width: 100%;
+  max-width: 560px;
+  margin: 12vh auto;
+}
+
+.start h1 {
+  font-size: clamp(2rem, 1.6rem + 1.6vw, 2.5rem);
+}
+
+.top {
+  display: grid;
+  gap: 14px;
+}
+
+.heading {
+  display: flex;
+  align-items: flex-end;
+  gap: 16px;
+}
+
+.heading h1 {
+  font-size: clamp(1.875rem, 1.5rem + 1.6vw, 2.5rem);
+}
+
+.heading p {
+  margin-top: 6px;
+}
+
+.program {
+  min-height: 44px;
+  margin: 2px 0 -8px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--mute);
+  line-height: 1.35;
+  text-align: left;
+}
+
+.program span {
+  white-space: nowrap;
+}
+
+.program svg {
+  display: inline-block;
+  margin-left: 8px;
+  color: var(--accent);
+  vertical-align: -2px;
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 18px;
+  color: var(--mute);
+  font-size: 0.875rem;
+}
+
+.warning {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 16px;
+  border-radius: 14px;
+  background: var(--c2);
+  color: var(--c2-ink);
+}
+
+.past {
+  gap: 14px 20px;
+}
+
+.past > div {
+  flex-basis: 260px;
+}
+
+.columns {
+  display: flex;
+  align-items: flex-start;
+  gap: 20px;
+}
+
+.main,
+.side {
+  display: grid;
+  gap: 20px;
+  min-width: 0;
+}
+
+.main {
+  flex: 3;
+}
+
+.side {
+  flex: 2;
+}
+
+.title {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 4px;
+}
+
+.needs > :last-child {
+  padding-bottom: 0;
+}
+
+.official {
+  max-width: 70ch;
+}
+
+.loading,
+.loadingTerms {
+  display: grid;
+  gap: 14px;
+}
+
+.loadingTerms {
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+}
+
+/* What is left matters more on a phone than the terms. */
+@media (max-width: 760px) {
+  .start {
+    margin: 6vh 0;
+  }
+  .columns {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 16px;
+    order: -1;
+  }
+  .main,
+  .side {
+    gap: 16px;
+  }
+  .top,
+  .warning,
+  .past {
+    order: -2;
+  }
+}

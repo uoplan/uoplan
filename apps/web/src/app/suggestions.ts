@@ -1,46 +1,95 @@
 /** Courses to propose: those the degree still needs, or well-known ones. */
 
-import type { Course } from "@uoplan/data";
-import { popularCourses } from "./courses.ts";
+import type { Course, SchoolData } from "@uoplan/data";
+import type { PlannerState } from "@uoplan/planner";
+import { isOffered, popularCourses, taughtIn } from "./courses.ts";
 import { loadData, useLoaded } from "./data.ts";
 import { planner, usePlan, usePlanner } from "./planner.ts";
+import { studiedCourses } from "./studied.ts";
 import { useLanguage } from "./text.ts";
+import type { Language } from "./text.ts";
+import { useKept } from "./useKept.ts";
 
-/** `list` is `undefined` while loading. */
-export function useSuggestions(): { list: Course[] | undefined; forDegree: boolean } {
+interface Suggestions {
+  /** `undefined` while loading. */
+  list: Course[] | undefined;
+  forDegree: boolean;
+}
+
+const COUNT = 6;
+
+/** Only what changes the suggestions, so that they are not worked out more often. */
+const keyOfPlans = ({ plans, degree }: PlannerState): string =>
+  JSON.stringify([degree, Object.values(plans).map((plan) => plan.courses)]);
+
+export function useSuggestions(): Suggestions {
   const { courses } = usePlan();
   const term = usePlanner((s) => s.term);
-  const preferences = usePlanner((s) => s.preferences);
-  const language = useLanguage();
-  const key = [term, courses, preferences.never, preferences.language, language].join("|");
-  const { value } = useLoaded(key, (data) =>
-    popularCourses(data, term, courses, preferences, language),
+  const { never, language } = usePlanner((s) => s.preferences);
+  const reader = useLanguage();
+  const plans = usePlanner(keyOfPlans);
+  const key = [term, never, language, reader, plans].join("|");
+  const shown = useKept(useLoaded(key, (data) => suggest(data, reader)).value);
+  return {
+    list: shown?.list?.filter((c) => isOffered(c, term) && !courses.includes(c.code)),
+    forDegree: shown?.forDegree ?? false,
+  };
+}
+
+async function suggest(data: SchoolData, reader: Language): Promise<Suggestions> {
+  const state = planner.store.getState();
+  const { term, degree, preferences } = state;
+  if (degree) {
+    const { neededCourses } = await import("./degree.ts");
+    const list = await fitting(await neededCourses(data, { ...state, degree }, reader));
+    if (list.length > 0) return { list, forDegree: true };
+  }
+  const known = studiedCourses(state).map((c) => c.code);
+  const never = [...preferences.never, ...known];
+  const list = popularCourses(data, term, planner.plan.courses, { ...preferences, never }, reader);
+  return { list, forDegree: false };
+}
+
+/** Those that fit around the current classes. */
+async function fitting(courses: Course[]): Promise<Course[]> {
+  if (planner.plan.courses.length === 0) return courses.slice(0, COUNT);
+  const found = await planner.fitting(
+    courses.map((c) => c.code),
+    { limit: COUNT },
   );
-  return { list: value, forDegree: false };
+  const codes = new Set(found.map((f) => f.course));
+  return courses.filter((c) => codes.has(c.code));
 }
 
 /** Adds a well-liked course that fits. Returns its code, or null when none does. */
 export async function pickElective(): Promise<string | null> {
   const data = await loadData();
-  const { term, preferences } = planner.store.getState();
+  const state = planner.store.getState();
+  const { term, preferences, degree } = state;
   const { courses } = planner.plan;
+  const wanted = preferences.language ?? useLanguage.getState();
   const mine = new Set(courses.map((code) => code.split(" ")[0]));
+  const counts =
+    degree && (await (await import("./degree.ts")).electiveTest(data, { ...state, degree }));
   const liked = [...data.courses.values()]
     .filter(
       (c) =>
-        term !== null &&
-        c.terms.includes(term) &&
+        isOffered(c, term) &&
         /^[12]/.test(c.number) &&
         !mine.has(c.subject) &&
         !courses.includes(c.code) &&
         !preferences.never.includes(c.code) &&
+        (taughtIn(c) ?? wanted) === wanted &&
         c.credits > 0,
     )
-    .sort((a, b) => b.average + b.survey - (a.average + a.survey))
+    .sort((a, b) => b.average + b.survey - (a.average + a.survey));
+  // When the degree has room for electives, only courses that would count.
+  const useful = counts ? liked.filter(counts) : [];
+  const candidates = (useful.length > 0 ? useful : liked)
     .slice(0, 80)
     // Another order each time, so that undoing and asking again gives a new one.
     .map((course) => ({ course, at: Math.random() }))
     .sort((a, b) => a.at - b.at)
     .map(({ course }) => course);
-  return planner.addFirstFitting(liked);
+  return planner.addFirstFitting(candidates);
 }

@@ -146,8 +146,11 @@ function addExamples(need: Need, examples: TakenCourse[], catalogue: Catalogue):
   }
 }
 
-/** These go with another course, and can be taken with several. */
-const REPEATABLE = /^FLS (?:2581|3581|4581|4781)$/;
+/**
+ * Language courses that go with another course, and can be taken with several,
+ * and transferred credits that stand for any course ("OPT 1XXX").
+ */
+const REPEATABLE = /^FLS (?:2581|3581|4581|4781)$|XXX$/;
 
 /** In a fixed order, and without second tries of the same course. */
 function distinct(taken: TakenCourse[], catalogue: Catalogue) {

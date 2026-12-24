@@ -46,20 +46,22 @@ export function suggestCourses(input: SuggestInput): Suggestion[] {
     for (const key of new Set(before)) unlocks.set(key, (unlocks.get(key) ?? 0) + 1);
   }
 
+  const isInSubject = (need: Need, code: CourseCode) =>
+    need.filters.some(
+      (filter) =>
+        filter.subjects?.some((s) => code.startsWith(s.subject)) &&
+        matches(filter, code, catalogue) &&
+        // "In computer science" does not mean graduate courses, unless it says so.
+        (levelOf(code) < 5000 || filter.levels || filter.subjects.some((s) => s.levels)),
+    );
+
   /** Smaller is better. */
   function useOf(code: CourseCode, key: CourseCode): { need: Need; rank: number } | null {
     let best: { need: Need; rank: number } | null = null;
     for (const need of needs) {
       const rank = need.listed.has(key) ? (need.courses.length === 1 ? 0 : 1) : 2;
       if (best && best.rank <= rank) continue;
-      const isInSubject = need.filters.some(
-        (filter) =>
-          filter.subjects &&
-          matches(filter, code, catalogue) &&
-          // "In computer science" does not mean graduate courses, unless it says so.
-          (levelOf(code) < 5000 || filter.levels || filter.subjects.some((s) => s.levels)),
-      );
-      if (rank < 2 || isInSubject) best = { need, rank };
+      if (rank < 2 || isInSubject(need, code)) best = { need, rank };
     }
     return best;
   }

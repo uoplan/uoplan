@@ -19,7 +19,7 @@ export interface Loaded<T> {
 const RELOADED = "uoplan.reloaded";
 
 /** After a new release the old file names are gone; a fresh page has the new ones. */
-function reloadOnce(): void {
+export function reloadOnce(): void {
   try {
     if (sessionStorage.getItem(RELOADED)) return;
     sessionStorage.setItem(RELOADED, "1");
@@ -33,10 +33,7 @@ function reloadOnce(): void {
  * Loads something for a component, again whenever `key` changes.
  * The value of an earlier key is never returned.
  */
-export function useLoaded<T>(
-  key: string,
-  load: (data: SchoolData) => T | Promise<T>,
-): Loaded<T> {
+export function useLoaded<T>(key: string, load: (data: SchoolData) => T | Promise<T>): Loaded<T> {
   const [state, setState] = useState<{ key: string; value?: T; failed?: boolean }>({ key });
   const [tries, setTries] = useState(0);
   useEffect(() => {

@@ -1,0 +1,69 @@
+.sections {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+  gap: 16px;
+}
+
+[data-few] .grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+}
+
+.course {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 20px;
+  color: var(--ink);
+  font-weight: 400;
+}
+
+.course:hover {
+  text-decoration: none;
+}
+
+.course > :global([role="img"]) {
+  padding-top: 8px;
+}
+
+/* What follows the names sits at the bottom, in line with the next card. */
+.names {
+  display: flex;
+  margin-bottom: auto;
+  gap: 12px;
+  line-height: 1.3;
+}
+
+.names > .average,
+.names > span > span {
+  display: block;
+}
+
+.names > span > b {
+  font-size: 1.1875rem;
+}
+
+.names > .average {
+  text-align: right;
+}
+
+.names > .average > b {
+  font-size: 1.5rem;
+}
+
+.times {
+  display: grid;
+  gap: 2px;
+}
+
+.pair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
+  align-items: start;
+  gap: 20px;
+}

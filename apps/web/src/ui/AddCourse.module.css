@@ -1,0 +1,37 @@
+.small {
+  flex: none;
+  width: 92px;
+  padding: 0;
+}
+
+.large {
+  min-height: 50px;
+  padding: 0 22px;
+}
+
+@media (max-width: 760px) {
+  .small {
+    width: 84px;
+  }
+
+  .large {
+    position: fixed;
+    z-index: 10;
+    bottom: calc(82px + env(safe-area-inset-bottom));
+    left: 50%;
+    border-radius: 25px;
+    box-shadow: 0 8px 24px rgb(0 0 0 / 22%);
+    white-space: nowrap;
+    transform: translateX(-50%);
+  }
+
+  .large:active:not(:disabled) {
+    transform: translateX(-50%) scale(0.97);
+  }
+
+  .chosen {
+    border-color: transparent;
+    background: var(--soft);
+    color: var(--accent);
+  }
+}

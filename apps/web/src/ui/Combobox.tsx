@@ -1,0 +1,131 @@
+import { useId, useRef, useState } from "react";
+import css from "./Combobox.module.css";
+import { Icon } from "./Icon.tsx";
+
+export interface ComboboxOption {
+  key: string;
+  title: string;
+  sub?: string;
+  /** Why it cannot be chosen. It is still shown, so that nobody wonders where it went. */
+  problem?: string;
+}
+
+interface Props {
+  /** Also read out as the field's name. */
+  placeholder: string;
+  query: string;
+  onQuery: (query: string) => void;
+  options: readonly ComboboxOption[];
+  /** Shown when there are no options. */
+  empty: string;
+  onPick: (key: string) => void;
+  onFocus?: () => void;
+  autoFocus?: boolean;
+  /** Opens above the field, where a phone has room. */
+  above?: boolean;
+  /** Shows options before anything is typed, for short lists. */
+  openAtOnce?: boolean;
+}
+
+/** A field with a list of matches under it. */
+export function Combobox({
+  placeholder,
+  query,
+  onQuery,
+  options,
+  empty,
+  onPick,
+  onFocus,
+  autoFocus,
+  above,
+  openAtOnce,
+}: Props) {
+  const id = useId();
+  const [at, setAt] = useState(0);
+  const [open, setOpen] = useState(false);
+  const input = useRef<HTMLInputElement>(null);
+  const shown = open && (openAtOnce || query.trim() !== "");
+
+  const pick = (option: ComboboxOption | undefined) => {
+    if (!option || option.problem) return;
+    onPick(option.key);
+    onQuery("");
+    setAt(0);
+    if (openAtOnce) setOpen(false);
+    input.current?.focus();
+  };
+  const move = (to: number) => {
+    const next = Math.max(0, Math.min(options.length - 1, to));
+    setAt(next);
+    document.getElementById(`${id}-${next}`)?.scrollIntoView({ block: "nearest" });
+  };
+  const onKeyDown = (event: React.KeyboardEvent) => {
+    if (event.key === "ArrowDown") move(at + 1);
+    else if (event.key === "ArrowUp") move(at - 1);
+    else if (event.key === "Enter") pick(options[at]);
+    else if (event.key === "Escape" && query) onQuery("");
+    else return;
+    event.preventDefault();
+  };
+  return (
+    <div className={css.search} onBlur={() => setOpen(false)}>
+      <Icon name="search" />
+      <input
+        ref={input}
+        type="search"
+        // A search field without a `list` is no combobox by itself.
+        // oxlint-disable-next-line jsx-a11y/no-redundant-roles
+        role="combobox"
+        aria-expanded={shown}
+        aria-controls={id}
+        aria-activedescendant={shown && options[at] ? `${id}-${at}` : undefined}
+        aria-label={placeholder}
+        placeholder={placeholder}
+        autoComplete="off"
+        autoCorrect="off"
+        spellCheck={false}
+        // oxlint-disable-next-line jsx-a11y/no-autofocus -- only on the empty start page
+        autoFocus={autoFocus}
+        value={query}
+        onChange={(event) => {
+          onQuery(event.target.value);
+          setAt(0);
+          setOpen(true);
+        }}
+        onClick={() => setOpen(true)}
+        onFocus={() => {
+          setOpen(true);
+          onFocus?.();
+        }}
+        onKeyDown={onKeyDown}
+      />
+      {shown && (
+        <div id={id} role="listbox" className={`${css.list} ${above ? css.above : ""}`}>
+          {options.map((option, i) => (
+            // The field keeps the focus; the keyboard works through it.
+            // oxlint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/interactive-supports-focus
+            <div
+              key={option.key}
+              id={`${id}-${i}`}
+              role="option"
+              aria-selected={i === at}
+              aria-disabled={option.problem !== undefined}
+              className={css.option}
+              onPointerDown={(event) => event.preventDefault()}
+              onPointerEnter={() => setAt(i)}
+              onClick={() => pick(option)}
+            >
+              <span className="grow">
+                <b>{option.title}</b>
+                {option.sub && <span>{option.sub}</span>}
+                {option.problem && <span>{option.problem}</span>}
+              </span>
+              {!option.problem && <Icon name="plus" />}
+            </div>
+          ))}
+          {options.length === 0 && <p className={css.none}>{empty}</p>}
+        </div>
+      )}
+    </div>
+  );
+}

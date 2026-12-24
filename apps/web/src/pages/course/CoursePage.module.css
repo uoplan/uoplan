@@ -1,0 +1,115 @@
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 20px;
+}
+
+.about {
+  display: flex;
+  flex: 1 1 520px;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.title {
+  font-size: 2.5rem;
+}
+
+.description {
+  max-width: 64ch;
+}
+
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+}
+
+.links a {
+  padding: 4px 0;
+}
+
+.grades {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.cardHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 12px;
+}
+
+.columns {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  align-items: start;
+  gap: 20px;
+}
+
+.columns > div {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+/* Nothing in one column: the other moves over, without growing. */
+.columns > div:empty {
+  display: none;
+}
+
+@media (max-width: 960px) {
+  .columns {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  /* One column. What to take first comes before the sections. */
+  .columns > div {
+    display: contents;
+  }
+
+  .grades {
+    order: -3;
+  }
+
+  .before {
+    order: -2;
+  }
+
+  .sections {
+    order: -1;
+  }
+}
+
+@media (max-width: 760px) {
+  .title {
+    font-size: 1.875rem;
+  }
+
+  .title span:last-child {
+    display: block;
+    margin-top: 6px;
+    font-size: 1.125rem;
+    font-weight: 400;
+    line-height: 1.35;
+    letter-spacing: 0;
+  }
+
+  .links a {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+  }
+
+  .columns {
+    gap: 16px;
+    /* The floating button needs room under the last card. */
+    padding-bottom: 60px;
+  }
+}

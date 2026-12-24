@@ -1,0 +1,42 @@
+.intro {
+  font-size: 1.125rem;
+  text-wrap: pretty;
+}
+
+.total {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 172px;
+}
+
+.total > span {
+  flex: 1;
+}
+
+.amount {
+  margin-right: 4px;
+  font-size: 2.25rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.bar {
+  height: 12px;
+  overflow: hidden;
+  border-radius: 6px;
+  background: var(--soft);
+}
+
+.bar div {
+  height: 100%;
+  border-radius: 6px;
+  background: var(--accent);
+}
+
+.email {
+  flex: 1;
+  min-width: min(100%, 220px);
+  font-size: 1.25rem;
+  overflow-wrap: anywhere;
+}

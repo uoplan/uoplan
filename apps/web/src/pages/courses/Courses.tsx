@@ -1,3 +1,189 @@
+import { Link, useNavigate, useSearch } from "@tanstack/react-router";
+import { useDeferredValue, useEffect, useRef, useState } from "react";
+import { school, useData } from "../../app/data.ts";
+import { Failed } from "../../app/Failed.tsx";
+import { nameIn, number } from "../../app/format.ts";
 import { Page } from "../../app/Page.tsx";
+import { usePlanner } from "../../app/planner.ts";
+import { defineText, plural, useLanguage, useText } from "../../app/text.ts";
+import { Button } from "../../ui/Button.tsx";
+import { SearchField } from "../../ui/SearchField.tsx";
+import { ShowMore } from "../../ui/ShowMore.tsx";
+import { Skeleton } from "../../ui/Skeleton.tsx";
+import { Browse } from "./Browse.tsx";
+import { Chosen } from "./Chosen.tsx";
+import { CourseList } from "./CourseRow.tsx";
+import css from "./Courses.module.css";
+import { FilterPanel } from "./FilterPanel.tsx";
+import { isFiltering, setFilters, useFilters } from "./filters.ts";
+import { Professors, useProfessors } from "./Professors.tsx";
+import { useResults } from "./useResults.ts";
 
-export const Courses = () => <Page title="Courses">Courses</Page>;
+const text = defineText({
+  en: {
+    title: "Find a course",
+    compare: "Compare courses",
+    trends: "Grade trends",
+    search: "Search by code, name or professor",
+    needed: "I still need",
+    fits: "Fits my timetable",
+    highGrades: "Lots of A grades",
+    more: "More filters",
+    course: "course",
+    courses: "courses",
+    none: "Nothing matches. Try a shorter search or turn off a filter.",
+    noCourse: "No course matches.",
+    filterOff: (name: string) => `Stop showing only ${name}`,
+  },
+  fr: {
+    title: "Trouver un cours",
+    compare: "Comparer des cours",
+    trends: "Évolution des notes",
+    search: "Chercher par code, nom ou professeur",
+    needed: "Il me reste à faire",
+    fits: "Entre dans mon horaire",
+    highGrades: "Beaucoup de A",
+    more: "Plus de filtres",
+    course: "cours",
+    courses: "cours",
+    none: "Aucun résultat. Raccourcissez la recherche ou retirez un filtre.",
+    noCourse: "Aucun cours ne correspond.",
+    filterOff: (name) => `Ne plus afficher seulement ${name}`,
+  },
+});
+
+export function Courses() {
+  const t = useText(text);
+  return (
+    <Page title={t.title}>
+      <div className={css.head}>
+        <h1>{t.title}</h1>
+        <Link to="/explore/compare/$what" params={{ what: "courses" }}>
+          {t.compare}
+        </Link>
+        {school.has.grades && <Link to="/trends">{t.trends}</Link>}
+      </div>
+      <div className={css.columns}>
+        <Finder />
+        <Chosen />
+      </div>
+    </Page>
+  );
+}
+
+/** What is typed, kept in the address so that it can be shared and gone back to. */
+function useQuery(): [string, (query: string) => void] {
+  const { q = "" } = useSearch({ from: "/explore" });
+  const navigate = useNavigate({ from: "/explore" });
+  const [typed, setTyped] = useState(q);
+  const sent = useRef(q);
+  useEffect(() => {
+    if (typed.trim() === sent.current) return;
+    // Not at every letter: browsers limit how often an address may change.
+    const timer = setTimeout(() => {
+      sent.current = typed.trim();
+      void navigate({
+        search: (search) => ({ ...search, q: sent.current || undefined }),
+        replace: true,
+        resetScroll: false,
+      });
+    }, 250);
+    return () => clearTimeout(timer);
+  }, [typed, navigate]);
+  useEffect(() => {
+    // The address changed by itself, as with the back button.
+    if (q === sent.current) return;
+    sent.current = q;
+    setTyped(q);
+  }, [q]);
+  return [typed, setTyped];
+}
+
+function Finder() {
+  const t = useText(text);
+  const language = useLanguage();
+  const data = useData();
+  const navigate = useNavigate({ from: "/explore" });
+  const [query, setQuery] = useQuery();
+  const typed = useDeferredValue(query.trim());
+  const subject = useSearch({ from: "/explore" }).subject?.toUpperCase();
+  const filters = useFilters();
+  const hasDegree = usePlanner((s) => (s.degree?.programs.length ?? 0) > 0);
+  const hasCourses = usePlanner((s) => (s.term && s.plans[s.term]?.courses.length) || 0) > 0;
+  const [isOpen, setOpen] = useState(false);
+
+  const results = useResults(data, typed, subject, filters);
+  const professors = useProfessors(typed);
+  const isStart = typed === "" && !subject && !isFiltering(filters);
+  const { courses } = results;
+  const people = professors && professors.length > 0 && (
+    <Professors key={typed} list={professors} />
+  );
+  const chosenSubject = subject && data?.subjects.get(subject);
+
+  const chooseSubject = (chosen?: string) =>
+    void navigate({
+      search: (search) => ({ ...search, subject: chosen }),
+      replace: true,
+      resetScroll: false,
+    });
+  const toggle = (name: "needed" | "fits" | "highGrades") => (
+    <Button pressed={filters[name] === true} onClick={() => setFilters({ [name]: !filters[name] })}>
+      {t[name]}
+    </Button>
+  );
+  return (
+    <div className={css.finder}>
+      <SearchField label={t.search} value={query} onChange={setQuery} />
+      <div className={css.chips}>
+        {chosenSubject && (
+          <Button
+            pressed
+            aria-label={t.filterOff(nameIn(language, chosenSubject))}
+            onClick={() => chooseSubject()}
+          >
+            {nameIn(language, chosenSubject)}
+          </Button>
+        )}
+        {hasDegree && toggle("needed")}
+        {hasCourses && toggle("fits")}
+        {school.has.grades && toggle("highGrades")}
+        <Button icon="tune" aria-expanded={isOpen} onClick={() => setOpen(!isOpen)}>
+          {t.more}
+        </Button>
+        {!isStart && courses && (
+          <span role="status" className={css.count}>
+            {number(language, courses.length)}
+            {results.hasMore && "+"} {plural(language, courses.length, t.course, t.courses)}
+          </span>
+        )}
+      </div>
+      {isOpen && data && (
+        <FilterPanel data={data} filters={filters} subject={subject} onSubject={chooseSubject} />
+      )}
+      {isStart ? (
+        <Browse data={data} />
+      ) : results.failed ? (
+        <Failed retry={results.retry} />
+      ) : (
+        <>
+          {!results.isDirect && people}
+          {!courses ? (
+            <Skeleton height={600} />
+          ) : courses.length > 0 ? (
+            <ShowMore
+              key={JSON.stringify([typed, subject, filters])}
+              total={courses.length}
+              step={30}
+            >
+              {(shown) => <CourseList courses={courses.slice(0, shown)} />}
+            </ShowMore>
+          ) : (
+            <p className={`card ${css.none}`}>{people ? t.noCourse : t.none}</p>
+          )}
+          {results.isDirect && people}
+        </>
+      )}
+    </div>
+  );
+}

@@ -1,0 +1,103 @@
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0 24px;
+}
+
+.head h1 {
+  margin-right: auto;
+}
+
+.head a {
+  padding: 10px 0;
+}
+
+.columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(280px, 320px);
+  align-items: start;
+  gap: 24px;
+}
+
+.finder {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+
+.finder > section {
+  margin-top: 8px;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.chips button {
+  white-space: nowrap;
+}
+
+.count {
+  margin-left: auto;
+  color: var(--mute);
+  font-size: 0.875rem;
+}
+
+.panel {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+  align-items: start;
+  gap: 16px 24px;
+  padding: 18px 22px;
+}
+
+.panel label {
+  font-size: 1rem;
+}
+
+.clear {
+  grid-column: 1 / -1;
+  justify-self: start;
+}
+
+.none {
+  color: var(--mute);
+}
+
+@media (max-width: 960px) {
+  .columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 760px) {
+  .head {
+    gap: 0 20px;
+  }
+
+  .head h1 {
+    width: 100%;
+  }
+
+  /* One line that scrolls sideways, to the edges of the screen. */
+  .chips {
+    flex-wrap: nowrap;
+    margin: 0 -16px;
+    padding: 4px 16px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .chips > * {
+    flex: none;
+  }
+
+  .count {
+    margin: 0;
+  }
+}

@@ -1,0 +1,142 @@
+.chart {
+  --gap: 3px;
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  /* The outer bars end where the card's text does. */
+  margin: 0 calc(-1 * var(--gap));
+  border-radius: 8px;
+}
+
+.chart[data-pair] {
+  --gap: 4px;
+}
+
+.grade {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  /* The space between bars belongs to them, so the pointer never falls between. */
+  padding: 0 var(--gap);
+}
+
+.value {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  /* Room for one line. A second one goes up into the space above the chart. */
+  height: 20px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 20px;
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+
+.value > span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+}
+
+/* With two series, a short line in their colour says whose value it is. */
+[data-pair] .value > span::before {
+  content: "";
+  width: 3px;
+  height: 12px;
+  border-radius: 2px;
+  background: var(--series-1);
+}
+
+[data-pair] .value > span + span::before {
+  background: var(--series-2);
+}
+
+.chart:not([data-pair]):not(:hover) .grade[data-peak] .value,
+.grade:hover .value,
+.chart:focus-visible .value {
+  opacity: 1;
+}
+
+.bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  width: 100%;
+  height: var(--height);
+}
+
+.bars i {
+  flex: 1;
+  min-height: 3px;
+  border-radius: 6px;
+  background: var(--series-1);
+  transition:
+    height 0.35s var(--ease),
+    opacity 0.15s;
+}
+
+.bars i + i {
+  background: var(--series-2);
+}
+
+.chart:hover .grade:not(:hover) i {
+  opacity: 0.55;
+}
+
+.chart[data-fill] {
+  flex: 1;
+}
+
+.chart[data-fill] .bars {
+  flex: 1;
+  height: auto;
+  min-height: var(--height);
+}
+
+.letter {
+  color: var(--mute);
+  font-size: 0.8125rem;
+}
+
+.chart[data-brief] {
+  --gap: 2px;
+}
+
+.chart[data-brief] .bars i {
+  border-radius: 4px;
+}
+
+.chart[data-brief] .value {
+  position: absolute;
+  top: -20px;
+}
+
+.chart[data-brief] .grade:not(:hover) .value {
+  opacity: 0;
+}
+
+.chart[data-brief] .grade:not(:first-child, :last-child) .letter {
+  visibility: hidden;
+}
+
+@media (max-width: 760px) {
+  .chart:not([data-brief]) .bars {
+    height: calc(var(--height) * 0.65);
+  }
+  .value {
+    font-size: 0.75rem;
+  }
+  .bars i {
+    border-radius: 5px;
+  }
+  .chart[data-pair] {
+    --gap: 2px;
+  }
+  .chart[data-pair] .bars i {
+    border-radius: 4px;
+  }
+}

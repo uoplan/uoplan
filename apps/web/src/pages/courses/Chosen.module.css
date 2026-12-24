@@ -1,0 +1,55 @@
+.chosen {
+  position: sticky;
+  top: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-height: calc(100dvh - 40px);
+  padding: 12px;
+  overflow-y: auto;
+  border-radius: 20px;
+  background: var(--panel);
+}
+
+.chosen > p {
+  padding: 0 4px 4px;
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 2px 12px;
+  padding: 4px 4px 0;
+}
+
+.week {
+  position: relative;
+  flex: none;
+  height: 190px;
+  overflow: hidden;
+  border-radius: 12px;
+  background: var(--bg);
+}
+
+.week span {
+  position: absolute;
+  padding: 1px;
+  transition:
+    top 0.28s var(--ease),
+    left 0.28s var(--ease),
+    height 0.28s var(--ease);
+}
+
+.week i {
+  display: block;
+  height: 100%;
+  border-radius: 4px;
+}
+
+@media (max-width: 960px) {
+  .chosen {
+    display: none;
+  }
+}

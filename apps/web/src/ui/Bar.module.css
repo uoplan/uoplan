@@ -1,0 +1,24 @@
+.words {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.words b {
+  white-space: nowrap;
+}
+
+.track {
+  height: 8px;
+  margin-top: 6px;
+  overflow: hidden;
+  border-radius: 4px;
+  background: var(--bg);
+}
+
+.track > div {
+  height: 100%;
+  border-radius: 4px;
+  background: var(--series-1);
+  transition: width 0.35s var(--ease);
+}

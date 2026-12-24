@@ -1,12 +1,12 @@
 import type { Course } from "@uoplan/data";
-import { useDeferredValue, useEffect, useId, useMemo, useRef, useState } from "react";
-import { findCourses, findInDescriptions, isOffered } from "../app/courses.ts";
+import { useDeferredValue, useState } from "react";
+import { isOffered } from "../app/courses.ts";
 import { useData } from "../app/data.ts";
 import { termName } from "../app/format.ts";
 import { loadEngine, useTerm } from "../app/planner.ts";
 import { defineText, useLanguage, useText } from "../app/text.ts";
-import css from "./CourseSearch.module.css";
-import { Icon } from "./Icon.tsx";
+import { useCourseSearch } from "../app/useCourseSearch.ts";
+import { Combobox } from "./Combobox.tsx";
 
 const text = defineText({
   en: {
@@ -36,132 +36,51 @@ interface Props {
 }
 
 /** A field that finds courses as you type. */
-export function CourseSearch({ onPick, except = [], placeholder, autoFocus, anyTerm, above }: Props) {
+export function CourseSearch({
+  onPick,
+  except = [],
+  placeholder,
+  autoFocus,
+  anyTerm,
+  above,
+}: Props) {
   const t = useText(text);
   const language = useLanguage();
   const data = useData();
   const term = useTerm();
-  const id = useId();
   const [query, setQuery] = useState("");
-  const [at, setAt] = useState(0);
-  const [open, setOpen] = useState(false);
-  const input = useRef<HTMLInputElement>(null);
   const typed = useDeferredValue(query.trim());
+  const { direct, mentioned } = useCourseSearch(data, typed);
 
-  const direct = useMemo(() => {
-    if (!data || !typed) return [];
-    const can = (c: Course) => anyTerm || isOffered(c, term?.id ?? null);
-    const found = findCourses(data, typed, (c) => !except.includes(c.code), 30);
-    // Those that can be added come first, in both cases best match first.
-    return [...found.filter(can), ...found.filter((c) => !can(c)).slice(0, 5)].slice(0, 12);
-    // oxlint-disable-next-line react/exhaustive-deps -- `except` is a new list each time
-  }, [data, typed, term?.id, anyTerm, except.join()]);
-
-  // Few titles match: look through the descriptions too.
-  const [deep, setDeep] = useState<{ query: string; courses: Course[] }>();
-  useEffect(() => {
-    if (!data || typed.length < 4 || /\d/.test(typed) || direct.length > 3) return;
-    let current = true;
-    const timer = setTimeout(async () => {
-      try {
-        const courses = await findInDescriptions(data, typed);
-        if (current) setDeep({ query: typed, courses });
-      } catch {
-        // The matches by title are still there.
-      }
-    }, 250);
-    return () => {
-      current = false;
-      clearTimeout(timer);
-    };
-  }, [data, typed, direct.length]);
-
-  const more = deep?.query === typed ? deep.courses : [];
+  const can = (c: Course) => anyTerm || isOffered(c, term?.id ?? null);
+  const isNew = (c: Course) => !except.includes(c.code);
+  // The best matches, those that can be added first.
+  const best = direct.filter(isNew).slice(0, 30);
   const list = [
-    ...direct,
-    ...more.filter(
-      (c) =>
-        !direct.includes(c) &&
-        !except.includes(c.code) &&
-        (anyTerm || isOffered(c, term?.id ?? null)),
-    ),
+    ...[...best.filter(can), ...best.filter((c) => !can(c)).slice(0, 5)].slice(0, 12),
+    ...mentioned.filter((c) => isNew(c) && can(c)),
   ].slice(0, 12);
-
-  const pick = (course: Course | undefined) => {
-    if (!course || (!anyTerm && !isOffered(course, term?.id ?? null))) return;
-    onPick(course);
-    setQuery("");
-    setAt(0);
-    input.current?.focus();
-  };
-  const onKeyDown = (event: React.KeyboardEvent) => {
-    if (event.key === "ArrowDown") setAt((n) => Math.min(list.length - 1, n + 1));
-    else if (event.key === "ArrowUp") setAt((n) => Math.max(0, n - 1));
-    else if (event.key === "Enter") pick(list[at]);
-    else if (event.key === "Escape" && query) setQuery("");
-    else return;
-    event.preventDefault();
-  };
-  const shown = open && typed !== "";
   return (
-    <div className={css.search} onBlur={() => setOpen(false)}>
-      <Icon name="search" />
-      <input
-        ref={input}
-        type="search"
-        role="combobox"
-        aria-expanded={shown}
-        aria-controls={id}
-        aria-activedescendant={shown && list[at] ? `${id}-${at}` : undefined}
-        aria-label={placeholder ?? t.placeholder}
-        placeholder={placeholder ?? t.placeholder}
-        autoComplete="off"
-        autoCorrect="off"
-        spellCheck={false}
-        // oxlint-disable-next-line jsx-a11y/no-autofocus -- only on the empty start page
-        autoFocus={autoFocus}
-        value={query}
-        onChange={(event) => {
-          setQuery(event.target.value);
-          setAt(0);
-          setOpen(true);
-        }}
-        onFocus={() => {
-          setOpen(true);
-          if (!anyTerm) void loadEngine().catch(() => {});
-        }}
-        onKeyDown={onKeyDown}
-      />
-      {shown && (
-        <div id={id} role="listbox" className={`${css.list} ${above ? css.above : ""}`}>
-          {list.map((course, i) => {
-            const can = anyTerm || isOffered(course, term?.id ?? null);
-            return (
-              // The field keeps the focus; the keyboard works through it.
-              // oxlint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/interactive-supports-focus
-              <div
-                key={course.code}
-                id={`${id}-${i}`}
-                role="option"
-                aria-selected={i === at}
-                aria-disabled={!can}
-                className={css.option}
-                onPointerDown={(event) => event.preventDefault()}
-                onPointerEnter={() => setAt(i)}
-                onClick={() => pick(course)}
-              >
-                <span className="grow">
-                  <b>{course.code}</b>
-                  <span>{course.title}</span>
-                  {!can && term && <span>{t.away(termName(language, term))}</span>}
-                </span>
-                {can && <Icon name="plus" />}
-              </div>
-            );
-          })}
-          {list.length === 0 && <p className={css.none}>{data ? t.none(typed) : t.loading}</p>}
-        </div>
-      )}
-    </div>
+    <Combobox
+      placeholder={placeholder ?? t.placeholder}
+      query={query}
+      onQuery={setQuery}
+      options={list.map((course) => ({
+        key: course.code,
+        title: course.code,
+        sub: course.title,
+        problem: can(course) || !term ? undefined : t.away(termName(language, term)),
+      }))}
+      empty={data ? t.none(typed) : t.loading}
+      onPick={(code) => {
+        const course = list.find((c) => c.code === code);
+        if (course) onPick(course);
+      }}
+      onFocus={() => {
+        if (!anyTerm) void loadEngine().catch(() => {});
+      }}
+      autoFocus={autoFocus}
+      above={above}
+    />
   );
 }

@@ -219,6 +219,7 @@ describe("where courses go", () => {
   it("counts a course once, unless it can be repeated", () => {
     expect(evaluate([elective(6)], take("CSI 1100,CSI 1100"))).toMatchObject({ done: 3 });
     expect(evaluate([elective(6)], take("FLS 2581,FLS 2581"))).toMatchObject({ done: 6 });
+    expect(evaluate([elective(6)], take("OPT 1XXX,OPT 1XXX"))).toMatchObject({ done: 6 });
   });
 
   it("prefers finished courses to planned ones", () => {

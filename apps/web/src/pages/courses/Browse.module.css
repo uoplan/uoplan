@@ -1,0 +1,48 @@
+/* Columns rather than a grid, so that short lists leave no holes. */
+.faculties {
+  columns: 250px;
+  column-gap: 14px;
+  margin-bottom: -14px;
+}
+
+.faculties > li {
+  margin-bottom: 14px;
+  padding-block: 14px;
+  break-inside: avoid;
+}
+
+.faculties h3 {
+  font-size: 1.0625rem;
+}
+
+.faculties ul {
+  margin: 0;
+}
+
+.faculties a {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  line-height: 1.25;
+}
+
+.faculties h3 a {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.faculties a.subject {
+  color: var(--mute);
+  font-weight: 400;
+}
+
+.faculties a.subject:hover {
+  color: var(--ink);
+}
+
+@media (max-width: 760px) {
+  .faculties a {
+    min-height: 44px;
+  }
+}

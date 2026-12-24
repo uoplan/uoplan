@@ -3,7 +3,7 @@
 import { patternOf, swapTo } from "@uoplan/planner";
 import type { Swap } from "@uoplan/planner";
 import type { People, Section } from "@uoplan/data/schema";
-import { slugify } from "@uoplan/data/words";
+import { courseSlug } from "@uoplan/data/words";
 import { classType } from "../../app/classTypes.ts";
 import { school, useData, useLoaded } from "../../app/data.ts";
 import { letter, rating } from "../../app/format.ts";
@@ -110,7 +110,7 @@ export default function CourseDialog({ code, onClose }: { code: string; onClose:
         <Button onClick={act(() => void planner.remove(code))}>{t.remove}</Button>
         <LinkButton
           to="/explore/course/$course"
-          params={{ course: slugify(code) }}
+          params={{ course: courseSlug(code) }}
           onClick={onClose}
         >
           {t.page}

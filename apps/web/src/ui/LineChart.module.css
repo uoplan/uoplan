@@ -1,0 +1,151 @@
+.chart {
+  min-width: 0;
+}
+
+.frame {
+  display: flex;
+  gap: 10px;
+  margin: 36px 0 34px;
+}
+
+.steps {
+  position: relative;
+  width: 1.25rem;
+  color: var(--mute);
+  font-size: 0.8125rem;
+}
+
+.steps span {
+  position: absolute;
+  right: 0;
+  transform: translateY(-50%);
+}
+
+.plot {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  touch-action: pan-y;
+}
+
+.plot svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.grid,
+.line {
+  fill: none;
+  vector-effect: non-scaling-stroke;
+}
+
+.grid {
+  stroke: var(--line);
+}
+
+.line {
+  stroke: var(--series-1);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.dot {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  margin: -5px 0 0 -5px;
+  border-radius: 50%;
+  background: var(--series-1);
+  box-shadow: 0 0 0 2px var(--panel);
+}
+
+.dot b {
+  position: absolute;
+  bottom: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  /* Keeps the grid from running through the number. */
+  text-shadow:
+    0 0 3px var(--panel),
+    0 0 3px var(--panel),
+    0 0 3px var(--panel);
+}
+
+.dot b[data-end] {
+  right: 0;
+  left: auto;
+  transform: none;
+}
+
+.dot b[data-under] {
+  top: 12px;
+  bottom: auto;
+}
+
+.cross {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: var(--field);
+}
+
+.tip {
+  position: absolute;
+  bottom: calc(100% + 2px);
+  padding: 4px 10px;
+  border-radius: 10px;
+  background: var(--ink);
+  color: var(--panel);
+  font-size: 0.875rem;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.year {
+  position: absolute;
+  top: calc(100% + 10px);
+  transform: translateX(-50%);
+  color: var(--mute);
+  font-size: 0.8125rem;
+}
+
+.chart summary {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin: -6px 0 -10px;
+  color: var(--accent);
+  cursor: pointer;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.chart table {
+  margin-top: 12px;
+  border-collapse: collapse;
+  font-size: 0.9375rem;
+}
+
+.chart th,
+.chart td {
+  padding: 5px 28px 5px 0;
+  font-weight: 400;
+  text-align: left;
+  font-variant-numeric: tabular-nums;
+}
+
+.chart thead th {
+  color: var(--mute);
+  font-weight: 600;
+}
+
+@media (max-width: 760px) {
+  .year[data-minor] {
+    display: none;
+  }
+}

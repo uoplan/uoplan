@@ -5,7 +5,7 @@ import { join } from "node:path";
 import { brotliCompressSync, constants } from "node:zlib";
 
 /** Kilobytes. Raise one only on purpose. */
-const LIMITS = { script: 170, style: 12, font: 25, engine: 90, data: 260 };
+const LIMITS = { script: 135, style: 10, font: 25, engine: 90, data: 230 };
 
 const DIST = join(import.meta.dirname, "../apps/web/dist/client");
 const assets = join(DIST, "assets");

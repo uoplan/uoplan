@@ -3,6 +3,7 @@ import react from "@vitejs/plugin-react";
 import type { Plugin } from "vite";
 import { defineConfig } from "vitest/config";
 import { INDEX_FILES } from "../../packages/data/src/generated.ts";
+import wrangler from "../../wrangler.json" with { type: "json" };
 
 // The tests and the plain preview only need the site itself, not the worker.
 const withWorker = !process.env.VITEST && process.env.NO_WORKER !== "1";
@@ -40,4 +41,6 @@ export default defineConfig({
       }),
   ],
   build: { sourcemap: true },
+  // The worker signs notifications with the other half of this key.
+  define: { VAPID_PUBLIC_KEY: JSON.stringify(wrangler.vars.VAPID_PUBLIC_KEY) },
 });

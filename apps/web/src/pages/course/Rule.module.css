@@ -1,0 +1,56 @@
+.chip {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 12px;
+  background: var(--bg);
+  color: var(--ink);
+  transition: background-color 0.15s;
+}
+
+.chip:hover {
+  background: var(--soft);
+  text-decoration: none;
+}
+
+.passed,
+.passed:hover {
+  background: var(--c1);
+  color: var(--c1-ink);
+}
+
+.inline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.brackets {
+  column-gap: 4px;
+}
+
+.brackets > .word {
+  margin: 0 4px;
+}
+
+.stacked {
+  display: grid;
+  justify-items: start;
+  gap: 8px;
+}
+
+.stacked > .word {
+  font-weight: 600;
+}
+
+.words {
+  min-width: 0;
+}
+
+.second {
+  margin-top: 6px;
+}
