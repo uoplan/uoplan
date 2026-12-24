@@ -36,7 +36,7 @@ pub fn explain(
 
     let mut together = Together::new(options, MAX_STEPS);
     let mut stuck: Vec<Vec<usize>> = ruled_out.iter().map(|i| vec![*i]).collect();
-    stuck.extend(smallest(&possible, 2, |some| {
+    stuck.extend(smallest(&possible, 2, &mut |some| {
         together.fit(some) == Some(false)
     }));
     let conflicts = stuck
@@ -57,7 +57,7 @@ pub fn explain(
     // The course added last comes first: it is what made this a problem.
     let latest: Vec<usize> = possible.iter().rev().copied().collect();
     let mut together = Together::new(options, MAX_STEPS);
-    let remove = smallest(&latest, 0, |gone| {
+    let remove = smallest(&latest, 0, &mut |gone| {
         let rest: Vec<usize> = possible
             .iter()
             .filter(|i| !gone.contains(i))
@@ -117,21 +117,27 @@ fn ways_out(wishes: &Wishes, courses: &[&CourseData], group: &[usize]) -> Vec<Ve
     if !fits(&used) && !fits(&unpinned) {
         return Vec::new();
     }
-    smallest(&used, 1, fits)
+    let all: Vec<usize> = (0..used.len()).collect();
+    let rules = |some: &[usize]| some.iter().map(|i| used[*i]).collect::<Vec<Rule>>();
+    smallest(&all, 1, &mut |some| fits(&rules(some)))
+        .iter()
+        .map(|some| rules(some))
+        .collect()
 }
 
 /// The sets of `items` that `is_right`, of the smallest size of at least `from` that has any.
-fn smallest<T: Copy>(
-    items: &[T],
+/// Not generic, or the engine would hold this several times.
+fn smallest(
+    items: &[usize],
     from: usize,
-    mut is_right: impl FnMut(&[T]) -> bool,
-) -> Vec<Vec<T>> {
-    fn grow<T: Copy>(
-        items: &[T],
+    is_right: &mut dyn FnMut(&[usize]) -> bool,
+) -> Vec<Vec<usize>> {
+    fn grow(
+        items: &[usize],
         size: usize,
-        picked: &mut Vec<T>,
-        found: &mut Vec<Vec<T>>,
-        is_right: &mut dyn FnMut(&[T]) -> bool,
+        picked: &mut Vec<usize>,
+        found: &mut Vec<Vec<usize>>,
+        is_right: &mut dyn FnMut(&[usize]) -> bool,
     ) {
         if picked.len() == size {
             if found.len() < OFFERED && is_right(picked) {
@@ -147,7 +153,7 @@ fn smallest<T: Copy>(
     }
     let mut found = Vec::new();
     for size in from..=items.len() {
-        grow(items, size, &mut Vec::new(), &mut found, &mut is_right);
+        grow(items, size, &mut Vec::new(), &mut found, is_right);
         if !found.is_empty() {
             break;
         }
