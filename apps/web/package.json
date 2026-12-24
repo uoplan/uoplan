@@ -18,7 +18,7 @@
     "@uoplan/engine": "workspace:*",
     "@uoplan/exchange": "workspace:*",
     "@uoplan/planner": "workspace:*",
-    "posthog-js": "^1.458.4",
+    "posthog-js": "^1.458.6",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "zustand": "^5.1.0"
