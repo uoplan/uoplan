@@ -2,70 +2,42 @@
 
 ## [1.0.0-beta.45](https://github.com/uoplan/uoplan/compare/uoplan-monorepo-v1.0.0-beta.44...uoplan-monorepo-v1.0.0-beta.45) (2026-12-24)
 
+uoplan has been rebuilt from the ground up. It is simpler, opens faster, moves smoothly from page to page, and all of it works on a phone.
 
-### ⚠ BREAKING CHANGES
+### Timetable
 
-* **worker:** serve only donations and notifications
-* rewrite the timetable engine and the site's data files
+- Add a course and your week appears right away. There is no Generate button any more.
+- Drag a class to another time, or select it to see its other sections. You can undo it.
+- Drag over empty hours to keep them free.
+- Put what matters to you in order: days off, good breaks, better-rated professors or higher grades.
+- When nothing fits, uoplan says which courses clash and offers the fewest changes that would help.
+- See the school's notes on a section, make-up days, and classes that do not meet every week.
+- Importing from uoZone or uEnroll, and saving to your calendar, take fewer steps.
 
-### Features
+### Courses
 
-* add the course, compare, degree, program, dates and about pages ([1acf953](https://github.com/uoplan/uoplan/commit/1acf95375720af2954c1868fa815fc85fc7e87e6))
-* add the degree package, what is left to do for a program ([842ff6d](https://github.com/uoplan/uoplan/commit/842ff6ded7c44e60ca5f26a4c5a27628a403cac3))
-* collect passed courses, move courses and turn on notifications in the page ([b78bdc7](https://github.com/uoplan/uoplan/commit/b78bdc78be4800260eff147cfdc486a273a1d692))
-* draw the timetable on the home page and say in one line why nothing fits ([2bd92e6](https://github.com/uoplan/uoplan/commit/2bd92e6be8f157f0a7710c3455a6a9a4defb5640))
-* **native:** bring the phone app to the design of the site ([e902d0f](https://github.com/uoplan/uoplan/commit/e902d0f4a2f1eaeb7b91417eeb79a31a64381842))
-* open courses in the list, unfold a chosen degree and redesign the plain pages ([bc32f68](https://github.com/uoplan/uoplan/commit/bc32f68593f86fbe54e63dc5287c3772c379830a))
-* rank introductions to a subject first in course search ([0e00b69](https://github.com/uoplan/uoplan/commit/0e00b69b93091d7c7f510cf32688cb810c74047e))
-* read every class detail from both schools, and add the planner package ([8a44619](https://github.com/uoplan/uoplan/commit/8a44619b82a9d1b29670f3f83d95fa7f2ad5e978))
-* rebuild the web app around the timetable ([7d58fee](https://github.com/uoplan/uoplan/commit/7d58fee199d75120ab5b1648cf087721a114479e))
-* redraw the import, save and course dialogs, and stay still for the keyboard ([eb33f0d](https://github.com/uoplan/uoplan/commit/eb33f0da8e172f2e84caec8fb8e98b066ab5b2a2))
-* redraw the term cards and what a degree still needs ([1859c59](https://github.com/uoplan/uoplan/commit/1859c59f2ace33584656b69111411314599b933a))
-* rewrite the timetable engine and the site's data files ([cad161a](https://github.com/uoplan/uoplan/commit/cad161aa9de9ef33d5d96a118e3736166d5682a1))
-* say why no timetable fits and the fewest changes that help ([0b4d65e](https://github.com/uoplan/uoplan/commit/0b4d65e8aa3bc0b6d23755b4933a0d32a42a5957))
-* **scraper:** read Carleton prerequisites with a grammar of their own, and what a course precludes ([6ccc400](https://github.com/uoplan/uoplan/commit/6ccc400750b124385ebc787e7b7e4eac2cdbc3f5))
-* set the degree on its page, open courses beside the week, and redraw empty and failed states ([23c325e](https://github.com/uoplan/uoplan/commit/23c325e83550bd249c590417748fbeed6b1b8e33))
-* show a course in its own colour, with its other times a tap away ([99ed8cb](https://github.com/uoplan/uoplan/commit/99ed8cbfca33475be5c8952be8de33d8f7636ec2))
-* show what the school says about a section ([1492393](https://github.com/uoplan/uoplan/commit/1492393a3100db2155bc66861b78500f9f80009f))
-* **web:** calmer swaps, folds that keep the page still, and one layout for requirements ([9f1328c](https://github.com/uoplan/uoplan/commit/9f1328c4653a9dfdf05c06498b6c422b76c871a5))
-* **web:** give the timetable its own address and animate what changes ([72c1cf4](https://github.com/uoplan/uoplan/commit/72c1cf4dfee9506ab1c646486d0e46c9b0d1b5f8))
-* **web:** put the months above the weeks and simplify the import window ([2492ee3](https://github.com/uoplan/uoplan/commit/2492ee32e496a32f028cec0762b228f20db4e5a3))
-* **web:** simpler course, professor, subject and program pages, and roomier term cards ([a25e562](https://github.com/uoplan/uoplan/commit/a25e56200869162973c3d91276936488e9585a1c))
+- Courses, professors, subjects and programs have new, simpler pages.
+- Search puts introductory courses first when you type a subject.
 
+### Degree
 
-### Bug Fixes
+- Your program, the courses you passed and what you still need are on one page.
+- See your terms together and open the timetable of each. This replaces the graph planner.
+- Choose which requirement a course counts toward, if uoplan's choice is not the one you want.
+- Transcripts in French work too.
 
-* check all school data against its source and correct how it is read ([903e6a2](https://github.com/uoplan/uoplan/commit/903e6a21b6eb4105cf411428bffb898149bab728))
-* keep cards apart from the page under the pointer ([b11ff92](https://github.com/uoplan/uoplan/commit/b11ff92c0a71c6fb5663642663e1c4470678ada2))
-* keep filters from crashing the course search and smooth the last jumps ([e9abbe6](https://github.com/uoplan/uoplan/commit/e9abbe6f27d02b2ec65448ab7fd39a06f1911bf8))
-* let the theme turn back midway, soften the search outline and stop clipping the side ([1d9175d](https://github.com/uoplan/uoplan/commit/1d9175da1aa2612658b93c2fd3a7224a72f61642))
-* read programs as their catalogue pages lay them out ([f3a37d1](https://github.com/uoplan/uoplan/commit/f3a37d1e82e9709582538cab2753147b25d2d3be))
-* read the requirements of programs completely, at both schools ([e5d2dd9](https://github.com/uoplan/uoplan/commit/e5d2dd92328776200a5013e119c5c27f038919f2))
-* **scraper:** correct prerequisites, program rows and names from the catalogue audit ([0601aa4](https://github.com/uoplan/uoplan/commit/0601aa414bf71ff7539c82f1799bff29809da272))
-* **scraper:** keep section notes, alternate weeks and faculty breaks, and merge fewer names wrongly ([717533c](https://github.com/uoplan/uoplan/commit/717533cfcb41ddab179e1ae198dd4b5760009e9b))
-* **scraper:** read every kind of prerequisite, and which may be taken in the same term ([b2e892a](https://github.com/uoplan/uoplan/commit/b2e892a205aff24e537cdc6b497cb68658025fbb))
-* **scraper:** read uOttawa prerequisites as they are written ([8ddd993](https://github.com/uoplan/uoplan/commit/8ddd99398522dfda2393468d374388e5fe4e43e5))
-* show make-up days, narrow labs and failed loads properly ([9511c94](https://github.com/uoplan/uoplan/commit/9511c94c7316a9ff7a647e1aeccc5768e7ef33ec))
-* smooth out transitions and hovers on every page ([fecf106](https://github.com/uoplan/uoplan/commit/fecf1064d61588c1e0486ffdfc90fd3a528aedb9))
-* tidy Carleton's requirement titles and lone notices ([cb7aadb](https://github.com/uoplan/uoplan/commit/cb7aadb10d6e3ad4a4245b12de845ced6172a2af))
-* **web:** course codes fit a phone's week, and newer pictures in the README ([2a6748e](https://github.com/uoplan/uoplan/commit/2a6748e3e6d6fc55a078150c7d8376f3d4f85ef5))
-* **web:** keep the page still when a scrollbar comes, and tap through a search ([a476e88](https://github.com/uoplan/uoplan/commit/a476e88960827c01f9a23801f52c8b569809a8ea))
-* **web:** places kept when going back, whole-row hover, small empty terms and clearer lists ([130cf01](https://github.com/uoplan/uoplan/commit/130cf010b464b4b705df6c129aa7f2b979e8458f))
-* **web:** read French transcripts, find a subject by name, and show courses in the reader's language ([8e5ae9d](https://github.com/uoplan/uoplan/commit/8e5ae9ded0de8d299dd9b95cc2fdcac3e4a6353b))
-* **web:** run the top bar to the edge of pages that fit the window ([01aa5f2](https://github.com/uoplan/uoplan/commit/01aa5f2ebff986c7eeb9b828dc0eab7b65c06450))
-* **web:** the timetable fits low windows again ([6a69d3a](https://github.com/uoplan/uoplan/commit/6a69d3a5ae544e366970c15b9ea94cf57a61e4ff))
-* **web:** type errors in the requirement rows ([c867dfc](https://github.com/uoplan/uoplan/commit/c867dfcff35fb412aecb286194da583443bfd88e))
-* **web:** what a play-through of the timetable and degree found ([04f7a62](https://github.com/uoplan/uoplan/commit/04f7a62ace011ae9452e02f08cc9ddcb6846788c))
+### Data
 
+- We checked courses, programs, professors, grades and dates again, at both schools.
+- Prerequisites and program requirements are read much more completely.
+- Carleton's graduate courses are included.
 
-### Performance Improvements
+### Before you update your bookmarks
 
-* **engine:** compare classes once, and test every setting against a solver that tries everything ([3591a30](https://github.com/uoplan/uoplan/commit/3591a30e476c294b4e8b98bd6413bc6c1fff57c4))
+- Plans saved on the old site do not carry over, and old share links open an empty timetable. Most other old addresses still lead to the right page.
+- Shared links no longer show a picture of the timetable. Predicted professors and the Gee-Gees theme are gone.
 
-
-### Code Refactoring
-
-* **worker:** serve only donations and notifications ([807b1c7](https://github.com/uoplan/uoplan/commit/807b1c752b188be4b0f2f3ee8b1e781e5276155f))
+The phone app has the same new design. It comes out separately, in the app stores.
 
 ## [1.0.0-beta.44](https://github.com/uoplan/uoplan/compare/uoplan-monorepo-v1.0.0-beta.43...uoplan-monorepo-v1.0.0-beta.44) (2026-12-02)
 
