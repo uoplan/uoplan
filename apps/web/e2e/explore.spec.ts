@@ -1,0 +1,41 @@
+import { expect, test } from "@playwright/test";
+
+test("every filter of the search gives courses", async ({ page }) => {
+  await page.goto("/schedule");
+  await page.getByRole("combobox", { name: /course/i }).fill("PSY 1101");
+  await page.getByRole("option", { name: /^PSY 1101/ }).click();
+  await expect(page.getByRole("button", { name: "PSY 1101, sections and options" })).toBeVisible();
+  await page.goto("/explore");
+  for (const name of ["Fits my timetable", "Lots of A grades"]) {
+    const button = page.getByRole("button", { name });
+    await button.click();
+    await expect(page.getByRole("status").filter({ hasText: /\d+\+? courses/ })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    await button.click();
+    await expect(page.getByRole("heading", { name: "Browse by faculty" })).toBeVisible();
+  }
+});
+
+test("trends show another subject, and one of its levels", async ({ page }) => {
+  await page.goto("/trends");
+  const choose = async (field: string, option: RegExp) => {
+    await page.getByRole("combobox", { name: field }).click();
+    await page.getByRole("listbox", { name: field }).getByRole("option", { name: option }).click();
+  };
+  await choose("Subject", /^PSY/);
+  await expect(
+    page
+      .getByRole("main")
+      .getByRole("link", { name: /^PSY \d/ })
+      .first(),
+  ).toBeVisible();
+  await choose("Level", /^2000/);
+  await expect(
+    page
+      .getByRole("main")
+      .getByRole("link", { name: /^PSY 2/ })
+      .first(),
+  ).toBeVisible();
+  await choose("Subject", /^All/);
+  await expect(page.getByRole("main").getByRole("link", { name: /^PSY \d/ })).toHaveCount(0);
+});

@@ -2,6 +2,7 @@ import { Link } from "@tanstack/react-router";
 import type { SchoolData } from "@uoplan/data";
 import { slugify } from "@uoplan/data/words";
 import { nameIn } from "../../app/format.ts";
+import { usePhone } from "../../app/media.ts";
 import { useSuggestions } from "../../app/suggestions.ts";
 import { defineText, useLanguage, useText } from "../../app/text.ts";
 import { Skeleton } from "../../ui/Skeleton.tsx";
@@ -30,6 +31,7 @@ export function Browse({ data }: { data: SchoolData | undefined }) {
   const t = useText(text);
   const language = useLanguage();
   const { list, forDegree } = useSuggestions();
+  const rows = usePhone() ? 302 : 216;
   const faculties = data?.index.faculties.map((faculty, i) => ({
     faculty,
     // The largest are what most people look for.
@@ -45,7 +47,7 @@ export function Browse({ data }: { data: SchoolData | undefined }) {
           {list ? (
             <CourseList courses={list.slice(0, 6)} />
           ) : (
-            <Skeleton height={forDegree ? 216 : 456} />
+            <Skeleton height={forDegree ? rows : 456} />
           )}
         </section>
       )}

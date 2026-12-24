@@ -1,6 +1,7 @@
 /** How things come, go and change: short, and not at all for those who asked for less motion. */
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import type { RefObject } from "react";
 import { flushSync } from "react-dom";
 
 /**
@@ -61,7 +62,10 @@ function catchLostClick(event: MouseEvent): void {
     const { left, right, top, bottom } = element.getBoundingClientRect();
     return x >= left && x <= right && y >= top && y <= bottom;
   };
-  const picture = [...document.querySelectorAll("dialog[open], #side")].find(isUnder);
+  // The first of them lies over the others.
+  const picture = ["dialog[open]", "#side", "#shade"]
+    .flatMap((name) => [...document.querySelectorAll(name)])
+    .find(isUnder);
   const isLost = target === root || (picture && (target === picture || !picture.contains(target)));
   if (!isLost) return;
   event.stopImmediatePropagation();
@@ -76,7 +80,9 @@ function catchLostClick(event: MouseEvent): void {
   }
   activeViewTransition.skipTransition();
   void activeViewTransition.finished.then(() => {
-    const under = document.elementFromPoint(x, y)?.closest("a, button, input, summary, label");
+    const under = document
+      .elementFromPoint(x, y)
+      ?.closest("a, button, input, summary, label, #shade");
     if (!(under instanceof HTMLElement)) return;
     under.focus();
     under.click();
@@ -97,6 +103,34 @@ export function useSwap<T>(first: T): [T, (value: T) => void] {
   return [value, swap];
 }
 
+/** Lets an element grow or shrink to the height it has now. */
+function grow(element: HTMLElement, from: number): void {
+  const frames = [from, element.offsetHeight].map((height) => ({
+    height: `${height}px`,
+    // In a flexible column it would be squeezed to its new height at once.
+    minHeight: `${height}px`,
+    overflow: "clip",
+  }));
+  element.animate(frames, { duration: 280, easing: "cubic-bezier(0.2, 0.8, 0.2, 1)" });
+}
+
+/** For an element whose height changes with a value that may come later than the click for it. */
+export function useGrowth<T extends HTMLElement>(value: unknown): RefObject<T | null> {
+  const box = useRef<T>(null);
+  const last = useRef(0);
+  useLayoutEffect(() => {
+    const element = box.current;
+    if (!element) return;
+    for (const running of element.getAnimations()) running.cancel();
+    const { offsetHeight } = element;
+    if (last.current > 0 && last.current !== offsetHeight && !wantsLess()) {
+      grow(element, last.current);
+    }
+    last.current = offsetHeight;
+  }, [value]);
+  return box;
+}
+
 /**
  * Makes a change that gives an element another height, and grows or shrinks it.
  * Before the page is drawn it is as high as it was, so it need not scroll up at once.
@@ -107,14 +141,13 @@ export function resize(element: HTMLElement | null, change: () => void): void {
     return;
   }
   const from = element.offsetHeight;
-  const at = scrollY;
+  const scroller = element.closest("#side") ?? document.scrollingElement!;
+  const at = scroller.scrollTop;
   // One that still runs would hold the new height back.
   for (const running of element.getAnimations()) running.cancel();
   flushSync(change);
-  const to = element.offsetHeight;
-  const frames = [from, to].map((height) => ({ height: `${height}px`, overflow: "clip" }));
-  element.animate(frames, { duration: 280, easing: "cubic-bezier(0.2, 0.8, 0.2, 1)" });
-  scrollTo({ top: at, behavior: "instant" });
+  grow(element, from);
+  scroller.scrollTo({ top: at, behavior: "instant" });
 }
 
 /** Shows something that was loaded, fading over from its skeleton if there is one. */

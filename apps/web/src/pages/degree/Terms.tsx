@@ -1,7 +1,7 @@
 import type { CourseCode, Term } from "@uoplan/data/schema";
 import type { SchoolData } from "@uoplan/data";
 import type { PrerequisiteStatus } from "@uoplan/degree";
-import { resize } from "../../app/motion.ts";
+import { useGrowth } from "../../app/motion.ts";
 import { useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { termName } from "../../app/format.ts";
@@ -79,6 +79,7 @@ function Card({ data, card, missing }: CardProps) {
   const language = useLanguage();
   const navigate = useNavigate();
   const { key, state, courses } = card;
+  const box = useGrowth<HTMLElement>(courses.length);
   // A term with a timetable is filled there.
   const term = usePlanner((s) => s.terms.find((other) => keyOf(other) === key));
   const isOpen = term && state !== "done" && data.term(term.id);
@@ -89,7 +90,7 @@ function Card({ data, card, missing }: CardProps) {
   };
   const name = key ? termName(language, slotOf(key)) : t.earlier;
   return (
-    <section className={css.card} data-state={state}>
+    <section ref={box} className={css.card} data-state={state}>
       <div className={css.head}>
         <h3>{name}</h3>
         {state === "done" && <span className="hidden">{t.done}</span>}
@@ -157,11 +158,7 @@ function Chip({ course, isNext, problem }: ChipProps) {
       {from === "passed" && <Icon name="check" />}
       <CourseLink code={code} />
       {from === "later" && (
-        <button
-          type="button"
-          aria-label={t.remove(code)}
-          onClick={(event) => resize(event.currentTarget.closest("ul"), drop)}
-        >
+        <button type="button" aria-label={t.remove(code)} onClick={drop}>
           <Icon name="close" size={14} />
         </button>
       )}

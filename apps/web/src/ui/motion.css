@@ -178,18 +178,21 @@ html:active-view-transition-type(open, close, dismiss) {
   &::view-transition {
     background: none;
   }
+  dialog[open] {
+    view-transition-name: dialog;
+  }
+  &::view-transition-old(dialog):only-child {
+    animation: dialog-out 0.12s ease-out both;
+  }
+}
+
+html:active-view-transition-type(open, close) {
   #side {
     view-transition-name: side;
   }
   /* Only on a phone. */
   #shade {
     view-transition-name: shade;
-  }
-  dialog[open] {
-    view-transition-name: dialog;
-  }
-  &::view-transition-old(dialog):only-child {
-    animation: dialog-out 0.12s ease-out both;
   }
 }
 

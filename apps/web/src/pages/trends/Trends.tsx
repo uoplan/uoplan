@@ -115,7 +115,7 @@ function Explorer({ data, trends }: { data: SchoolData; trends: TrendsFile }) {
   const t = useText(text);
   const language = useLanguage();
   const [chosen, setChosen] = useState("");
-  const [level, setLevel] = useState("");
+  const [chosenLevel, setLevel] = useState("");
   const [period, setPeriod] = useState<Period>("regular");
   const { value, failed, retry } = useLoaded(`grades ${chosen}`, async (d) => ({
     subject: chosen,
@@ -130,6 +130,8 @@ function Explorer({ data, trends }: { data: SchoolData; trends: TrendsFile }) {
   const levels = [...new Set(grades?.map(({ course }) => levelOf(course)))].toSorted(
     (a, b) => a - b,
   );
+  // The next subject may not have the level that was chosen.
+  const level = levels.includes(Number(chosenLevel)) ? chosenLevel : "";
   const courses = grades?.filter(({ course }) => !level || levelOf(course) === Number(level));
 
   const averages = () => {

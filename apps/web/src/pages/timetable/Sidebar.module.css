@@ -231,7 +231,7 @@
 }
 
 @starting-style {
-  .suggestions[data-moves] button {
+  .suggestions button[data-new] {
     height: 0;
     margin-top: -6px;
     padding-block: 0;

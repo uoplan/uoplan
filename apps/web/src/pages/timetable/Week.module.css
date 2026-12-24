@@ -201,15 +201,6 @@
   .blocked i {
     display: none;
   }
-  /* All of it is the button. */
-  .blocked {
-    padding: 0;
-  }
-  .blocked button {
-    width: 100%;
-    height: 100%;
-    margin: 0;
-  }
 }
 
 @media (hover: hover) {
@@ -405,5 +396,17 @@
     font-size: 0.75rem;
     letter-spacing: -0.02em;
     white-space: normal;
+  }
+}
+
+/* Half an hour on a phone: all of it is the button. */
+@container (max-height: 30px) {
+  .blocked {
+    padding: 0;
+  }
+  .blocked button {
+    width: 100%;
+    height: 100%;
+    margin: 0;
   }
 }

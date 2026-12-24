@@ -123,7 +123,7 @@ function Finder() {
   const professors = useProfessors(typed);
   const isStart = typed === "" && !subject && !isFiltering(filters);
   // The last ones stay until the next are there.
-  const courses = useKept(results.courses);
+  const courses = useKept(isStart ? undefined : results.courses);
   const people = professors && professors.length > 0 && (
     <Professors key={typed} list={professors} />
   );

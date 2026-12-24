@@ -81,7 +81,10 @@ function useFitting(list: Course[] | undefined, isOn: boolean) {
     const fits = codes.length > 0 ? await planner.fitting(codes) : [];
     return new Set(fits.map((fit) => fit.course));
   });
-  const shown = isOn && list ? value && candidates.filter((c) => value.has(c.code)) : list;
+  const shown = useMemo(
+    () => (isOn && list ? value && list.filter((c) => value.has(c.code)) : list),
+    [isOn, list, value],
+  );
   const hasMore = possible.length > TRIED;
   return { courses: shown, hasMore, failed: isOn && failed, retry };
 }

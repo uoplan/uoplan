@@ -205,17 +205,20 @@ export function Suggestions({ count }: { count: number }) {
   const few = useMemo(() => list?.slice(0, count) ?? [], [list, count]);
   const shown = useLeaving(few, (course) => course.code);
   // The first of them take the place of their skeletons.
-  const [first, setFirst] = useState(few);
-  if (first.length === 0 && few.length > 0) setFirst(few);
+  const codes = few.map((course) => course.code).join();
+  const [last, setLast] = useState({ codes, before: "" });
+  if (last.codes !== codes) setLast({ codes, before: last.codes });
+  const isNew = (code: string) => last.before !== "" && !last.before.split(",").includes(code);
   if (list?.length === 0) return null;
   return (
-    <section className={css.suggestions} data-row data-moves={few !== first || undefined}>
+    <section className={css.suggestions} data-row>
       <h2>{forDegree ? t.needed : t.popular}</h2>
       {list
         ? shown.map(({ key, item: course, leaving }) => (
             <button
               key={key}
               type="button"
+              data-new={isNew(key) || undefined}
               data-leaving={leaving || undefined}
               inert={leaving}
               onClick={() => addSuggested(course)}
