@@ -106,6 +106,11 @@ html {
   scrollbar-gutter: stable;
 }
 
+/* Room for a scrollbar that never comes looks like a bar that stops too early. */
+html:has([data-fits]) {
+  scrollbar-gutter: auto;
+}
+
 body {
   margin: 0;
   background: var(--bg);

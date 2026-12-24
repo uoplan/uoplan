@@ -30,7 +30,7 @@ function MyTimetable() {
   const side = opened && "code" in opened && !plan.courses.includes(opened.code) ? null : opened;
   useTitle(term ? `${t.title}, ${termName(language, term)}` : t.title);
   return (
-    <div className={css.timetable}>
+    <div className={css.timetable} data-fits>
       {side && (
         // Escape and the button in the panel close it too.
         // oxlint-disable-next-line jsx-a11y/no-static-element-interactions, jsx-a11y/click-events-have-key-events
