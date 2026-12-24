@@ -30,8 +30,10 @@
 
 /* As wide as a ring. */
 .sign {
-  box-sizing: content-box;
-  padding: 6px;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 32px;
   color: var(--mute);
 }
 
@@ -82,7 +84,7 @@
 }
 
 .body .row .sign {
-  padding: 0;
+  width: 24px;
 }
 
 .body .row .body {

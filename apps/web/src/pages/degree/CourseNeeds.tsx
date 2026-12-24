@@ -10,16 +10,18 @@ import css from "./Requirements.module.css";
 
 const text = defineText({
   en: {
-    credit: (n: string) => `${n} credit from these`,
-    credits: (n: string) => `${n} credits from these`,
+    credit: "credit",
+    credits: "credits",
+    from: (n: string, credits: string) => `${n} ${credits} from these`,
     all: (n: number) => `Show all ${n} courses`,
     browse: "Browse courses",
     subject: (code: string) => `Browse ${code} courses`,
     approval: "The catalogue does not say exactly which courses count. Ask your faculty.",
   },
   fr: {
-    credit: (n) => `${n} crédit parmi ceux-ci`,
-    credits: (n) => `${n} crédits parmi ceux-ci`,
+    credit: "crédit",
+    credits: "crédits",
+    from: (n, credits) => `${n} ${credits} parmi ceux-ci`,
     all: (n) => `Afficher les ${n} cours`,
     browse: "Parcourir les cours",
     subject: (code) => `Parcourir les cours ${code}`,
@@ -85,7 +87,7 @@ function CourseList({ courses, credits }: Pick<Need, "credits" | "courses">) {
     <div className={css.list}>
       {credits > 0 && (
         <p className="mute small">
-          {plural(language, credits, t.credit, t.credits)(number(language, credits, 2))}
+          {t.from(number(language, credits, 2), plural(language, credits, t.credit, t.credits))}
         </p>
       )}
       <ToTake choices={choices.slice(0, first)} />

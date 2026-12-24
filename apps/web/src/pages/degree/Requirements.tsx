@@ -134,7 +134,9 @@ function Row({ name, note, plain, open: isOpen = false, amounts = [], children }
               complete={isComplete}
             />
           ) : (
-            <Icon name="book" className={css.sign} />
+            <span className={css.sign}>
+              <Icon name="book" />
+            </span>
           ))}
         <span className="grow">
           <span className={css.name}>{name}</span>
