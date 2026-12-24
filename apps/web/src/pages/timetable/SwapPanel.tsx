@@ -1,3 +1,4 @@
+import { titleIn } from "../../app/format.ts";
 import type { Course } from "@uoplan/data";
 import { useState } from "react";
 import { useLoaded } from "../../app/data.ts";
@@ -45,7 +46,10 @@ export function SwapPanel({ code }: { code: string }) {
   };
   return (
     <>
-      <PanelHead title={t.title(code)} sub={plan.snapshots[code]?.title ?? ""} />
+      <PanelHead
+        title={t.title(code)}
+        sub={titleIn(language, plan.snapshots[code] ?? { title: "" })}
+      />
       <CourseSearch
         placeholder={t.search}
         except={plan.courses}
@@ -63,7 +67,7 @@ export function SwapPanel({ code }: { code: string }) {
             >
               <span className="grow">
                 <b>{course.code}</b>
-                <span>{course.title}</span>
+                <span>{titleIn(language, course)}</span>
                 {fits ? (
                   <span className={fit?.moves.length === 0 ? css.good : css.note}>
                     {!fit

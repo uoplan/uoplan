@@ -5,7 +5,7 @@ import { Link, useParams } from "@tanstack/react-router";
 import { isOffered, levelOf } from "../../app/courses.ts";
 import { useLoaded } from "../../app/data.ts";
 import { Failed, NotFound } from "../../app/Failed.tsx";
-import { letter, nameIn, termName } from "../../app/format.ts";
+import { letter, nameIn, termName, titleIn } from "../../app/format.ts";
 import { weighted } from "../../app/marks.ts";
 import { Page } from "../../app/Page.tsx";
 import { useTerm } from "../../app/planner.ts";
@@ -194,7 +194,7 @@ function CourseLine({ course }: { course: Course }) {
         className={css.course}
       >
         <span className="grow">
-          <b>{course.code}</b> {course.title}
+          <b>{course.code}</b> {titleIn(language, course)}
           {term && !offered && (
             <span className="mute small">{t.notOffered(termName(language, term))}</span>
           )}

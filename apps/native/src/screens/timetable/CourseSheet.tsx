@@ -1,7 +1,7 @@
 /** A chosen course: its sections, and what can be done with it. */
 
 import { classType } from "@site/app/classTypes";
-import { letter } from "@site/app/format";
+import { letter, titleIn } from "@site/app/format";
 import type { Section } from "@uoplan/data/schema";
 import { swapTo } from "@uoplan/planner";
 import { StyleSheet, View } from "react-native";
@@ -54,7 +54,7 @@ export function CourseSheet({ code }: { code: string }) {
     action();
   };
   return (
-    <Sheet title={code} sub={snapshot?.title ?? course?.title}>
+    <Sheet title={code} sub={titleIn(language, snapshot ?? course ?? { title: "" })}>
       {course && course.average > 0 && school.has.grades && (
         <Words>
           <Words weight={600}>{letter(course.average)}</Words> {t.average}

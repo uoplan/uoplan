@@ -1,4 +1,4 @@
-import { termName } from "@site/app/format";
+import { termName, titleIn } from "@site/app/format";
 import type { Course } from "@uoplan/data";
 import { useDeferredValue, useEffect, useState } from "react";
 import { View } from "react-native";
@@ -45,7 +45,8 @@ export function CourseSearch({ onPick, except = [], placeholder, autoFocus, anyT
   const typed = useDeferredValue(query.trim());
   const can = (course: Course) => anyTerm === true || isOffered(course, term?.id ?? null);
 
-  const found = data ? findCourses(data, typed, (c) => !except.includes(c.code), 30) : [];
+  const isNew = (course: Course) => !except.includes(course.code);
+  const found = data ? findCourses(data, typed, language).filter(isNew).slice(0, 30) : [];
   // Those that can be added come first, in both cases best match first.
   const direct = [...found.filter(can), ...found.filter((c) => !can(c)).slice(0, 5)].slice(0, 12);
   const more = useDescriptionMatches(typed, direct.length).filter(
@@ -66,7 +67,7 @@ export function CourseSearch({ onPick, except = [], placeholder, autoFocus, anyT
           <Row
             key={course.code}
             title={course.code}
-            sub={course.title}
+            sub={titleIn(language, course)}
             action={can(course) ? "plus" : undefined}
             disabled={!can(course)}
             onPress={() => {

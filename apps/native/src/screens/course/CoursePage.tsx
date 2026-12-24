@@ -1,4 +1,4 @@
-import { nameIn, number, termName } from "@site/app/format";
+import { nameIn, number, termName, titleIn } from "@site/app/format";
 import { listOf } from "@site/app/patterns";
 import { normalizeCode } from "@uoplan/data";
 import type { Course } from "@uoplan/data";
@@ -71,6 +71,7 @@ export function CoursePage() {
 
 function Loaded({ course }: { course: Course }) {
   const t = useText(text);
+  const language = useLanguage();
   const { value, failed, retry } = useLoaded(course.code, (data) => data.detail(course.code));
   const detail = value?.detail;
   return (
@@ -78,7 +79,7 @@ function Loaded({ course }: { course: Course }) {
       <View style={{ gap: 6 }}>
         <Heading level={1}>{course.code}</Heading>
         <Words size={20} weight={600} line={1.25}>
-          {course.title}
+          {titleIn(language, course)}
         </Words>
         <Facts course={course} />
       </View>

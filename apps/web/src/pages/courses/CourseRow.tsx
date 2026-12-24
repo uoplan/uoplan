@@ -3,7 +3,7 @@ import type { Course } from "@uoplan/data";
 import { courseSlug } from "@uoplan/data/words";
 import { isOffered } from "../../app/courses.ts";
 import { school } from "../../app/data.ts";
-import { letter, rating, termName } from "../../app/format.ts";
+import { letter, rating, termName, titleIn } from "../../app/format.ts";
 import { useTerm } from "../../app/planner.ts";
 import { defineText, useLanguage, useText } from "../../app/text.ts";
 import { AddCourse } from "../../ui/AddCourse.tsx";
@@ -35,12 +35,12 @@ function CourseRow({ course }: { course: Course }) {
   const t = useText(text);
   const language = useLanguage();
   const term = useTerm();
-  const { code, title, average, survey } = course;
+  const { code, average, survey } = course;
   return (
     <li className={css.row}>
       <Link to="/explore/course/$course" params={{ course: courseSlug(code) }} className={css.link}>
         <b>{code}</b>
-        <span>{title}</span>
+        <span>{titleIn(language, course)}</span>
         {term && !isOffered(course, term.id) && (
           <span className={css.away}>{t.away(termName(language, term))}</span>
         )}

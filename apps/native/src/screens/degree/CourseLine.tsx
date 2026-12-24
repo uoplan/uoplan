@@ -1,10 +1,13 @@
+import { codeIn } from "@site/app/degree";
+import { titleIn } from "@site/app/format";
 import type { CourseStatus } from "@uoplan/degree";
 import { parseCode } from "@uoplan/data";
 import { Fragment } from "react";
 import { StyleSheet, View } from "react-native";
 import { useData } from "../../state/data";
 import { openCourse } from "../../state/links";
-import { defineText, useText } from "../../state/text";
+import { usePlanner } from "../../state/planner";
+import { defineText, useLanguage, useText } from "../../state/text";
 import { useColors } from "../../state/theme";
 import { Button } from "../../ui/Button";
 import { Icon } from "../../ui/Icon";
@@ -45,12 +48,18 @@ interface Props {
   onMove?: (code: string) => void;
 }
 
-export function CourseLine({ codes, status, onMove }: Props) {
+export function CourseLine({ codes: listed, status, onMove }: Props) {
   const t = useText(text);
   const { mute } = useColors();
   const data = useData();
+  const language = useLanguage();
+  const wanted = usePlanner((s) => s.preferences.language) ?? language;
+  // What was taken keeps its code. What is left is shown in the student's language.
+  const codes =
+    status || !data ? listed : [...new Set(listed.map((code) => codeIn(data, code, wanted)))];
   const [first] = codes;
-  const title = codes.length === 1 && data?.course(first)?.title;
+  const course = codes.length === 1 && data?.course(first);
+  const title = course && titleIn(language, course);
   return (
     <View style={styles.line}>
       {status && <Icon name={status === "done" ? "check" : "calendar"} size={16} color={mute} />}

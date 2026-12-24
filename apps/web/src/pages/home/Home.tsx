@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { Failed } from "../../app/Failed.tsx";
-import { termName } from "../../app/format.ts";
+import { termName, titleIn } from "../../app/format.ts";
 import { openOverlay } from "../../app/overlay.ts";
 import { school } from "../../app/data.ts";
 import { useTitle } from "../../app/Page.tsx";
@@ -70,7 +70,7 @@ export function Home() {
               <Button
                 key={course.code}
                 icon="plus"
-                title={course.title}
+                title={titleIn(language, course)}
                 onClick={() => add(course)}
               >
                 {course.code}
@@ -102,12 +102,8 @@ export function Home() {
         </Link>
       )}
       <p>
-        {term && (
-          <>
-            {t.other} <TermSelect quiet />
-            <br />
-          </>
-        )}
+        {t.other} {term ? <TermSelect quiet /> : <span className={css.term}>&nbsp;</span>}
+        <br />
         {school.has.imports && (
           <>
             {t.import}{" "}

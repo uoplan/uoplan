@@ -10,7 +10,7 @@ import { useState } from "react";
 import type { CSSProperties } from "react";
 import { classType } from "../../app/classTypes.ts";
 import { school, useData, useLoaded } from "../../app/data.ts";
-import { letter, rating } from "../../app/format.ts";
+import { letter, rating, titleIn } from "../../app/format.ts";
 import { listOf, patternText } from "../../app/patterns.ts";
 import { planner, usePlan, useTerm } from "../../app/planner.ts";
 import { sectionTimes } from "../../app/sections.ts";
@@ -67,6 +67,7 @@ const text = defineText({
 
 export function CoursePanel({ code }: { code: string }) {
   const t = useText(text);
+  const language = useLanguage();
   const plan = usePlan();
   const course = useData()?.course(code);
   const snapshot = plan.snapshots[code];
@@ -87,7 +88,7 @@ export function CoursePanel({ code }: { code: string }) {
         color={plan.colors[code]}
         sub={
           <>
-            {snapshot.title}
+            {titleIn(language, snapshot)}
             <span className={css.facts}>
               {average && <b>{average}</b>}
               <Link

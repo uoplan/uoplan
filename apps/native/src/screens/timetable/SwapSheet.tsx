@@ -1,3 +1,4 @@
+import { titleIn } from "@site/app/format";
 import { listOf } from "@site/app/patterns";
 import type { Course } from "@uoplan/data";
 import { useState } from "react";
@@ -44,7 +45,11 @@ export function SwapSheet({ code }: { code: string }) {
     planner.fitting(codes, { instead: code, allowMoves: true }),
   );
   return (
-    <Sheet tall title={t.title(code)} sub={plan.snapshots[code]?.title}>
+    <Sheet
+      tall
+      title={t.title(code)}
+      sub={titleIn(language, plan.snapshots[code] ?? { title: "" })}
+    >
       <CourseSearch
         placeholder={t.search}
         except={plan.courses}
@@ -57,7 +62,7 @@ export function SwapSheet({ code }: { code: string }) {
           <Row
             key={course.code}
             title={course.code}
-            sub={course.title}
+            sub={titleIn(language, course)}
             action="swap"
             disabled={fits && !fit}
             onPress={() => {

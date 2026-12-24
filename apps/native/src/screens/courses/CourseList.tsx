@@ -1,5 +1,5 @@
 import { isOffered } from "@site/app/courses";
-import { letter, rating, termName } from "@site/app/format";
+import { letter, rating, termName, titleIn } from "@site/app/format";
 import type { Course } from "@uoplan/data";
 import { Pressable, StyleSheet, View } from "react-native";
 import { openCourse } from "../../state/links";
@@ -39,14 +39,14 @@ function CourseRow({ course }: { course: Course }) {
   const t = useText(text);
   const language = useLanguage();
   const term = useTerm();
-  const { code, title, average, survey } = course;
+  const { code, average, survey } = course;
   return (
     <View style={styles.row}>
       <Pressable accessibilityRole="link" style={{ flex: 1 }} onPress={() => openCourse(code)}>
         <Words weight={700} size={17}>
           {code}
         </Words>
-        <Words mute>{title}</Words>
+        <Words mute>{titleIn(language, course)}</Words>
         {term && !isOffered(course, term.id) && (
           <Words size={14} mute>
             {t.away(termName(language, term))}

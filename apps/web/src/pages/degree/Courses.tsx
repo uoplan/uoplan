@@ -8,7 +8,10 @@ import { Link } from "@tanstack/react-router";
 import { Fragment, useState } from "react";
 import type { ReactNode } from "react";
 import { useData } from "../../app/data.ts";
-import { defineText, useText } from "../../app/text.ts";
+import { codeIn } from "../../app/degree.ts";
+import { titleIn } from "../../app/format.ts";
+import { usePlanner } from "../../app/planner.ts";
+import { defineText, useLanguage, useText } from "../../app/text.ts";
 import { Fold } from "../../ui/Fold.tsx";
 import { Icon } from "../../ui/Icon.tsx";
 import css from "./Courses.module.css";
@@ -93,10 +96,14 @@ export function Taken({ courses, mover }: TakenProps) {
 export function ToTake({ choices }: { choices: readonly (readonly CourseCode[])[] }) {
   const t = useText(text);
   const data = useData();
+  const language = useLanguage();
+  const wanted = usePlanner((s) => s.preferences.language) ?? language;
   if (choices.length === 0) return null;
+  const inWanted = (code: CourseCode) => (data ? codeIn(data, code, wanted) : code);
+  const shown = choices.map((codes) => [...new Set(codes.map(inWanted))]);
   return (
     <ul className={css.tiles}>
-      {choices.map((codes) =>
+      {shown.map((codes) =>
         codes.length === 1 && parseCode(codes[0]) ? (
           <li key={codes[0]}>
             <Link
@@ -105,7 +112,7 @@ export function ToTake({ choices }: { choices: readonly (readonly CourseCode[])[
               className={css.tile}
             >
               <b>{codes[0]}</b>
-              <span>{data?.course(codes[0])?.title}</span>
+              <span>{titleIn(language, data?.course(codes[0]) ?? { title: "" })}</span>
             </Link>
           </li>
         ) : (

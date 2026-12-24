@@ -127,6 +127,24 @@
   overscroll-behavior: contain;
 }
 
+/* The same size whatever is found, so that nothing moves while typing. */
+.layer[data-search] {
+  width: var(--wide);
+}
+
+.layer[data-search] .list {
+  height: min(360px, var(--room) - 64px);
+}
+
+.search {
+  padding: 8px 8px 2px;
+}
+
+.search > svg {
+  top: 24px;
+  left: 22px;
+}
+
 .option {
   display: flex;
   align-items: center;
@@ -186,7 +204,7 @@
 
   .sheet {
     position: absolute;
-    inset: auto 0 0;
+    inset: auto 0 var(--keyboard, 0);
     border: 0;
     border-radius: 44px 44px 0 0;
     transition: transform 0.26s var(--ease);
@@ -201,6 +219,23 @@
   .list {
     max-height: 60dvh;
     padding: 0 16px calc(20px + env(safe-area-inset-bottom));
+  }
+
+  .layer[data-search] {
+    width: auto;
+  }
+
+  .layer[data-search] .list {
+    height: min(60dvh, var(--visible, 100dvh) - 170px);
+  }
+
+  .search {
+    padding: 6px 20px 10px;
+  }
+
+  .search > svg {
+    top: 22px;
+    left: 34px;
   }
 
   .option {

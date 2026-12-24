@@ -13,6 +13,8 @@ import type { Filters } from "./filters.ts";
 const text = defineText({
   en: {
     subject: "Subject",
+    find: "Find a subject",
+    none: "No subject has this name",
     allSubjects: "All subjects",
     level: "Level",
     any: "Any",
@@ -30,6 +32,8 @@ const text = defineText({
   },
   fr: {
     subject: "Matière",
+    find: "Chercher une matière",
+    none: "Aucune matière de ce nom",
     allSubjects: "Toutes les matières",
     level: "Niveau",
     any: "Tous",
@@ -63,6 +67,7 @@ export function FilterPanel({ data, filters, subject, onSubject }: Props) {
     <div className={`card ${css.panel}`}>
       <Select
         label={t.subject}
+        search={{ label: t.find, none: t.none }}
         value={subject ?? ""}
         onChoose={(value) => onSubject(value || undefined)}
         options={[

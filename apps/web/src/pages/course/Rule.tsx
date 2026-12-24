@@ -4,7 +4,7 @@ import { courseSlug } from "@uoplan/data/words";
 import { Fragment } from "react";
 import { CourseText } from "../../app/CourseText.tsx";
 import { useData } from "../../app/data.ts";
-import { number } from "../../app/format.ts";
+import { number, titleIn } from "../../app/format.ts";
 import { defineText, useLanguage, useText } from "../../app/text.ts";
 import { Icon } from "../../ui/Icon.tsx";
 import css from "./Rule.module.css";
@@ -33,7 +33,9 @@ const text = defineText({
 /** A course as a small button-like link, ticked when it is passed. */
 export function CourseChip({ code, met }: { code: string; met?: Met }) {
   const t = useText(text);
-  const title = useData()?.course(code)?.title;
+  const language = useLanguage();
+  const course = useData()?.course(code);
+  const title = course && titleIn(language, course);
   return (
     <Link
       to="/explore/course/$course"

@@ -4,7 +4,7 @@ import { normalizeCode } from "@uoplan/data";
 import { courseSlug } from "@uoplan/data/words";
 import { CourseText } from "../../app/CourseText.tsx";
 import { useLoaded } from "../../app/data.ts";
-import { letter, number, percent, rating, termName, time } from "../../app/format.ts";
+import { letter, number, percent, rating, termName, time, titleIn } from "../../app/format.ts";
 import { passedShare } from "../../app/grades.ts";
 import { addCounts, studentsIn } from "../../app/marks.ts";
 import { useTerm } from "../../app/planner.ts";
@@ -83,7 +83,7 @@ export function Courses({ ids, onChange }: KindProps) {
           <Link to="/explore/course/$course" params={{ course: courseSlug(course.code) }}>
             {course.code}
           </Link>
-          <span>{course.title}</span>
+          <span>{titleIn(language, course)}</span>
         </>
       )}
       rows={[

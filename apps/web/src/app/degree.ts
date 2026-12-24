@@ -8,6 +8,7 @@ import type { CourseCode, ProgramSummary } from "@uoplan/data/schema";
 import {
   catalogueOf,
   evaluateDegree,
+  languageTwin,
   matches,
   openNeeds,
   prerequisiteStatus,
@@ -33,6 +34,14 @@ export interface DegreeProgress {
   taken: TakenCourse[];
   /** False when the catalogue's rules clearly do not add up to the degree. */
   hasTotal: boolean;
+}
+
+/** The course as it is taught in a language, for catalogues that name only the English one. */
+export function codeIn(data: SchoolData, code: CourseCode, language: Language): CourseCode {
+  const course = data.course(code);
+  if (!course || (taughtIn(course) ?? language) === language) return code;
+  const twin = data.course(languageTwin(course.code) ?? "");
+  return twin?.credits === course.credits ? twin.code : code;
 }
 
 /** The programs of a catalogue year. Those the year does not have are left out. */

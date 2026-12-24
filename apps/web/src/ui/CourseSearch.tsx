@@ -2,7 +2,7 @@ import type { Course } from "@uoplan/data";
 import { useDeferredValue, useState } from "react";
 import { isOffered } from "../app/courses.ts";
 import { useData } from "../app/data.ts";
-import { termName } from "../app/format.ts";
+import { termName, titleIn } from "../app/format.ts";
 import { loadEngine, useTerm } from "../app/planner.ts";
 import { defineText, useLanguage, useText } from "../app/text.ts";
 import { useCourseSearch } from "../app/useCourseSearch.ts";
@@ -68,7 +68,7 @@ export function CourseSearch({
       options={list.map((course) => ({
         key: course.code,
         title: course.code,
-        sub: course.title,
+        sub: titleIn(language, course),
         problem: can(course) || !term ? undefined : t.away(termName(language, term)),
       }))}
       empty={data ? t.none(typed) : t.loading}

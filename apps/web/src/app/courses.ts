@@ -14,12 +14,13 @@ function searchOf(data: SchoolData) {
   return search;
 }
 
-export const findCourses = (
-  data: SchoolData,
-  query: string,
-  accept?: (course: Course) => boolean,
-  limit?: number,
-): Course[] => searchOf(data).courses.find(query, accept, limit);
+export const findCourses = (data: SchoolData, query: string, language: Language): Course[] =>
+  searchOf(data).courses.find(
+    query,
+    undefined,
+    Infinity,
+    (course) => (taughtIn(course) ?? language) === language,
+  );
 
 /** Courses whose description mentions the words. Loads the word list the first time. */
 export async function findInDescriptions(data: SchoolData, query: string): Promise<Course[]> {

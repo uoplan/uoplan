@@ -1,7 +1,9 @@
+import { titleIn } from "@site/app/format";
 import type { Course } from "@uoplan/data";
 import type { ReactNode } from "react";
 import { Pressable, View } from "react-native";
 import { openCourse } from "../../state/links";
+import { useLanguage } from "../../state/text";
 import { Card } from "../../ui/Card";
 import { Words } from "../../ui/Words";
 
@@ -18,7 +20,7 @@ export const CourseCard = ({ course, aside, children }: Props) => (
       <View style={{ flexDirection: "row", gap: 12 }}>
         <View style={{ flex: 1 }}>
           <Words weight={700}>{course.code}</Words>
-          <Words mute>{course.title}</Words>
+          <Words mute>{titleIn(useLanguage(), course)}</Words>
         </View>
         {aside}
       </View>

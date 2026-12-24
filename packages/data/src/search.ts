@@ -27,8 +27,13 @@ export class CourseSearch {
     }));
   }
 
-  /** Best matches first. An empty search finds nothing. */
-  find(query: string, accept: (course: Course) => boolean = () => true, limit = 50): Course[] {
+  /** Best matches first, and of equal ones the `preferred`. An empty search finds nothing. */
+  find(
+    query: string,
+    accept: (course: Course) => boolean = () => true,
+    limit = 50,
+    preferred: (course: Course) => boolean = () => false,
+  ): Course[] {
     const terms = fold(query).match(/[a-z0-9]+/g) ?? [];
     if (terms.length === 0) return [];
     // "csi 2110", "csi2110" and "2110" all name a course.
@@ -47,6 +52,7 @@ export class CourseSearch {
       if (course.terms.length > 0) score += 4;
       score += Math.min(4, Math.log10(course.students + 1));
       if (/^[5-9]/.test(course.number)) score -= 3;
+      if (preferred(course)) score += 5;
       found.push({ course, score });
     }
     return found

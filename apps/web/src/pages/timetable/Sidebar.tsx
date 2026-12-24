@@ -1,7 +1,7 @@
 import type { Course } from "@uoplan/data";
 import { useMemo, useState } from "react";
 import { courseCredits } from "../../app/credits.ts";
-import { number } from "../../app/format.ts";
+import { number, titleIn } from "../../app/format.ts";
 import { useLeaving } from "../../app/motion.ts";
 import { say } from "../../app/overlay.ts";
 import { hasMouse } from "../../app/media.ts";
@@ -125,7 +125,9 @@ export function ChosenCourses({ swap = true, open }: ChosenProps) {
         code,
         color: plan.colors[code],
         // Kept for a row on its way out.
-        sub: courseTimes(language, plan, code) || plan.snapshots[code]?.title,
+        sub:
+          courseTimes(language, plan, code) ||
+          titleIn(language, plan.snapshots[code] ?? { title: "" }),
       })),
     [plan, language],
   );
@@ -198,6 +200,7 @@ export function ChosenCourses({ swap = true, open }: ChosenProps) {
 
 export function Suggestions({ count }: { count: number }) {
   const t = useText(text);
+  const language = useLanguage();
   const { list, forDegree } = useSuggestions();
   if (list?.length === 0) return null;
   return (
@@ -208,7 +211,7 @@ export function Suggestions({ count }: { count: number }) {
             <button key={course.code} type="button" onClick={() => addSuggested(course)}>
               <span className="grow">
                 <b>{course.code}</b>
-                <span>{course.title}</span>
+                <span>{titleIn(language, course)}</span>
               </span>
               <Icon name="plus" />
             </button>

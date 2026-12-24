@@ -75,6 +75,14 @@
   font-weight: 600;
 }
 
+/* Holds the line of the term, which is not known at once. */
+.term {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  margin: -4px 0;
+}
+
 .link {
   padding: 0;
   border: 0;
@@ -96,6 +104,9 @@
 }
 
 @media (max-width: 760px) {
+  .term {
+    min-height: 44px;
+  }
   .yours {
     padding-left: 16px;
   }

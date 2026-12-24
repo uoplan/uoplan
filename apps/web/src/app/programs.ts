@@ -41,6 +41,26 @@ const lengthen = (text: string): string =>
 /** The catalogues name programs in English, also for those who search or study in French. */
 const SUBJECTS = Object.entries({
   "sciences infirmieres": "nursing",
+  "sciences biomedicales": "biomedical science",
+  "sciences biopharmaceutiques": "biopharmaceutical science",
+  "sciences de l'activite physique": "human kinetics",
+  "sciences de l'environnement": "environmental science",
+  "sciences des religions": "religious studies",
+  "sciences des aliments": "food sciences",
+  "sciences de la vie": "life sciences",
+  "etudes de l'environnement": "environmental studies",
+  "etudes des conflits et droits humains": "conflict studies and human rights",
+  "etudes internationales et langues modernes": "international studies and modern languages",
+  "etudes feministes et de genre": "feminist and gender studies",
+  "etudes autochtones": "indigenous studies",
+  "etudes africaines": "african studies",
+  "developpement international et mondialisation": "international development and globalization",
+  "mathematiques financieres et economie": "financial mathematics and economics",
+  "nutrition et dietetique": "nutrition and dietetics",
+  "administration publique": "public administration",
+  "service social": "social work",
+  "histoire de l'art": "art history",
+  "ethique et philosophie politique": "ethics and political philosophy",
   "science politique": "political science",
   "sciences politiques": "political science",
   "sciences sociales": "social sciences",
@@ -101,7 +121,7 @@ function inEnglish(text: string): string | null {
   if (begun) return begun[1];
   let rest = said;
   for (const [french, english] of SUBJECTS) {
-    rest = rest.replace(new RegExp(`\\b${french}\\b`), english);
+    rest = rest.replaceAll(new RegExp(`\\b${french}\\b`, "g"), english);
   }
   return rest === said ? null : rest;
 }
@@ -142,7 +162,46 @@ function search(
     .slice(0, limit);
 }
 
-const FILLERS = new Set(["in", "of", "the", "and", "en", "et"]);
+const FILLERS = new Set(["in", "of", "the", "and", "en", "et", "de", "des", "du", "la", "l", "d"]);
+
+/** Some programs have their French name in the catalogue. */
+const SAME: Record<string, string> = {
+  specialise: "honours",
+  majeure: "major",
+  mineure: "minor",
+};
+
+/** French names of degrees, and the English ones the catalogue has. */
+const BACHELORS = [
+  [/ es sciences sociales\b/, "social sciences"],
+  [/ es sciences appliquees\b/, "applied science"],
+  [/ es sciences\b/, "science"],
+  [/ es arts\b/, "arts"],
+  [/ en sciences sociales\b/, "social sciences"],
+  [/ en sciences de la sante\b/, "health sciences"],
+  [/ en commerce\b/, "commerce"],
+] as const;
+
+/** "Baccalauréat ès sciences spécialisé en biologie" → "honours bachelor of science in biology" */
+function degreeInEnglish(named: string): string {
+  const said = plain(named).replaceAll("’", "'");
+  if (!said.startsWith("baccalaureat")) return named;
+  const isHonours = /\bspecialise\b/.test(said);
+  const isJoint = /\bbidisciplinaire\b/.test(said);
+  let rest = said.replaceAll(/ (?:specialise|approfondi|bidisciplinaire)\b/g, "");
+  for (const [french, english] of BACHELORS) {
+    if (french.test(rest)) {
+      rest = rest.replace(french, ` of ${english}`);
+      break;
+    }
+  }
+  const all = `${isJoint ? "joint " : ""}${isHonours ? "honours " : ""}${rest}`;
+  return (inEnglish(all) ?? all).replace("baccalaureat", "bachelor");
+}
+
+/** What is left of "Honours Bachelor of Arts" when nothing says in what. */
+const isOnlyDegree = (named: string): boolean =>
+  /^(?:honours )?(?:bsocsc|basc|bsc|ba|bcom)$/.test(shorten(named).trim());
 
 /**
  * The programs a transcript names: "Honours Bachelor of Science in Biology with Minor in Music".
@@ -152,9 +211,16 @@ export function matchPrograms(programs: readonly ProgramSummary[], named: string
   const significant = (text: string) =>
     new Set(
       // "Juris Doctor (JD)"
-      wordsOf(shorten(text.replace(/\s*\([A-Z]+\)$/, ""))).filter((word) => !FILLERS.has(word)),
+      wordsOf(shorten(text.replace(/\s*\([A-Z]+\)$/, "")))
+        .filter((word) => !FILLERS.has(word))
+        .map((word) => SAME[word] ?? word),
     );
-  const matched = named.split(/\s(?:with|avec|and(?= (?:Major|Minor)))\s/).map((part) => {
+  const parts = degreeInEnglish(named).split(
+    /\s(?:with|avec|(?:and|et)(?= (?:major|minor|majeure|mineure)\b))\s/i,
+  );
+  const hasMajor = parts.some((part) => /^majeure |^major /i.test(part));
+  const said = hasMajor ? parts.filter((part) => !isOnlyDegree(part)) : parts;
+  const matched = said.map((part) => {
     const wanted = significant(part);
     const scored = programs.map(({ slug, title }) => {
       const words = significant(title);

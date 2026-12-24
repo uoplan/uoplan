@@ -132,6 +132,11 @@ describe("transcript PDF", () => {
     expect(file.byteLength).toBeGreaterThan(0);
   });
 
+  test("reads accents", async () => {
+    const items = page([["Automne 2024"], ["Baccalauréat ès arts"], ["Cours"], ["ITI 1520"]]);
+    expect((await readTranscript(pdf(items))).program).toBe("Baccalauréat ès arts");
+  });
+
   test("fails on a file that is no PDF", async () => {
     await expect(readTranscript(new ArrayBuffer(8))).rejects.toThrow();
   });

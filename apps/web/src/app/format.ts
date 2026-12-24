@@ -65,6 +65,14 @@ export function letter(average: number): Letter {
 export const rating = (language: Language, tenths: number): string =>
   new Intl.NumberFormat(LOCALE[language], { minimumFractionDigits: 1 }).format(tenths / 10);
 
+/** Of a course taught in both languages: "Projet de recherche / Honours Project". */
+export function titleIn(language: Language, { title }: { title: string }): string {
+  const parts = title.split(" / ");
+  if (parts.length % 2 > 0) return title;
+  const half = parts.length / 2;
+  return (language === "fr" ? parts.slice(0, half) : parts.slice(half)).join(" / ");
+}
+
 /** The name in the reader's language. */
 export const nameIn = (
   language: Language,

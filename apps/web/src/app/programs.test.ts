@@ -17,6 +17,9 @@ const programs = [
   program("Minor in Computer Science", "minor"),
   program("Minor in Mathematics", "minor"),
   program("Honours Bachelor of Science in Food Sciences"),
+  program("Honours BA Psychology"),
+  program("Major in Psychology"),
+  program("B.A. spécialisé Lettres françaises"),
 ];
 const find = (query: string, minors = false) =>
   findPrograms(programs, query, { minors }).map((p) => p.title);
@@ -72,6 +75,32 @@ describe("matchPrograms", () => {
     expect(
       matchPrograms(programs, "Bachelor of Social Sciences in Alchemy with Minor in Mathematics"),
     ).toEqual([]));
+  it.each([
+    ["Baccalauréat ès sciences spécialisé en informatique", ["Honours BSc Computer Science"]],
+    [
+      "Baccalauréat ès sciences spécialisé en informatique avec mineure en mathématiques",
+      ["Honours BSc Computer Science", "Minor in Mathematics"],
+    ],
+    ["Baccalauréat ès sciences appliquées en génie informatique", ["BASc Computer Engineering"]],
+    [
+      "Baccalauréat ès arts avec majeure en psychologie et mineure en informatique",
+      ["Major in Psychology", "Minor in Computer Science"],
+    ],
+    [
+      "Baccalauréat ès arts spécialisé en lettres françaises",
+      ["B.A. spécialisé Lettres françaises"],
+    ],
+    [
+      "Honours Bachelor of Arts with Major in Psychology and Minor in Mathematics",
+      ["Major in Psychology", "Minor in Mathematics"],
+    ],
+    [
+      "Honours Bachelor of Arts in Psychology and Minor in Mathematics",
+      ["Honours BA Psychology", "Minor in Mathematics"],
+    ],
+  ])("understands %s", (named, expected) =>
+    expect(matchPrograms(programs, named)).toEqual(expected),
+  );
   it("does not guess", () =>
     expect(matchPrograms(programs, "Baccalauréat ès sciences")).toEqual([]));
 });

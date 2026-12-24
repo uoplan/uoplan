@@ -1,15 +1,19 @@
 import type { TextItem } from "../src/transcript.ts";
 
+/** "é" is \\351 in a PDF. */
+const ascii = (text: string) =>
+  text.replaceAll(/[\u0080-\u00FF]/g, (letter) => `\\${letter.charCodeAt(0).toString(8)}`);
+
 /** The smallest PDF that shows these texts, with y counted from the bottom as PDFs do. */
 export function pdf(items: TextItem[]): ArrayBuffer {
-  const shown = items.map(({ text, x, y }) => `1 0 0 1 ${x} ${792 - y} Tm (${text}) Tj`);
+  const shown = items.map(({ text, x, y }) => `1 0 0 1 ${x} ${792 - y} Tm (${ascii(text)}) Tj`);
   const content = `BT /F1 10 Tf\n${shown.join("\n")}\nET`;
   const objects = [
     "<</Type/Catalog/Pages 2 0 R>>",
     "<</Type/Pages/Kids[3 0 R]/Count 1>>",
     "<</Type/Page/Parent 2 0 R/MediaBox[0 0 612 792]/Contents 4 0 R/Resources<</Font<</F1 5 0 R>>>>>>",
     `<</Length ${content.length}>>stream\n${content}\nendstream`,
-    "<</Type/Font/Subtype/Type1/BaseFont/Helvetica>>",
+    "<</Type/Font/Subtype/Type1/BaseFont/Helvetica/Encoding/WinAnsiEncoding>>",
   ];
   let file = "%PDF-1.4\n";
   const offsets = objects.map((object, i) => {

@@ -4,7 +4,7 @@ import type { Course } from "@uoplan/data";
 import { courseSlug, slugify } from "@uoplan/data/words";
 import { school, useData, useLoaded } from "../../app/data.ts";
 import { Failed, NotFound } from "../../app/Failed.tsx";
-import { nameIn, number, termName } from "../../app/format.ts";
+import { nameIn, number, termName, titleIn } from "../../app/format.ts";
 import { Page } from "../../app/Page.tsx";
 import { listOf } from "../../app/patterns.ts";
 import { defineText, plural, useLanguage, useText } from "../../app/text.ts";
@@ -70,17 +70,18 @@ function Loading({ code }: { code: string }) {
 
 function Loaded({ course }: { course: Course }) {
   const t = useText(text);
+  const language = useLanguage();
   const { value, failed, retry } = useLoaded(course.code, (data) => data.detail(course.code));
   const detail = value?.detail;
   return (
-    <Page title={`${course.code}: ${course.title}`}>
+    <Page title={`${course.code}: ${titleIn(language, course)}`}>
       <BackLink to="/explore">{t.courses}</BackLink>
       <div className={css.head}>
         <div className={css.about}>
           <h1 className={css.title}>
             {course.code}
             <span className="wide-only">: </span>
-            <span>{course.title}</span>
+            <span>{titleIn(language, course)}</span>
           </h1>
           <Facts course={course} />
           {detail?.description && <Description>{detail.description}</Description>}

@@ -2,6 +2,8 @@ import type { Course } from "@uoplan/data";
 import { courseSlug } from "@uoplan/data/words";
 import { Link } from "@tanstack/react-router";
 import type { ReactNode } from "react";
+import { titleIn } from "../../app/format.ts";
+import { useLanguage } from "../../app/text.ts";
 import css from "./Professor.module.css";
 
 interface Props {
@@ -20,7 +22,7 @@ export const CourseCard = ({ course, aside, children }: Props) => (
     <span className={css.names}>
       <span className="grow">
         <b>{course.code}</b>
-        <span className="mute">{course.title}</span>
+        <span className="mute">{titleIn(useLanguage(), course)}</span>
       </span>
       {aside}
     </span>

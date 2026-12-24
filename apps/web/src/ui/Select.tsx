@@ -2,7 +2,9 @@
 
 import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import type { CSSProperties, KeyboardEvent } from "react";
+import { fold } from "@uoplan/data/words";
 import { useLeaving } from "../app/motion.ts";
+import combobox from "./Combobox.module.css";
 import { Icon } from "./Icon.tsx";
 import css from "./Select.module.css";
 
@@ -18,12 +20,27 @@ interface Props<T> {
    */
   look?: "field" | "inline" | "title";
   disabled?: boolean;
+  /** For long lists: a field above the list, and what to say when nothing has that name. */
+  search?: { label: string; none: string };
 }
 
 /** Time to type the next letter of a name. */
 const TYPING = 700;
+const hasMouse = matchMedia("(hover: hover)").matches;
 const EDGE = 12;
 const LOWEST = 180;
+
+const wordsOf = (text: string) => fold(text).match(/[a-z0-9]+/g) ?? [];
+
+/** Those with a word starting with each word typed. */
+function matching<T>(options: Props<T>["options"], query: string): Props<T>["options"] {
+  const typed = wordsOf(query);
+  if (typed.length === 0) return options;
+  return options.filter(([, name]) => {
+    const words = wordsOf(name);
+    return typed.every((part) => words.some((word) => word.startsWith(part)));
+  });
+}
 
 /** Under the button, or above it when there is more room. */
 function placeBy(button: HTMLElement): CSSProperties {
@@ -40,26 +57,49 @@ function placeBy(button: HTMLElement): CSSProperties {
   } as CSSProperties;
 }
 
-export function Select<T>({ label, options, value, onChoose, look = "field", disabled }: Props<T>) {
+export function Select<T>({
+  label,
+  options,
+  value,
+  onChoose,
+  look = "field",
+  disabled,
+  search,
+}: Props<T>) {
   const id = useId();
   const button = useRef<HTMLButtonElement>(null);
+  const field = useRef<HTMLInputElement>(null);
+  const [query, setQuery] = useState("");
   const typed = useRef({ text: "", at: 0 });
   const [open, setOpen] = useState(false);
   const [place, setPlace] = useState<CSSProperties>();
-  const chosen = options.findIndex(([v]) => v === value);
+  const shown = matching(options, query);
+  const chosen = shown.findIndex(([v]) => v === value);
   const [at, setAt] = useState(chosen);
   const lists = useLeaving(open ? [true] : [], String);
 
   const show = () => {
     setPlace(placeBy(button.current!));
-    setAt(Math.max(0, chosen));
+    setQuery("");
+    setAt(
+      Math.max(
+        0,
+        options.findIndex(([v]) => v === value),
+      ),
+    );
     setOpen(true);
     // Not every browser does so on a click. Losing the focus closes the list.
     button.current!.focus();
   };
-  const choose = (index: number) => {
+  const close = () => {
+    // The field goes, and the keyboard goes on from the button.
+    if (document.activeElement === field.current) button.current?.focus();
     setOpen(false);
-    if (index !== chosen && options[index]) onChoose(options[index][0]);
+  };
+  const choose = (index: number) => {
+    if (!shown[index]) return;
+    close();
+    if (index !== chosen) onChoose(shown[index][0]);
   };
   const find = (letter: string, now: number) => {
     const isNew = now - typed.current.at > TYPING;
@@ -73,16 +113,19 @@ export function Select<T>({ label, options, value, onChoose, look = "field", dis
   };
   const onKeyDown = (event: KeyboardEvent) => {
     const { key } = event;
+    const isTyping = event.target === field.current;
     if (event.ctrlKey || event.metaKey || event.altKey) return;
     if (!open) {
       if (!["ArrowDown", "ArrowUp", "Enter", " "].includes(key)) return;
       show();
-    } else if (key === "ArrowDown") setAt(Math.min(options.length - 1, at + 1));
+    } else if (key === "ArrowDown") setAt(Math.min(shown.length - 1, at + 1));
     else if (key === "ArrowUp") setAt(Math.max(0, at - 1));
+    else if (key === "Enter") choose(at);
+    else if (key === "Escape") close();
+    else if (isTyping) return;
     else if (key === "Home") setAt(0);
     else if (key === "End") setAt(options.length - 1);
-    else if (key === "Enter" || key === " ") choose(at);
-    else if (key === "Escape") setOpen(false);
+    else if (key === " ") choose(at);
     else if (key.length === 1) find(key, event.timeStamp);
     else return;
     event.preventDefault();
@@ -93,6 +136,10 @@ export function Select<T>({ label, options, value, onChoose, look = "field", dis
   useLayoutEffect(() => {
     if (open) document.getElementById(`${id}-${at}`)?.scrollIntoView({ block: "nearest" });
   }, [open, at, id]);
+  useEffect(() => {
+    // On a phone the keyboard would hide the list that was just opened.
+    if (open && hasMouse) field.current?.focus({ preventScroll: true });
+  }, [open]);
   useEffect(() => {
     if (!open) return;
     // It stays with its button, and goes when that is out of sight.
@@ -110,7 +157,10 @@ export function Select<T>({ label, options, value, onChoose, look = "field", dis
   }, [open]);
 
   return (
-    <span className={css[look]}>
+    <span
+      className={css[look]}
+      onBlur={(event) => !event.currentTarget.contains(event.relatedTarget) && setOpen(false)}
+    >
       {look === "field" && <span id={`${id}-label`}>{label}</span>}
       <button
         ref={button}
@@ -124,9 +174,8 @@ export function Select<T>({ label, options, value, onChoose, look = "field", dis
         disabled={disabled}
         onClick={() => (open ? setOpen(false) : show())}
         onKeyDown={onKeyDown}
-        onBlur={() => setOpen(false)}
       >
-        <span>{options[chosen]?.[1]}</span>
+        <span>{options.find(([v]) => v === value)?.[1]}</span>
         <Icon name="down" size={16} />
       </button>
       {lists.map(({ key, leaving }) => (
@@ -140,8 +189,9 @@ export function Select<T>({ label, options, value, onChoose, look = "field", dis
           className={css.layer}
           style={place}
           data-leaving={leaving || undefined}
+          data-search={search ? "" : undefined}
           inert={leaving}
-          onMouseDown={(event) => event.preventDefault()}
+          onMouseDown={(event) => event.target !== field.current && event.preventDefault()}
           onClick={(event) => {
             event.stopPropagation();
             if (event.target === event.currentTarget) setOpen(false);
@@ -151,8 +201,32 @@ export function Select<T>({ label, options, value, onChoose, look = "field", dis
             <div className={`phone-only ${css.name}`} aria-hidden="true">
               {label}
             </div>
+            {search && (
+              <div className={`${combobox.search} ${css.search}`}>
+                <Icon name="search" />
+                <input
+                  ref={field}
+                  type="search"
+                  role="combobox"
+                  aria-label={search.label}
+                  aria-expanded="true"
+                  aria-controls={id}
+                  aria-activedescendant={shown.length > 0 ? `${id}-${at}` : undefined}
+                  placeholder={search.label}
+                  autoComplete="off"
+                  spellCheck={false}
+                  value={query}
+                  onKeyDown={onKeyDown}
+                  onChange={(event) => {
+                    setQuery(event.target.value);
+                    setAt(0);
+                  }}
+                />
+              </div>
+            )}
             <div id={id} role="listbox" aria-label={label} className={css.list}>
-              {options.map(([option, name], i) => (
+              {search && shown.length === 0 && <p className={combobox.none}>{search.none}</p>}
+              {shown.map(([option, name], i) => (
                 // oxlint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/interactive-supports-focus -- the button has the focus
                 <div
                   key={String(option)}

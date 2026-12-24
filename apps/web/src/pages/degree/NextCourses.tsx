@@ -1,4 +1,4 @@
-import { termName } from "../../app/format.ts";
+import { termName, titleIn } from "../../app/format.ts";
 import { useTerm } from "../../app/planner.ts";
 import { addSuggested, useSuggestions } from "../../app/suggestions.ts";
 import { defineText, useLanguage, useText } from "../../app/text.ts";
@@ -46,7 +46,7 @@ export function NextCourses({ onlyElectives }: { onlyElectives: boolean }) {
               >
                 <span className="grow">
                   <b>{course.code}</b>
-                  <span>{course.title}</span>
+                  <span>{titleIn(language, course)}</span>
                 </span>
                 <Icon name="plus" />
               </button>
