@@ -17,11 +17,71 @@ export { classifyNonCourse, parseLevelsFromClause } from "./prereqNonCourse.ts";
 export { extractPrereqSentence } from "./prereqSentence.ts";
 export { extractDisciplines, parseCreditRequirement } from "./prereqText.ts";
 
+const CODE = String.raw`[A-Z]{3,4}\s?\d{4,5}`;
+
+/** Rewrites (or removes) catalogue phrasings the clause parser would misread. */
+const REWRITES: Array<[RegExp, string]> = [
+  // Soft hyphens break token and parenthesis boundaries.
+  [/\u00ad/g, ""],
+  [/\s+/g, " "],
+  // "ESL 1211.These units …"
+  [/(?<=\d{4}|[a-zé]{3})\.(?=[A-Z][a-z])/g, ". "],
+  // Excluded courses / elective restrictions are not prerequisites.
+  [
+    /\.?\s*(?:These (?:units|credits) exclude|Ces crédits excluent|This course cannot|Ce cours ne peut pas)\b.*$/i,
+    "",
+  ],
+  // "A or B are corequisite to <this course>", "… / Prerequisite for <this course>"
+  [
+    new RegExp(
+      String.raw`\s+(?:are|is|sont|est)\s+(?:co-?requisites?\s+(?:to|for)|concomitants?\s+à)\s+${CODE}`,
+      "gi",
+    ),
+    "",
+  ],
+  [/^(?:The courses|Les cours)\s+(?=\()/i, ""],
+  [/\s*\/\s*Prerequisite (?:for|to) .*$/i, ""],
+  // Recommendations are not requirements.
+  [new RegExp(String.raw`\s*\([^()]*${CODE}[^()]*\b(?:recommend|recommand)[^()]*\)`, "gi"), ""],
+  [
+    new RegExp(
+      String.raw`,?\s*(?:with\s+)?${CODE}(?:\s*(?:,|and|et)\s*${CODE})*\s*(?:is |being |étant )?(?:highly |strongly |fortement )?(?:recommended|recommandés?)`,
+      "gi",
+    ),
+    "",
+  ],
+  // Language marker, decimal comma, "cr." abbreviation.
+  [/\s*\((?:ANG|FRA?)\)$/, ""],
+  [/(\d),(?=\d(?!\d))/g, "$1."],
+  [/(\d)\s*cr\.(?![)\w])/g, "$1 crédits"],
+  // "CHM 3000 level" is a level, not a course.
+  [/\b([A-Z]{3}) (?=\d000[- ]level)/g, "($1) "],
+  // Keep level ranges from being split on their "or"/"and".
+  [/\b(\d000) (?:and|et) (?=\d000[- ]level\b)/g, "$1/"],
+  [
+    /(\d000[- ]level|\b(?:level|niveau) \d000) (?:or|ou|and|et) (above|higher|sup[ée]rieur|plus)\b/gi,
+    "$1 (or $2)",
+  ],
+  // "(PHY 1321 or 1331)" and "BUSI 1011 (or BUSI 1004)"
+  [/\(([A-Z]{3,4}) (\d{4}) (or|ou) (?=\d{4}\))/g, "($1 $2 $3 $1 "],
+  [/\b([A-Z]{4} \d{4}) \(or ([A-Z]{4} \d{4})\)/g, "($1 or $2)"],
+];
+
+function normalizePrereqText(text: string): string {
+  let body = REWRITES.reduce((s, [from, to]) => s.replace(from, to), text).trim();
+  // uOttawa graduate MAT courses list Carleton equivalents: "MAT 3120 (MATH 3001)".
+  if (/\bMAT \d{4}/.test(body)) {
+    body = body.replaceAll(/\s*\((?:MATH|STAT) \d{4}[^()]*\)/g, "");
+  }
+  return body;
+}
+
 export function parseCoursePrerequisites(text: string): CoursePrereqNode | undefined {
-  // Strip U+00AD soft hyphens (invisible discretionary hyphens from the source HTML)
-  // so they don't break token/parenthesis boundary detection (e.g. a trailing "…)\u00ad").
-  const body = text.replaceAll("­", "").replaceAll(/\s+/g, " ").trim();
+  const body = normalizePrereqText(text);
   if (!body) return undefined;
+  if (/^\(?(?:sugg[^)]*\)|it is (?:strongly )?recommended\b)/i.test(body)) {
+    return { type: "non_course", text: body, kind: "recommended" };
+  }
 
   // Split on semicolons or periods, but not:
   // - periods within decimal numbers (e.g., 7.5)

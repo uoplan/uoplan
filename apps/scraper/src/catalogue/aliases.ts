@@ -4,7 +4,7 @@ export function extractPreviouslyAliases(combined: string, ownCode: string): str
   const normalized = normalizeWhitespace(combined);
   if (!normalized) return [];
   const ownKey = normalizeCodeKey(ownCode);
-  const re = /\b(?:Previously|Antérieurement)\s*:?\s*/gi;
+  const re = /\b(?:Previously|Antérieurement|Formerly|Anciennement)\s*:?\s*/gi;
   const codes = new Set<string>();
   let m: RegExpExecArray | null;
   while ((m = re.exec(normalized)) !== null) {

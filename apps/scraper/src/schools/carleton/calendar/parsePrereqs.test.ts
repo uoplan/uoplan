@@ -61,3 +61,46 @@ describe("parseCarletonPrereqs", () => {
     });
   });
 });
+
+describe("parseCarletonPrereqs clean-up", () => {
+  const codes = (node: ReturnType<typeof parseCarletonPrereqs>): string[] => [
+    ...(node?.code ? [node.code] : []),
+    ...(node?.children ?? []).flatMap(codes),
+  ];
+
+  it.each([
+    [
+      "COMP 2401 with a minimum grade of C- and COMP 2402.",
+      ["COMP 2401", "COMP 2402"],
+      "and_group",
+    ],
+    [
+      "ECOR 1031 or (ECOR 1041 and ECOR 1042), all with a minimum grade of C-.",
+      ["ECOR 1031", "ECOR 1041", "ECOR 1042"],
+      "or_group",
+    ],
+    [
+      "grade of C or higher in ARAB 1010 or ARAB 1020 or permission of the School.",
+      ["ARAB 1010", "ARAB 1020"],
+      "or_group",
+    ],
+    [
+      "ECON 1001 with a grade of C- or higher in each, and ECON 1002 with a grade of C- or higher.",
+      ["ECON 1001", "ECON 1002"],
+      "and_group",
+    ],
+  ])("removes only the grade phrase from %s", (text, expected, type) => {
+    const node = parseCarletonPrereqs(text);
+    expect(codes(node)).toEqual(expected);
+    expect(node?.type).toBe(type);
+    expect(JSON.stringify(node)).not.toMatch(/grade|"all"/);
+  });
+
+  it("does not turn a concurrency ban into a requirement", () => {
+    expect(
+      parseCarletonPrereqs(
+        "This course may not be taken concurrently with ESLA 1300 or ESLA 1500.",
+      ),
+    ).toBeUndefined();
+  });
+});

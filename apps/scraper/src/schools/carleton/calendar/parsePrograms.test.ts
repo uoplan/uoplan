@@ -125,3 +125,116 @@ describe("parseProgramRequirementComment", () => {
     });
   });
 });
+
+describe("CourseLeaf row and heading shapes", () => {
+  const url = "https://calendar.carleton.ca/undergrad/undergradprograms/x/";
+  const subjects = new Set(["AFRI", "ANTH", "CHST", "FYSM", "PHYS", "SOCI", "COMP", "CHEM"]);
+  const code = (text: string) =>
+    `<tr><td class="codecol"><div style="margin-left: 20px;">${text}</div></td><td>T</td><td class="hourscol"></td></tr>`;
+  const orRow = (text: string) =>
+    `<tr class="orclass"><td class="codecol orclass"><div style="margin-left: 20px;">or ${text}</div></td><td colspan="2">T</td></tr>`;
+  const comment = (text: string, hours = "", rowClass = "", cls = "courselistcomment") =>
+    `<tr class="${rowClass}"><td colspan="2"><span class="${cls}">${text}</span></td><td class="hourscol">${hours}</td></tr>`;
+  const table = (...rows: string[]) => `<table class="sc_courselist">${rows.join("")}</table>`;
+  const parse = (...rows: string[]) =>
+    parseProgramPage(`<h3 id="p">P (20.0 credits)</h3>${table(...rows)}`, url, subjects).programs[0]
+      ?.requirements;
+  const course = (value: string, credits = 0.5) => ({ type: "course", code: value, credits });
+
+  it("requires both halves of an & row and accepts either side of a / row", () => {
+    expect(
+      parse(
+        code("PHYS 1007 [0.5]<br/> &amp; PHYS 1008 [0.5]"),
+        code("AFRI 4003/CHST 4003 [0.5]"),
+        code("PHYS 3100/4003 [0.5]"),
+      ),
+    ).toMatchObject([
+      course("PHYS 1007"),
+      course("PHYS 1008"),
+      { type: "or_group", options: [course("AFRI 4003"), course("CHST 4003")] },
+      { type: "or_group", options: [course("PHYS 3100"), course("PHYS 4003")] },
+    ]);
+  });
+
+  it("folds or rows into the row above", () => {
+    expect(
+      parse(
+        code("AFRI 1001 [0.5]<br/> &amp; AFRI 1002 [0.5]"),
+        orRow("FYSM 1901 [1.0]"),
+        orRow("COMP 1005 [0.5]"),
+      ),
+    ).toMatchObject([
+      {
+        type: "or_group",
+        credits: 1,
+        options: [
+          { type: "and", options: [course("AFRI 1001"), course("AFRI 1002")] },
+          course("FYSM 1901", 1),
+          course("COMP 1005"),
+        ],
+      },
+    ]);
+  });
+
+  it("groups the choices under a titled list header styled as an area header", () => {
+    expect(
+      parse(
+        comment("c. 1.0 credit from: Regional History", "1.0", "areaheader"),
+        code("AFRI 1001 [0.5]"),
+        comment("&amp; AFRI 1002 [0.5] Introduction", "", "", "courselistcomment commentindent"),
+        orRow("FYSM 1901 [1.0]"),
+        comment(
+          "1.5 credits from the following, including at least 0.5 credit in COMP:",
+          "1.5",
+          "areaheader",
+        ),
+        code("COMP 1005 [0.5]"),
+      ),
+    ).toMatchObject([
+      {
+        type: "group",
+        credits: 1,
+        options: [course("AFRI 1001"), course("AFRI 1002"), course("FYSM 1901", 1)],
+      },
+      { type: "group", credits: 1.5, options: [course("COMP 1005")] },
+    ]);
+  });
+
+  it("does not read list numbers or course levels as credits", () => {
+    expect(
+      parse(comment("3. 7.5 credits in: the Specialization"), comment("or 4000-level COMP")),
+    ).toMatchObject([{ credits: 7.5 }, { type: "elective" }]);
+    expect(parse(comment("or 4000-level COMP"))?.[0]).not.toHaveProperty("credits");
+  });
+
+  it("treats 'not in' subjects as exclusions and ignores words that are not subjects", () => {
+    expect(
+      parse(
+        comment("8. 6.0 credits not in ANTH or SOCI", "6.0"),
+        comment("9. 0.5 credit in Science Faculty Electives (not CHEM)", "0.5"),
+        comment("B. Credits Not Included in the Major CGPA (9.0 credits)", "9.0"),
+        comment("10. 2.5 credits in electives, not in Approved CCJ Electives", "2.5"),
+      ),
+    ).toMatchObject([
+      { type: "non_discipline_elective", excluded_disciplines: ["ANTH", "SOCI"] },
+      { type: "non_discipline_elective", excluded_disciplines: ["CHEM"] },
+      { type: "elective" },
+      { type: "elective" },
+    ]);
+  });
+
+  it("starts a program at any heading that states its credits", () => {
+    const { programs } = parseProgramPage(
+      `<h3 id="A">A (20.0 credits)</h3>${table(code("COMP 1005 [0.5]"))}
+       <h4 id="B">B Stream (20.0 credits)</h4>${table(code("COMP 1006 [0.5]"))}
+       <h4>Notes</h4>${table(code("COMP 1405 [0.5]"))}
+       <h3>Minor in C (4.0 credits)</h3>${table(code("COMP 1406 [0.5]"))}`,
+      url,
+    );
+    expect(programs.map((p) => [p.slug, p.requirements.length])).toEqual([
+      ["x#A", 1],
+      ["x#B", 2],
+      ["x#Minor_in_C", 1],
+    ]);
+  });
+});

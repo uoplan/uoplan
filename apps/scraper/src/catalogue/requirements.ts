@@ -88,10 +88,23 @@ export function parseElectiveRequirement(text: string, credits?: number): Progra
     };
   }
 
-  if (/non[- ]/i.test(trimmed)) {
+  // Anything named after "excluding" / "other than" must not become an option.
+  const [included, ...excluded] = trimmed.split(
+    /\b(?:excluding|except(?:ing)?|other than|à l['’]exception d[eu]|sauf)(?![a-zé])/i,
+  );
+  const excludedDisciplines = extractDisciplines(excluded.join(" "));
+  const disciplines = extractDisciplines(included);
+  const explicitCourses = extractCourseCodes(included);
+  const onlyExcludes = disciplines.length === 0 && explicitCourses.length === 0;
+
+  if (
+    /non[- ]/i.test(trimmed) ||
+    (onlyExcludes && excludedDisciplines.length > 0 && !/Faculty of/.test(trimmed))
+  ) {
     const exclusions: string[] = [];
     if (/computing|computer/i.test(trimmed)) exclusions.push("CEG", "CSI", "SEG", "ELG");
     if (/mathematic/i.test(trimmed)) exclusions.push("MAT");
+    exclusions.push(...excludedDisciplines.filter((d) => !exclusions.includes(d)));
     return {
       type: "non_discipline_elective",
       title: trimmed,
@@ -127,9 +140,7 @@ export function parseElectiveRequirement(text: string, credits?: number): Progra
     };
   }
 
-  const disciplines = extractDisciplines(trimmed);
   const levels = parseLevelsFromClause(trimmed);
-  const explicitCourses = extractCourseCodes(trimmed);
 
   if (disciplines.length > 0 || explicitCourses.length > 0) {
     const options: ProgramRequirement[] = [];

@@ -11,7 +11,8 @@ import { canonicalizeDisciplineLevels } from "./regressionTestHelpers.ts";
  * `prereqOracle.json` is a snapshot of the OLD parser's output over every
  * distinct prerequisite sentence in the committed catalogue (4,548 unique texts,
  * 47k+ occurrences). It is intentionally frozen — it is NOT regenerated when the
- * catalogue is re-scraped — so the new parser can be proven additive: it may
+ * catalogue is re-scraped (entries changed by a deliberate parser fix are
+ * re-baselined by hand) — so the new parser can be proven additive: it may
  * capture MORE structure (e.g. `kind` annotations) but must never DROP a course
  * code the old parser found.
  */

@@ -163,6 +163,9 @@ export async function scrapeCarletonCatalogue(
     }
   }
 
+  const knownSubjects = new Set(
+    courses.flatMap((c) => [c.code, ...(c.aliases ?? [])]).map((code) => code.split(" ")[0]),
+  );
   const programResults = await mapPool(programSlugs, concurrency, async (slug) => {
     try {
       return {
@@ -170,6 +173,7 @@ export async function scrapeCarletonCatalogue(
         parsed: parseProgramPage(
           await client.fetchProgramPage(slug, year),
           programPageUrl(slug, year),
+          knownSubjects,
         ),
       };
     } catch (error: unknown) {

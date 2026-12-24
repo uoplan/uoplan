@@ -43,6 +43,7 @@ function getExtraLines($: cheerio.CheerioAPI, block: CheerioNode): string[] {
 function getDescription($: cheerio.CheerioAPI, block: CheerioNode): string {
   const clone = $(block).clone();
   clone.find("strong, .coursedescadditional").remove();
+  clone.find("br").replaceWith(" ");
   return normalizeText(clone.text());
 }
 

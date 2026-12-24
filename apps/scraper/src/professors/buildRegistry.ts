@@ -31,6 +31,44 @@ function isUnassignedName(name: string): boolean {
   return key === "" || key === "staff";
 }
 
+const PARTICLES = new Set(
+  "al bin da das de del della den der des di do dos du el la le van von y".split(" "),
+);
+/** Two-letter ALL-CAPS surnames/first names; other pairs may be initials. */
+const SHORT_NAMES = new Set(["ED", "HU", "LI", "NG", "OH", "XU", "YU"]);
+
+function fixWord(word: string, index: number): string {
+  if (!/^\p{L}{2,}$/u.test(word)) return word;
+  const allCaps = word === word.toUpperCase();
+  if (
+    allCaps &&
+    (/^(?:III?|IV|TBD|XXX)$/.test(word) || (word.length < 3 && !SHORT_NAMES.has(word)))
+  )
+    return word;
+  if (!allCaps && (word !== word.toLowerCase() || (index > 0 && PARTICLES.has(word)))) return word;
+  return word[0].toUpperCase() + word.slice(1).toLowerCase();
+}
+
+/**
+ * Display-only cleanup: mojibake, a stray trailing "x", "Mcdonald", and words
+ * written all-lower or ALL-CAPS. Mixed-case words are left alone. The raw
+ * spelling stays in the entry's aliases so lookups by source name still work.
+ */
+export function formatDisplayName(name: string): string {
+  return (
+    name
+      // UTF-8 accented letters mis-decoded as Windows-1252 ("Ã©", "Ãˆ").
+      .replaceAll(/[Ãã]([©¨ˆ‰])/g, (_, c: string) => MOJIBAKE[c])
+      .replace(/\s+x$/i, "")
+      .split(/([\s-]+)/)
+      .map((word, i) => fixWord(word, i))
+      .join("")
+      .replaceAll(/\bMc(\p{Ll})/gu, (_, c: string) => `Mc${c.toUpperCase()}`)
+  );
+}
+
+const MOJIBAKE: Record<string, string> = { "©": "é", "¨": "è", ˆ: "È", "‰": "É" };
+
 /** ---- inputs / outputs ---- */
 
 export interface RmpInput {
@@ -164,7 +202,7 @@ export function buildProfessorRegistry(inputs: RegistryInputs): ProfessorRegistr
 
   const addName = (name: string, legacyId?: number): void => {
     if (isUnassignedName(name)) return;
-    const key = professorMatchKey(name);
+    const key = professorMatchKey(formatDisplayName(name));
     if (!key) return;
     const g = ensure(key);
     const clean = cleanDisplayName(name);
@@ -177,7 +215,7 @@ export function buildProfessorRegistry(inputs: RegistryInputs): ProfessorRegistr
 
   for (const p of inputs.rmp) {
     if (isUnassignedName(p.name)) continue;
-    const key = professorMatchKey(p.name);
+    const key = professorMatchKey(formatDisplayName(p.name));
     if (!key) continue;
     const g = ensure(key);
     const clean = cleanDisplayName(p.name);
@@ -235,7 +273,7 @@ export function buildProfessorRegistry(inputs: RegistryInputs): ProfessorRegistr
   const entries = finalGroups
     .filter((g) => g.names.size > 0)
     .map<ProfessorRegistryEntry>((g) => {
-      const name = pickCanonicalProfessorName(g.names);
+      const name = formatDisplayName(pickCanonicalProfessorName(g.names));
       const aliases = [...g.names].filter((n) => n !== name).sort((a, b) => a.localeCompare(b));
       return {
         slug: slugifyProfessor(name),

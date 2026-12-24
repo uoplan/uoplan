@@ -15,7 +15,7 @@ import { canonicalizeDisciplineLevels } from "./regressionTestHelpers.ts";
  * may attach MORE structure (e.g. `levels` level constraints or a `faculty`
  * tag) but must never change the type, drop a course code, or alter the credit
  * value the old parser produced. The fixture is intentionally frozen — it is
- * NOT regenerated on re-scrape, so both sides of the diff are re-canonicalized
+ * NOT regenerated on re-scrape (deliberate parser fixes are re-baselined), so both sides of the diff are re-canonicalized
  * to neutralise additive-only fields.
  */
 

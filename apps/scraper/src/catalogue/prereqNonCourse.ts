@@ -4,7 +4,7 @@
 
 import { extractCourseCodes } from "../shared/text.ts";
 import type { CoursePrereqKind, CoursePrereqNode } from "./schema.ts";
-import { extractDisciplines, parseCreditRequirement } from "./prereqText.ts";
+import { creditDisciplines, extractDisciplines, parseCreditRequirement } from "./prereqText.ts";
 
 // Ontario high-school course codes like MCV4U, MHF4U, SBI4U, OAC.
 const HS_CODE_RE = /\b([A-Z]{3}4[A-Z]|OAC|CPO)\b/;
@@ -147,8 +147,8 @@ export function normalizeLevelOrDisjunction(text: string): string {
  */
 export function normalizeDisciplineOrInCredits(text: string): string {
   return text
-    .replaceAll(/\bin\s+([A-Z]{3,4})\s+or\s+([A-Z]{3,4})\b/gi, "in ($1) or ($2)")
-    .replaceAll(/\bdans\s+([A-Z]{3,4})\s+ou\s+([A-Z]{3,4})\b/gi, "dans ($1) ou ($2)");
+    .replaceAll(/\bin\s+([A-Z]{3,4})\s+or\s+([A-Z]{3,4})\b(?!\s*\d)/gi, "in ($1) or ($2)")
+    .replaceAll(/\b(dans|en|cours)\s+([A-Z]{3})\s+ou\s+([A-Z]{3})\b(?!\s*\d)/g, "$1 ($2) ou ($3)");
 }
 
 /**
@@ -169,6 +169,14 @@ function extractLevelsFromPrerequisiteText(text: string): number[] | undefined {
   if (frNiveau) {
     const nums = frNiveau[1].match(/\b(\d{4})\b/g);
     if (nums) for (const n of nums) found.add(parseInt(n, 10));
+  }
+
+  // "level 3000 or above" / "niveau 3000 ou supérieur" covers every level up to 4000.
+  const upward = normalized.match(
+    /\b([1-4])000(?:[- ]level)?\s*\(?(?:or|and|ou|et)\s+(?:above|higher|sup[ée]rieur|plus)/i,
+  );
+  if (upward && /level|niveau/i.test(normalized)) {
+    for (let level = Number(upward[1]); level <= 4; level++) found.add(level * 1000);
   }
 
   if (found.size === 0) return undefined;
@@ -192,7 +200,9 @@ export function tryMergeSharedCreditDisciplineOr(
   const c0 = parseCreditRequirement(orParts[0]);
   if (c0 === undefined) return undefined;
   if (!orParts.slice(1).every((p) => parseCreditRequirement(p) === undefined)) return undefined;
-  const allDisciplines = Array.from(new Set(orParts.flatMap((p) => extractDisciplines(p))));
+  // "18 units in GEG or permission …" must keep its alternative.
+  if (!orParts.slice(1).every((p) => extractDisciplines(p).length > 0)) return undefined;
+  const allDisciplines = Array.from(new Set(orParts.flatMap((p) => creditDisciplines(p))));
   if (allDisciplines.length === 0) return undefined;
   const levels = extractLevelsFromPrerequisiteText(fullText);
   const base: CoursePrereqNode = {

@@ -5,8 +5,17 @@ import { parseElectiveRequirement, parseUnits } from "./requirements.ts";
 import { ProgramRequirementSchema, ProgramSchema } from "./schema.ts";
 import type { Program, ProgramRequirement } from "./schema.ts";
 
+/**
+ * Headers that open a choice list even when the rows under it are not indented.
+ * Other colon headers ("Fall Term:") precede ordinary required courses.
+ */
+const CHOICE_HEADER_RE = /(?:\bfrom\b|\bparmi\b|\bat (?:least|most) one\b|\baccepted as\b)[^:]*:$/i;
+
 export async function scrapeProgram(url: string): Promise<Program> {
-  const html = await fetchHtml(url);
+  return parseProgramHtml(await fetchHtml(url), url);
+}
+
+export function parseProgramHtml(html: string, url: string): Program {
   const $ = cheerio.load(html);
   const title = $("#page-title-area>h1, h1.page-title")
     .first()
@@ -16,9 +25,12 @@ export async function scrapeProgram(url: string): Promise<Program> {
 
   const requirements: ProgramRequirement[] = [];
   let currentGroup: ProgramRequirement | null = null;
+  // The current group takes the unindented course rows that follow it.
+  let openList = false;
 
   function pushSectionHeader(title: string, isIndented: boolean): void {
     currentGroup = null;
+    openList = false;
     requirements.push(
       ProgramRequirementSchema.parse({
         type: "section",
@@ -67,6 +79,7 @@ export async function scrapeProgram(url: string): Promise<Program> {
     const isComment = $(el).find(".courselistcomment").length > 0;
 
     if (isComment) {
+      openList = false;
       const commentText = $(el).find(".courselistcomment").text().replaceAll(/\s+/g, " ").trim();
       const parsedNode = parseElectiveRequirement(commentText, credits);
       const parsedWithIndent: ProgramRequirement = {
@@ -81,11 +94,13 @@ export async function scrapeProgram(url: string): Promise<Program> {
           currentGroup = {
             type: "group",
             title: commentText,
-            credits,
+            credits:
+              credits ?? (CHOICE_HEADER_RE.test(commentText) ? parsedNode.credits : undefined),
             options: [],
             indented: isIndented || undefined,
           };
           requirements.push(currentGroup);
+          openList = CHOICE_HEADER_RE.test(commentText);
         } else {
           currentGroup = null;
           requirements.push(parsedWithIndent);
@@ -95,21 +110,25 @@ export async function scrapeProgram(url: string): Promise<Program> {
     }
 
     if (code) {
-      const courseReq: ProgramRequirement = {
-        type: isOr ? "or_course" : "course",
-        code,
+      // "BIL 5101/5501" is either of two courses.
+      const pair = code.match(/^([A-Z]{3,4}) (\d{4,5})\/(\d{4,5})$/);
+      const codes = pair ? [`${pair[1]} ${pair[2]}`, `${pair[1]} ${pair[3]}`] : [code];
+      const courseReqs = codes.map<ProgramRequirement>((each, i) => ({
+        type: isOr || i > 0 ? "or_course" : "course",
+        code: each,
         title: rowTitle || undefined,
         credits,
         indented: isIndented || undefined,
-      };
+      }));
 
-      if (isIndented && currentGroup && currentGroup.options) {
-        currentGroup.options.push(courseReq);
+      if ((isIndented || openList) && currentGroup && currentGroup.options) {
+        currentGroup.options.push(...courseReqs);
       } else {
         currentGroup = null;
-        requirements.push(courseReq);
+        requirements.push(...courseReqs);
       }
     } else if (rowTitle || hours) {
+      openList = false;
       const parsedNode = parseElectiveRequirement(rowTitle, credits);
       const parsedWithIndent: ProgramRequirement = {
         ...parsedNode,

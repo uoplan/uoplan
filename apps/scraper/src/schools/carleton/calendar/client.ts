@@ -72,7 +72,8 @@ export function parseProgramIndex(html: string): string[] {
   $('a[href*="/undergrad/undergradprograms/"]').each((_, link) => {
     const href = $(link).attr("href") ?? "";
     const match = href.match(/\/undergrad\/undergradprograms\/([^/#?]+)\/?/);
-    if (match) slugs.add(match[1]);
+    // The index also links a printable PDF of the whole section.
+    if (match && !/\.pdf$/i.test(match[1])) slugs.add(match[1]);
   });
   return Array.from(slugs).sort();
 }

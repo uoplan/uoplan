@@ -54,3 +54,12 @@ describe("parseSubjectCourses", () => {
     expect(result.courses.some((course) => course.code === "COMP 2401")).toBe(true);
   });
 });
+
+describe("parseSubjectCourses line breaks", () => {
+  it("keeps sentences separated by <br> apart", () => {
+    const { courses } = parseSubjectCourses(
+      `<div class="courseblock"><strong>COMP 1005 [0.5 credit]<br/>Intro</strong><br/>First sentence.<br/>Second.</div>`,
+    );
+    expect(courses[0].description).toBe("First sentence. Second.");
+  });
+});

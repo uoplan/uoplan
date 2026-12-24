@@ -10,11 +10,16 @@ function stripTrailingPeriod(text: string): string {
   return text.replace(/[.;]\s*$/, "").trim();
 }
 
-function stripGradeProse(text: string): string {
-  return text
-    .replace(/\s+with\s+(?:a\s+)?minimum\s+grade\s+of\s+[A-F][+-]?.*$/i, "")
-    .replace(/\s+with\s+(?:a\s+)?grade\s+of\s+[A-F][+-]?.*$/i, "")
-    .trim();
+// "(all|each) with a minimum grade of C- or higher in (each)". An *average*
+// grade is a condition of its own, so it is left alone.
+const GRADE_PHRASE =
+  /(?<!average\s)(?:,?\s*\b(?:all|each)\s+)?(?:,?\s*\bwith\s+)?(?:\ban?\s+)?(?:\b(?:minimum|overall)\s+)?\bgrade\s+of\s+[A-F](?:\s?[+\-–])?(?![A-Za-z])(?:\s*(?:or\s+)*(?:higher|better|above)\b)?(?:\s+(?:in(?:\s+(?:each|either))?|each)\b)?/gi;
+
+/** A concurrency ban is a restriction, not something the student has to take. */
+const CONCURRENCY_BAN = /[^.;]*\bmay not be taken concurrently\b[^.;]*(?:[.;]|$)/gi;
+
+function stripNonRequirements(text: string): string {
+  return text.replace(CONCURRENCY_BAN, "").replace(GRADE_PHRASE, "").trim();
 }
 
 function cleanNode(node: CoursePrereqNode): CoursePrereqNode {
@@ -79,7 +84,7 @@ function annotateOpaque(node: CoursePrereqNode): CoursePrereqNode {
 
 export function parseCarletonPrereqs(text: string): CoursePrereqNode | undefined {
   const withoutLabel = normalizeText(text).replace(/^Prerequisite\(s\):\s*/i, "");
-  const body = stripTrailingPeriod(stripGradeProse(withoutLabel));
+  const body = stripTrailingPeriod(stripNonRequirements(withoutLabel));
   if (!body) return undefined;
 
   const creditPool = parseDisciplineCreditPool(body);

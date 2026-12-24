@@ -4,6 +4,7 @@ import {
   buildCalendarPath,
   CarletonCalendarClient,
   parseArchiveYears,
+  parseProgramIndex,
   parseSubjectIndex,
 } from "./client.ts";
 
@@ -47,5 +48,15 @@ describe("Carleton calendar client helpers", () => {
       "https://calendar.carleton.ca/undergrad/undergradprograms/computerscience/",
     ]);
     expect(fetchImpl).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe("parseProgramIndex PDF links", () => {
+  it("skips the printable PDF", () => {
+    expect(
+      parseProgramIndex(
+        `<a href="/undergrad/undergradprograms/physics/">P</a><a href="/undergrad/undergradprograms/undergradprograms.pdf">PDF</a>`,
+      ),
+    ).toEqual(["physics"]);
   });
 });

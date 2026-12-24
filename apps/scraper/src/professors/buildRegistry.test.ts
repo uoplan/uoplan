@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { buildProfessorRegistry, createResolverFromRegistry } from "./buildRegistry.ts";
+import {
+  buildProfessorRegistry,
+  createResolverFromRegistry,
+  formatDisplayName,
+} from "./buildRegistry.ts";
 import type { RegistryInputs } from "./buildRegistry.ts";
 
 describe("buildProfessorRegistry", () => {
@@ -61,5 +65,33 @@ describe("buildProfessorRegistry", () => {
     });
     const smiths = registry.filter((e) => e.slug.startsWith("john-smith"));
     expect(smiths.length).toBe(2);
+  });
+});
+
+describe("display name cleanup", () => {
+  it.each([
+    ["DINGKE TANG", "Dingke Tang"],
+    ["britton williams", "Britton Williams"],
+    ["K.C. Geoffrey NG", "K.C. Geoffrey Ng"],
+    ["David Mcdonald", "David McDonald"],
+    ["Hind Moutai x", "Hind Moutai"],
+    ["Marie-Ãˆve Sylvestre", "Marie-Ève Sylvestre"],
+    ["Pierre Lã©vy", "Pierre Lévy"],
+    ["Adolfo de Bold", "Adolfo de Bold"],
+    ["Ann MacDonald-O'Brien", "Ann MacDonald-O'Brien"],
+  ])("formats %j", (raw, expected) => {
+    expect(formatDisplayName(raw)).toBe(expected);
+  });
+
+  it("keeps the raw spelling resolvable", () => {
+    const registry = buildProfessorRegistry({
+      rmp: [],
+      grades: [],
+      schedules: ["Hind Moutai x", "Hind Moutai"],
+      feedback: [],
+    });
+    expect(registry).toHaveLength(1);
+    expect(registry[0].name).toBe("Hind Moutai");
+    expect(createResolverFromRegistry(registry).index("Hind Moutai x")).toBe(0);
   });
 });

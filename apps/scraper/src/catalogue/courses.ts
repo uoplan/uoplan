@@ -5,6 +5,27 @@ import { extractPrereqSentence, parseCoursePrerequisites } from "./prerequisites
 import { CourseSchema } from "./schema.ts";
 import type { Course, CoursePrereqNode } from "./schema.ts";
 
+/** Repairs spacing/punctuation glitches in catalogue prose (keeps French " : ; ? !"). */
+export function tidyText(text: string): string {
+  return (
+    text
+      .replaceAll("\u00ad", "")
+      // "awareness.Part 3" (but not "B.Com", "Ph.D", URLs or decimals)
+      .replaceAll(/(?<=\d{4}|[a-zàâçéèêëîïôûù)]{2})\.(?=[A-ZÀÉÈ][a-zàâçéèêëîïôûù])/g, ". ")
+      .replaceAll(/ +([,.])(?=\s|$)/g, "$1")
+      .replaceAll(/(?<!\.)\.\.(?!\.)/g, ".")
+  );
+}
+
+export function tidyTitle(title: string): string {
+  return tidyText(title).replaceAll(/(?<=[^\s(])\((?=[A-ZÀ-Ü]|[a-zà-ü]{3})/g, " (");
+}
+
+/** "Lecture, Lecture" → "Lecture". */
+export function dedupeComponents(component: string): string {
+  return Array.from(new Set(component.split(",").map((part) => part.trim()))).join(", ");
+}
+
 export async function scrapeCourses(url: string): Promise<Course[]> {
   const html = await fetchHtml(url);
   const $ = cheerio.load(html);
@@ -12,7 +33,9 @@ export async function scrapeCourses(url: string): Promise<Course[]> {
 
   $(".courseblock").each((_, el) => {
     const titleBlock = $(el).find(".courseblocktitle").text().replaceAll(/\s+/g, " ").trim();
-    const descBlock = $(el).find(".courseblockdesc").text().replaceAll(/\s+/g, " ").trim();
+    const descBlock = tidyText(
+      $(el).find(".courseblockdesc").text().replaceAll(/\s+/g, " ").trim(),
+    );
     const extraBlock = $(el)
       .find(".courseblockextra:not(.highlight)")
       .text()
@@ -58,13 +81,17 @@ export async function scrapeCourses(url: string): Promise<Course[]> {
     courses.push(
       CourseSchema.parse({
         code,
-        title,
+        title: tidyTitle(title),
         credits,
         description: descBlock,
-        component,
+        component: component === undefined ? undefined : dedupeComponents(component),
         ...(aliases.length > 0 ? { aliases } : {}),
         prereqText,
-        prerequisites,
+        // A few entries list only the course itself as its prerequisite.
+        prerequisites:
+          prerequisites?.type === "course" && prerequisites.code === code
+            ? undefined
+            : prerequisites,
       }),
     );
   });

@@ -18,6 +18,24 @@ export function extractDisciplines(text: string): string[] {
   return Array.from(new Set(disciplines));
 }
 
+/**
+ * Disciplines a credit pool is restricted to. Besides "(SOC)" this reads the bare
+ * forms of the catalogue: "18 units in SOC", "24 SOC units", "cours ORA/REA".
+ * Only meaningful for text that states a number of units.
+ */
+export function creditDisciplines(text: string): string[] {
+  const code = String.raw`[A-Z]{3,4}(?:\/[A-Z]{3,4})*`;
+  const patterns = [
+    String.raw`\((${code})\)`,
+    String.raw`\b(?:units?|cr[ée]dits?|unit[ée]s?)(?:\s+(?:de\s+cours|universitaires?))*(?:\s+(?:in|of|en|de|dans))?(?:\s+cours)?\s+(${code})\b(?!\s*\d)`,
+    String.raw`\d\s+(?:course\s+)?(${code})\s+(?:course\s+)?(?:units|cr[ée]dits)\b`,
+  ];
+  const found = patterns.flatMap((source) =>
+    Array.from(text.matchAll(new RegExp(source, "g")), (m) => m[1].split("/")).flat(),
+  );
+  return Array.from(new Set(found)).filter((d) => !["GPA", "MPC", "CGPA", "RAEA"].includes(d));
+}
+
 export function splitTopLevel(text: string, separators: RegExp): string[] {
   const parts: string[] = [];
   let current = "";
