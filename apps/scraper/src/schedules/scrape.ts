@@ -6,7 +6,7 @@ import { getErrorMessage } from "../shared/errors.ts";
 import { buildGradeLookups, enrichSchedulesPayload, formatGradeEnrichmentLine } from "./enrich.ts";
 import type { GradeLookups } from "./enrich.ts";
 import { scrapeCarletonSchedules } from "../schools/carleton/schedules.ts";
-import type { CourseSchedule, ParsedCourseCode } from "./parse.ts";
+import type { ParsedCourseCode } from "./parse.ts";
 import { parseCourseCode } from "./parse.ts";
 import {
   createClient,
@@ -16,8 +16,7 @@ import {
   USE_CACHE_ONLY,
 } from "./search.ts";
 import type { ClientInfo } from "./search.ts";
-
-export { parseSearchResultsHtml } from "./parse.ts";
+import type { CourseSchedule, SchedulesData } from "./types.ts";
 
 type Term = { termId: string; name: string };
 
@@ -163,8 +162,7 @@ export async function main(school: SchoolId): Promise<void> {
             // Debugging a specific course: use the exact per-course path.
             subjectResults = [];
             for (const course of subjectCourses) {
-              const schedule = await fetchCourseSchedule(clientInfo, course, term.termId);
-              if (schedule) subjectResults.push(schedule);
+              subjectResults.push(...(await fetchCourseSchedule(clientInfo, course, term.termId)));
             }
           } else {
             subjectResults = await fetchSubjectSchedules(
@@ -194,7 +192,7 @@ export async function main(school: SchoolId): Promise<void> {
 
     results.sort((a, b) => a.courseCode.localeCompare(b.courseCode));
 
-    const output = {
+    const output: SchedulesData = {
       termId: term.termId,
       totalCourses: courses.length,
       totalWithSchedules: results.length,

@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
 
-import { parseSearchForm, parseSearchPostFields } from "./parseSearchFields.ts";
+import {
+  parseSearchForm,
+  parseSearchPostFields,
+  parseSubjectOptions,
+} from "./parseSearchFields.ts";
 import { readFixture } from "./testUtils.ts";
 
 describe("parseSearchForm", () => {
@@ -65,5 +69,16 @@ describe("parseSearchPostFields", () => {
       "u",
     ]);
     expect(fields.at(-1)).toEqual(["block_button", ""]);
+  });
+});
+
+describe("parseSubjectOptions", () => {
+  it("lists every subject of the term, without the All Subjects option", () => {
+    const subjects = parseSubjectOptions(readFixture("search-fields.202630.html"));
+
+    expect(subjects).toHaveLength(141);
+    expect(subjects.slice(0, 2)).toEqual(["ACCS", "ACCT"]);
+    // Not in the undergraduate calendar's subject index.
+    expect(subjects).toContain("PADM");
   });
 });

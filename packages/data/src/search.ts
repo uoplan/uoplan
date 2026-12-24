@@ -105,7 +105,8 @@ export class DescriptionSearch {
     for (const term of typed) {
       const hits = new Map<number, number>();
       for (const [i, word] of this.words.entries()) {
-        const match = word === term ? 1 : word.startsWith(term) ? 0.6 : isTypo(word, term) ? 0.4 : 0;
+        const match =
+          word === term ? 1 : word.startsWith(term) ? 0.6 : isTypo(word, term) ? 0.4 : 0;
         if (match === 0) continue;
         const rarity = Math.log(this.file.courses.length / this.file.uses[i].length);
         let at = 0;

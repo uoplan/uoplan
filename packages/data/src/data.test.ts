@@ -53,7 +53,10 @@ describe("SchoolData", () => {
     await expect(data.detail("CSI 2110")).rejects.toThrow("offline");
     const both = await Promise.all([data.detail("CSI 2110"), data.detail("CSI 2101")]);
     expect(both[0].detail.description).toBe("Trees.");
-    expect(fetcher.mock.calls).toEqual([["uottawa/subjects.y/CSI-2.json"], ["uottawa/subjects.y/CSI-2.json"]]);
+    expect(fetcher.mock.calls).toEqual([
+      ["uottawa/subjects.y/CSI-2.json"],
+      ["uottawa/subjects.y/CSI-2.json"],
+    ]);
   });
 
   it("does not ask for sections of a subject without classes", async () => {

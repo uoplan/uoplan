@@ -192,3 +192,21 @@ fn bad_input_is_an_error_not_a_crash() {
     assert!(call(&mut p, "load", bad.to_string().as_bytes()).is_err());
     assert_eq!(ask(&mut p, "arrange", json!({}))["timetables"], json!([]));
 }
+
+#[test]
+fn online_and_campus_sections_can_be_told_apart() {
+    let mut p = planner(json!([{ "code": "X", "sections": [
+        { "id": "LIVE", "type": "LEC", "meetings": [[0, 600, 680, TERM, 1]] },
+        { "id": "ROOM", "type": "LEC", "meetings": [[1, 600, 680, TERM]] },
+        { "id": "ANY", "type": "LEC", "online": true },
+    ]}]));
+    let mut total = |place: &str| {
+        ask(
+            &mut p,
+            "arrange",
+            json!({ "courses": ["X"], "place": place }),
+        )["total"]
+            .clone()
+    };
+    assert_eq!((total("online"), total("campus")), (json!(2), json!(1)));
+}

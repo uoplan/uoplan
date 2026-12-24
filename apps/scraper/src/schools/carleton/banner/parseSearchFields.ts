@@ -46,3 +46,12 @@ export function parseSearchPostFields(html: string): Array<[string, string]> {
 
   return fields;
 }
+
+/** Every subject code the term can be searched by. */
+export function parseSubjectOptions(html: string): string[] {
+  const $ = cheerio.load(html);
+  return $('select[name="sel_subj"] option')
+    .map((_, option) => $(option).attr("value")?.trim())
+    .get()
+    .filter(Boolean);
+}

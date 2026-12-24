@@ -1,0 +1,435 @@
+/**
+ * The student's plan and everything that changes it.
+ *
+ * A saved timetable is drawn from its own snapshot at once; the current sections
+ * load behind it and are compared. Every change arranges the term again, which
+ * takes about a millisecond once the sections are there.
+ */
+
+import type { Course, SchoolData } from "@uoplan/data";
+import type { CourseCode, Term, TermId } from "@uoplan/data/schema";
+import { createStore } from "zustand/vanilla";
+import type { StoreApi } from "zustand/vanilla";
+import type { CourseSnapshot, Snapshots } from "./calendar.ts";
+import type {
+  Addition,
+  Arranged,
+  Arranger,
+  Block,
+  Problem,
+  Swap,
+  Timetable,
+  Wishes,
+} from "./engine.ts";
+import { emptyPlan, readSaved, writeSaved } from "./state.ts";
+import type { Degree, Plan, Preferences, Saved, Storage } from "./state.ts";
+import type { SchoolId } from "@uoplan/data/school";
+
+export interface Results {
+  timetables: Timetable[];
+  /** The one shown. */
+  at: number;
+  total: number;
+  /** There are more than `total`. */
+  more: boolean;
+}
+
+export interface PlannerState extends Saved {
+  school: SchoolId;
+  /**
+   * - `idle`: nothing to work out
+   * - `loading`: sections are on their way
+   * - `failed`: they could not be loaded
+   */
+  status: "idle" | "loading" | "failed";
+  results: Results | null;
+  problem: Problem | null;
+  /** Courses whose saved section changed or disappeared since the last visit. */
+  changed: CourseCode[];
+  /** What the last change was, for the undo message. */
+  undo: {
+    what: "added" | "removed" | "swapped" | "cleared";
+    course?: CourseCode;
+    plan: Plan;
+  } | null;
+}
+
+export interface PlannerParts {
+  school: SchoolId;
+  data: () => Promise<SchoolData>;
+  /** A fresh engine for one term. */
+  arranger: () => Promise<Arranger>;
+  storage?: Storage;
+}
+
+interface LoadedTerm {
+  arranger: Arranger;
+  subjects: Set<string>;
+  snapshots: Snapshots;
+}
+
+export class Planner {
+  readonly store: StoreApi<PlannerState>;
+  private readonly terms = new Map<TermId, Promise<LoadedTerm>>();
+  /** Counts changes, so that an answer to an old question is dropped. */
+  private turn = 0;
+
+  constructor(private readonly parts: PlannerParts) {
+    const saved = readSaved(parts.storage, parts.school);
+    this.store = createStore<PlannerState>(() => ({
+      ...saved,
+      school: parts.school,
+      status: "idle",
+      results: null,
+      problem: null,
+      changed: [],
+      undo: null,
+    }));
+    this.store.subscribe((state, before) => {
+      const keys = ["term", "terms", "plans", "preferences", "degree"] as const;
+      if (keys.every((k) => state[k] === before[k])) return;
+      const { version, term, terms, plans, preferences, degree } = state;
+      writeSaved(parts.storage, parts.school, { version, term, terms, plans, preferences, degree });
+    });
+  }
+
+  private get state(): PlannerState {
+    return this.store.getState();
+  }
+
+  /** The plan of the term shown. */
+  get plan(): Plan {
+    return planOf(this.state);
+  }
+
+  /** Loads what the saved plan needs and picks a term when there is none. */
+  async start(): Promise<void> {
+    try {
+      const { index } = await this.parts.data();
+      const { term, plans } = this.state;
+      const known = index.terms.some((t) => t.id === term);
+      // A finished term stays for the degree page, but planning moves on.
+      const next = known ? term : defaultTerm(index.terms);
+      const kept = this.state.terms.filter(
+        (t) => plans[t.id] && !index.terms.some((now) => now.id === t.id),
+      );
+      this.store.setState({ term: next, terms: [...kept, ...index.terms] });
+      await this.arrange({ keep: true });
+    } catch {
+      this.store.setState({ status: "failed" });
+    }
+  }
+
+  chooseTerm(term: TermId): Promise<void> {
+    this.store.setState({ term, results: null, problem: null, changed: [], undo: null });
+    return this.arrange({ keep: true });
+  }
+
+  // --- Courses ---------------------------------------------------------------
+
+  async add(code: CourseCode): Promise<void> {
+    if (this.plan.courses.includes(code)) return;
+    this.remember("added", code);
+    this.change({ courses: [...this.plan.courses, code] });
+    await this.arrange();
+  }
+
+  async remove(code: CourseCode): Promise<void> {
+    if (!this.plan.courses.includes(code)) return;
+    this.remember("removed", code);
+    this.change(without(this.plan, code));
+    // Taking a course away never moves the others.
+    await this.arrange({ keep: true });
+  }
+
+  /** Puts one course in another's place. */
+  async exchange(out: CourseCode, into: CourseCode): Promise<void> {
+    this.remember("swapped", into);
+    const { courses } = this.plan;
+    this.change({
+      ...without(this.plan, out),
+      courses: courses
+        .map((c) => (c === out ? into : c))
+        .filter((c, i, all) => all.indexOf(c) === i),
+    });
+    await this.arrange({ near: true });
+  }
+
+  async clear(): Promise<void> {
+    this.remember("cleared");
+    this.change(emptyPlan);
+    await this.arrange();
+  }
+
+  /** Opens a timetable made elsewhere: a shared link or an import. */
+  async open(term: TermId, timetable: Timetable): Promise<void> {
+    this.store.setState({ term });
+    this.remember("cleared");
+    this.change({ ...emptyPlan, courses: Object.keys(timetable), timetable, pins: timetable });
+    await this.arrange({ keep: true });
+  }
+
+  undo(): Promise<void> {
+    const { undo, term } = this.state;
+    if (!undo || !term) return Promise.resolve();
+    this.change(undo.plan);
+    this.store.setState({ undo: null });
+    return this.arrange({ keep: true });
+  }
+
+  forgetUndo(): void {
+    this.store.setState({ undo: null });
+  }
+
+  // --- Sections and times ----------------------------------------------------
+
+  /** Shows another of the timetables found. */
+  show(at: number): void {
+    const { results } = this.state;
+    const timetable = results?.timetables[at];
+    if (!results || !timetable) return;
+    this.change({ timetable });
+    this.store.setState({ results: { ...results, at }, changed: [] });
+  }
+
+  /** Every other way of taking a course, and what each would move. */
+  async swaps(code: CourseCode): Promise<Swap[]> {
+    const { arranger } = await this.loaded([code]);
+    return arranger.swaps(this.wishes(), this.plan.timetable, code);
+  }
+
+  /** Takes a swap: its sections stay put from now on. */
+  async take(code: CourseCode, swap: Swap): Promise<void> {
+    this.change({
+      timetable: swap.timetable,
+      pins: { ...this.plan.pins, [code]: swap.sections },
+    });
+    await this.arrange({ keep: true });
+  }
+
+  /** Lets the site choose the sections again. */
+  async unpin(code?: CourseCode): Promise<void> {
+    const pins = { ...this.plan.pins };
+    if (code) delete pins[code];
+    this.change({ pins: code ? pins : {} });
+    await this.arrange();
+  }
+
+  async block(blocked: Block[]): Promise<void> {
+    this.change({ blocked });
+    await this.arrange({ near: true });
+  }
+
+  async prefer(changes: Partial<Preferences>): Promise<void> {
+    this.store.setState({ preferences: { ...this.state.preferences, ...changes } });
+    await this.arrange();
+  }
+
+  setDegree(degree: Degree | null): void {
+    this.store.setState({ degree });
+  }
+
+  /** Which of these courses fit beside the current classes. */
+  async fitting(
+    codes: CourseCode[],
+    options?: { allowMoves?: boolean; limit?: number },
+  ): Promise<Addition[]> {
+    const { arranger } = await this.loaded([...this.plan.courses, ...codes]);
+    return arranger.additions(this.wishes(), this.plan.timetable, codes, options);
+  }
+
+  /** Adds the first of these courses that fits. Returns it, or null if none does. */
+  async addFirstFitting(candidates: Course[]): Promise<CourseCode | null> {
+    // A few at a time, so that only the sections of the likely ones load.
+    for (let i = 0; i < candidates.length; i += 12) {
+      const codes = candidates.slice(i, i + 12).map((c) => c.code);
+      const [found] = await this.fitting(codes, { limit: 1 });
+      if (found) {
+        await this.add(found.course);
+        return found.course;
+      }
+    }
+    return null;
+  }
+
+  // --- Working it out --------------------------------------------------------
+
+  wishes(plan = this.plan): Wishes {
+    const { priorities, earliest, latest, daysOff, place, includeFull } = this.state.preferences;
+    const { courses, pins, blocked } = plan;
+    return { courses, pins, blocked, priorities, earliest, latest, daysOff, place, includeFull };
+  }
+
+  /**
+   * Finds the timetables for the current plan.
+   * - `keep`: the timetable shown stays first as long as it is still possible
+   * - `near`: the first is the one that changes the fewest courses
+   */
+  private async arrange(how: { keep?: boolean; near?: boolean } = {}): Promise<void> {
+    const turn = ++this.turn;
+    const before = this.plan;
+    const { term } = this.state;
+    if (!term || before.courses.length === 0) {
+      this.store.setState({ status: "idle", results: null, problem: null, changed: [] });
+      return;
+    }
+    this.store.setState({ status: "loading" });
+    let loaded: LoadedTerm;
+    try {
+      loaded = await this.loaded(before.courses);
+    } catch {
+      if (turn === this.turn) this.store.setState({ status: "failed" });
+      return;
+    }
+    if (turn !== this.turn) return;
+
+    const snapshots = pick(loaded.snapshots, before.courses);
+    const found = loaded.arranger.arrange(this.wishes());
+    const { timetables, at } = this.order(found, before, loaded, how);
+    const timetable = timetables[at];
+    this.change({ snapshots, ...(timetable ? { timetable } : {}) });
+    this.store.setState({
+      status: "idle",
+      problem: found.problem,
+      results: timetable
+        ? { timetables, at, total: Math.max(found.total, timetables.length), more: found.more }
+        : null,
+      changed: how.keep && timetable ? changedCourses(before, timetable, snapshots) : [],
+    });
+  }
+
+  private order(
+    found: Arranged,
+    before: Plan,
+    { arranger, snapshots }: LoadedTerm,
+    how: { keep?: boolean; near?: boolean },
+  ): { timetables: Timetable[]; at: number } {
+    const { timetables } = found;
+    const current = pick(before.timetable, before.courses);
+    if (timetables.length === 0 || Object.keys(current).length === 0) return { timetables, at: 0 };
+    if (how.keep) {
+      const at = timetables.findIndex((t) => same(t, current));
+      if (at >= 0) return { timetables, at };
+      const complete = before.courses.every((c) => current[c]);
+      const real = complete && !changedCourses(before, current, snapshots).length;
+      if (real && arranger.arrange({ ...this.wishes(), pins: current }).total > 0) {
+        return { timetables: [current, ...timetables], at: 0 };
+      }
+    }
+    if (how.keep || how.near) {
+      const moved = (t: Timetable) =>
+        Object.keys(current).filter((c) => !sameSections(t[c], current[c])).length;
+      const nearest = timetables.reduce((a, b) => (moved(b) < moved(a) ? b : a));
+      return { timetables: [nearest, ...timetables.filter((t) => t !== nearest)], at: 0 };
+    }
+    return { timetables, at: 0 };
+  }
+
+  /** The current term's engine, with the subjects of `codes` in it. */
+  private async loaded(codes: CourseCode[]): Promise<LoadedTerm> {
+    const { term } = this.state;
+    if (!term) throw new Error("No term chosen");
+    let promise = this.terms.get(term);
+    if (!promise) {
+      promise = this.parts
+        .arranger()
+        .then((arranger) => ({ arranger, subjects: new Set(), snapshots: {} }));
+      this.terms.set(term, promise);
+      promise.catch(() => this.terms.delete(term));
+    }
+    const [loaded, data] = await Promise.all([promise, this.parts.data()]);
+    const subjects = new Set(codes.map((c) => c.split(" ")[0]));
+    await Promise.all(
+      [...subjects].map(async (subject) => {
+        if (loaded.subjects.has(subject)) return;
+        const { courses, people } = await data.sections(term, subject);
+        if (loaded.subjects.has(subject)) return;
+        loaded.arranger.load(courses);
+        for (const { code, sections } of courses) {
+          loaded.snapshots[code] = snapshot(data.course(code), sections, people);
+        }
+        loaded.subjects.add(subject);
+      }),
+    );
+    return loaded;
+  }
+
+  private change(changes: Partial<Plan>): void {
+    const { term, plans } = this.state;
+    if (!term) return;
+    this.store.setState({ plans: { ...plans, [term]: { ...this.plan, ...changes } } });
+  }
+
+  private remember(what: "added" | "removed" | "swapped" | "cleared", course?: CourseCode): void {
+    this.store.setState({ undo: { what, course, plan: this.plan }, changed: [] });
+  }
+}
+
+export const planOf = (state: Pick<Saved, "term" | "plans">): Plan =>
+  (state.term && state.plans[state.term]) || emptyPlan;
+
+/** The term most students are planning: the next one to start, else the last. */
+export function defaultTerm(terms: Term[], now = new Date()): TermId | null {
+  const soon = new Date(now.getTime() - 14 * 86_400_000).toISOString().slice(0, 10);
+  const next = terms.find((t) => t.starts > soon && t.season !== "summer");
+  return (next ?? terms.find((t) => t.starts > soon) ?? terms.at(-1))?.id ?? null;
+}
+
+function snapshot(
+  course: Course | undefined,
+  sections: CourseSnapshot["sections"],
+  people: CourseSnapshot["people"],
+): CourseSnapshot {
+  const refs = new Set(sections.flatMap((s) => [...(s.professors ?? []), ...(s.likely ?? [])]));
+  return {
+    title: course?.title ?? "",
+    credits: course?.credits ?? 0,
+    sections,
+    people: Object.fromEntries(Object.entries(people).filter(([ref]) => refs.has(Number(ref)))),
+  };
+}
+
+/** Courses whose chosen section is gone, or meets at other times than remembered. */
+function changedCourses(before: Plan, now: Timetable, snapshots: Snapshots): CourseCode[] {
+  const times = (from: Snapshots, code: CourseCode) =>
+    JSON.stringify(
+      Object.entries(before.timetable[code]).map(
+        ([type, id]) =>
+          from[code]?.sections.find((s) => s.type === type && s.id === id)?.meetings ?? null,
+      ),
+    );
+  return Object.keys(before.timetable).filter(
+    (code) =>
+      now[code] &&
+      before.snapshots[code] &&
+      times(before.snapshots, code) !== times(snapshots, code),
+  );
+}
+
+function without(plan: Plan, code: CourseCode): Plan {
+  const drop = <T>(record: Record<string, T>) =>
+    Object.fromEntries(Object.entries(record).filter(([key]) => key !== code));
+  return {
+    ...plan,
+    courses: plan.courses.filter((c) => c !== code),
+    timetable: drop(plan.timetable),
+    pins: drop(plan.pins),
+    snapshots: drop(plan.snapshots),
+  };
+}
+
+function pick<T>(record: Record<string, T>, keys: string[]): Record<string, T> {
+  return Object.fromEntries(keys.flatMap((k) => (record[k] ? [[k, record[k]]] : [])));
+}
+
+const sameSections = (
+  a: Record<string, string> | undefined,
+  b: Record<string, string> | undefined,
+): boolean => {
+  const [x, y] = [Object.entries(a ?? {}), b ?? {}];
+  return x.length === Object.keys(y).length && x.every(([type, id]) => y[type] === id);
+};
+
+const same = (a: Timetable, b: Timetable): boolean =>
+  Object.keys(a).length === Object.keys(b).length &&
+  Object.keys(a).every((code) => sameSections(a[code], b[code]));

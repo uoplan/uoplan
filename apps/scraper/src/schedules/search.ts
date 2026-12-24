@@ -4,9 +4,10 @@ import * as cheerio from "cheerio";
 import type { Got } from "got";
 import { getErrorMessage } from "../shared/errors.ts";
 import { bootstrapPeopleSoft, PEOPLESOFT_CLASS_SEARCH_URL } from "../shared/peoplesoft.ts";
-import type { CourseSchedule, ParsedCourseCode } from "./parse.ts";
+import type { ParsedCourseCode } from "./parse.ts";
 import { parseSearchResultsHtml } from "./parse.ts";
-import { mergeVirtualIntoBase, unionSchedulesByCourse } from "./mergeSchedules.ts";
+import { mergeSchedules } from "./mergeSchedules.ts";
+import type { CourseSchedule } from "./types.ts";
 
 const BASE_URL = PEOPLESOFT_CLASS_SEARCH_URL;
 const HTML_CACHE_DIR = ".cache/course-search-html";
@@ -319,7 +320,7 @@ async function fetchCourseExact(
   termId: string,
   course: ParsedCourseCode,
   virtual: boolean,
-): Promise<CourseSchedule | null> {
+): Promise<CourseSchedule[]> {
   const safeCatalog = course.catalogNbr.replaceAll(/[^A-Za-z0-9]+/g, "_");
   const { banner, html } = await performSearch(
     clientInfo,
@@ -327,9 +328,7 @@ async function fetchCourseExact(
     { subject: course.subject, catalogNbr: course.catalogNbr, virtual },
     `c${safeCatalog}`,
   );
-  if (banner !== "none") return null;
-  const schedules = parseSearchResultsHtml(html, virtual);
-  return schedules.find((s) => s.courseCode === course.code) ?? schedules[0] ?? null;
+  return banner === "none" ? parseSearchResultsHtml(html, virtual) : [];
 }
 
 /**
@@ -371,13 +370,12 @@ async function fetchSubjectPass(
       perCourseFallbackUsed = true;
       const perCourse: CourseSchedule[] = [];
       for (const course of subjectCourses) {
-        const schedule = await fetchCourseExact(clientInfo, termId, course, virtual);
-        if (schedule) perCourse.push(schedule);
+        perCourse.push(...(await fetchCourseExact(clientInfo, termId, course, virtual)));
       }
       sliceResults.push(perCourse);
     }
   }
-  return unionSchedulesByCourse(sliceResults);
+  return mergeSchedules(sliceResults);
 }
 
 /** Fetch a subject's schedules across both non-virtual and virtual passes, merged per course. */
@@ -388,19 +386,8 @@ export async function fetchSubjectSchedules(
   subjectCourses: ParsedCourseCode[],
 ): Promise<CourseSchedule[]> {
   const base = await fetchSubjectPass(clientInfo, termId, subject, false, subjectCourses);
-  const virtualOnly = await fetchSubjectPass(clientInfo, termId, subject, true, subjectCourses);
-
-  const byCode = new Map<string, CourseSchedule>();
-  for (const schedule of base) byCode.set(schedule.courseCode, schedule);
-  for (const vSchedule of virtualOnly) {
-    const existing = byCode.get(vSchedule.courseCode);
-    if (existing) {
-      mergeVirtualIntoBase(existing, vSchedule);
-    } else {
-      byCode.set(vSchedule.courseCode, vSchedule);
-    }
-  }
-  return Array.from(byCode.values());
+  const online = await fetchSubjectPass(clientInfo, termId, subject, true, subjectCourses);
+  return mergeSchedules([base, online]);
 }
 
 /** Exact per-course base + virtual fetch (used for ONLY_CATALOG debugging). */
@@ -408,11 +395,8 @@ export async function fetchCourseSchedule(
   clientInfo: ClientInfo,
   course: ParsedCourseCode,
   termId: string,
-): Promise<CourseSchedule | null> {
+): Promise<CourseSchedule[]> {
   const base = await fetchCourseExact(clientInfo, termId, course, false);
-  const virtualOnly = await fetchCourseExact(clientInfo, termId, course, true);
-  if (!base && !virtualOnly) return null;
-  if (base && !virtualOnly) return base;
-  if (!base && virtualOnly) return virtualOnly;
-  return mergeVirtualIntoBase(base!, virtualOnly!);
+  const online = await fetchCourseExact(clientInfo, termId, course, true);
+  return mergeSchedules([base, online]);
 }

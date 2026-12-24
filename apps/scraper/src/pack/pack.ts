@@ -85,7 +85,10 @@ export function pack(school: SchoolId, source: Source, today: string, save: Save
     rows.reduce((sum, r) => sum.add(r[2]), new Average());
 
   // Sections, by term and subject.
-  const context = buildPredictionContext({ grades: source.grades, scheduleFiles: source.schedules });
+  const context = buildPredictionContext({
+    grades: source.grades,
+    scheduleFiles: source.schedules,
+  });
   const open = new Set(source.terms.map((t) => t.termId));
   const teaches = new Map<number, Set<string>>();
   const taught = (professor: number, code: string) => {
@@ -101,7 +104,9 @@ export function pack(school: SchoolId, source: Source, today: string, save: Save
     const guesses = predictInstructorsForTerm(schedule, context);
     const bySubject = packSections(schedule, weeks, {
       professors: (code, s) => {
-        const refs = instructorsOf(s).map((name) => nameOf(name)).filter((ref) => ref >= 0);
+        const refs = instructorsOf(s)
+          .map((name) => nameOf(name))
+          .filter((ref) => ref >= 0);
         for (const ref of refs) taught(ref, code);
         return [...new Set(refs)];
       },
@@ -224,7 +229,10 @@ export function pack(school: SchoolId, source: Source, today: string, save: Save
         title: p.title,
         level: programLevel(p.slug, p.title),
         kind: programKind(p.title),
-        file: save.file(`rules/${fileName(p.slug)}`, p.requirements.map(programRule) satisfies ProgramFile),
+        file: save.file(
+          `rules/${fileName(p.slug)}`,
+          p.requirements.map(programRule) satisfies ProgramFile,
+        ),
       }));
       return { year, file: save.file(`programs/${year}`, summaries) };
     })

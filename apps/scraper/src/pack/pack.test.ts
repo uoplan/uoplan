@@ -55,14 +55,14 @@ describe("meetings", () => {
   });
 
   it("holds exactly the classes of the source, whatever the ranges", () => {
-    const time = fc
-      .tuple(fc.nat(6), fc.nat(2), fc.nat(80), fc.nat(40))
-      .map(([day, slot, from, length]): SourceTime => ({
+    const time = fc.tuple(fc.nat(6), fc.nat(2), fc.nat(80), fc.nat(40)).map(
+      ([day, slot, from, length]): SourceTime => ({
         day: DAYS[day],
         startMinutes: 600 + slot * 90,
         endMinutes: 680 + slot * 90,
         meetingDates: [iso(from), iso(from + length)],
-      }));
+      }),
+    );
     fc.assert(
       fc.property(fc.array(time, { maxLength: 8 }), (times) => {
         const expected = new Set<string>();
@@ -94,14 +94,24 @@ describe("lectureGroups", () => {
     expect(groups([...list, ...labs])).toEqual({ A00: [1], B00: [2], A01: [1], B01: [2] });
   });
 
+  const listed = (code: string, type: string, ...links: string[][]) =>
+    section(code, type, { crn: code, ...(links.length > 0 ? { links } : {}) });
+
   it("prefers the school's own links", () => {
     const list = [
-      section("A", "LEC", { links: [["T01", "T02"]] }),
-      section("B", "LEC", { links: [["T02"]] }),
-      section("T01", "TUT"),
-      section("T02", "TUT"),
+      listed("A", "LEC", ["T01", "T02"]),
+      listed("B", "LEC", ["T02"]),
+      listed("T01", "TUT", ["A"]),
+      listed("T02", "TUT", ["A", "B"]),
     ];
     expect(groups(list)).toEqual({ A: [1], B: [2], T01: [1], T02: [1, 2] });
+  });
+
+  it("lets a listed section without links stand alone", () => {
+    const topics = [listed("A", "LAB"), listed("C", "LEC")];
+    expect(groups(topics)).toEqual({ A: [1], C: [2] });
+    const mixed = [listed("A", "LEC", ["A1"]), listed("C", "LEC"), listed("A1", "TUT", ["A"])];
+    expect(groups(mixed)).toEqual({ A: [1], C: [2], A1: [1] });
   });
 
   it("leaves a single lecture alone", () => {
@@ -179,7 +189,11 @@ describe("pack", () => {
               ],
             },
           },
-          { courseCode: "NEW 1100", title: "Brand New", components: { LEC: [section("A00", "LEC")] } },
+          {
+            courseCode: "NEW 1100",
+            title: "Brand New",
+            components: { LEC: [section("A00", "LEC")] },
+          },
         ],
       },
     ],

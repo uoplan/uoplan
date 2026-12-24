@@ -24,6 +24,8 @@ pub struct SectionData {
     /// Absent means open.
     pub status: Option<Status>,
     pub meetings: Vec<Meeting>,
+    /// Taught online without class times.
+    pub online: bool,
     /// The best instructor's rating out of 5, times 10.
     pub rating: Option<u32>,
     /// Average grade point with this instructor (or in the course), times 100.
@@ -96,10 +98,17 @@ pub struct Wishes {
     pub latest: Option<u16>,
     pub days_off: Vec<u8>,
     pub blocked: Vec<Block>,
-    pub online_only: bool,
+    pub place: Option<Place>,
     pub include_full: bool,
     /// Most important first.
     pub priorities: Vec<Priority>,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub enum Place {
+    Campus,
+    Online,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
@@ -155,7 +164,7 @@ pub enum Rule {
     Latest,
     DaysOff,
     Blocked,
-    OnlineOnly,
+    Place,
     IncludeFull,
     Pins,
 }

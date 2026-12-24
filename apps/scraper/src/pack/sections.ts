@@ -50,43 +50,63 @@ export function meetings(times: SourceTime[], term: Weeks): Meeting[] {
   return [...merged.values()].sort((a, b) => a[0] - b[0] || a[1] - b[1] || a[2] - b[2]);
 }
 
-function status(raw: string | null | undefined): Section["status"] {
-  const text = raw?.toLowerCase() ?? "open";
-  if (text.startsWith("registration closed")) return "closed";
-  if (text.startsWith("full") || text === "closed" || text === "waitlist full") return "full";
-  if (text.startsWith("wait")) return "waitlist";
-  return undefined;
-}
+/** uOttawa's "Closed" means full; Carleton's "closed" means registration has ended. */
+const STATUS: Record<string, Section["status"]> = {
+  Closed: "full",
+  full: "full",
+  waitlist: "waitlist",
+  closed: "closed",
+};
 
 /**
- * Which lecture each lab or tutorial goes with. "B02" goes with lecture "B00";
- * where the school lists the links itself, those win. A section that matches no
- * lecture goes with any.
+ * Which lecture each lab or tutorial goes with. Sections of the same lecture share
+ * a group number; a section without groups goes with any lecture.
  */
 export function lectureGroups(sections: SourceSection[]): Map<SourceSection, number[]> {
-  const none = new Map<SourceSection, number[]>();
-  if (new Set(sections.map((s) => s.component)).size < 2) return none;
-  const isLecture = (s: SourceSection) => /^[A-Z]+0*$/.test(s.sectionCode);
-  const letters = (s: SourceSection) => /^[A-Z]*/.exec(s.sectionCode)![0];
-  const main = sections.find(isLecture)?.component;
-  const lectures = sections.filter((s) => s.component === main && isLecture(s));
-  if (lectures.length < 2) return none;
+  if (new Set(sections.map((s) => s.component)).size < 2) return new Map();
+  // Schools that enrol by registration number say which sections go together.
+  return sections.some((s) => s.crn) ? listedGroups(sections) : guessedGroups(sections);
+}
 
+function listedGroups(sections: SourceSection[]): Map<SourceSection, number[]> {
+  const main = (sections.find((s) => s.links && isLecture(s)) ?? sections[0]).component;
   const groups = new Map<SourceSection, number[]>();
-  for (const [i, lecture] of lectures.entries()) {
-    groups.set(lecture, [...(groups.get(lecture) ?? []), i + 1]);
-    const linked = new Set(lecture.links?.flat());
-    for (const s of sections) {
-      if (s.component === main) continue;
-      const goes =
-        linked.has(s.sectionCode) ||
-        s.links?.some((alternatives) => alternatives.includes(lecture.sectionCode)) ||
-        (!s.links?.length && linked.size === 0 && letters(s) === letters(lecture));
-      if (goes) groups.set(s, [...(groups.get(s) ?? []), i + 1]);
-    }
+  let count = 0;
+  for (const s of sections) {
+    // Without links a section stands alone, whatever its type.
+    if (s.component === main || !s.links) groups.set(s, [++count]);
+  }
+  for (const s of sections) {
+    if (groups.has(s)) continue;
+    const goesWith = [...groups].filter(
+      ([lecture]) =>
+        lecture.component === main &&
+        (names(lecture).has(s.sectionCode) || names(s).has(lecture.sectionCode)),
+    );
+    if (goesWith.length > 0) groups.set(s, [...new Set(goesWith.flatMap(([, own]) => own))]);
   }
   return groups;
 }
+
+/** "B02" goes with lecture "B00". */
+function guessedGroups(sections: SourceSection[]): Map<SourceSection, number[]> {
+  const groups = new Map<SourceSection, number[]>();
+  const main = sections.find(isLecture)?.component;
+  const lectures = sections.filter((s) => s.component === main && isLecture(s));
+  if (lectures.length < 2) return groups;
+  for (const s of sections) {
+    const own = lectures.flatMap((lecture, i) => {
+      const goes = s.component === main ? s === lecture : letters(s) === letters(lecture);
+      return goes ? [i + 1] : [];
+    });
+    if (own.length > 0) groups.set(s, own);
+  }
+  return groups;
+}
+
+const isLecture = (s: SourceSection) => /^[A-Z]+0*$/.test(s.sectionCode);
+const letters = (s: SourceSection) => /^[A-Z]*/.exec(s.sectionCode)![0];
+const names = (s: SourceSection) => new Set(s.links?.flat());
 
 export function packSections(
   schedule: SourceSchedule,
@@ -110,7 +130,7 @@ export function packSections(
         id,
         type: s.component,
         groups: groups.get(s),
-        status: status(s.status),
+        status: STATUS[s.status ?? ""],
         meetings: times,
         professors,
         likely,

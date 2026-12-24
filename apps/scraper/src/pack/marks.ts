@@ -77,7 +77,11 @@ export function answerAverage(options: { label: string; count: number | null }[]
 
 type SurveySection = SourceSurveys["courses"][number]["sections"][number];
 
-export function surveyRow(term: string, professor: number, section: SurveySection): SurveyRow | null {
+export function surveyRow(
+  term: string,
+  professor: number,
+  section: SurveySection,
+): SurveyRow | null {
   const scores = SURVEY_TOPICS.map(() => 0);
   let answered = 0;
   let invited = 0;

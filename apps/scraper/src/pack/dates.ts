@@ -49,7 +49,10 @@ export function daysOff(
   const term = dates.en?.terms.find((t) => t.termId === termId);
   if (!term) return { breaks: [], makeups: [] };
   const french = new Map(
-    dates.fr?.terms.filter((t) => t.termId === termId).flatMap(items).map((i) => [i.id, i.topic]),
+    dates.fr?.terms
+      .filter((t) => t.termId === termId)
+      .flatMap(items)
+      .map((i) => [i.id, i.topic]),
   );
   const all = items(term);
   return {

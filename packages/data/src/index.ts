@@ -90,7 +90,7 @@ export class SchoolData {
   }
 
   private read(subject: string, row: CourseRow, retired: boolean): Course {
-    const [number, title, credits = 0, terms = 0, average = 0, students = 0, survey = 0] = row;
+    const [number, title, credits, terms = 0, average = 0, students = 0, survey = 0] = row;
     return {
       code: `${subject} ${number}`,
       subject,

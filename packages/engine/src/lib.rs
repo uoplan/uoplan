@@ -103,7 +103,7 @@ impl Planner {
             Rule::Latest => wishes.latest.is_some(),
             Rule::DaysOff => !wishes.days_off.is_empty(),
             Rule::Blocked => !wishes.blocked.is_empty(),
-            Rule::OnlineOnly => wishes.online_only,
+            Rule::Place => wishes.place.is_some(),
             Rule::IncludeFull => !wishes.include_full,
             Rule::Pins => !wishes.pins.is_empty(),
         };
@@ -117,7 +117,7 @@ impl Planner {
             Rule::Latest,
             Rule::DaysOff,
             Rule::Blocked,
-            Rule::OnlineOnly,
+            Rule::Place,
             Rule::IncludeFull,
             Rule::Pins,
         ];

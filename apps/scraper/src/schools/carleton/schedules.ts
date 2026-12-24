@@ -1,12 +1,12 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import type { SchedulesData } from "@uoplan/domain/dataTypes";
+import type { SchedulesData } from "../../schedules/types.ts";
 import { catalogueDataDir, schedulesDataDir } from "../../shared/paths.ts";
 import { CarletonBannerClient } from "./banner/client.ts";
 import { parseCourseSearch } from "./banner/parseCourseSearch.ts";
+import { parseSubjectOptions } from "./banner/parseSearchFields.ts";
 import { parseTerms } from "./banner/parseTerms.ts";
 import { toSchedulesData } from "./banner/toSchedulesData.ts";
-import { CarletonCalendarClient, parseSubjectIndex } from "./calendar/client.ts";
 
 type CarletonScheduleClient = Pick<CarletonBannerClient, "searchCourses">;
 
@@ -19,7 +19,7 @@ export type CarletonScheduleWorker = {
 /**
  * Banner sessions are independent (cookie jar + session id per client), so the
  * subject list can be fanned out across several of them. Serially this is one
- * ~1.5 s request per subject — 114 subjects x 3 terms is over 8 minutes; with a
+ * ~1.5 s request per subject — 140 subjects x 3 terms is over 10 minutes; with a
  * pool it finishes in about a minute. Verified to return byte-identical
  * per-subject section counts vs. a single serial client.
  */
@@ -91,11 +91,16 @@ export async function scrapeCarletonScheduleTerm(options: {
   return toSchedulesData(options.termId, sections);
 }
 
-async function loadSubjects(): Promise<string[]> {
+async function loadSubjects(
+  client: CarletonBannerClient,
+  termId: string,
+  sessionId: string,
+): Promise<string[]> {
   const onlySubject = process.env.ONLY_SUBJECT;
   if (onlySubject) return [onlySubject.toUpperCase()];
-  const client = new CarletonCalendarClient();
-  return parseSubjectIndex(await client.fetchSubjectIndex());
+  const subjects = parseSubjectOptions(await client.fetchSearchFields(termId, sessionId));
+  if (subjects.length === 0) throw new Error(`Carleton Banner lists no subjects for ${termId}`);
+  return subjects;
 }
 
 async function writeSchedule(termId: string, data: SchedulesData): Promise<void> {
@@ -116,7 +121,6 @@ export async function scrapeCarletonSchedules(): Promise<void> {
   const selectedTerms = onlyTermId ? terms.filter((term) => term.termId === onlyTermId) : terms;
   if (onlyTermId && selectedTerms.length === 0)
     throw new Error(`ONLY_TERM_ID=${onlyTermId} not found in Carleton Banner`);
-  const subjects = await loadSubjects();
   await fs.mkdir(catalogueDataDir("carleton"), { recursive: true });
 
   const concurrency = Number(process.env.CARLETON_CONCURRENCY ?? CARLETON_MAX_CONCURRENCY);
@@ -133,6 +137,7 @@ export async function scrapeCarletonSchedules(): Promise<void> {
 
   for (const term of selectedTerms) {
     const startedAt = Date.now();
+    const subjects = await loadSubjects(banner, term.termId, sessionId);
     console.log(
       `Starting Carleton schedule scrape for ${term.name} (${term.termId}) across ${subjects.length} subject(s)...`,
     );

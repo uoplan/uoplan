@@ -59,7 +59,11 @@ export function requires(p: SourcePrerequisite): Requires | null {
   }
   const of = (p.children ?? []).flatMap((c) => requires(c) ?? []);
   if (of.length <= 1 && !p.programs?.length) return of[0] ?? null;
-  return compact<Requires>({ type: p.type === "and_group" ? "all" : "any", of, programs: p.programs });
+  return compact<Requires>({
+    type: p.type === "and_group" ? "all" : "any",
+    of,
+    programs: p.programs,
+  });
 }
 
 export function programRule(r: SourceRule): ProgramRule {

@@ -2,18 +2,12 @@ import * as cheerio from "cheerio";
 import type { DayOfWeekCode } from "@uoplan/domain/dataTypes";
 import { normalizeCourseCode } from "@uoplan/domain/utils/courseUtils";
 import {
-  htmlToText,
   normalizeSpaces,
   parseCredits,
   parseDateRange,
   parseDayList,
   parseTimeRange,
 } from "./utils.ts";
-
-export interface CarletonLinkedGroup {
-  /** Alternatives within one required component — satisfy any ONE. */
-  alternatives: Array<{ courseCode: string; section: string }>;
-}
 
 export interface CarletonSection {
   crn: string;
@@ -33,11 +27,10 @@ export interface CarletonSection {
     startDate: string | null;
     endDate: string | null;
   }>;
-  /** Each group is a separate REQUIRED component; satisfy one alternative from each. */
-  linkedGroups: CarletonLinkedGroup[];
+  /** Sections to take with this one: one from each group. See `ComponentSection.links`. */
+  links: string[][];
   sectionInformation: string | null;
-  /** Parsed out of sectionInformation. */
-  virtual: boolean;
+  online: boolean;
   detailUrl: string | null;
 }
 
@@ -65,98 +58,86 @@ function parseMeetingDetail(text: string): CarletonSection["meetings"][number] |
   };
 }
 
-function isVirtualSection(sectionInformation: string | null): boolean {
-  if (!sectionInformation) return false;
-  const upper = sectionInformation.toUpperCase();
-  return upper.includes("ONLINE") || upper.includes("CAMPUS PRESENCE IS NOT REQUIRED");
+/**
+ * The information text usually opens with "Section Type - ONLINE …", "Section Type -
+ * IN-PERSON …" or "Section Type - Mix of In-person and Online". Only the first is online;
+ * the rest of the text can mention "online" for other reasons.
+ */
+function isOnline(sectionInformation: string): boolean {
+  return /(?:^|section type[\s:-]*)online\b/i.test(sectionInformation);
 }
 
-function detailText($: cheerio.CheerioAPI, row: Parameters<cheerio.CheerioAPI>[0]): string {
-  const detailCell = $(row).children("td").eq(1);
-  return htmlToText(detailCell.html());
+/** "CHEM 1001 A1 or A2 and CHEM 1001 ATU" → [["A1", "A2"], ["ATU"]] for a CHEM 1001 section. */
+export function parseAlsoRegisterIn(text: string, ownCourse: string): string[][] {
+  let course = ownCourse;
+  return normalizeSpaces(text)
+    .split(/\s+and\s+/i)
+    .map((group) =>
+      group
+        .split(/\s+or\s+/i)
+        .map((entry) => {
+          const full = entry.match(/^([A-Z]{3,4}\s*\d{4,5}[A-Z]?)\s+(\S+)$/i);
+          if (full) course = normalizeCourseCode(full[1]!);
+          const section = (full ? full[2]! : entry).toUpperCase();
+          return course === ownCourse ? section : `${course} ${section}`;
+        })
+        .filter(Boolean),
+    )
+    .filter((group) => group.length > 0);
 }
 
-export function parseAlsoRegisterIn(text: string): CarletonLinkedGroup[] {
-  const groups: CarletonLinkedGroup[] = [];
-  let currentCourseCode: string | null = null;
-
-  for (const groupText of normalizeSpaces(text).split(/\s+and\s+/i)) {
-    const alternatives: CarletonLinkedGroup["alternatives"] = [];
-    for (const token of groupText.split(/\s+or\s+/i)) {
-      const normalized = normalizeSpaces(token);
-      if (!normalized) continue;
-      const fullMatch = normalized.match(/^([A-Z]{3,4}\s*\d{4,5}[A-Z]?)\s+([A-Z0-9]+)$/i);
-      if (fullMatch) {
-        currentCourseCode = normalizeCourseCode(fullMatch[1]!);
-        alternatives.push({ courseCode: currentCourseCode, section: fullMatch[2]!.toUpperCase() });
-        continue;
-      }
-      if (currentCourseCode) {
-        alternatives.push({ courseCode: currentCourseCode, section: normalized.toUpperCase() });
-      }
-    }
-    if (alternatives.length > 0) groups.push({ alternatives });
-  }
-
-  return groups;
-}
-
+/**
+ * A section is one row of details followed by rows of meetings, links and information, then
+ * an empty row. Rows are parsed one at a time because some information texts have an
+ * unclosed `<a href='`, which would otherwise swallow the sections after it.
+ */
 export function parseCourseSearch(html: string): CarletonSection[] {
-  const $ = cheerio.load(html);
   const sections: CarletonSection[] = [];
   let current: CarletonSection | null = null;
 
-  $("tr[bgcolor]").each((_, row) => {
-    const cells = $(row).children("td");
-    const crn = normalizeSpaces(cells.eq(2).text());
+  for (const rowHtml of html.split(/(?=<tr\b)/i).slice(1)) {
+    const $ = cheerio.load(rowHtml, null, false);
+    const cells = $("td");
+    const cell = (i: number) => normalizeSpaces(cells.eq(i).text());
 
-    if (/^\d{5}$/.test(crn)) {
-      const parsed = parseCourseParts(cells.eq(3).text());
-      if (!parsed) {
-        current = null;
-        return;
-      }
-      const instructor = normalizeSpaces(cells.eq(10).text()) || null;
-      current = {
+    const label = cell(1).match(/^(Meeting Date|Also Register in|Section Information):/i)?.[1];
+    if (!label) {
+      if (cells.length === 2) continue;
+      const crn = cell(2);
+      const course = /^\d{5}$/.test(crn) ? parseCourseParts(cell(3)) : null;
+      current = course && {
         crn,
-        ...parsed,
-        section: normalizeSpaces(cells.eq(4).text()),
-        title: normalizeSpaces(cells.eq(5).text()),
-        credits: parseCredits(cells.eq(6).text()),
-        scheduleType: normalizeSpaces(cells.eq(7).text()),
-        status: normalizeSpaces(cells.eq(1).text()),
-        instructor,
+        ...course,
+        section: cell(4),
+        title: cell(5),
+        credits: parseCredits(cell(6)),
+        scheduleType: cell(7),
+        status: cell(1),
+        instructor: cell(10) || null,
         meetings: [],
-        linkedGroups: [],
+        links: [],
         sectionInformation: null,
-        virtual: false,
+        online: false,
         detailUrl: cells.eq(2).find("a").attr("href")?.trim() ?? null,
       };
-      sections.push(current);
-      return;
+      if (current) sections.push(current);
+      continue;
     }
+    if (!current) continue;
 
-    if (!current) return;
-    const text = detailText($, row);
-    if (!text) return;
-
-    if (/^Meeting Date:/i.test(text)) {
-      const meeting = parseMeetingDetail(text);
+    const text = cell(1)
+      .slice(label.length + 1)
+      .trim();
+    if (/^meeting/i.test(label)) {
+      const meeting = parseMeetingDetail(cell(1));
       if (meeting) current.meetings.push(meeting);
-      return;
+    } else if (/^also/i.test(label)) {
+      current.links = parseAlsoRegisterIn(text, current.courseCode);
+    } else {
+      current.sectionInformation = text || null;
+      current.online = isOnline(text);
     }
-
-    if (/^Also Register in:/i.test(text)) {
-      current.linkedGroups = parseAlsoRegisterIn(text.replace(/^Also Register in:\s*/i, ""));
-      return;
-    }
-
-    if (/^Section Information:/i.test(text)) {
-      current.sectionInformation =
-        normalizeSpaces(text.replace(/^Section Information:\s*/i, "")) || null;
-      current.virtual = isVirtualSection(current.sectionInformation);
-    }
-  });
+  }
 
   return sections;
 }

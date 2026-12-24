@@ -1,6 +1,6 @@
 //! Turns a course's sections into the distinct ways of taking it.
 
-use crate::api::{Block, CourseData, Meeting, Rule, SectionData, Status, Wishes};
+use crate::api::{Block, CourseData, Meeting, Place, Rule, SectionData, Status, Wishes};
 use crate::shape::{Shape, WEEKDAYS};
 use std::collections::{BTreeSet, HashMap, HashSet};
 
@@ -75,8 +75,15 @@ impl<'a> Rules<'a> {
             Some(Status::Full) => w.include_full || !self.on(Rule::IncludeFull),
             Some(Status::Closed) => false,
         };
-        let place_ok =
-            !w.online_only || !self.on(Rule::OnlineOnly) || s.meetings.iter().all(|m| m.online);
+        let online = |s: &SectionData| match s.meetings.as_slice() {
+            [] => s.online,
+            meetings => meetings.iter().all(|m| m.online),
+        };
+        let place_ok = match w.place.filter(|_| self.on(Rule::Place)) {
+            None => true,
+            Some(Place::Online) => online(s),
+            Some(Place::Campus) => !online(s),
+        };
         status_ok && place_ok && s.meetings.iter().all(|m| self.meeting_ok(m))
     }
 }

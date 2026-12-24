@@ -1,102 +1,14 @@
 import * as cheerio from "cheerio";
+import type { DayOfWeekCode } from "@uoplan/domain/dataTypes";
+import { normalizeWhitespace } from "../shared/text.ts";
+import { assignInstructors, realInstructors } from "./instructors.ts";
+import { spanDates, withoutRepeats } from "./meetings.ts";
+import type { ComponentSection, CourseSchedule, DateRange, MeetingTime } from "./types.ts";
 
 export interface ParsedCourseCode {
   subject: string;
   catalogNbr: string;
   code: string;
-}
-
-export type DayOfWeek = "Mo" | "Tu" | "We" | "Th" | "Fr" | "Sa" | "Su";
-
-export interface MeetingTime {
-  day: DayOfWeek;
-  startMinutes: number;
-  endMinutes: number;
-  virtual: boolean;
-  instructor: string | null;
-  meetingDates: MeetingDateRange | null;
-}
-
-export type MeetingDateRange = [string, string];
-
-export interface ComponentSection {
-  section: string;
-  sectionCode: string | null;
-  component: string | null;
-  session: string | null;
-  times: MeetingTime[];
-  status: string | null;
-  /** Filled by grade enrichment from `grades.json` when present. */
-  distribution?: Record<string, number>;
-}
-
-export interface CourseSchedule {
-  subject: string;
-  catalogNumber: string;
-  courseCode: string;
-  title: string | null;
-  timeZone: string;
-  components: Record<string, ComponentSection[]>;
-}
-
-const DAY_MAP: Record<string, DayOfWeek> = {
-  Mo: "Mo",
-  Mon: "Mo",
-  Tu: "Tu",
-  Tue: "Tu",
-  We: "We",
-  Wed: "We",
-  Th: "Th",
-  Thu: "Th",
-  Fr: "Fr",
-  Fri: "Fr",
-  Sa: "Sa",
-  Sat: "Sa",
-  Su: "Su",
-  Sun: "Su",
-};
-
-function parseTimeToMinutes(time: string): number | null {
-  const m = time.match(/^(\d{1,2}):(\d{2})$/);
-  if (!m) return null;
-  const hours = parseInt(m[1], 10);
-  const minutes = parseInt(m[2], 10);
-  if (Number.isNaN(hours) || Number.isNaN(minutes)) return null;
-  return hours * 60 + minutes;
-}
-
-function parseMeetingDates(text: string): MeetingDateRange | null {
-  const m = text.match(/(\d{4}-\d{2}-\d{2})\s*-\s*(\d{4}-\d{2}-\d{2})/);
-  if (!m) return null;
-  // Store as local ET dates (no offset) so consumers can combine with times using the ET timezone.
-  const startDate = m[1];
-  const endDate = m[2];
-  if (
-    Number.isNaN(Date.parse(`${startDate}T00:00:00Z`)) ||
-    Number.isNaN(Date.parse(`${endDate}T00:00:00Z`))
-  ) {
-    return null;
-  }
-  return [startDate, endDate];
-}
-
-function parseSectionHeader(raw: string): {
-  sectionCode: string | null;
-  component: string | null;
-  session: string | null;
-} {
-  const trimmed = raw.trim();
-  if (!trimmed) return { sectionCode: null, component: null, session: null };
-
-  // Expect something like "F00-LEC FullSess."
-  const m = trimmed.match(/^([A-Za-z0-9]+)-([A-Z]+)\s*(.*)$/);
-  if (!m) {
-    return { sectionCode: null, component: null, session: trimmed || null };
-  }
-  const sectionCode = m[1] || null;
-  const component = m[2] || null;
-  const session = m[3] ? m[3].trim() || null : null;
-  return { sectionCode, component, session };
 }
 
 export function parseCourseCode(code: string): ParsedCourseCode | null {
@@ -105,194 +17,107 @@ export function parseCourseCode(code: string): ParsedCourseCode | null {
   return { subject: m[1], catalogNbr: m[2], code: `${m[1]} ${m[2]}` };
 }
 
-type CheerioRoot = ReturnType<typeof cheerio.load>;
-type CheerioSelection = ReturnType<CheerioRoot>;
-
-function extractLines(html: string | null | undefined): string[] {
-  return (html || "")
-    .split(/<br\s*\/?>/i)
-    .map((line) =>
-      line
-        .replaceAll(/<[^>]*>/g, "")
-        .replaceAll(/\s+/g, " ")
-        .trim(),
-    )
-    .filter(Boolean);
+function parseTime(time: string): number | null {
+  const [hours, minutes] = time.split(":").map(Number);
+  return hours < 24 && minutes < 60 ? hours * 60 + minutes : null;
 }
 
-function extractSpanLines($row: CheerioSelection, selector: string): string[] {
-  return extractLines($row.find(selector).first().html());
+function parseMeetingDates(text: string | undefined): DateRange | null {
+  const m = text?.match(/(\d{4}-\d{2}-\d{2})\s*-\s*(\d{4}-\d{2}-\d{2})/);
+  if (!m || Number.isNaN(Date.parse(m[1])) || Number.isNaN(Date.parse(m[2]))) return null;
+  return [m[1], m[2]];
 }
 
-interface ParsedSectionRowParts {
-  sectionLines: string[];
-  dayLines: string[];
-  instructorParts: string[];
-  dateLines: string[];
-  statusAlt: string | null;
-}
-
-function parseSectionRowParts($row: CheerioSelection): ParsedSectionRowParts {
-  return {
-    sectionLines: extractSpanLines($row, 'span[id^="MTG_CLASSNAME$"]'),
-    dayLines: extractSpanLines($row, 'span#MTG_DAYTIME\\$0, span[id^="MTG_DAYTIME$"]'),
-    instructorParts: extractSpanLines($row, 'span#MTG_INSTR\\$0, span[id^="MTG_INSTR$"]'),
-    dateLines: extractSpanLines($row, 'span#MTG_TOPIC\\$0, span[id^="MTG_TOPIC$"]'),
-    statusAlt:
-      $row.find('div[id^="win0divDERIVED_CLSRCH_SSR_STATUS_LONG$"] img').attr("alt") || null,
-  };
-}
-
-function normalizeSectionRow(
-  parts: ParsedSectionRowParts,
-  virtual: boolean,
-): { compKey: string; section: ComponentSection } | null {
-  const { sectionLines, dayLines, instructorParts, dateLines, statusAlt } = parts;
-  const rawSection = sectionLines.join(" ");
-
-  if (
-    !rawSection &&
-    dayLines.length === 0 &&
-    instructorParts.length === 0 &&
-    dateLines.length === 0 &&
-    !statusAlt
-  ) {
-    return null;
-  }
-
-  const { sectionCode, component, session } = parseSectionHeader(sectionLines[0] || rawSection);
-
-  const times: MeetingTime[] = [];
-  for (let i = 0; i < dayLines.length; i++) {
-    const line = dayLines[i];
-    const m = line.match(/^([A-Za-z]{2,3})\s+(\d{1,2}:\d{2})\s*-\s*(\d{1,2}:\d{2})$/);
-    if (!m) continue;
-    const dayKey = DAY_MAP[m[1]];
-    if (!dayKey) continue;
-    const start = parseTimeToMinutes(m[2]);
-    const end = parseTimeToMinutes(m[3]);
-    if (start == null || end == null) continue;
-    times.push({
-      day: dayKey,
-      startMinutes: start,
-      endMinutes: end,
-      virtual,
-      instructor: instructorParts[i] ?? null,
-      meetingDates: dateLines[i] ? parseMeetingDates(dateLines[i]) : null,
-    });
-  }
-
-  const compKey = component || "UNKNOWN";
-  const section: ComponentSection = {
-    section: rawSection || sectionLines[0] || "",
-    sectionCode,
-    component,
-    session,
-    times,
-    status: statusAlt,
-  };
-
-  return { compKey, section };
-}
-
-/** Parse a single meeting/section row into a component-keyed section, or null if the row is empty. */
-function parseSectionRow(
-  $row: CheerioSelection,
-  virtual: boolean,
-): { compKey: string; section: ComponentSection } | null {
-  return normalizeSectionRow(parseSectionRowParts($row), virtual);
-}
-
-/** Build a component map from a set of meeting tables belonging to one course. */
-function parseTablesIntoComponents(
-  $: CheerioRoot,
-  tables: CheerioSelection[],
-  virtual: boolean,
-): Record<string, ComponentSection[]> {
-  const components: Record<string, ComponentSection[]> = {};
-  for (const table of tables) {
-    table.find('tr[id^="trSSR_CLSRCH_MTG1"]').each((_, row) => {
-      const parsed = parseSectionRow($(row), virtual);
-      if (!parsed) return;
-      if (!components[parsed.compKey]) components[parsed.compKey] = [];
-      components[parsed.compKey].push(parsed.section);
-    });
-  }
-  return components;
-}
-
-/** Extract subject / catalog number / title from a course groupbox anchor title. */
-function parseCourseAnchorTitle(
-  title: string,
-): { subject: string; catalogNbr: string; title: string | null } | null {
-  // e.g. "Collapse section ITI 1120 - Introduction to Computing I"
-  const m = title.match(/([A-Z]{3,4})\s+(\d{4,5}[A-Z]?)\s*-\s*(.+)$/);
+/** e.g. "Mo 13:00 - 14:20". A meeting without a day is "N/A 00:00 - 00:00". */
+function parseDayTime(
+  line: string,
+): Pick<MeetingTime, "day" | "startMinutes" | "endMinutes"> | null {
+  const m = line.match(/^(Mo|Tu|We|Th|Fr|Sa|Su) (\d{1,2}:\d{2}) - (\d{1,2}:\d{2})$/);
   if (!m) return null;
-  return { subject: m[1], catalogNbr: m[2], title: m[3].trim() || null };
+  const startMinutes = parseTime(m[2]);
+  const endMinutes = parseTime(m[3]);
+  if (startMinutes === null || endMinutes === null) return null;
+  return { day: m[1] as DayOfWeekCode, startMinutes, endMinutes };
 }
 
-/**
- * Parse a PeopleSoft class-search response that may contain MANY courses (subject-level search).
- * Course groupbox anchors and their meeting tables are flat siblings, so tables are associated with
- * the most recent preceding course anchor in document order.
- */
-export function parseSearchResultsHtml(html: string, virtual: boolean = false): CourseSchedule[] {
-  const $ = cheerio.load(html);
-
-  type Group = {
-    subject: string;
-    catalogNbr: string;
-    title: string | null;
-    tables: CheerioSelection[];
+/** Parse the HTML from one section's row up to the next one. */
+function parseSection(html: string, virtual: boolean): ComponentSection | null {
+  const $ = cheerio.load(html.replaceAll(/\s+/g, " "), null, false);
+  const row = html.match(/trSSR_CLSRCH_MTG1\$(\d+)/)![1];
+  const lines = (field: string): string[] => {
+    const cell = $(`[id="${field}$${row}"]`).first();
+    cell.find("br").replaceWith("\n");
+    const text = cell.text().split("\n").map(normalizeWhitespace);
+    return text.length === 1 && text[0] === "" ? [] : text;
   };
-  const groups: Group[] = [];
-  let current: Group | null = null;
-  let orphanTables = 0;
 
-  // A comma selector yields matches in document order, letting us walk anchors and tables together.
-  $('a[id^="SSR_CLSRSLT_WRK_GROUPBOX2$"], table[id^="SSR_CLSRCH_MTG1$scroll$"]').each((_, el) => {
-    const $el = $(el);
-    const id = $el.attr("id") || "";
-    if (id.startsWith("SSR_CLSRSLT_WRK_GROUPBOX2$")) {
-      const rawTitle = $el.attr("title") ?? "";
-      const parsed = parseCourseAnchorTitle(rawTitle);
-      if (!parsed) {
-        console.error(`Could not parse course anchor title: "${rawTitle}". Skipping its sections.`);
-        current = null;
-        return;
-      }
-      current = { ...parsed, tables: [] };
-      groups.push(current);
-    } else {
-      // A meeting table.
-      if (!current) {
-        orphanTables += 1;
-        return;
-      }
-      current.tables.push($el);
-    }
+  // e.g. ["A00-LEC", "FullSess."]
+  const name = lines("MTG_CLASSNAME");
+  if (name.length === 0) return null;
+  const [, sectionCode = null, component = null] = name[0].match(/^([A-Za-z0-9]+)-([A-Z]+)/) ?? [];
+
+  // Line i of the days and line i of the dates belong to the same meeting.
+  const days = lines("MTG_DAYTIME");
+  const dates = lines("MTG_TOPIC").map(parseMeetingDates);
+  const instructors = lines("MTG_INSTR");
+  const teachers = assignInstructors(instructors, days.length);
+  const times = days.flatMap((line, i): MeetingTime[] => {
+    const time = parseDayTime(line);
+    if (!time) return [];
+    return [{ ...time, virtual, instructor: teachers[i], meetingDates: dates[i] ?? null }];
   });
 
-  if (orphanTables > 0) {
-    console.error(
-      `${orphanTables} meeting table(s) appeared before any course header and were ignored.`,
-    );
-  }
+  return {
+    section: name.join(" "),
+    sectionCode,
+    component,
+    session: null,
+    times: withoutRepeats(times),
+    status: $(`[id="win0divDERIVED_CLSRCH_SSR_STATUS_LONG$${row}"] img`).attr("alt") || null,
+    online: virtual || undefined,
+    instructors: realInstructors(instructors),
+    topic:
+      lines("DERIVED_CLSRCH_DESCRLONG")
+        .join(" ")
+        .replace(/^Topic:\s*/, "") || undefined,
+    dates: times.length === 0 ? spanDates(dates) : undefined,
+  };
+}
 
+/** Subject, number and title from e.g. "Collapse section ITI 1120 - Introduction (+1 combined)". */
+function parseCourseHeader(html: string) {
+  const heading = cheerio.load(html, null, false)('a[id^="SSR_CLSRSLT_WRK_GROUPBOX2$"]');
+  const text = normalizeWhitespace(heading.attr("title") ?? "");
+  const m = text.match(/([A-Z]{3,4}) (\d{4,5}[A-Z]?) - (.+?)(?: \(\+\d+ combined\))?$/);
+  if (!m) {
+    console.error(`Could not parse course heading "${text}". Skipping its sections.`);
+    return null;
+  }
+  return { subject: m[1], catalogNumber: m[2], courseCode: `${m[1]} ${m[2]}`, title: m[3] };
+}
+
+const COURSE_START = /(?=<div\b[^<>]*\bid=['"]win0divSSR_CLSRSLT_WRK_GROUPBOX2\$\d)/i;
+const SECTION_START = /(?=<tr\b[^<>]*\bid=['"]trSSR_CLSRCH_MTG1\$\d)/i;
+
+/**
+ * Parse a PeopleSoft class search response, which lists many courses. The page is cut
+ * into courses and sections before parsing, so broken HTML in one can't swallow the next.
+ * `virtual` says whether the search was limited to online classes; the page itself doesn't.
+ */
+export function parseSearchResultsHtml(html: string, virtual: boolean = false): CourseSchedule[] {
   const schedules: CourseSchedule[] = [];
-  for (const group of groups) {
-    const components = parseTablesIntoComponents($, group.tables, virtual);
-    const totalSections = Object.values(components).reduce((sum, arr) => sum + arr.length, 0);
-    if (totalSections === 0) continue;
-    schedules.push({
-      subject: group.subject,
-      catalogNumber: group.catalogNbr,
-      courseCode: `${group.subject} ${group.catalogNbr}`,
-      title: group.title,
-      timeZone: "America/Toronto",
-      components,
-    });
+  for (const courseHtml of html.split(COURSE_START).slice(1)) {
+    const [header, ...rows] = courseHtml.split(SECTION_START);
+    const course = parseCourseHeader(header);
+    if (!course) continue;
+    const components: Record<string, ComponentSection[]> = {};
+    for (const row of rows) {
+      const section = parseSection(row, virtual);
+      if (section) (components[section.component ?? "UNKNOWN"] ??= []).push(section);
+      else console.error(`Skipping a section of ${course.courseCode} without a name.`);
+    }
+    if (Object.keys(components).length === 0) continue;
+    schedules.push({ ...course, timeZone: "America/Toronto", components });
   }
-
   return schedules;
 }
