@@ -19,6 +19,8 @@ export type CoursePrereqKind = z.infer<typeof CoursePrereqKindSchema>;
 export interface CoursePrereqNode {
   type: "course" | "or_group" | "and_group" | "non_course";
   code?: string;
+  /** On a course: it may also be taken in the same term. */
+  sameTerm?: boolean;
   text?: string;
   credits?: number;
   disciplines?: string[];
@@ -33,6 +35,7 @@ const CoursePrereqNodeSchema: z.ZodType<CoursePrereqNode> = z.lazy(() =>
   z.object({
     type: z.enum(["course", "or_group", "and_group", "non_course"]),
     code: z.string().optional(),
+    sameTerm: z.boolean().optional(),
     text: z.string().optional(),
     credits: z.number().optional(),
     disciplines: z.array(z.string()).optional(),

@@ -12,6 +12,7 @@ import { dataPath } from "../shared/paths.ts";
 export interface SourcePrerequisite {
   type: "course" | "and_group" | "or_group" | "non_course";
   code?: string;
+  sameTerm?: boolean;
   text?: string;
   credits?: number;
   kind?: string;

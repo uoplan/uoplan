@@ -2,7 +2,12 @@
 
 import { extractCourseCodes } from "../shared/text.ts";
 import type { CoursePrereqKind, CoursePrereqNode } from "./schema.ts";
-import { creditDisciplines, extractDisciplines, parseCreditRequirement } from "./prereqText.ts";
+import {
+  creditDisciplines,
+  extractDisciplines,
+  parseCreditRequirement,
+  showJoints,
+} from "./prereqText.ts";
 
 // Ontario high-school course codes like MCV4U, MHF4U, SBI4U, OAC.
 const HS_CODE_RE = /\b([A-Z]{3}4[A-Z]|OAC|CPO)\b/;
@@ -39,7 +44,7 @@ export function classifyNonCourse(text: string): CoursePrereqKind | undefined {
   }
   // "equivalent" / "the equivalent" (conservative kind — stays blocking)
   if (
-    /^(l'|the |its |son )?[ée]quivalent[.\s]*$/i.test(low) ||
+    /^(l['’]|the |an? |its |son |un cours |tout )?[ée]quiv(alent|alence)?s?[.\s]*$/i.test(low) ||
     (/\bequivalent\b/.test(low) && t.length <= 30)
   ) {
     return "equivalent";
@@ -49,7 +54,11 @@ export function classifyNonCourse(text: string): CoursePrereqKind | undefined {
     return "highschool";
   }
   // CGPA / average threshold (English + French MPC / moyenne)
-  if (/\b(cgpa|gpa)\b|\baverage\b|\bmoyenne\b|\bMPC\b|grade point/i.test(t)) {
+  if (
+    /\b(cgpa|gpa)\b|\b(grade|note( minimale| de passage)?) (of|de) [A-F]\b|\baverage\b|\bmoyenne\b|\bM\.?P\.?C\b|grade point/i.test(
+      t,
+    )
+  ) {
     return "standing";
   }
   // year standing / graduate standing / program-year completion / enrolment
@@ -61,7 +70,11 @@ export function classifyNonCourse(text: string): CoursePrereqKind | undefined {
     return "standing";
   }
   // topic-dependent ("to be determined", "according to the topic")
-  if (/to be determined|according to the topic|selon les th[èe]mes|[àa] d[ée]terminer/i.test(t)) {
+  if (
+    /to be determined|according to the topic|depending on the topic|selon les? (th[èe]mes|sujet)|[àa] d[ée]terminer/i.test(
+      t,
+    )
+  ) {
     return "topic";
   }
   // prior coursework / program completion phrased as prose (no extractable codes)
@@ -122,28 +135,11 @@ export function isGradeIndicator(text: string): boolean {
 }
 
 /**
- * "at the 3000 or 4000 level" / "niveau 3000 ou 4000" must not split on the inner `or`/`ou`.
- */
-export function normalizeLevelOrDisjunction(text: string): string {
-  return text.replaceAll(/\b(\d{4})\s+(or|ou)\s+(\d{4})\b/gi, "$1/$3");
-}
-
-/**
- * "12 course units in CSI or SDS" shares one credit pool across disciplines — wrap so
- * extractDisciplines finds them and tryMergeSharedCreditDisciplineOr can merge.
- */
-export function normalizeDisciplineOrInCredits(text: string): string {
-  return text
-    .replaceAll(/\bin\s+([A-Z]{3,4})\s+or\s+([A-Z]{3,4})\b(?!\s*\d)/gi, "in ($1) or ($2)")
-    .replaceAll(/\b(dans|en|cours)\s+([A-Z]{3})\s+ou\s+([A-Z]{3})\b(?!\s*\d)/g, "$1 ($2) ou ($3)");
-}
-
-/**
  * Extracts 1000/2000/… level numbers from prerequisite text (English + French).
  * Replaces the narrower `at the … level`-only helper used for program electives.
  */
 function extractLevelsFromPrerequisiteText(text: string): number[] | undefined {
-  const normalized = normalizeLevelOrDisjunction(text);
+  const normalized = showJoints(text);
   const found = new Set<number>();
 
   const atThe = normalized.match(/\bat the\s+([^.;]+?)\s+level\b/i);

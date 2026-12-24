@@ -244,7 +244,12 @@ export type RetiredFile = Record<string, CourseRow[]>;
 // --- Prerequisites and programs ---------------------------------------------
 
 export type Requires =
-  | { type: "course"; code: CourseCode }
+  | {
+      type: "course";
+      code: CourseCode;
+      /** It may also be taken in the same term. */
+      sameTerm?: true;
+    }
   | { type: "all" | "any"; of: Requires[]; programs?: string[] }
   | {
       type: "credits";

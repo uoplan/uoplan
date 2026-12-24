@@ -105,10 +105,10 @@ describe("parseCarletonPrereqs clean-up", () => {
   });
 });
 
-/** A tree in one line: "all(COMP 2401, any(COMP 2402, "third-year standing"))". */
+/** "all(COMP 2401, any(COMP 2402~, "third-year standing"))": "~" if the same term will do. */
 function show(node: ReturnType<typeof parseCarletonPrereqs>): string {
   if (!node) return "nothing";
-  if (node.type === "course") return node.code!;
+  if (node.type === "course") return `${node.code}${node.sameTerm ? "~" : ""}`;
   const children = (node.children ?? []).map(show).join(", ");
   if (node.type !== "non_course")
     return `${node.type === "and_group" ? "all" : "any"}(${children})`;
@@ -170,14 +170,100 @@ describe("parseCarletonPrereqs reads the calendar's habits", () => {
     // At the same time.
     [
       "BIOC 2200 (can be taken concurrently with BIOC 2300) and MATH 1007",
-      "all(BIOC 2200, MATH 1007)",
+      "all(BIOC 2200~, MATH 1007)",
     ],
-    ["ECON 1402, which may be taken concurrently with ECON 2020.", "ECON 1402"],
+    ["ECON 1402, which may be taken concurrently with ECON 2020.", "ECON 1402~"],
+    [
+      "PHYS 1007; MATH 1004 or MATH 2052 (may be taken concurrently); or permission of the Department.",
+      'any(all(PHYS 1007, any(MATH 1004~, MATH 2052~)), permission "permission of the Department")',
+    ],
+    [
+      "i) MATH 1004; and ii) MATH 1104 (or MATH 1107), either previously or concurrently",
+      "all(MATH 1004, any(MATH 1104~, MATH 1107~))",
+    ],
+    [
+      "MATH 2004 or MATH 2001 and MATH 2002 (MATH 2002 may be taken concurrently)",
+      "any(MATH 2004, all(MATH 2001, MATH 2002~))",
+    ],
+    [
+      "PHYS 3701, PHYS 3606 or PHYS 3608, and PHYS 2401 or PHYS 4409. (PHYS 3606 or PHYS 3608 and PHYS 4409 may be taken concurrently).",
+      "all(PHYS 3701, any(PHYS 3606~, PHYS 3608~), any(PHYS 2401, PHYS 4409~))",
+    ],
+    [
+      "Permission of the department and completion of, or concurrent registration in, one of SYSC 4907, ELEC 4907, or ECOR 4907.",
+      'all(permission "Permission of the department", any(SYSC 4907~, ELEC 4907~, ECOR 4907~))',
+    ],
+    [
+      "PECO 5002 and completion of or concurrent registration in PECO 5503 or 5504 and permission of the Institute.",
+      'all(PECO 5002, any(PECO 5503~, PECO 5504~), permission "permission of the Institute")',
+    ],
+    // Only with permission, so nobody can plan on it.
+    [
+      "either COMP 1805 or MATH 1800 (MATH 1800 may be taken concurrently, with permission of the School)",
+      "any(COMP 1805, MATH 1800)",
+    ],
+    // Two choices, and lists that end before an "and".
+    [
+      "GEOG 2006 or ENST 2006 or STAT 2507 and GEOG 2013 or GEOG 2014",
+      "all(any(GEOG 2006, ENST 2006, STAT 2507), any(GEOG 2013, GEOG 2014))",
+    ],
+    [
+      "LAWS 2005 or LAWS 2501 and LAWS 2502 or LAWS 3005",
+      "any(LAWS 2005, all(LAWS 2501, LAWS 2502), LAWS 3005)",
+    ],
+    [
+      "LAWS 2908, CRCJ 3001, or CRCJ 3002 and LAWS 2301, LAWS 2302 and fourth-year Honours standing.",
+      'all(any(LAWS 2908, CRCJ 3001, CRCJ 3002), LAWS 2301, LAWS 2302, standing "fourth-year Honours standing")',
+    ],
+    [
+      "1.0 credit from LAWS 1001 and LAWS 1002, or HRSJ 1101 and HRSJ 1102, or PAPM 1001 and PSCI 2003.",
+      "any(all(LAWS 1001, LAWS 1002), all(HRSJ 1101, HRSJ 1102), all(PAPM 1001, PSCI 2003))",
+    ],
+    // Who is let off, let in or kept out.
+    [
+      "PHYS 3807 and PHYS 3808 (except for Mathematics and Physics Double Honours students)",
+      'all(PHYS 3807, any(PHYS 3808, standing "Mathematics and Physics Double Honours students"))',
+    ],
+    [
+      "one of: ENGL 2901, ENGL 2903. Students who lack the prerequisite must submit a writing sample.",
+      'any(ENGL 2901, ENGL 2903, standing "Students who lack the prerequisite must submit a writing sample")',
+    ],
+    [
+      "HLTH 1001 or permission of the department - Not for Health Sciences major students.",
+      'all(any(HLTH 1001, permission "permission of the department"), standing "Not for Health Sciences major students")',
+    ],
+    [
+      "Grade 11 Functions. Restricted to B.Econ students or permission of the Department.",
+      'all(highschool "Grade 11 Functions", any(standing "Restricted to B.Econ students", permission "permission of the Department"))',
+    ],
+    [
+      "PHYS 1007 and PHYS 1008 with an overall grade of B- or better.",
+      'all(PHYS 1007, PHYS 1008, standing "with an overall grade of B- or better")',
+    ],
+    [
+      "CLCV 1002. This course is suitable for students with no previous knowledge of Greece or Rome.",
+      'all(CLCV 1002, recommended "This course is suitable for students with no previous knowledge of Greece or Rome")',
+    ],
+    // Corrected.
+    ["BIT 1400 and IMD 1005 or IRM 1005.", "all(BIT 1400, any(IMD 1005, IRM 1005))"],
+    [
+      "CLCV 2902 (HIST 2902), CLCV 2903(HIST 2903) or CLCV 2904 (HIST 2904), CLCV 2905 (HIST 2905) or CLCV 3201",
+      "any(all(any(CLCV 2902, HIST 2902), any(CLCV 2903, HIST 2903)), all(any(CLCV 2904, HIST 2904), any(CLCV 2905, HIST 2905)), CLCV 3201)",
+    ],
+    [
+      "ECON 3020 (or equivalent) and ECON 3210 (or equivalent), or STAT 2605 or STAT 3502",
+      'all(any(ECON 3020, equivalent "equivalent"), any(ECON 3210, equivalent "equivalent", STAT 2605, STAT 3502))',
+    ],
+    [
+      "(MATH 2108 or MATH 3101 with a grade of B or higher and MATH 1800 with a grade of B or higher and permission of the instructor)",
+      'all(any(MATH 2108, MATH 3101), MATH 1800, permission "permission of the instructor")',
+    ],
     // Credits.
     ["CLCV 1008 or CLCV 2300 (no longer offered)", "any(CLCV 1008, CLCV 2300)"],
     ["1.0 credit in history", "1 from (HIST)"],
     ["0.5 credit in LAWS at the 2000-level", "0.5 from (LAWS) at 2000"],
     ["0.5 credit in PHIL at the 3000-level or above", "0.5 from (PHIL) at 3000/4000"],
+    ["one FREN course at the 4th year level", "0.5 from (FREN) at 4000"],
     ["0.5 credit from LAWS 2105 or LAWS 2502", "0.5 from (LAWS 2105, LAWS 2502)"],
     // One phrase each.
     [

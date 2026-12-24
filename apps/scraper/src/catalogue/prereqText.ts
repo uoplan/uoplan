@@ -1,5 +1,18 @@
 /** Small steps that the other files for prerequisites share. */
 
+const HIDDEN = "\u2060";
+
+/** Makes the commas and "or" of a phrase invisible to everything that splits a sentence. */
+export function hideJoints(phrase: string): string {
+  return phrase
+    .replaceAll(",", "\u201a")
+    .replaceAll(/\b(?:or|ou|and|et)\b/gi, (word) => word[0] + HIDDEN + word.slice(1));
+}
+
+export function showJoints(text: string): string {
+  return text.replaceAll("\u201a", ",").replaceAll(HIDDEN, "");
+}
+
 export function parseCreditRequirement(text: string): number | undefined {
   // Match both English (credit/credits) and French (crédit/crédits/unit/unités)
   const match = text.match(/\b(\d{1,3}(?:\.\d+)?)\b[^0-9]*?(?:units?|cr[ée]dits?|unit[ée]s?)\b/i);
@@ -17,19 +30,21 @@ export function extractDisciplines(text: string): string[] {
 }
 
 /**
- * Disciplines a credit pool is restricted to. Besides "(SOC)" this reads the bare
- * forms of the catalogue: "18 units in SOC", "24 SOC units", "cours ORA/REA".
+ * Disciplines a credit pool is restricted to. Besides "(SOC)" this reads the bare forms of the
+ * catalogue: "18 units in SOC", "24 SOC units", "9 units of lecture courses in BCH".
  * Only meaningful for text that states a number of units.
  */
 export function creditDisciplines(text: string): string[] {
-  const code = String.raw`[A-Z]{3,4}(?:\/[A-Z]{3,4})*`;
+  const code = String.raw`[A-Z]{3,4}(?:(?:\/| (?:or|ou) )[A-Z]{3,4}\b(?!\s*\d))*`;
   const patterns = [
     String.raw`\((${code})\)`,
-    String.raw`\b(?:units?|cr[ée]dits?|unit[ée]s?)(?:\s+(?:de\s+cours|universitaires?))*(?:\s+(?:in|of|en|de|dans))?(?:\s+cours)?\s+(${code})\b(?!\s*\d)`,
+    String.raw`\b(?:units?|cr[ée]dits?|unit[ée]s?)(?:\s+[a-zé]+){0,4}\s+(${code})\b(?!\s*\d)`,
     String.raw`\d\s+(?:course\s+)?(${code})\s+(?:course\s+)?(?:units|cr[ée]dits)\b`,
   ];
   const found = patterns.flatMap((source) =>
-    Array.from(text.matchAll(new RegExp(source, "g")), (m) => m[1].split("/")).flat(),
+    Array.from(showJoints(text).matchAll(new RegExp(source, "g")), (m) =>
+      m[1].split(/\/| (?:or|ou) /),
+    ).flat(),
   );
   return Array.from(new Set(found)).filter(
     (d) => !["GPA", "MPC", "CGPA", "RAEA", "DCAE"].includes(d),

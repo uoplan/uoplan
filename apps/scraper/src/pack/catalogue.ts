@@ -43,8 +43,22 @@ function compact<T extends object>(value: object): T {
   return Object.fromEntries(kept) as T;
 }
 
+/** "LIN 3350 with a minimum grade of B", "ADM 2350 (B+ or higher)": passing it is not enough. */
+const GRADE =
+  /(?:minimum )?grade of [A-F][+-]?(?: or higher)?|note (?:minimale|de passage) de [A-F][+-]?|\b[A-F][+-]? (?:or higher|ou plus)\b/;
+
 export function requires(p: SourcePrerequisite): Requires | null {
-  if (p.type === "course") return p.code ? { type: "course", code: courseCode(p.code) } : null;
+  if (p.type === "course") {
+    if (!p.code) return null;
+    const course: Requires = {
+      type: "course",
+      code: courseCode(p.code),
+      ...(p.sameTerm && { sameTerm: true }),
+    };
+    const grade = p.text && GRADE.exec(p.text)?.[0];
+    if (!grade) return course;
+    return { type: "all", of: [course, { type: "other", text: grade, kind: "standing" }] };
+  }
   if (p.type === "non_course") {
     const { text, credits, levels, programs } = p;
     if (credits === undefined) {

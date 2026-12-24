@@ -348,30 +348,20 @@ describe("F5 prerequisite label typos", () => {
     ).toBe("ESP 1992 ou permission du Département");
   });
 
-  it("leaves CSI 3105's legitimate repeated CSI 2110 parse unchanged", () => {
+  it("reads CSI 3105 as one list for most and another for mathematics students", () => {
     expect(
       parseCoursePrerequisites(
         "CSI 2110, CSI 2101 or for honors mathematics students: CSI 2110, (MAT 2141 or MAT 2143)",
       ),
-    ).toEqual({
-      type: "and_group",
-      text: "CSI 2110, CSI 2101 or for honors mathematics students: CSI 2110, (MAT 2141 or MAT 2143)",
+    ).toMatchObject({
+      type: "or_group",
       children: [
-        { type: "course", code: "CSI 2110", text: "CSI 2110" },
+        { type: "and_group", children: [{ code: "CSI 2110" }, { code: "CSI 2101" }] },
         {
-          type: "or_group",
-          text: "CSI 2101 or for honors mathematics students: CSI 2110",
+          type: "and_group",
           children: [
-            { type: "course", code: "CSI 2101", text: "CSI 2101" },
-            { type: "course", code: "CSI 2110", text: "for honors mathematics students: CSI 2110" },
-          ],
-        },
-        {
-          type: "or_group",
-          text: "MAT 2141 or MAT 2143",
-          children: [
-            { type: "course", code: "MAT 2141", text: "MAT 2141" },
-            { type: "course", code: "MAT 2143", text: "MAT 2143" },
+            { code: "CSI 2110" },
+            { type: "or_group", children: [{ code: "MAT 2141" }, { code: "MAT 2143" }] },
           ],
         },
       ],

@@ -2,20 +2,19 @@
 
 import { extractCourseCodes } from "../shared/text.ts";
 import {
+  classifyNonCourse,
   isGradeIndicator,
-  normalizeDisciplineOrInCredits,
-  normalizeLevelOrDisjunction,
   tryMergeSharedCreditDisciplineOr,
 } from "./prereqNonCourse.ts";
 import {
   creditNode,
   hasTopLevelOr,
+  joinsConditions,
   parseExplicitCreditPool,
-  shouldSplitPrereqAndAt,
-  shouldSplitPrereqEtAt,
 } from "./prereqParts.ts";
 import {
   extractDisciplines,
+  hideJoints,
   parseCreditRequirement,
   splitTopLevel,
   stripOuterParensOnce,
@@ -123,24 +122,41 @@ function parseTwoCreditRules(inner: string): CoursePrereqNode | undefined {
   return parsePrereqPartsAsGroup(parts, "and_group", inner);
 }
 
-function parsePrereqConjunction(
-  inner: string,
-  separators: RegExp,
-  shouldSplitAt: (left: string, right: string) => boolean,
-): CoursePrereqNode | undefined {
-  const parts = splitTopLevel(inner, separators);
-  if (parts.length <= 1) return undefined;
-
-  let allBoundariesValid = true;
-  for (let i = 0; i < parts.length - 1; i++) {
-    if (!shouldSplitAt(parts[i], parts[i + 1])) {
-      allBoundariesValid = false;
-      break;
-    }
+/** "((X) or Y) and 12 units in …": only an "and" between two conditions counts. */
+function parseConjunction(inner: string): CoursePrereqNode | undefined {
+  const word = /\set\s/i.test(inner) ? "et" : "and";
+  const parts: string[] = [];
+  for (const part of splitTopLevel(inner, /\s+(?:and|et)\s+/i)) {
+    const last = parts.at(-1);
+    if (last === undefined || joinsConditions(last, part)) parts.push(part);
+    // "A and B or C": the "or" comes first.
+    else if (/\d{4}$/.test(last) && hasTopLevelOr(part)) return undefined;
+    else parts[parts.length - 1] = `${last} ${hideJoints(word)} ${part}`;
   }
-  if (!allBoundariesValid) return undefined;
+  return parts.length > 1 ? parsePrereqPartsAsGroup(parts, "and_group", inner) : undefined;
+}
 
-  return parsePrereqPartsAsGroup(parts, "and_group", inner);
+/** "a course in physiology or biochemistry": the second half says nothing by itself. */
+function continues(before: string, part: string): boolean {
+  if ([before, part].some((p) => extractCourseCodes(p).length > 0)) return false;
+  if (parseCreditRequirement(part) !== undefined || extractDisciplines(part).length > 0)
+    return false;
+  if (/^(?:in|at|of|en|de|du|des|dans)\s|^d['’]/i.test(part)) return true;
+  return parseCreditRequirement(before) === undefined && classifyNonCourse(part) === undefined;
+}
+
+/** The alternatives of an "or", without cutting a phrase in two at an "or" of its own. */
+function splitAlternatives(text: string): string[] {
+  const word = /\sou\s/i.test(text) ? "ou" : "or";
+  const parts: string[] = [];
+  for (const piece of splitTopLevel(text, /\s+(?:or|ou)\s+/i)) {
+    const part = piece.replace(/^,+\s*/, "").replace(/\s*,+$/, "");
+    const last = parts.at(-1);
+    if (last && continues(last, part))
+      parts[parts.length - 1] = `${last} ${hideJoints(word)} ${part}`;
+    else if (part) parts.push(part);
+  }
+  return parts;
 }
 
 function parsePrereqPartsAsGroup(
@@ -158,6 +174,83 @@ function parsePrereqPartsAsGroup(
   if (children.length === 0) return undefined;
   if (children.length === 1) return children[0];
   return { type, text, children };
+}
+
+/** "ECO 1502, ECO 1504, (ADM 1740 ou ADM 2740)": every comma asks for one more. */
+function parseCommaList(inner: string): CoursePrereqNode | undefined {
+  const parts = splitTopLevel(inner, /,/);
+  const isList =
+    inner.includes("(") ||
+    // "CHM 4120, CHM 4125, equivalent. or A basic knowledge …"
+    /,\s*equivalent\.?\s+or\s+/i.test(inner) ||
+    // "ORA 5529, 33 crédits … ou 36 crédits …" has its choice after the comma.
+    /, \d+ crédits .* ou \d+ crédits /.test(inner);
+  if (parts.length < 2 || !isList) return undefined;
+  // "(A, B), or an equivalent"
+  const instead = parts.at(-1)!.match(/^(?:or|ou)\s+(.+)$/i)?.[1];
+  const before = instead && parsePrereqPartsAsGroup(parts.slice(0, -1), "and_group", inner);
+  const other = instead && parsePrereqClause(instead);
+  if (before && other) return { type: "or_group", text: inner, children: [before, other] };
+  return parsePrereqPartsAsGroup(parts, "and_group", inner);
+}
+
+/** "X or Y for students enrolled in A (P1) or B (P2) programs or Z for all other students" */
+function parseByEnrolment(inner: string): CoursePrereqNode | undefined {
+  const [, forSome, programsText, forOthers] =
+    inner.match(
+      /^(.*?) (?:for students enrolled in|pour les étudiants inscrits au programme de) (.*) (?:or|ou) (.*?) (?:for all other students|pour tous les autres étudiants)$/i,
+    ) ?? [];
+  const some = forSome && parsePrereqClause(forSome);
+  const others = forOthers && parsePrereqClause(forOthers);
+  if (!some || !others) return undefined;
+  const programs = extractDisciplines(programsText);
+  return { type: "or_group", text: inner, children: [{ ...some, programs }, others] };
+}
+
+function parseAlternatives(inner: string): CoursePrereqNode | undefined {
+  if (!hasTopLevelOr(inner)) return undefined;
+  const orParts = splitAlternatives(inner);
+  const merged = tryMergeSharedCreditDisciplineOr(orParts, inner);
+  if (merged) return merged;
+
+  const children: CoursePrereqNode[] = [];
+  for (const partTrim of orParts) {
+    // "(A or B) for X students", or a part with its own nested grouping: recurse.
+    const qualified = partTrim.match(/^(\(.*\))\s+(?:for|pour)\s/)?.[1];
+    const nested =
+      orParts.length > 1 && partTrim.includes("(") && extractCourseCodes(partTrim).length > 1;
+    const group = qualified ?? stripOuterParensOnce(partTrim) ?? (nested ? partTrim : undefined);
+    if (group) {
+      const node = parsePrereqClause(group);
+      if (node?.type === "or_group") children.push(...(node.children ?? []));
+      else if (node) children.push(node);
+      continue;
+    }
+    const codes = extractCourseCodes(partTrim);
+    const credits = parseCreditRequirement(partTrim);
+    const last = children.at(-1);
+    const subjects = extractDisciplines(partTrim);
+    if (codes.length === 0 && credits === undefined && subjects.length > 0 && last?.credits) {
+      // "6 units in (EAS) or in Indigenous Languages (ILA)"
+      last.disciplines = [...(last.disciplines ?? []), ...subjects];
+      last.text += /\sou\s/.test(inner) ? ` ou ${partTrim}` : ` or ${partTrim}`;
+    } else if (codes.length === 0) {
+      children.push(creditNode(partTrim, credits));
+    } else if (codes.length === 1 && credits === undefined) {
+      children.push({ type: "course", code: codes[0], text: partTrim });
+    } else {
+      const childNodes: CoursePrereqNode[] = codes.map((code) => ({ type: "course", code }));
+      if (credits !== undefined) childNodes.push(creditNode(partTrim, credits));
+      children.push({ type: "and_group", text: partTrim, children: childNodes });
+    }
+  }
+  if (children.length === 0) return undefined;
+  if (children.length === 1) return children[0];
+  return {
+    type: "or_group",
+    text: inner,
+    children,
+  };
 }
 
 export function parsePrereqClause(clause: string): CoursePrereqNode | undefined {
@@ -182,163 +275,32 @@ export function parsePrereqClause(clause: string): CoursePrereqNode | undefined 
     parseAndOneOf(inner) ?? parseListOfAlternatives(inner) ?? parseTwoCreditRules(inner);
   if (combined) return combined;
 
-  // Detect multiple top-level parenthesized groups, e.g.
-  // (ADM 1705 ou MAT 1702), (ADM 1770 ou ITI 1520)
-  const groupContents: string[] = [];
-  const groupRanges: Array<{ start: number; end: number }> = [];
-  let depth = 0;
-  let start = -1;
-  for (let i = 0; i < inner.length; i++) {
-    const ch = inner[i];
-    if (ch === "(") {
-      if (depth === 0) start = i;
-      depth++;
-    } else if (ch === ")" && depth > 0) {
-      depth--;
-      if (depth === 0 && start !== -1) {
-        groupContents.push(inner.slice(start + 1, i).trim());
-        groupRanges.push({ start, end: i });
-        start = -1;
-      }
-    }
-  }
-
-  if (groupContents.length > 1) {
-    let outside = "";
-    let lastIndex = 0;
-    for (const range of groupRanges) {
-      outside += inner.slice(lastIndex, range.start);
-      lastIndex = range.end + 1;
-    }
-    outside += inner.slice(lastIndex);
-    if (outside.replaceAll(/[,\s]+/g, "") === "") {
-      return parsePrereqPartsAsGroup(groupContents, "and_group", inner);
-    }
-  }
-
-  // Handle clauses like "ECO 1502, ECO 1504, (ADM 1740 ou ADM 2740)"
-  // by treating comma-separated top-level segments as an implicit AND.
-  // Also handles "CHM 3120, CHM 4120, CHM 4125, equivalent. or A basic knowledge..."
-  if (inner.includes(",") && (inner.includes("(") || /,\s*equivalent\.?\s+or\s+/i.test(inner))) {
-    const commaParts = splitTopLevel(inner, /,/);
-    // "(A, B), or an equivalent"
-    const instead = commaParts.at(-1)!.match(/^(?:or|ou)\s+(.+)$/i)?.[1];
-    if (instead && commaParts.length > 1) {
-      const before = parsePrereqPartsAsGroup(commaParts.slice(0, -1), "and_group", inner);
-      const other = parsePrereqClause(instead);
-      if (before && other) return { type: "or_group", text: inner, children: [before, other] };
-    }
-    if (commaParts.length > 1) {
-      return parsePrereqPartsAsGroup(commaParts, "and_group", inner);
-    }
-  }
-
-  // Split "((X) or Y) and 12 course units in …" / "SEG 2105 and 6 university course units …"
-  // at depth 0 so nested `or` inside parentheses is parsed before top-level discipline OR.
-  const englishAnd = parsePrereqConjunction(inner, /\s+and\s+/i, shouldSplitPrereqAndAt);
-  if (englishAnd) return englishAnd;
-
-  const frenchEt = parsePrereqConjunction(inner, /\s+et\s+/i, shouldSplitPrereqEtAt);
-  if (frenchEt) return frenchEt;
+  const list = parseCommaList(inner) ?? parseConjunction(inner);
+  if (list) return list;
 
   // Strip redundant outer parentheses (e.g. `((MAT 2371, STA 2100) or STA 2391)` → inner OR at depth 0).
   const peeled = stripOuterParensOnce(inner);
   if (peeled) return parsePrereqClause(peeled);
 
-  // Detect "X or Y for students enrolled in A (P1) or B (P2) programs or Z for all other students"
-  const enrolledPattern =
-    /^(.*?)\s+for students enrolled in\s+(.*?)\s+programs?\s+or\s+(.*?)\s+for all other students$/i;
-  const enrolledMatch = inner.match(enrolledPattern);
-  if (enrolledMatch) {
-    const coursesText = enrolledMatch[1].trim();
-    const programsText = enrolledMatch[2].trim();
-    const fallbackText = enrolledMatch[3].trim();
-
-    const programs = extractDisciplines(programsText);
-    const conditionalBase = parsePrereqClause(coursesText);
-    const fallbackNode = parsePrereqClause(fallbackText);
-
-    if (!conditionalBase && !fallbackNode) return undefined;
-    if (!conditionalBase) return fallbackNode;
-    const conditionalNode: CoursePrereqNode = {
-      type: conditionalBase.type,
-      ...(conditionalBase.code !== undefined ? { code: conditionalBase.code } : {}),
-      ...(conditionalBase.text !== undefined ? { text: conditionalBase.text } : {}),
-      ...(conditionalBase.credits !== undefined ? { credits: conditionalBase.credits } : {}),
-      ...(conditionalBase.disciplines !== undefined
-        ? { disciplines: conditionalBase.disciplines }
-        : {}),
-      ...(conditionalBase.levels !== undefined ? { levels: conditionalBase.levels } : {}),
-      ...(conditionalBase.disciplineLevels !== undefined
-        ? { disciplineLevels: conditionalBase.disciplineLevels }
-        : {}),
-      programs,
-      ...(conditionalBase.children !== undefined ? { children: conditionalBase.children } : {}),
-    };
-    if (!fallbackNode) return conditionalNode;
-
-    return {
-      type: "or_group",
-      text: inner,
-      children: [conditionalNode, fallbackNode],
-    };
-  }
-
-  const orRegex = /\s+(or|ou)\s+/i;
-  const innerForOr = normalizeDisciplineOrInCredits(normalizeLevelOrDisjunction(inner));
-  const hasOr = orRegex.test(innerForOr);
-
-  if (hasOr) {
-    const orParts = splitTopLevel(innerForOr, orRegex);
-    const merged = tryMergeSharedCreditDisciplineOr(orParts, innerForOr);
-    if (merged) return merged;
-
-    const children: CoursePrereqNode[] = [];
-    for (const part of orParts) {
-      const partTrim = part.trim().replace(/^[,]+/, "").trim();
-      if (!partTrim) continue;
-      // "(A or B) for X students", or a part with its own nested grouping: recurse.
-      const qualified = partTrim.match(/^(\(.*\))\s+(?:for|pour)\s/)?.[1];
-      const nested =
-        orParts.length > 1 && partTrim.includes("(") && extractCourseCodes(partTrim).length > 1;
-      const group = qualified ?? (nested ? partTrim : undefined);
-      if (group) {
-        const node = parsePrereqClause(group);
-        if (node?.type === "or_group") children.push(...(node.children ?? []));
-        else if (node) children.push(node);
-        continue;
-      }
-      const codes = extractCourseCodes(partTrim);
-      const credits = parseCreditRequirement(partTrim);
-      const last = children.at(-1);
-      const subjects = extractDisciplines(partTrim);
-      if (codes.length === 0 && credits === undefined && subjects.length > 0 && last?.credits) {
-        // "6 units in (EAS) or in Indigenous Languages (ILA)"
-        last.disciplines = [...(last.disciplines ?? []), ...subjects];
-        last.text += ` or ${partTrim}`;
-      } else if (codes.length === 0) {
-        children.push(creditNode(partTrim, credits));
-      } else if (codes.length === 1 && credits === undefined) {
-        children.push({ type: "course", code: codes[0], text: partTrim });
-      } else {
-        const childNodes: CoursePrereqNode[] = codes.map((code) => ({ type: "course", code }));
-        if (credits !== undefined) childNodes.push(creditNode(partTrim, credits));
-        children.push({ type: "and_group", text: partTrim, children: childNodes });
-      }
-    }
-    if (children.length === 0) return undefined;
-    if (children.length === 1) return children[0];
-    return {
-      type: "or_group",
-      text: innerForOr,
-      children,
-    };
-  }
+  const choice = parseByEnrolment(inner) ?? parseAlternatives(inner);
+  if (choice) return choice;
 
   const codes = extractCourseCodes(inner);
   const credits = parseCreditRequirement(inner);
   if (codes.length === 0) return creditNode(inner, credits);
   if (codes.length === 1 && credits === undefined) {
+    // "SEG 4910, taken the previous semester": something besides the course.
+    const parts = splitTopLevel(inner, /,/);
+    const at = parts.findIndex((part) => /^[A-Z]{3,4} ?\d{4,5}$/.test(part));
+    if (at !== -1 && parts.length > 1) {
+      const text = parts.toSpliced(at, 1).join(", ");
+      const besides = creditNode(text, parseCreditRequirement(text));
+      return {
+        type: "and_group",
+        text: inner,
+        children: [{ type: "course", code: codes[0] }, besides],
+      };
+    }
     return {
       type: "course",
       code: codes[0],

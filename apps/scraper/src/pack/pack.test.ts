@@ -228,6 +228,32 @@ it("drops prerequisite groups that hold one thing", () => {
 });
 
 it.each([
+  ["LIN 3350 with a minimum grade of B", "minimum grade of B"],
+  ["LIN 3750 avec une note de passage de B", "note de passage de B"],
+  ["ADM 2350 (B+ or higher)", "B+ or higher"],
+])("keeps the grade in %s", (text, grade) => {
+  expect(requires({ type: "course", code: text.slice(0, 8), text })).toEqual({
+    type: "all",
+    of: [
+      { type: "course", code: text.slice(0, 8) },
+      { type: "other", text: grade, kind: "standing" },
+    ],
+  });
+});
+
+it("keeps which prerequisites may be taken in the same term", () => {
+  const course = { type: "course" as const, code: "MATH 1800" };
+  const sameTerm = { ...course, sameTerm: true };
+  expect(requires({ type: "and_group", children: [course, sameTerm] })).toEqual({
+    type: "all",
+    of: [
+      { type: "course", code: "MATH 1800" },
+      { type: "course", code: "MATH 1800", sameTerm: true },
+    ],
+  });
+});
+
+it.each([
   ["Minor in History", "minor"],
   ["Mineure en lettres françaises", "minor"],
   ["Advanced Minor in Theatre", "minor"],

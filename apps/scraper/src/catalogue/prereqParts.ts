@@ -10,57 +10,24 @@ import {
 } from "./prereqText.ts";
 import type { CoursePrereqNode } from "./schema.ts";
 
-// Common abbreviations that shouldn't trigger splits
-const ABBREVIATIONS = new Set(["b.com", "m.com", "b.a", "m.a", "m.sc", "ph.d", "b.mus", "b.eng"]);
-
 const PERMISSION =
-  /^(?:the |la |l['’])?(?:permission|approval|approbation|autorisation|consent)\b(?!.* (?:or|ou) )/;
+  /^(?:the |la |l['’]|written |obtain |obtenir )*(?:permission|approval|approbation|autorisation|consent)\b(?!.* (?:or|ou) )/i;
+
+/** Something else to have or to have done: "and have a CGPA of 4.5", "et deux cours 4U". */
+const OTHER_CONDITION =
+  /^(?:have|having|avoir|ayant|completion of|la réalisation de|(?:one|two|un|une|deux) )/i;
 
 export function hasTopLevelOr(text: string): boolean {
   return splitTopLevel(text, /\s+(?:or|ou)\s+/i).length > 1;
 }
 
-export function shouldSplitPrereqAndAt(left: string, right: string): boolean {
-  const leftTrim = left.trim().toLowerCase();
-  const rightRaw = right.trim();
-  const rightTrim = rightRaw.toLowerCase();
-
-  // Check if left ends with an abbreviation like B.Com
-  const leftEnd = leftTrim.slice(-6).toLowerCase();
-  for (const abbrev of ABBREVIATIONS) {
-    if (leftEnd.includes(abbrev)) return false;
-  }
-
-  // A leading "(" or a leading course code only forces an AND-split when the right
-  // operand has no top-level or/ou — otherwise OR binds wider (e.g. "A and B or C" is
-  // "(A and B) or C", not "A and (B or C)") and we defer to the OR split.
-  if (rightTrim.startsWith("(") && !hasTopLevelOr(rightRaw)) return true;
-  if (/^[A-Z]{3,4}\s*\d{4}/.test(rightRaw) && !hasTopLevelOr(rightRaw)) return true;
-  if (leftTrim.endsWith(")")) return true;
-
-  if (PERMISSION.test(rightTrim)) return true;
-
-  // Only split on digit if it looks like a credit count (1-3 digits, not 4-digit level/course code)
-  const creditMatch = rightTrim.match(/^(\d+)\s/);
-  if (creditMatch) {
-    const num = creditMatch[1];
-    // 4-digit numbers are likely course codes or levels, not credit counts
-    if (num.length === 4) return false;
-    return true;
-  }
-
-  return false;
-}
-
-export function shouldSplitPrereqEtAt(left: string, right: string): boolean {
-  const leftTrim = left.trim().toLowerCase();
-  const rightRaw = right.trim();
-  const rightTrim = rightRaw.toLowerCase();
-  if (rightTrim.startsWith("(") && !hasTopLevelOr(rightRaw)) return true;
-  if (/^[A-Z]{3,4}\s*\d{4}/.test(rightRaw) && !hasTopLevelOr(rightRaw)) return true;
-  if (leftTrim.endsWith(")")) return true;
-  if (/^\d+(?:\.\d+)?\s/.test(rightTrim) || PERMISSION.test(rightTrim)) return true;
-  return false;
+/** Whether the "and" between these two joins conditions, not words of one: "genetics and evolution". */
+export function joinsConditions(left: string, right: string): boolean {
+  if (left.endsWith(")") || PERMISSION.test(right) || OTHER_CONDITION.test(right)) return true;
+  // Four digits are a level or a course, fewer a number of units.
+  if (/^\d{1,3}(?:\.\d{1,2})?\s(?!or\b)/.test(right)) return true;
+  // "A and B or C" is "(A and B) or C": there the "or" is split first.
+  return /^(?:\(|[A-Z]{3,4}\s*\d{4})/.test(right) && !hasTopLevelOr(right);
 }
 
 export function parseExplicitCreditPool(inner: string): CoursePrereqNode | undefined {

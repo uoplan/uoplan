@@ -43,13 +43,14 @@ const SUBJECT_LIST = new RegExp(
   "i",
 );
 
-const YEARS: Record<string, number> = { first: 1000, second: 2000, third: 3000, fourth: 4000 };
+const YEARS = ["first", "second", "third", "fourth"];
 const LEVEL =
-  /(?:\b(?:at|(beyond|above))\s+)?(?:\bthe\s+)?\b((?:\d000(?:-?(?: or |, | and |\/)-?)?)+|(?:first|second|third|fourth)[- ]year)(?:[- ]*levels?\b)?(\s+(?:or|and)\s+(?:above|higher))?/i;
+  /(?:\b(?:at|(beyond|above))\s+)?(?:\bthe\s+)?\b((?:\d000(?:-?(?: or |, | and |\/)-?)?)+|(?:first|second|third|fourth|[1-4](?:st|nd|rd|th))[- ]year)(?:[- ]*levels?\b)?(\s+(?:or|and)\s+(?:above|higher))?/i;
 
 function levelsOf([, beyond, what, up]: RegExpMatchArray): number[] {
-  const year = YEARS[what.split(/[- ]/)[0].toLowerCase()];
-  const levels = year ? [year] : (what.match(/\d000/g) ?? []).map(Number);
+  const [first] = what.split(/[- ]/);
+  const year = YEARS.indexOf(first.toLowerCase()) + 1 || Number(first.match(/^\d(?=\D)/));
+  const levels = year ? [year * 1000] : (what.match(/\d000/g) ?? []).map(Number);
   if (!beyond && !up) return levels;
   const from = Math.min(...levels) + (beyond ? 1000 : 0);
   return [1000, 2000, 3000, 4000].filter((level) => level >= from);
@@ -103,7 +104,7 @@ const KINDS: [CoursePrereqKind, RegExp][] = [
 ];
 /** Whichever is said first is what the phrase is about. */
 const PERMISSION_OR_STANDING =
-  /\b(permission|approval|approved|acceptance|agreement)\b|\b(?:standing|status|enrol|regist|restricted|students?|eligib|open (?:only )?to|C?GPA)/i;
+  /\b(permission|approval|approved|acceptance|agreement)\b|\b(?:standing|status|overall grade|enrol|regist|restricted|students?|eligib|open (?:only )?to|C?GPA)/i;
 
 export function readPhrase(text: string): CoursePrereqNode {
   const credits = readCredits(text);

@@ -15,6 +15,7 @@ const text = defineText({
     any: "or",
     passed: "passed",
     planned: "planned",
+    sameTerm: "or at the same time",
     credits: (count: string) => `${count} credits`,
     soFar: (done: string) => `you have ${done}`,
   },
@@ -23,6 +24,7 @@ const text = defineText({
     any: "ou",
     passed: "réussi",
     planned: "prévu",
+    sameTerm: "ou en même temps",
     credits: (count) => `${count} crédits`,
     soFar: (done) => `vous en avez ${done}`,
   },
@@ -55,7 +57,15 @@ export function Rule({ status, depth = 0 }: { status: PrerequisiteStatus; depth?
   const t = useText(text);
   const language = useLanguage();
   const { rule, met, credits } = status;
-  if (rule.type === "course") return <CourseChip code={rule.code} met={met} />;
+  if (rule.type === "course") {
+    if (!rule.sameTerm) return <CourseChip code={rule.code} met={met} />;
+    return (
+      <span className={css.inline}>
+        <CourseChip code={rule.code} met={met} />
+        <span className="mute small">({t.sameTerm})</span>
+      </span>
+    );
+  }
   if (rule.type === "other" || rule.type === "credits") {
     const done = credits?.done ?? 0;
     const words =

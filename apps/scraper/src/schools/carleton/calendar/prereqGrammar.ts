@@ -115,6 +115,13 @@ function readPicks(tokens: Token[]): Token[] {
       result.push({ type: "node", node: join("or", choices), choice: true });
       continue;
     }
+    // "1.0 credit from A and B, or C and D": each pair is enough, one course of each is not.
+    const isWhole = ({ type, children = [] }: CoursePrereqNode) =>
+      type === "and_group" && children.length / 2 === pick.credits;
+    if (choices.length > 1 && choices.every(isWhole)) {
+      result.push({ type: "node", node: join("or", choices), choice: true });
+      continue;
+    }
     const courses = coursesIn(join("or", choices));
     const text = `${pick.text} ${courses.map((c) => c.code).join(", ")}`;
     const credits = pick.credits ?? pick.courses / 2;
@@ -182,6 +189,14 @@ function loosen(tokens: Token[]): Token[] {
         isBare(tokens[i - 2]) && !isJoin(tokens[i - 4], "or") && isJoin(tokens[i + 2], "and", 0);
       return pairs && [left, right, nodeOf(tokens[i + 3])].every(isCourses) ? loose : token;
     }
+    if (areTwoChoices(tokens, i)) return loose;
+    // "LAWS 2908, CRCJ 3001, or CRCJ 3002 and LAWS 2301": the list ends before the "and".
+    const list = [5, 3, 1, -1].map((back) => nodeOf(tokens[i - back]));
+    const isList = isBare(tokens[i - 4]) && !isJoin(tokens[i - 6]) && isJoin(tokens[i - 2], "or");
+    if (isList && list.every((n) => n?.type === "course")) {
+      const [, before, last, next] = list.map(subjectOf);
+      if (before === last && last !== next) return loose;
+    }
     // "A or B, C or D and E": three conditions.
     const third =
       [2, 6].every((back) => isJoin(tokens[i - back], "or", 0)) && isBare(tokens[i - 4]);
@@ -209,9 +224,26 @@ function loosen(tokens: Token[]): Token[] {
     // "third-year standing and A or B".
     const isChoice =
       isJoin(tokens[i + 2], "or", 0) && isCourses(right) && isCourses(nodeOf(tokens[i + 3]));
-    const isList = isBare(tokens[i + 2]) && left?.kind === "standing";
-    return left?.type === "non_course" && (isChoice || isList) && isFirst(i) ? loose : token;
+    const beginsList = isBare(tokens[i + 2]) && left?.kind === "standing";
+    return left?.type === "non_course" && (isChoice || beginsList) && isFirst(i) ? loose : token;
   });
+}
+
+/**
+ * "GEOG 2006 or STAT 2507 and GEOG 2013 or GEOG 2014": two choices. But "LAWS 2005 or LAWS 2501
+ * and LAWS 2502 or LAWS 3005" has a course in two halves.
+ */
+function areTwoChoices(tokens: Token[], at: number): boolean {
+  const isChoice = (step: 1 | -1) => {
+    let end = at + step;
+    while (isJoin(tokens[end + step], "or", 0)) end += 2 * step;
+    const nodes = tokens
+      .slice(Math.min(at, end), Math.max(at, end) + 1)
+      .flatMap((t) => nodeOf(t) ?? []);
+    return nodes.length > 1 && nodes.every(isCourses) && !isJoin(tokens[end + step], undefined, 0);
+  };
+  const areHalves = isNext(nodeOf(tokens[at - 1]), nodeOf(tokens[at + 1]));
+  return !areHalves && isChoice(-1) && isChoice(1);
 }
 
 const has = (tokens: Token[], word: Word) => tokens.some((t) => isJoin(t, word));

@@ -3,6 +3,7 @@
 import type { CoursePrereqNode } from "../../../catalogue/schema.ts";
 import { anyCase } from "./anyCase.ts";
 import { readPhrase } from "./prereqPhrase.ts";
+import { SAME_TERM, SAME_TERM_LIST, withSameTerm } from "./prereqSameTerm.ts";
 
 /** How loosely a word joins: "or" < ", or" < ", plus" < "; or". */
 export type Level = 0 | 1 | 2 | 3;
@@ -46,7 +47,7 @@ const BEGINNINGS = [
   .map(anyCase)
   .join("|");
 const START = new RegExp(
-  String.raw`^\(*(?:${NUMBER})?\s*\(*(?:(?:either|both)\s+)?(?:${CODE}|${BEGINNINGS})`,
+  String.raw`^\(*(?:${NUMBER})?\s*\(*(?:${SAME_TERM_LIST}\s*)?(?:(?:either|both)\s+)?(?:${CODE}|${BEGINNINGS})`,
 );
 
 const JOIN = new RegExp(String.raw`^\s*([,;]?)\s*(?:(and|or|plus)\b(?!-))?\s*(${NUMBER})?\s*`, "i");
@@ -75,6 +76,7 @@ function closing(text: string, start: number): number {
 
 function phraseLength(text: string): number {
   for (let i = 1; i < text.length; i++) {
+    if (text[i] === SAME_TERM) return i;
     if ("([".includes(text[i])) {
       if (new RegExp(String.raw`^\((?:or|and) ${CODE}`).test(text.slice(i))) return i;
       i = closing(text, i);
@@ -124,6 +126,19 @@ function readCourse(text: string, subject: string): CourseRead | undefined {
   return { nodes, subject: last, length: text.length - rest.length };
 }
 
+/** Marks the last course and those it can be replaced by: "A or B", "A (or B)". */
+function markSameTerm(tokens: Token[]): void {
+  for (let i = tokens.length - 1; i >= 0; i--) {
+    const token = tokens[i];
+    if (token.type === "node" || token.type === "instead") {
+      tokens[i] = { ...token, node: withSameTerm(token.node) };
+      if (token.type === "instead") continue;
+      const link = tokens[i - 1];
+      if (link?.type !== "join" || link.word !== "or" || link.level > 0) return;
+    }
+  }
+}
+
 export function tokenize(
   source: string,
   /** Reads what is in brackets. */
@@ -132,6 +147,7 @@ export function tokenize(
 ): Token[] {
   const tokens: Token[] = [];
   let subject = "";
+  let inSameTermList = false;
   let text = source.trim().replace(new RegExp(`^(?:either\\s+)?(?:${NUMBER})\\s*`, "i"), "");
   const skip = (length: number) => {
     text = text.slice(length);
@@ -147,10 +163,22 @@ export function tokenize(
       const join = plus ? "and" : (word?.toLowerCase() as "and" | "or" | undefined);
       // ", or; and": the first one joins nothing.
       if (last.type === "join") tokens.pop();
+      if (join === "and" || level > 1) inSameTermList = false;
       tokens.push({ type: "join", word: join, level, numbered: number !== undefined });
       continue;
     }
     skip(text.length - text.trimStart().length);
+    if (text.startsWith(SAME_TERM)) {
+      markSameTerm(tokens);
+      skip(1);
+      continue;
+    }
+    if (text.startsWith(SAME_TERM_LIST)) {
+      inSameTermList = true;
+      skip(2);
+      if (!PICK.test(text)) tokens.push({ type: "pick", courses: 1, text: "" });
+      continue;
+    }
     if (/^[,;:.)\]]/.test(text)) {
       skip(1);
       continue;
@@ -192,7 +220,8 @@ export function tokenize(
       // The calendar forgot a comma: "LAWS 2005 LAWS 2201".
       if (before) tokens.push({ type: "join", level: 1, numbered: false });
       const { nodes } = course;
-      tokens.push({ type: "node", node: nodes.length > 1 ? group("or_group", nodes) : nodes[0] });
+      const node = nodes.length > 1 ? group("or_group", nodes) : nodes[0];
+      tokens.push({ type: "node", node: inSameTermList ? withSameTerm(node) : node });
       skip(course.length);
       continue;
     }
@@ -201,6 +230,7 @@ export function tokenize(
       .slice(0, length)
       .replace(/^\((.*)\)$/, "$1")
       .replace(/^by (?=permission|approval)/i, "")
+      .replace(`${SAME_TERM_LIST} `, "")
       .trim();
     skip(length);
     const node = readPhrase(phrase);

@@ -6,7 +6,7 @@ import { matches } from "./filter.ts";
 import type { CourseFilter } from "./filter.ts";
 
 /**
- * - `planned`: once the planned courses are passed
+ * - `planned`: once the planned courses are passed, or with one planned for the same term
  * - `unknown`: only a person can tell (a language test, high school, an audition)
  */
 export type Met = "yes" | "planned" | "no" | "unknown";
@@ -27,13 +27,25 @@ export interface StudentRecord {
   taken: readonly TakenCourse[];
   done: ReadonlySet<CourseCode>;
   planned: ReadonlySet<CourseCode>;
+  /** Planned for the very term in question: enough for some prerequisites. */
+  sameTerm: ReadonlySet<CourseCode>;
 }
 
-/** Leave out courses planned for the same term or later: they come too late. */
-export function studentRecord(taken: readonly TakenCourse[], catalogue: Catalogue): StudentRecord {
+/** `taken` is what comes before the term in question. Leave out what is planned for later. */
+export function studentRecord(
+  taken: readonly TakenCourse[],
+  catalogue: Catalogue,
+  sameTerm: readonly CourseCode[] = [],
+): StudentRecord {
   const keys = (status: TakenCourse["status"]) =>
     new Set(taken.filter((c) => c.status === status).map((c) => courseKey(c.code, catalogue)));
-  return { catalogue, taken, done: keys("done"), planned: keys("planned") };
+  return {
+    catalogue,
+    taken,
+    done: keys("done"),
+    planned: keys("planned"),
+    sameTerm: new Set(sameTerm.map((code) => courseKey(code, catalogue))),
+  };
 }
 
 /** "MAT 1320, or permission of the department": a way around the course, which few get. */
@@ -43,8 +55,8 @@ export function prerequisiteStatus(rule: Requires, record: StudentRecord): Prere
   switch (rule.type) {
     case "course": {
       const key = courseKey(rule.code, record.catalogue);
-      const met = record.done.has(key) ? "yes" : record.planned.has(key) ? "planned" : "no";
-      return { met, rule, of: [] };
+      const isPlanned = record.planned.has(key) || (rule.sameTerm && record.sameTerm.has(key));
+      return { met: record.done.has(key) ? "yes" : isPlanned ? "planned" : "no", rule, of: [] };
     }
     case "other":
       return { met: rule.kind === "recommended" ? "yes" : "unknown", rule, of: [] };

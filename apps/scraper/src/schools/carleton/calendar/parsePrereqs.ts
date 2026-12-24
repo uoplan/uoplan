@@ -7,16 +7,20 @@ import type { CoursePrereqNode } from "../../../catalogue/schema.ts";
 import { cleanText, sentences, withoutGrades } from "./prereqClean.ts";
 import { group, readClause } from "./prereqGrammar.ts";
 import { readPhrase } from "./prereqPhrase.ts";
+import { readSameTerm, withSameTerm } from "./prereqSameTerm.ts";
 
 /** Advice and remarks: nobody is kept out of a course by them. */
 const ADVICE =
-  /\brecom+ended\b|\bhours a week$|\bstrongly encouraged\b|^(?:Note\b|This course is an? |Certain projects|A supplementary|Four-month|Instructions|Permission will|Not repeatable)|\bmay not be repeated\b|\brequired to repeat\b|\bfree elective\b|\bto repeat a particular\b|\bis not the equivalent of\b/i;
+  /\brecom+ended\b|\bhours a week$|\bstrongly encouraged\b|^(?:Note\b|This course is (?:an?|suitable) |Certain projects|A supplementary|Four-month|Instructions|Permission will|Not repeatable)|\bmay not be repeated\b|\brequired to repeat\b|\bfree elective\b|\bnormally may not offer\b|\bto repeat a particular\b|\bis not the equivalent of\b/i;
 /** Sentences that say something about students or the course, rather than list conditions. */
 const REMARK =
   /^(?:this course|these courses|students?|applicants|not open|no credit|all \w+ requirements|for .* only$|vary)\b|^[\w. ]+ students (?:require|should)\b|\bmay also be used\b/i;
 
+/** Another way in, for those who miss something in the sentences before. */
+const OTHERWISE = /^or\b|\bmay also be used\b|^students who (?:lack|do not meet)\b/i;
+
 export function parseCarletonPrereqs(text: string): CoursePrereqNode | undefined {
-  const body = cleanText(text);
+  const { text: body, named } = readSameTerm(cleanText(text));
   if (/^none\.?$/i.test(body)) return undefined;
 
   let conditions: CoursePrereqNode | undefined;
@@ -33,7 +37,7 @@ export function parseCarletonPrereqs(text: string): CoursePrereqNode | undefined
       advice.push({ type: "non_course", text: sentence, kind: "recommended" });
       continue;
     }
-    const isOther = /^or\b/i.test(sentence) || /\bmay also be used\b/.test(sentence);
+    const isOther = OTHERWISE.test(sentence);
     if (REMARK.test(sentence)) {
       (isOther ? or : and)(readPhrase(sentence));
       continue;
@@ -45,9 +49,16 @@ export function parseCarletonPrereqs(text: string): CoursePrereqNode | undefined
     if (who) {
       const parts = [readPhrase(who[1]), ...(node ? [node] : [])];
       or(group("and_group", parts));
-    } else (isOther ? or : and)(node);
-    or(permission);
+      or(permission);
+    } else if (/^restricted to\b/i.test(sentence) && node && permission) {
+      // The permission lifts the restriction, not the sentences before.
+      and(group("or_group", [node, permission]));
+    } else {
+      (isOther ? or : and)(node);
+      or(permission);
+    }
   }
+  if (conditions && named.size > 0) conditions = withSameTerm(conditions, named);
   if (advice.length === 0) return conditions;
   return group("and_group", [...(conditions ? [conditions] : []), ...advice]);
 }

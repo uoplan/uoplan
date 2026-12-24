@@ -92,6 +92,13 @@ export function addsUp(
 const before = (courses: readonly StudiedCourse[], term: TermKey) =>
   courses.filter((c) => c.from === "passed" || (c.term && compareTerms(c.term, term) < 0));
 
+const recordAt = (data: SchoolData, courses: readonly StudiedCourse[], term: TermKey) =>
+  studentRecord(
+    takenOf(data, before(courses, term)),
+    catalogueOf(data),
+    courses.filter((c) => c.term === term).map((c) => c.code),
+  );
+
 /**
  * Whether the site knows what the student took before. Without the courses they
  * passed, nearly every prerequisite would look like it is missing.
@@ -106,14 +113,12 @@ export async function missingPrerequisites(
   from: TermKey,
 ): Promise<Map<CourseCode, PrerequisiteStatus>> {
   const requires = await data.requires();
-  const catalogue = catalogueOf(data);
   const missing = new Map<CourseCode, PrerequisiteStatus>();
   for (const course of courses) {
     const { code, term } = course;
     const rule = requires[data.course(code)?.code ?? code];
     if (course.from === "passed" || !term || compareTerms(term, from) < 0 || !rule) continue;
-    const record = studentRecord(takenOf(data, before(courses, term)), catalogue);
-    const status = prerequisiteStatus(rule, record);
+    const status = prerequisiteStatus(rule, recordAt(data, courses, term));
     if (status.met === "no") missing.set(code, status);
   }
   return missing;
@@ -156,7 +161,7 @@ export async function neededCourses(
   );
   const found = suggestCourses({
     progress,
-    record: studentRecord(takenOf(data, known), catalogueOf(data)),
+    record: recordAt(data, courses, keyOf(term)),
     requires,
     offered: offered.map((c) => c.code),
     french: (language ?? reader) === "fr",
@@ -185,8 +190,9 @@ export async function electiveTest(
   const open = free.length > 0 ? free : filters;
   if (open.length === 0) return null;
   const term = data.term(state.term ?? "");
-  const known = term ? before(courses, keyOf(term)) : courses;
-  const record = studentRecord(takenOf(data, known), catalogue);
+  const record = term
+    ? recordAt(data, courses, keyOf(term))
+    : studentRecord(takenOf(data, courses), catalogue);
   const codes = new Set(courses.map((c) => c.code));
   return ({ code }) => {
     const rule = requires[code];
