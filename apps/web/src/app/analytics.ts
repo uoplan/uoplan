@@ -41,6 +41,7 @@ export function startAnalytics(): void {
       ui_host: "https://eu.posthog.com",
       autocapture: false,
       disable_session_recording: true,
+      disable_surveys: true,
       capture_pageview: "history_change",
       before_send: (event) => {
         // Addresses can hold a shared timetable or a search.

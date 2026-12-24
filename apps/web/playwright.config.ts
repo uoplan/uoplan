@@ -16,7 +16,7 @@ export default defineConfig({
     launchOptions: { executablePath: process.env.CHROMIUM_PATH },
   },
   projects: [
-    { name: "desktop", use: devices["Desktop Chrome"] },
+    { name: "desktop", use: devices["Desktop Chrome"], testIgnore: /phone/ },
     { name: "phone", use: devices["Pixel 7"], testMatch: /phone|pages/ },
   ],
   webServer: {

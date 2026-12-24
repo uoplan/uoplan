@@ -3,6 +3,7 @@
 import { existsSync, readFileSync, statSync } from "node:fs";
 import { createServer } from "node:http";
 import { extname, join, normalize } from "node:path";
+import { brotliCompressSync, constants } from "node:zlib";
 
 const DIST = join(import.meta.dirname, "../dist/client");
 const TYPES: Record<string, string> = {
@@ -17,6 +18,16 @@ const TYPES: Record<string, string> = {
   ".xml": "application/xml",
 };
 
+const compressed = new Map<string, Buffer>();
+function compress(file: string): Buffer {
+  const known = compressed.get(file);
+  if (known) return known;
+  const params = { [constants.BROTLI_PARAM_QUALITY]: 5 };
+  const bytes = brotliCompressSync(readFileSync(file), { params });
+  compressed.set(file, bytes);
+  return bytes;
+}
+
 const isFile = (path: string) => existsSync(path) && statSync(path).isFile();
 
 createServer((request, response) => {
@@ -26,6 +37,11 @@ createServer((request, response) => {
   if (!found && pathname.startsWith("/api/")) return response.writeHead(503).end();
   // A missing data file gets the app's page too, as on the real site.
   const file = found ?? join(DIST, "index.html");
-  response.writeHead(200, { "content-type": TYPES[extname(file)] ?? "application/octet-stream" });
-  return response.end(readFileSync(file));
+  const type = TYPES[extname(file)] ?? "application/octet-stream";
+  if (/font|image\/png/.test(type)) {
+    response.writeHead(200, { "content-type": type });
+    return response.end(readFileSync(file));
+  }
+  response.writeHead(200, { "content-type": type, "content-encoding": "br" });
+  return response.end(compress(file));
 }).listen(Number(process.argv[2]));
