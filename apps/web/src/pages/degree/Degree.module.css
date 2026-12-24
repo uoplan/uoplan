@@ -32,6 +32,11 @@
   animation-delay: 0.62s;
 }
 
+/* These open later, by themselves. */
+.unfolding > .settings[data-moves] {
+  animation: none;
+}
+
 @keyframes deal {
   from {
     opacity: 0;

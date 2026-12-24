@@ -60,6 +60,8 @@ export function MenuButton() {
   useEffect(() => {
     if (!open) return;
     const onPointer = (event: PointerEvent) => {
+      // While the theme changes the page is a picture, and every press lands on its root.
+      if (event.target === document.documentElement) return;
       if (!ref.current?.contains(event.target as Node)) setOpenAt(undefined);
     };
     const onKey = (event: KeyboardEvent) => {

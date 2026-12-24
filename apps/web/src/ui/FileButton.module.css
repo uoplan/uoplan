@@ -10,10 +10,13 @@
   color: var(--accent);
   font-weight: 600;
   cursor: pointer;
+  transition:
+    background-color 0.15s,
+    border-color 0.15s;
 }
 
 .file:hover {
-  border-color: var(--hover-line);
+  border-color: var(--mute);
   background: var(--hover-card);
 }
 
@@ -24,6 +27,10 @@
   border-radius: 12px;
   background: var(--panel);
   color: var(--ink);
+}
+
+.small:hover {
+  border-color: var(--hover-line);
 }
 
 .file:focus-within {

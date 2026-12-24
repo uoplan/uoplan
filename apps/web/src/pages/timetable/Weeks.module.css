@@ -91,11 +91,9 @@
     scale 0.2s var(--ease);
 }
 
-@starting-style {
-  .close {
-    opacity: 0;
-    scale: 0.3;
-  }
+.strip [aria-pressed="false"] .close {
+  opacity: 0;
+  scale: 0.3;
 }
 
 /* The board is too narrow for all weeks at a good size. */

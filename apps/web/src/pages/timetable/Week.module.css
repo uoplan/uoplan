@@ -40,6 +40,12 @@
   -webkit-touch-callout: none;
 }
 
+.hours span,
+.line {
+  /* As long as the classes between them move. */
+  transition: top 0.28s var(--ease);
+}
+
 .line {
   position: absolute;
   inset-inline: 0;
@@ -332,6 +338,23 @@
 }
 
 @media (max-width: 760px) {
+  .week {
+    grid-template-rows: auto calc(var(--hours) * var(--hour));
+    transition: grid-template-rows 0.28s var(--ease);
+  }
+  /* No room for the button beside the words. */
+  .blocked {
+    flex-direction: column-reverse;
+    justify-content: flex-end;
+  }
+  .blocked button {
+    align-self: flex-end;
+  }
+  @container (max-height: 52px) {
+    .blocked span {
+      display: none;
+    }
+  }
   .week {
     --gutter: 42px;
     --hour: 34px;

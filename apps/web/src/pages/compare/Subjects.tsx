@@ -111,7 +111,6 @@ export function Subjects({ ids, onChange, kind }: KindProps & { kind: Kind }) {
   );
   return (
     <Comparison
-      what={kind}
       ids={ids}
       onChange={onChange}
       loaded={{ value: data && list, failed: false, retry: () => {} }}

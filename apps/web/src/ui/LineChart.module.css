@@ -126,7 +126,6 @@
 }
 
 .chart table {
-  margin-top: 12px;
   border-collapse: collapse;
   font-size: 0.9375rem;
 }
@@ -140,6 +139,8 @@
 }
 
 .chart thead th {
+  /* Not a margin of the table, which would be left when it folds. */
+  padding-top: 17px;
   color: var(--mute);
   font-weight: 600;
 }

@@ -1,7 +1,6 @@
 /** What surrounds every page: the bar on top, the tabs of a phone, dialogs, messages. */
 
 import { Link, Outlet, useRouterState } from "@tanstack/react-router";
-import { lazy, Suspense } from "react";
 import { IconButton } from "../ui/Button.tsx";
 import { Icon } from "../ui/Icon.tsx";
 import type { IconName } from "../ui/Icon.tsx";
@@ -9,7 +8,7 @@ import { Logo } from "../ui/Logo.tsx";
 import { DegreeButton } from "./DegreeButton.tsx";
 import { Footer } from "./Footer.tsx";
 import { MenuButton } from "./Menu.tsx";
-import { closeOverlay, useOverlay } from "./overlay.ts";
+import { useOverlay } from "./overlay.ts";
 import css from "./Shell.module.css";
 import { defineText, useText } from "./text.ts";
 import { toggleTheme, useIsDark } from "./theme.ts";
@@ -36,9 +35,6 @@ const text = defineText({
   },
 });
 
-const SaveDialog = lazy(() => import("../pages/timetable/SaveDialog.tsx"));
-const ImportDialog = lazy(() => import("../pages/timetable/ImportDialog.tsx"));
-
 type Tab = "timetable" | "courses" | "degree";
 
 const TABS: { tab: Tab; to: "/schedule" | "/explore" | "/degree"; icon: IconName }[] = [
@@ -55,6 +51,7 @@ function tabOf(pathname: string): Tab | undefined {
 
 export function Shell() {
   const t = useText(text);
+  const overlay = useOverlay((s) => s.overlay);
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const active = tabOf(pathname);
   // The page that is still shown while the next one loads.
@@ -96,7 +93,7 @@ export function Shell() {
       <nav id="tabs" aria-label={t.main} className={`${css.tabs} phone-only`}>
         {links(css.tab, true)}
       </nav>
-      <Overlays />
+      {overlay}
       <Toast />
     </>
   );
@@ -113,16 +110,5 @@ function ThemeButton({ label }: { label: string }) {
       onClick={(event) => toggleTheme(event.currentTarget)}
       className={css.theme}
     />
-  );
-}
-
-function Overlays() {
-  const overlay = useOverlay((s) => s.overlay);
-  if (!overlay) return null;
-  return (
-    <Suspense>
-      {overlay.show === "save" && <SaveDialog onClose={closeOverlay} />}
-      {overlay.show === "import" && <ImportDialog onClose={closeOverlay} />}
-    </Suspense>
   );
 }

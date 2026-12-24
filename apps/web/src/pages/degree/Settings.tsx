@@ -4,9 +4,11 @@ import type { Degree } from "@uoplan/planner";
 import { useEffect, useRef, useState } from "react";
 import { track } from "../../app/analytics.ts";
 import { school } from "../../app/data.ts";
+import { animate } from "../../app/motion.ts";
 import { planner } from "../../app/planner.ts";
 import { programTitle } from "../../app/programs.ts";
 import { defineText, useText } from "../../app/text.ts";
+import { useKept } from "../../app/useKept.ts";
 import { Button, IconButton } from "../../ui/Button.tsx";
 import { CourseSearch } from "../../ui/CourseSearch.tsx";
 import { Switch } from "../../ui/Switch.tsx";
@@ -103,7 +105,9 @@ export function Settings({ degree, onClose }: { degree: Degree; onClose: () => v
       <Button
         look="quiet"
         className={css.remove}
-        onClick={() => (removing ? planner.setDegree(null) : setRemoving(true))}
+        onClick={() =>
+          removing ? animate("swap", () => planner.setDegree(null)) : setRemoving(true)
+        }
       >
         {removing ? t.confirm : t.removeAll}
       </Button>
@@ -113,7 +117,7 @@ export function Settings({ degree, onClose }: { degree: Degree; onClose: () => v
 
 function Programs({ degree: { programs, year } }: { degree: Degree }) {
   const t = useText(text);
-  const { value: all } = usePrograms(year);
+  const all = useKept(usePrograms(year).value);
   /** The position of the program being searched for, which may be a new one. */
   const [searching, setSearching] = useState<number>();
   const pick = (slug: string) => {

@@ -34,6 +34,8 @@
 .course {
   display: flex;
   align-items: center;
+  /* Or it could not start from nothing. */
+  min-height: 0;
   padding: 4px 4px 4px 0;
   border-radius: 10px;
   transition:
@@ -184,8 +186,8 @@
 }
 
 .suggestions {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
+  display: flex;
+  flex-direction: column;
   gap: 6px;
 }
 
@@ -201,7 +203,8 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  min-height: 57px;
+  height: 57px;
+  min-height: 0;
   padding: 8px 14px 8px 12px;
   border: 0;
   border-radius: 10px;
@@ -211,7 +214,30 @@
   transition:
     background-color 0.15s,
     box-shadow 0.15s,
-    transform 0.15s;
+    transform 0.15s,
+    height 0.22s var(--ease),
+    padding 0.22s var(--ease),
+    margin 0.22s var(--ease),
+    opacity 0.18s;
+}
+
+/* One comes or goes with the number of courses above. */
+.suggestions button[data-leaving] {
+  height: 0;
+  margin-top: -6px;
+  padding-block: 0;
+  overflow: hidden;
+  opacity: 0;
+}
+
+@starting-style {
+  .suggestions[data-moves] button {
+    height: 0;
+    margin-top: -6px;
+    padding-block: 0;
+    overflow: hidden;
+    opacity: 0;
+  }
 }
 
 .suggestions button:active {

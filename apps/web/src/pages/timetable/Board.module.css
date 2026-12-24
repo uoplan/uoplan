@@ -40,6 +40,13 @@
   color: var(--accent);
 }
 
+@media (hover: hover) {
+  .toggles .tune[aria-expanded="true"]:hover {
+    border-color: transparent;
+    background: var(--hover-soft);
+  }
+}
+
 .stepper {
   display: flex;
   align-items: center;
@@ -67,6 +74,13 @@
   place-content: center;
   color: var(--mute);
   pointer-events: none;
+  transition: opacity 0.2s 0.2s;
+}
+
+@starting-style {
+  .empty {
+    opacity: 0;
+  }
 }
 
 /* The lines of the hours stop around it. */

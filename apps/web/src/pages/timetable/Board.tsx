@@ -1,6 +1,7 @@
 import { allMeetings, assignLanes, classSlots, swapTo, termWeeks } from "@uoplan/planner";
 import type { ClassSlot, Plan } from "@uoplan/planner";
 import { useMemo, useState } from "react";
+import { useLeaving } from "../../app/motion.ts";
 import { createPortal } from "react-dom";
 import { openOverlay } from "../../app/overlay.ts";
 import { hasMouse } from "../../app/media.ts";
@@ -69,6 +70,7 @@ export function Board() {
   const plan = usePlan();
   const term = useTerm();
   const problem = usePlanner((s) => s.problem);
+  const notes = useLeaving(problem ? [problem] : [], () => "problem");
   const pointed = usePointed((s) => s.course);
   const opened = useSide(({ side }) => (side && "code" in side ? side.code : undefined));
   const [week, setWeek] = useState<number | null>(null);
@@ -171,7 +173,9 @@ export function Board() {
             <span>{t.empty}</span>
           </p>
         )}
-        {problem && <NoFit problem={problem} />}
+        {notes.map(({ key, item, leaving }) => (
+          <NoFit key={key} problem={item} leaving={leaving} />
+        ))}
       </div>
       {untimed.length > 0 && <Untimed codes={untimed} plan={plan} label={t.noTime} />}
     </main>
@@ -268,7 +272,7 @@ function SaveButton({ disabled }: { disabled: boolean }) {
       look="primary"
       disabled={disabled}
       className={className}
-      onClick={() => openOverlay({ show: "save" })}
+      onClick={() => void openOverlay("save")}
     >
       {t.save}
     </Button>

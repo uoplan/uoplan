@@ -1,3 +1,4 @@
+import { useKept } from "../../app/useKept.ts";
 import { Link, useNavigate, useRouter, useSearch } from "@tanstack/react-router";
 import { useDeferredValue, useEffect, useRef, useState } from "react";
 import { school, useLoaded } from "../../app/data.ts";
@@ -121,7 +122,8 @@ function Finder() {
   const results = useResults(data, typed, subject, filters);
   const professors = useProfessors(typed);
   const isStart = typed === "" && !subject && !isFiltering(filters);
-  const { courses } = results;
+  // The last ones stay until the next are there.
+  const courses = useKept(results.courses);
   const people = professors && professors.length > 0 && (
     <Professors key={typed} list={professors} />
   );

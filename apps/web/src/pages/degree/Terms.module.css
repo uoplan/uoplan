@@ -46,13 +46,15 @@
   border-radius: 9px;
   background: transparent;
   color: var(--mute);
-  transition: background 0.15s;
+  transition: color 0.15s;
 }
 
 .head button::after {
   content: "";
   position: absolute;
   inset: -10px -8px -6px;
+  border-radius: 12px;
+  transition: background-color 0.15s;
 }
 
 .courses {
@@ -136,8 +138,10 @@
     color: var(--ink);
   }
   .head button:hover {
-    background: var(--hover);
     color: var(--ink);
+  }
+  .head button:hover::after {
+    background: color-mix(in srgb, var(--ink) 6%, transparent);
   }
 }
 

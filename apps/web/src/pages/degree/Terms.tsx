@@ -1,6 +1,7 @@
 import type { CourseCode, Term } from "@uoplan/data/schema";
 import type { SchoolData } from "@uoplan/data";
 import type { PrerequisiteStatus } from "@uoplan/degree";
+import { resize } from "../../app/motion.ts";
 import { useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { termName } from "../../app/format.ts";
@@ -143,7 +144,7 @@ interface ChipProps {
 function Chip({ course, isNext, problem }: ChipProps) {
   const t = useText(text);
   const { code, from, term, color } = course;
-  const remove = () =>
+  const drop = () =>
     editDegree((degree) =>
       planLater(
         degree,
@@ -156,7 +157,11 @@ function Chip({ course, isNext, problem }: ChipProps) {
       {from === "passed" && <Icon name="check" />}
       <CourseLink code={code} />
       {from === "later" && (
-        <button type="button" aria-label={t.remove(code)} onClick={remove}>
+        <button
+          type="button"
+          aria-label={t.remove(code)}
+          onClick={(event) => resize(event.currentTarget.closest("ul"), drop)}
+        >
           <Icon name="close" size={14} />
         </button>
       )}

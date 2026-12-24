@@ -41,4 +41,7 @@
     border-color: var(--hover-line);
     background: var(--hover-card);
   }
+  .choice button[aria-pressed="true"]:hover {
+    background: var(--hover-soft);
+  }
 }

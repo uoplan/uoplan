@@ -11,7 +11,7 @@
   overflow: hidden auto;
   overscroll-behavior: contain;
   transition:
-    opacity 0.2s,
+    opacity 0.1s,
     transform 0.28s var(--ease);
 }
 
@@ -68,7 +68,7 @@
   @starting-style {
     .dialog[open] {
       opacity: 1;
-      transform: translateY(60%);
+      transform: translateY(100%);
     }
   }
 }

@@ -88,7 +88,13 @@ export function BeforeCard({
         : [],
     [value, course.code],
   );
-  if (!value && !failed) return <Skeleton height={220} />;
+  if (!value && !failed) {
+    return (
+      <div className={css.before}>
+        <Skeleton height={220} />
+      </div>
+    );
+  }
   const knowsStudent = degree !== null && knowsPast(degree);
   return (
     <section className={`card stack ${css.before}`}>

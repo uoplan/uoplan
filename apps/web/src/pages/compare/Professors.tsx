@@ -1,3 +1,4 @@
+import { useKept } from "../../app/useKept.ts";
 import { Link } from "@tanstack/react-router";
 import type { SchoolData } from "@uoplan/data";
 import type { ProfessorRow } from "@uoplan/data/schema";
@@ -57,10 +58,11 @@ export function Professors({ ids, onChange }: KindProps) {
   const language = useLanguage();
   const [query, setQuery] = useState("");
   const { value: all } = useLoaded("professors", async (d) => (await d.professors()).professors);
-  const loaded = useLoaded(ids.join(), async (data) => {
+  const fresh = useLoaded(ids.join(), async (data) => {
     const { professors } = await data.professors();
     return (await Promise.all(ids.map((id) => loadProfessor(data, professors, id)))).flat();
   });
+  const loaded = { ...fresh, value: useKept(fresh.value) };
   const list = loaded.value ?? [];
   const outOfFive = (tenths: number) => tenths > 0 && `${rating(language, tenths)} / 5`;
   const found = searchProfessors(all ?? [], query).filter(
@@ -68,7 +70,6 @@ export function Professors({ ids, onChange }: KindProps) {
   );
   return (
     <Comparison
-      what="professors"
       ids={ids}
       onChange={onChange}
       loaded={loaded}

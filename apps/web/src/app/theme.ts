@@ -113,27 +113,6 @@ function spread(transition: ViewTransition): void {
   requestAnimationFrame(draw);
 }
 
-// Meanwhile the page is a picture, whose buttons have to be found by their place.
-globalThis.addEventListener?.(
-  "click",
-  (event) => {
-    if (!splashes || event.target !== document.documentElement) return;
-    const button = [
-      ...document.querySelectorAll<HTMLElement>(
-        "button[data-theme-button], [data-theme-button] button",
-      ),
-    ].find((b) => {
-      const { left, right, top, bottom } = b.getBoundingClientRect();
-      const { clientX: x, clientY: y } = event;
-      return x >= left && x <= right && y >= top && y <= bottom;
-    });
-    if (!button) return;
-    event.stopImmediatePropagation();
-    button.click();
-  },
-  { capture: true },
-);
-
 export function useIsDark(): boolean {
   const theme = useTheme((s) => s.theme);
   const device = useDeviceIsDark();

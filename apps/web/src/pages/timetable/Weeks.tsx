@@ -111,11 +111,9 @@ export function Weeks({ term, plan, week, onChoose }: Props) {
             {Number(monday.slice(8))}
             <i data-differs={note !== "" || undefined} />
             {/* Another click goes back to the usual week. */}
-            {facts.week === week && (
-              <span className={css.close}>
-                <Icon name="close" size={12} />
-              </span>
-            )}
+            <span className={css.close}>
+              <Icon name="close" size={12} />
+            </span>
           </button>
         );
       })}

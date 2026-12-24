@@ -49,21 +49,40 @@ export function animate(kind: Kind, change: () => void): ViewTransition | undefi
 }
 
 /**
- * A page in transition is a picture, and a click on it reaches nothing. The
- * transition then ends at once, and the click goes to what was under it.
+ * What is in transition is a picture, and a click on it reaches nothing, or what is behind
+ * it. The transition then ends at once, and the click goes to what was under it.
  */
-globalThis.addEventListener?.("click", ({ target, clientX, clientY }) => {
+function catchLostClick(event: MouseEvent): void {
+  const { target, clientX: x, clientY: y } = event;
   const root = document.documentElement;
   const { activeViewTransition } = document as { activeViewTransition?: ViewTransition | null };
-  if (target !== root || !activeViewTransition) return;
+  if (!activeViewTransition || !event.isTrusted || !(target instanceof Element)) return;
+  const isUnder = (element: Element) => {
+    const { left, right, top, bottom } = element.getBoundingClientRect();
+    return x >= left && x <= right && y >= top && y <= bottom;
+  };
+  const picture = [...document.querySelectorAll("dialog[open], #side")].find(isUnder);
+  const isLost = target === root || (picture && (target === picture || !picture.contains(target)));
+  if (!isLost) return;
+  event.stopImmediatePropagation();
+  // The colours can be turned around while they spread.
+  if (root.matches(":active-view-transition-type(theme)")) {
+    const buttons = "button[data-theme-button], [data-theme-button] button";
+    const button = [...document.querySelectorAll<HTMLElement>(buttons)].find(isUnder);
+    if (button) {
+      button.click();
+      return;
+    }
+  }
   activeViewTransition.skipTransition();
   void activeViewTransition.finished.then(() => {
-    const under = document.elementFromPoint(clientX, clientY)?.closest("a, button, input");
+    const under = document.elementFromPoint(x, y)?.closest("a, button, input, summary, label");
     if (!(under instanceof HTMLElement)) return;
     under.focus();
     under.click();
   });
-});
+}
+globalThis.addEventListener?.("click", catchLostClick, { capture: true });
 
 /** Makes a change together with the transition that is about to begin, if there is one. */
 export function alongside(change: () => void): void {
@@ -89,6 +108,8 @@ export function resize(element: HTMLElement | null, change: () => void): void {
   }
   const from = element.offsetHeight;
   const at = scrollY;
+  // One that still runs would hold the new height back.
+  for (const running of element.getAnimations()) running.cancel();
   flushSync(change);
   const to = element.offsetHeight;
   const frames = [from, to].map((height) => ({ height: `${height}px`, overflow: "clip" }));

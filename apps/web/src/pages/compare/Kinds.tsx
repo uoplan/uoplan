@@ -25,19 +25,14 @@ const text = defineText<{ back: string; kinds: string } & Record<What, string>>(
 });
 
 /** The way back, and the other kinds of things that can be compared. */
-export function Kinds({ what }: { what: What }) {
+export function Kinds() {
   const t = useText(text);
   return (
     <div className={css.top}>
       <BackLink to="/explore">{t.back}</BackLink>
       <nav aria-label={t.kinds}>
         {WHATS.map((kind) => (
-          <Link
-            key={kind}
-            to="/explore/compare/$what"
-            params={{ what: kind }}
-            aria-current={kind === what ? "page" : undefined}
-          >
+          <Link key={kind} to="/explore/compare/$what" params={{ what: kind }}>
             {t[kind]}
           </Link>
         ))}

@@ -25,11 +25,13 @@
 }
 
 .top nav a:hover {
+  background: var(--hover-low);
   color: var(--ink);
   text-decoration: none;
 }
 
-.top nav a[aria-current] {
+.top nav a[aria-current],
+.top nav a[aria-current]:hover {
   background: var(--soft);
   color: var(--accent);
 }

@@ -27,6 +27,13 @@
 .logo {
   padding: 3px;
   border-radius: 10px;
+  transition: background-color 0.15s;
+}
+
+@media (hover: hover) {
+  .logo:hover {
+    background: var(--hover);
+  }
 }
 
 .nav {

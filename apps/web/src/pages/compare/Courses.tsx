@@ -1,3 +1,4 @@
+import { useKept } from "../../app/useKept.ts";
 import { Link } from "@tanstack/react-router";
 import type { SchoolData } from "@uoplan/data";
 import { normalizeCode } from "@uoplan/data";
@@ -68,13 +69,13 @@ export function Courses({ ids, onChange }: KindProps) {
   const t = useText(text);
   const language = useLanguage();
   const term = useTerm();
-  const loaded = useLoaded([ids, term?.id].join(), async (data) =>
+  const fresh = useLoaded([ids, term?.id].join(), async (data) =>
     (await Promise.all(ids.map((id) => loadCourse(data, id, term?.id)))).flat(),
   );
+  const loaded = { ...fresh, value: useKept(fresh.value) };
   const list = loaded.value ?? [];
   return (
     <Comparison
-      what="courses"
       ids={ids}
       onChange={onChange}
       loaded={loaded}

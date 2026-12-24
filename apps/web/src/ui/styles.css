@@ -47,6 +47,8 @@
   --hover: color-mix(in srgb, var(--ink) 7%, var(--panel));
   --hover-card: color-mix(in srgb, var(--ink) 2%, var(--panel));
   --hover-low: color-mix(in srgb, var(--ink) 9%, var(--bg));
+  /* What is chosen. */
+  --hover-soft: color-mix(in srgb, var(--soft) 94%, var(--ink));
   --hover-line: color-mix(in srgb, var(--ink) 14%, var(--line));
 }
 
@@ -127,6 +129,7 @@
 
 html {
   -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: color-mix(in srgb, var(--ink) 8%, transparent);
   overflow-x: hidden;
 }
 

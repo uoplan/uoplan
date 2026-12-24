@@ -9,7 +9,9 @@
   background: var(--bg);
   color: var(--mute);
   text-align: left;
-  transition: color 0.15s;
+  transition:
+    background-color 0.15s,
+    color 0.15s;
 }
 
 /* The same size as the words it replaces, so that nothing around it moves. */
@@ -34,6 +36,7 @@
 
 @media (hover: hover) {
   .slot:hover {
+    background: var(--hover-low);
     color: var(--ink);
   }
 }

@@ -1,3 +1,4 @@
+import { useKept } from "../../app/useKept.ts";
 import type { SchoolData } from "@uoplan/data";
 import type { TrendsFile } from "@uoplan/data/schema";
 import { courseSlug, slugify } from "@uoplan/data/words";
@@ -98,7 +99,7 @@ export function Trends() {
         <>
           <div className={css.filters}>
             {[0, 1, 2].map((i) => (
-              <Skeleton key={i} height={76} />
+              <Skeleton key={i} height={72} />
             ))}
           </div>
           <GradeChart averages={undefined} />
@@ -113,20 +114,23 @@ export function Trends() {
 function Explorer({ data, trends }: { data: SchoolData; trends: TrendsFile }) {
   const t = useText(text);
   const language = useLanguage();
-  const [subject, setSubject] = useState("");
+  const [chosen, setChosen] = useState("");
   const [level, setLevel] = useState("");
   const [period, setPeriod] = useState<Period>("regular");
-  const grades = useLoaded(`grades ${subject}`, (d) =>
-    subject ? loadCourseGrades(d, subject) : undefined,
-  );
+  const { value, failed, retry } = useLoaded(`grades ${chosen}`, async (d) => ({
+    subject: chosen,
+    grades: chosen ? await loadCourseGrades(d, chosen) : undefined,
+  }));
+  // The last subject stays until the next is there.
+  const { subject = "", grades } = useKept(value) ?? {};
 
   const subjects = data.index.subjects
     .filter(({ code }) => subjectAverages(trends, code, "regular").length > 1)
     .toSorted((a, b) => nameIn(language, a).localeCompare(nameIn(language, b), language));
-  const levels = [...new Set(grades.value?.map(({ course }) => levelOf(course)))].toSorted(
+  const levels = [...new Set(grades?.map(({ course }) => levelOf(course)))].toSorted(
     (a, b) => a - b,
   );
-  const courses = grades.value?.filter(({ course }) => !level || levelOf(course) === Number(level));
+  const courses = grades?.filter(({ course }) => !level || levelOf(course) === Number(level));
 
   const averages = () => {
     if (!subject) return schoolAverages(trends, period);
@@ -172,9 +176,9 @@ function Explorer({ data, trends }: { data: SchoolData; trends: TrendsFile }) {
       <div className={css.filters}>
         <Select
           label={t.subject}
-          value={subject}
+          value={chosen}
           onChoose={(code) => {
-            setSubject(code);
+            setChosen(code);
             setLevel("");
           }}
           options={[
@@ -202,12 +206,12 @@ function Explorer({ data, trends }: { data: SchoolData; trends: TrendsFile }) {
           ]}
         />
       </div>
-      {grades.failed ? (
-        <Failed retry={grades.retry} />
+      {failed ? (
+        <Failed retry={retry} />
       ) : (
         <>
           <GradeChart averages={averages()} note={jumped ? t.jumped : undefined} />
-          <Extremes {...ranked} loading={subject !== "" && !grades.value} />
+          <Extremes {...ranked} />
           {ranked.highest.length > 0 && (
             <p className="mute small">
               {t.least(number(language, subject ? LEAST.course : LEAST.subject), subject !== "")}

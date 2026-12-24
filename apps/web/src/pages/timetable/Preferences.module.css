@@ -80,6 +80,10 @@
     background: var(--hover-card);
   }
 
+  .aims button[aria-pressed="true"]:hover {
+    background: var(--hover-soft);
+  }
+
   .title button:hover {
     text-decoration: underline;
     text-underline-offset: 3px;

@@ -1,3 +1,4 @@
+import { useKept } from "../../app/useKept.ts";
 import { Link } from "@tanstack/react-router";
 import type { Course } from "@uoplan/data";
 import type { People, Section, Term } from "@uoplan/data/schema";
@@ -59,17 +60,21 @@ export function SectionsCard({ course }: { course: Course }) {
   const [chosen, setChosen] = useState<string>();
   const usual = planned && course.terms.includes(planned) ? planned : course.terms[0];
   const id = chosen ?? usual;
-  const term = data?.term(id);
   const terms = course.terms.flatMap((option) => data?.term(option) ?? []);
-  const { value, failed, retry } = useLoaded(`${course.code} ${id}`, (d) =>
-    d.sections(id, course.subject),
-  );
+  const { value, failed, retry } = useLoaded(`${course.code} ${id}`, async (d) => ({
+    ...(await d.sections(id, course.subject)),
+    of: course.code,
+    term: d.term(id),
+  }));
+  // The other term stays until this one is there.
+  const kept = useKept(value);
+  const last = kept?.of === course.code ? kept : undefined;
   if (failed) return <Failed small retry={retry} />;
-  const list = sectionRows(value?.courses.find((c) => c.code === course.code)?.sections ?? []);
+  const list = sectionRows(last?.courses.find((c) => c.code === course.code)?.sections ?? []);
   return (
     <section className={`card stack ${css.sections}`}>
       <div className={css.cardHead}>
-        <h2>{terms.length === 1 && term ? t.titleOf(termName(language, term)) : t.title}</h2>
+        <h2>{terms.length === 1 ? t.titleOf(termName(language, terms[0])) : t.title}</h2>
         {terms.length > 1 && (
           <Select
             look="inline"
@@ -80,16 +85,16 @@ export function SectionsCard({ course }: { course: Course }) {
           />
         )}
       </div>
-      {value && term ? (
-        <ShowMore key={id} total={list.length} step={6}>
+      {last?.term ? (
+        <ShowMore key={last.term.id} total={list.length} step={6}>
           {(shown) => (
             <ul className={rows.rows}>
               {list.slice(0, shown).map((row) => (
                 <Row
                   key={row.main.id}
                   row={row}
-                  people={value.people}
-                  term={termOf(term, course.code)}
+                  people={last.people}
+                  term={termOf(last.term!, course.code)}
                 />
               ))}
             </ul>

@@ -44,6 +44,7 @@
 /* With two series, a short line in their colour says whose value it is. */
 [data-pair] .value > span::before {
   content: "";
+  flex: none;
   width: 3px;
   height: 12px;
   border-radius: 2px;

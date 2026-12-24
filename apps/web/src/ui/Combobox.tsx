@@ -1,4 +1,6 @@
 import { useId, useRef, useState } from "react";
+import { useLeaving } from "../app/motion.ts";
+import { useKept } from "../app/useKept.ts";
 import css from "./Combobox.module.css";
 import { Icon } from "./Icon.tsx";
 
@@ -58,6 +60,10 @@ export function Combobox({
   const [toLeft, setToLeft] = useState(false);
   const shown = open && (openAtOnce || query.trim() !== "");
 
+  const lists = useLeaving(shown ? [true] : [], String);
+  // What was in it is still seen while it goes.
+  const listed = useKept(shown ? options : undefined) ?? options;
+
   const pick = (option: ComboboxOption | undefined) => {
     if (!option || option.problem) return;
     onPick(option.key);
@@ -114,13 +120,16 @@ export function Combobox({
         }}
         onKeyDown={onKeyDown}
       />
-      {shown && (
+      {lists.map(({ key, leaving }) => (
         <div
+          key={key}
           id={id}
+          data-leaving={leaving || undefined}
+          inert={leaving}
           role="listbox"
           className={`${css.list} ${above ? css.above : ""} ${toLeft ? css.toLeft : ""}`}
         >
-          {options.map((option, i) => (
+          {listed.map((option, i) => (
             // The field keeps the focus; the keyboard works through it.
             // oxlint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/interactive-supports-focus
             <div
@@ -142,9 +151,9 @@ export function Combobox({
               {!option.problem && <Icon name="plus" />}
             </div>
           ))}
-          {options.length === 0 && <p className={css.none}>{empty}</p>}
+          {listed.length === 0 && <p className={css.none}>{empty}</p>}
         </div>
-      )}
+      ))}
     </div>
   );
 }

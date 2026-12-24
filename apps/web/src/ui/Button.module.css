@@ -61,6 +61,9 @@
     border-color: var(--hover-line);
     background: var(--hover-card);
   }
+  .button[aria-pressed="true"]:hover {
+    background: var(--hover-soft);
+  }
   .primary:hover:not(:disabled) {
     background: color-mix(in srgb, var(--accent) 88%, var(--ink));
   }

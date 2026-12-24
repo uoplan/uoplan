@@ -11,7 +11,6 @@ import { GradeSpread } from "./GradeSpread.tsx";
 import { headline, headlineText } from "./headline.ts";
 import { Kinds } from "./Kinds.tsx";
 import { MOST } from "./what.ts";
-import type { What } from "./what.ts";
 
 const text = defineText({
   en: {
@@ -40,7 +39,6 @@ export interface Item {
 }
 
 interface Props<T extends Item> extends KindProps {
-  what: What;
   loaded: Loaded<T[]>;
   titleOf: (item: T) => ReactNode;
   rows: readonly (readonly [label: string, values: readonly ReactNode[]])[];
@@ -51,7 +49,7 @@ interface Props<T extends Item> extends KindProps {
 
 /** The part all comparisons share: a sentence, a chart, a table, and a field to add more. */
 export function Comparison<T extends Item>(props: Props<T>) {
-  const { what, ids, onChange, loaded, titleOf, rows, picker, chart } = props;
+  const { ids, onChange, loaded, titleOf, rows, picker, chart } = props;
   const t = useText(text);
   const words = useText(headlineText);
   const field = useRef<HTMLDivElement>(null);
@@ -60,7 +58,7 @@ export function Comparison<T extends Item>(props: Props<T>) {
   const items = value ?? [];
   return (
     <Page title={title}>
-      <Kinds what={what} />
+      <Kinds />
       <h1 className={css.title}>{title}</h1>
       {failed && <Failed retry={retry} />}
       {!value && !failed && (

@@ -118,11 +118,11 @@ export function CoursePanel({ code }: { code: string }) {
           />
         ))}
       </ul>
-      {plan.pins[code] && (
+      <Fold open={Boolean(plan.pins[code])} gap="14px" className={css.free}>
         <Button look="quiet" onClick={() => void planner.unpin(code)}>
           {t.free}
         </Button>
-      )}
+      </Fold>
       <div className={css.actions}>
         <Button icon="swap" onClick={() => openSide({ show: "swap", code })}>
           {t.swap}

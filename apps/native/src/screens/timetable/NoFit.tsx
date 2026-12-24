@@ -1,4 +1,4 @@
-import { explainProblem } from "@site/app/problem";
+import { useExplained } from "@site/app/problem";
 import type { Problem } from "@uoplan/planner";
 import { StyleSheet, View } from "react-native";
 import { planner, usePlanner, useTerm } from "../../state/planner";
@@ -14,7 +14,7 @@ export function NoFit({ problem }: { problem: Problem }) {
   const { accent, line, soft } = useColors();
   const term = useTerm();
   const preferences = usePlanner((s) => s.preferences);
-  const { reasons, fixes, label } = explainProblem(language, problem, preferences, term);
+  const { reasons, fixes, label } = useExplained(language, problem, preferences, term);
   return (
     <View style={styles.place}>
       <Card accessibilityRole="alert" style={[styles.card, { borderColor: line }]}>

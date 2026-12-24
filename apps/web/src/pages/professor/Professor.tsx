@@ -23,6 +23,7 @@ const text = defineText({
   en: {
     title: "Professor",
     courses: "Courses",
+    taught: "Courses taught",
     evaluations: "student evaluations",
     ratings: (count: string, one: boolean) => `RateMyProfessors, ${count} rating${one ? "" : "s"}`,
     average: "average grade",
@@ -33,6 +34,7 @@ const text = defineText({
   fr: {
     title: "Professeur",
     courses: "Cours",
+    taught: "Cours donnés",
     evaluations: "évaluations des étudiants",
     ratings: (count, one) => `RateMyProfessors, ${count} évaluation${one ? "" : "s"}`,
     average: "note moyenne",
@@ -95,7 +97,12 @@ export function Professor() {
         }
       />
       {row[5].length === 0 && <p className="mute">{t.none}</p>}
-      {row[5].length > 0 && !taught.value && <Cards count={Math.min(row[5].length, 3)} />}
+      {row[5].length > 0 && !taught.value && (
+        <section className="stack">
+          {!few && <h2>{t.taught}</h2>}
+          <Cards count={Math.min(row[5].length, 3)} />
+        </section>
+      )}
       {taught.value && (
         <div className={few ? css.few : css.sections}>
           <TaughtCourses taught={taught.value} few={few} />

@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { resize } from "../../app/motion.ts";
+import { useRef, useState } from "react";
 import { usePlanner } from "../../app/planner.ts";
 import { planLater } from "../../app/studied.ts";
 import type { TermKey } from "../../app/termKeys.ts";
@@ -18,6 +19,7 @@ export function AddCourse({ term }: { term: TermKey }) {
   const t = useText(text);
   const codes = usePlanner((s) => s.degree?.later[term]) ?? [];
   const [open, setOpen] = useState(false);
+  const box = useRef<HTMLDivElement>(null);
   if (!open) {
     return (
       <Slot icon="plus" onClick={() => setOpen(true)}>
@@ -27,6 +29,7 @@ export function AddCourse({ term }: { term: TermKey }) {
   }
   return (
     <div
+      ref={box}
       className={slot.search}
       onBlur={() => setOpen(false)}
       onKeyDown={(event) => {
@@ -39,7 +42,11 @@ export function AddCourse({ term }: { term: TermKey }) {
         autoFocus
         placeholder={t.search}
         except={codes}
-        onPick={({ code }) => editDegree((degree) => planLater(degree, term, [...codes, code]))}
+        onPick={({ code }) => {
+          const list = box.current?.closest("section")?.querySelector("ul");
+          const add = () => editDegree((degree) => planLater(degree, term, [...codes, code]));
+          resize(list ?? null, add);
+        }}
       />
     </div>
   );

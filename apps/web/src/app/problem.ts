@@ -1,5 +1,6 @@
 /** Why there is no timetable, and what would help, in words. The phone app uses it too. */
 
+import { useState } from "react";
 import type { Term, TermId } from "@uoplan/data/schema";
 import type { Conflict, Preferences, Problem, Rule } from "@uoplan/planner";
 import { dayName, termName, time } from "./format.ts";
@@ -207,4 +208,12 @@ export function explainProblem(
   let label = null;
   if (fixes.length > 1) label = dropped.length > 0 ? t.any : t.fewest(remove[0].length);
   return { reasons, fixes, label };
+}
+
+/** With the preferences the problem came up with: they may be changing to solve it. */
+export function useExplained(...now: Parameters<typeof explainProblem>) {
+  const [language, problem, preferences, term] = now;
+  const [first, setFirst] = useState({ problem, preferences });
+  if (first.problem !== problem) setFirst({ problem, preferences });
+  return explainProblem(language, first.problem, first.preferences, term);
 }

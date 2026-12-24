@@ -42,7 +42,11 @@ export function Browse({ data }: { data: SchoolData | undefined }) {
       {list?.length !== 0 && (
         <section className="stack">
           <h2>{forDegree ? t.needed : t.popular}</h2>
-          {list ? <CourseList courses={list.slice(0, 6)} /> : <Skeleton height={456} />}
+          {list ? (
+            <CourseList courses={list.slice(0, 6)} />
+          ) : (
+            <Skeleton height={forDegree ? 216 : 456} />
+          )}
         </section>
       )}
       <section className="stack">

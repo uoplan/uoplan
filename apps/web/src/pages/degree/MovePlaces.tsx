@@ -1,4 +1,5 @@
 import type { Requirement } from "@uoplan/degree";
+import { animate } from "../../app/motion.ts";
 import { usePlanner } from "../../app/planner.ts";
 import { countToward } from "../../app/studied.ts";
 import { defineText, useText } from "../../app/text.ts";
@@ -50,8 +51,10 @@ export function MovePlaces({ code, requirements, onClose }: Props) {
     }),
   ];
   const choose = (id: string | null) => {
-    editDegree((degree) => countToward(degree, code, id));
-    onClose();
+    animate("swap", () => {
+      editDegree((degree) => countToward(degree, code, id));
+      onClose();
+    });
   };
   return (
     <section className={css.panel}>

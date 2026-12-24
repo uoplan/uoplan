@@ -13,6 +13,7 @@ import type { CSSProperties, PointerEvent as ReactPointerEvent } from "react";
 import { classType } from "../../app/classTypes.ts";
 import { dayName, time } from "../../app/format.ts";
 import { useLeaving } from "../../app/motion.ts";
+import { useKept } from "../../app/useKept.ts";
 import { usePhone } from "../../app/media.ts";
 import { say } from "../../app/overlay.ts";
 import { patternText, shortPattern } from "../../app/patterns.ts";
@@ -93,6 +94,7 @@ interface Drag {
 
 const STEP = 30;
 
+const keyOfSpot = ({ section, day, start }: Spot) => `${section} ${day} ${start}`;
 const keyOfBlock = ({ day, start }: Block) => `${day} ${start}`;
 /** The browser starts an element that changes places with its neighbours anew, so none does. */
 const inOrder = <T extends { key: string }>(list: T[]) =>
@@ -139,6 +141,8 @@ export function Week({
     ),
   );
   const blocks = inOrder(useLeaving(blocked, keyOfBlock));
+
+  const spots = useLeaving(drag?.spots ?? [], keyOfSpot);
 
   // A class can also move past the last hour, so more hours may show while it is dragged.
   // One that leaves keeps its day until it is gone.
@@ -274,6 +278,7 @@ export function Week({
 
   const hours = Array.from({ length: (to - from) / 60 + 1 }, (_, i) => from + i * 60);
   const dragging = drag && slots.find((s) => s.key === drag.key);
+  const spotColor = useKept(dragging ? colors[dragging.course] : undefined) ?? 0;
 
   return (
     <div
@@ -298,7 +303,7 @@ export function Week({
               <span
                 key={hour}
                 data-last={i === hours.length - 1 || undefined}
-                style={{ top: `${(i / (hours.length - 1)) * 100}%` }}
+                style={{ top: tall(hour - from) }}
               >
                 {time(hour)}
               </span>
@@ -323,13 +328,7 @@ export function Week({
       >
         {hours.map(
           (hour, i) =>
-            i % 2 === 0 && (
-              <i
-                key={hour}
-                className={css.line}
-                style={{ top: `${(i / (hours.length - 1)) * 100}%` }}
-              />
-            ),
+            i % 2 === 0 && <i key={hour} className={css.line} style={{ top: tall(hour - from) }} />,
         )}
         {hint && (
           <div className={`${css.place} ${css.hint}`} style={place(hint)}>
@@ -385,17 +384,18 @@ export function Week({
             </div>
           </div>
         )}
-        {drag?.spots.map((spot) => (
+        {spots.map(({ key, item: spot, leaving }) => (
           <div
-            key={`${spot.section} ${spot.day} ${spot.start}`}
+            key={key}
             className={css.place}
+            data-leaving={leaving || undefined}
             style={place(spot, spot.lane, spot.lanes)}
             data-spot={spot.section}
             data-narrow={spot.lanes > 2 || undefined}
           >
             <div
-              className={`${css.spot} color-${dragging ? colors[dragging.course] : 0}`}
-              data-over={drag.over === spot.section || undefined}
+              className={`${css.spot} color-${spotColor}`}
+              data-over={drag?.over === spot.section || undefined}
             >
               <b>{spot.title}</b>
               <span>{spot.note}</span>

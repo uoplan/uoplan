@@ -23,7 +23,9 @@
   padding: 4px;
   border-radius: 14px;
   background: var(--field);
-  transition: background-color 0.2s;
+  transition:
+    background-color 0.2s,
+    box-shadow 0.15s;
 }
 
 .track::before {
@@ -46,6 +48,12 @@
 
 .button:disabled .track {
   opacity: 0.5;
+}
+
+@media (hover: hover) {
+  .button:hover:not(:disabled) .track {
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--ink) 9%, transparent);
+  }
 }
 
 /* Colours are gone in high contrast mode, so draw the outlines. */

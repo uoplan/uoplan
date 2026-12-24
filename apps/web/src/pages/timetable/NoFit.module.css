@@ -20,6 +20,20 @@
   background: var(--panel);
   box-shadow: 0 6px 20px rgb(0 0 0 / 10%);
   pointer-events: auto;
+  transition:
+    opacity 0.2s,
+    transform 0.2s var(--ease);
+}
+
+.place[data-leaving] .note {
+  opacity: 0;
+}
+
+@starting-style {
+  .note {
+    opacity: 0;
+    transform: translateY(8px);
+  }
 }
 
 .note p {
@@ -43,4 +57,11 @@
   background: var(--soft);
   border-color: transparent;
   color: var(--accent);
+}
+
+@media (hover: hover) {
+  .place .fixes button:hover:not(:disabled) {
+    border-color: transparent;
+    background: var(--hover-soft);
+  }
 }

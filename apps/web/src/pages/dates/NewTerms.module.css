@@ -20,6 +20,12 @@
   animation: ring 0.9s ease-out;
 }
 
+@media (hover: hover) {
+  .bell.bell:hover:not([aria-pressed="true"]) {
+    border-color: var(--mute);
+  }
+}
+
 @keyframes ring {
   20% {
     transform: rotate(18deg);

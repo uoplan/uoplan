@@ -129,6 +129,13 @@ html:active-view-transition-type(degree, unfold) {
     height: 100%;
     object-fit: contain;
   }
+  /* One after the other, or the words would lie over themselves. */
+  &::view-transition-old(program) {
+    animation: fade-out 0.08s both;
+  }
+  &::view-transition-new(program) {
+    animation: rise-in 0.14s 0.08s both;
+  }
 }
 
 /* The name is a button on a phone. */
@@ -182,7 +189,7 @@ html:active-view-transition-type(open, close, dismiss) {
     view-transition-name: dialog;
   }
   &::view-transition-old(dialog):only-child {
-    animation: dialog-out 0.18s ease-in both;
+    animation: dialog-out 0.12s ease-out both;
   }
 }
 
@@ -217,16 +224,30 @@ html:active-view-transition-type(close, dismiss) {
     height: auto;
   }
   ::view-transition-old(side) {
-    animation: to-side 0.12s ease-in both;
+    animation: to-side 0.1s ease-out both;
   }
   ::view-transition-new(side) {
-    animation: from-side 0.22s 0.05s var(--ease) both;
+    animation: from-side 0.2s 0.08s var(--ease) both;
   }
 }
 
 @media (max-width: 760px) {
   ::view-transition-group(side) {
     animation-duration: 0.26s;
+  }
+  /* The sheet stays closed at the bottom while one panel takes the place of another. */
+  ::view-transition-old(side) {
+    height: 100%;
+    border-radius: 44px 44px 0 0;
+    background: var(--panel);
+    object-fit: none;
+    object-position: top;
+    animation: none;
+    mix-blend-mode: normal;
+  }
+  ::view-transition-new(side) {
+    animation: -ua-view-transition-fade-in 0.12s ease-out both;
+    mix-blend-mode: normal;
   }
   ::view-transition-new(side):only-child {
     animation: sheet-in 0.3s var(--ease) both;
@@ -272,7 +293,7 @@ html:active-view-transition-type(list) {
   }
   &::view-transition-group(*.row) {
     overflow: clip;
-    border-radius: 14px;
+    border-radius: 10px;
     animation-duration: 0.28s;
   }
   &::view-transition-old(*.row),
@@ -294,4 +315,35 @@ details::details-content {
 
 details[open]::details-content {
   height: auto;
+}
+
+/* --- What must not be part of a picture ---------------------------------------- */
+
+@keyframes unnamed {
+  from,
+  to {
+    view-transition-name: none;
+  }
+}
+
+/* Out of view on a page that is scrolled, it would come flying in on the next. */
+html:active-view-transition-type(page) #bar {
+  animation: unnamed linear forwards;
+  animation-timeline: scroll(root);
+  animation-range: 70px 71px;
+}
+
+/* A menu that is just closing would hang over the next page. */
+html:active-view-transition-type(page) #bar [data-leaving] {
+  display: none;
+}
+
+/* It goes down at once, or it would lie over what has loaded. */
+html:active-view-transition-type(load) {
+  footer {
+    view-transition-name: footer;
+  }
+  &::view-transition-group(footer) {
+    animation: none;
+  }
 }

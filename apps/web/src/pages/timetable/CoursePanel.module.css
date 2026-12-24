@@ -79,6 +79,7 @@
   background: transparent;
   color: var(--accent);
   font-weight: 600;
+  transition: color 0.15s;
 }
 
 .change svg,
@@ -167,10 +168,15 @@
 
 @media (hover: hover) {
   .option:hover {
-    background: var(--tint);
+    background: var(--hover-low);
   }
+  .change:hover,
   .more:hover,
   .never:hover {
     color: var(--ink);
   }
+}
+
+.free button {
+  width: 100%;
 }

@@ -61,6 +61,7 @@ export function Start({ onSet }: Props) {
         />
         {school.has.transcripts && (
           <Transcript
+            needsProgram
             onRead={(found) => {
               const degree = withTranscript(draft, found);
               if (degree.programs.length > 0) set(degree);

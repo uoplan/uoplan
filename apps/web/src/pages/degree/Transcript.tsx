@@ -37,8 +37,14 @@ export function withTranscript(degree: Degree, found: FromTranscript): Degree {
   };
 }
 
+interface Props {
+  onRead: (found: FromTranscript) => void;
+  /** There is no program yet, which the transcript may not name. */
+  needsProgram?: boolean;
+}
+
 /** Reads the PDF of a transcript, for next to a field that asks the same. */
-export function Transcript({ onRead }: { onRead: (found: FromTranscript) => void }) {
+export function Transcript({ onRead, needsProgram }: Props) {
   const t = useText(text);
   const [status, setStatus] = useState<string>();
   const read = async (file: File) => {
@@ -51,7 +57,7 @@ export function Transcript({ onRead }: { onRead: (found: FromTranscript) => void
       onRead(found);
       track("transcript_imported");
       const count = t.found(found.passed.length);
-      setStatus(found.programs.length > 0 ? count : `${count} ${t.choose}`);
+      setStatus(!needsProgram || found.programs.length > 0 ? count : `${count} ${t.choose}`);
     } catch {
       setStatus(t.unreadable);
     }

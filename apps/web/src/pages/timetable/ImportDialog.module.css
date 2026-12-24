@@ -23,7 +23,10 @@
 }
 
 .problem {
-  padding: 12px 14px;
+  /* Fits where the room between the parts was, so that the window stays as it is. */
+  margin: -12px 0;
+  padding: 6px 14px;
+  font-size: 0.875rem;
   border-radius: 12px;
   background: var(--c2);
   color: var(--c2-ink);

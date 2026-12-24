@@ -1,6 +1,6 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import type { Priority, Preferences as Values } from "@uoplan/planner";
-import { useSwap } from "../../app/motion.ts";
+import { resize } from "../../app/motion.ts";
 import { school } from "../../app/data.ts";
 import { dayName, time } from "../../app/format.ts";
 import { hasMouse } from "../../app/media.ts";
@@ -203,18 +203,21 @@ function BlockedTimes() {
   const t = useText(text);
   const language = useLanguage();
   const { blocked } = usePlan();
-  const [adding, setAdding] = useSwap(false);
+  const [adding, setAdding] = useState(false);
+  const box = useRef<HTMLDivElement>(null);
+  /** The parts below make room as it grows. */
+  const alter = (act: () => void) => () => resize(box.current, act);
   const [{ day, start, end }, setBlock] = useState({ day: 0, start: 12 * 60, end: 13 * 60 });
-  const add = () => {
+  const add = alter(() => {
     void planner.block([...blocked, { day, start, end }]);
     setAdding(false);
-  };
+  });
   return (
-    <div className={css.blocked}>
+    <div ref={box} className={css.blocked}>
       <div className={css.title}>
         <h3>{t.blocked}</h3>
         {blocked.length > 0 && (
-          <button type="button" onClick={() => void planner.block([])}>
+          <button type="button" onClick={alter(() => void planner.block([]))}>
             {t.clear}
           </button>
         )}
@@ -229,12 +232,18 @@ function BlockedTimes() {
             icon="close"
             size={16}
             label={t.unblock}
-            onClick={() => void planner.block(blocked.filter((_, j) => j !== i))}
+            onClick={alter(() => void planner.block(blocked.filter((_, j) => j !== i)))}
           />
         </div>
       ))}
       {adding ? (
-        <form action={add} className={css.form}>
+        <form
+          onSubmit={(event) => {
+            event.preventDefault();
+            add();
+          }}
+          className={css.form}
+        >
           <Select
             label={t.day}
             value={day}
@@ -256,7 +265,7 @@ function BlockedTimes() {
           <Button type="submit">{t.add}</Button>
         </form>
       ) : (
-        <Button icon="plus" onClick={() => setAdding(true)}>
+        <Button icon="plus" onClick={alter(() => setAdding(true))}>
           {t.block}
         </Button>
       )}

@@ -107,11 +107,7 @@ export function Home() {
         {school.has.imports && (
           <>
             {t.import}{" "}
-            <button
-              type="button"
-              className={css.link}
-              onClick={() => openOverlay({ show: "import" })}
-            >
+            <button type="button" className={css.link} onClick={() => void openOverlay("import")}>
               {t.from}
             </button>
           </>

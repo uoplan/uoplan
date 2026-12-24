@@ -202,13 +202,24 @@ export function Suggestions({ count }: { count: number }) {
   const t = useText(text);
   const language = useLanguage();
   const { list, forDegree } = useSuggestions();
+  const few = useMemo(() => list?.slice(0, count) ?? [], [list, count]);
+  const shown = useLeaving(few, (course) => course.code);
+  // The first of them take the place of their skeletons.
+  const [first, setFirst] = useState(few);
+  if (first.length === 0 && few.length > 0) setFirst(few);
   if (list?.length === 0) return null;
   return (
-    <section className={css.suggestions} data-row>
+    <section className={css.suggestions} data-row data-moves={few !== first || undefined}>
       <h2>{forDegree ? t.needed : t.popular}</h2>
       {list
-        ? list.slice(0, count).map((course) => (
-            <button key={course.code} type="button" onClick={() => addSuggested(course)}>
+        ? shown.map(({ key, item: course, leaving }) => (
+            <button
+              key={key}
+              type="button"
+              data-leaving={leaving || undefined}
+              inert={leaving}
+              onClick={() => addSuggested(course)}
+            >
               <span className="grow">
                 <b>{course.code}</b>
                 <span>{titleIn(language, course)}</span>

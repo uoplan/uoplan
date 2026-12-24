@@ -23,7 +23,8 @@ export function CourseTags({
   return (
     <ul className={css.tags}>
       {codes.map((code, i) => (
-        <li key={`${code} ${i}`}>
+        // The same course can be there twice. Its place is no key: the others would come anew.
+        <li key={`${code} ${codes.slice(0, i).filter((c) => c === code).length}`}>
           <button type="button" aria-label={t.remove(code)} onClick={() => onRemove(i)}>
             {code}
             <Icon name="close" size={14} />
