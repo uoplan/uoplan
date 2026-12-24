@@ -1,7 +1,8 @@
 import type { Course } from "@uoplan/data";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { courseCredits } from "../../app/credits.ts";
 import { number } from "../../app/format.ts";
+import { useLeaving } from "../../app/motion.ts";
 import { say } from "../../app/overlay.ts";
 import { planner, usePlan, usePlanner } from "../../app/planner.ts";
 import { courseTimes } from "../../app/sections.ts";
@@ -47,30 +48,35 @@ const text = defineText({
   },
 });
 
+/** On a phone the keyboard would cover half of the page. */
+const hasMouse = matchMedia("(hover: hover)").matches;
+
 const add = (course: Course) => void planner.add(course.code);
 
 export function Sidebar() {
   const t = useText(text);
   const { courses } = usePlan();
   const status = usePlanner((s) => s.status);
-  // The first course replaces the start page; typing can go on here.
-  const typing = usePlanner((s) => s.undo?.what === "added") && courses.length === 1;
   return (
     <>
-      <CourseSearch autoFocus={typing} onPick={add} except={courses} />
-      <div>
-        <ChosenCourses />
-        <p className={css.count}>
-          <CourseCount />
-        </p>
-        {status !== "idle" && (
-          <p role="status" className={css.status} data-failed={status === "failed" || undefined}>
-            {status === "loading" ? t.checking : t.offline}
-          </p>
-        )}
+      <CourseSearch autoFocus={hasMouse && courses.length <= 1} onPick={add} except={courses} />
+      <div className={css.below}>
+        <div>
+          <ChosenCourses />
+          {courses.length > 0 && (
+            <p className={css.count}>
+              <CourseCount />
+            </p>
+          )}
+          {status !== "idle" && (
+            <p role="status" className={css.status} data-failed={status === "failed" || undefined}>
+              {status === "loading" ? t.checking : t.offline}
+            </p>
+          )}
+        </div>
+        <Suggestions count={Math.max(2, Math.min(5, 8 - courses.length))} />
+        <ElectiveButton />
       </div>
-      <Suggestions count={4} />
-      <ElectiveButton />
     </>
   );
 }
@@ -95,10 +101,20 @@ export function ChosenCourses({ swap = true }: { swap?: boolean }) {
   const language = useLanguage();
   const plan = usePlan();
   const changed = usePlanner((s) => s.changed);
+  const rows = useMemo(
+    () => plan.courses.map((code) => ({ code, color: plan.colors[code] })),
+    [plan.courses, plan.colors],
+  );
+  const shown = useLeaving(rows, (row) => row.code);
   return (
     <ul className={css.courses}>
-      {plan.courses.map((code) => (
-        <li key={code} className={`${css.course} color-${plan.colors[code]}`}>
+      {shown.map(({ item: { code, color }, leaving }) => (
+        <li
+          key={code}
+          className={`${css.course} color-${color}`}
+          data-leaving={leaving || undefined}
+          inert={leaving}
+        >
           <button
             type="button"
             className={css.open}

@@ -6,6 +6,7 @@ import { IconButton } from "../ui/Button.tsx";
 import { Choice } from "../ui/Choice.tsx";
 import css from "./Menu.module.css";
 import { CONTACT, school } from "./data.ts";
+import { useLeaving } from "./motion.ts";
 import { defineText, setLanguage, useLanguage, useText } from "./text.ts";
 import { setTheme, useTheme } from "./theme.ts";
 
@@ -73,6 +74,7 @@ export function MenuButton() {
       document.removeEventListener("keydown", onKey);
     };
   }, [open]);
+  const panels = useLeaving(open ? [true] : [], String);
   return (
     <div ref={ref} className={css.menu}>
       <IconButton
@@ -82,8 +84,8 @@ export function MenuButton() {
         aria-expanded={open}
         onClick={() => setOpenAt(open ? undefined : href)}
       />
-      {open && (
-        <div className={css.panel}>
+      {panels.map(({ key, leaving }) => (
+        <div key={key} className={css.panel} data-leaving={leaving || undefined} inert={leaving}>
           <Choice
             label={t.school}
             options={Object.values(SCHOOLS).map((s) => [s.id, s.shortName] as const)}
@@ -117,7 +119,7 @@ export function MenuButton() {
             <Link to="/donate">{t.support}</Link>
           </div>
         </div>
-      )}
+      ))}
     </div>
   );
 }

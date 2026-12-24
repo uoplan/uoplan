@@ -2,13 +2,18 @@
   display: grid;
   flex: 1;
   grid-template-columns: minmax(280px, 340px) minmax(0, 1fr);
-  align-items: start;
   gap: 20px;
   padding: 20px 24px;
 }
 
-.timetable > main {
-  min-height: calc(100dvh - 109px);
+/* The week fills the window; a longer side scrolls by itself instead of the page. */
+.side,
+.panel {
+  position: sticky;
+  top: 20px;
+  align-self: start;
+  /* Without the bar on top and the room around. */
+  max-height: calc(100dvh - 109px);
 }
 
 .side {
@@ -26,21 +31,13 @@
   padding: var(--pad);
   border-radius: 20px;
   background: var(--panel);
-  overflow: hidden;
-  transition:
-    opacity 0.2s,
-    transform 0.28s var(--ease);
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
 }
 
 .shade {
   display: none;
-}
-
-@starting-style {
-  .panel {
-    opacity: 0;
-    transform: translateX(-12px);
-  }
 }
 
 @media (max-width: 760px) {
@@ -63,7 +60,6 @@
     inset: 0;
     display: block;
     background: var(--shade);
-    transition: opacity 0.2s;
   }
 
   .panel {
@@ -77,15 +73,5 @@
     overscroll-behavior: contain;
     padding: var(--pad-top) var(--pad) calc(24px + env(safe-area-inset-bottom));
     border-radius: 44px 44px 0 0;
-  }
-
-  @starting-style {
-    .shade {
-      opacity: 0;
-    }
-    .panel {
-      opacity: 1;
-      transform: translateY(60%);
-    }
   }
 }

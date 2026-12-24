@@ -4,20 +4,45 @@
   gap: 6px;
 }
 
+/* The results of the search may reach out of the side, but not what is under it. */
+.below {
+  display: flex;
+  flex: 0 1 auto;
+  flex-direction: column;
+  gap: 14px;
+  min-height: 0;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+
 .course {
   display: flex;
   align-items: center;
   padding: 4px 4px 4px 0;
   border-radius: 10px;
   transition:
-    opacity 0.2s,
-    transform 0.28s var(--ease);
+    opacity 0.18s,
+    height 0.22s var(--ease),
+    padding 0.22s var(--ease),
+    margin 0.22s var(--ease);
+}
+
+/* The rows under it close the gap, of which 6px are between two rows. */
+.course[data-leaving] {
+  height: 0;
+  margin-top: -6px;
+  padding-block: 0;
+  overflow: hidden;
+  opacity: 0;
 }
 
 @starting-style {
   .course {
+    height: 0;
+    margin-top: -6px;
+    padding-block: 0;
     opacity: 0;
-    transform: translateY(-6px);
   }
 }
 
@@ -157,6 +182,14 @@
   font-size: 0.875rem;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+/* In a low window the last one would be cut in half. */
+@media (min-width: 761px) and (max-height: 760px) {
+  .suggestions button:nth-of-type(n + 4),
+  div:has(.count) + .suggestions button:nth-of-type(n + 3) {
+    display: none;
+  }
 }
 
 @media (hover: hover) {

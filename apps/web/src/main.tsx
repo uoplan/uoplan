@@ -1,4 +1,5 @@
 import "./ui/styles.css";
+import "./ui/motion.css";
 import { RouterProvider } from "@tanstack/react-router";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";

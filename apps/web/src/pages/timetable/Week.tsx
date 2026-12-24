@@ -8,10 +8,11 @@
 
 import { daysShown, hoursShown } from "@uoplan/planner";
 import type { Block, ClassSlot } from "@uoplan/planner";
-import { useRef, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import type { CSSProperties, PointerEvent as ReactPointerEvent } from "react";
 import { classType } from "../../app/classTypes.ts";
 import { dayName, time } from "../../app/format.ts";
+import { useLeaving } from "../../app/motion.ts";
 import { say } from "../../app/overlay.ts";
 import { patternText, shortPattern } from "../../app/patterns.ts";
 import { defineText, useLanguage, useText } from "../../app/text.ts";
@@ -78,6 +79,17 @@ interface Drag {
 }
 
 const STEP = 30;
+
+/** A class keeps its key when its section changes, so that it slides over. */
+function withKeys(slots: ClassSlot[], colors: Record<string, number>) {
+  const seen = new Map<string, number>();
+  return slots.map((slot) => {
+    const name = `${slot.course} ${slot.type}`;
+    const n = seen.get(name) ?? 0;
+    seen.set(name, n + 1);
+    return { key: `${name} ${n}`, slot, color: colors[slot.course] ?? 0 };
+  });
+}
 
 export function Week({ slots, colors, blocked = [], actions, faded }: Props) {
   const t = useText(text);
@@ -182,13 +194,11 @@ export function Week({ slots, colors, blocked = [], actions, faded }: Props) {
   };
 
   const hours = Array.from({ length: (to - from) / 60 + 1 }, (_, i) => from + i * 60);
-  // A class keeps its element when its section changes, so that it slides over.
-  const seen = new Map<string, number>();
-  const keyOf = ({ course, type }: ClassSlot) => {
-    const n = seen.get(course + type) ?? 0;
-    seen.set(course + type, n + 1);
-    return `${course} ${type} ${n}`;
-  };
+  const classes = useLeaving(
+    useMemo(() => withKeys(slots, colors), [slots, colors]),
+    (one) => one.key,
+  );
+  const blocks = useLeaving(blocked, ({ day, start }) => `${day} ${start}`);
   const dragging = drag && slots.find((s) => s.key === drag.key);
 
   return (
@@ -241,12 +251,18 @@ export function Week({ slots, colors, blocked = [], actions, faded }: Props) {
               />
             ),
         )}
-        {blocked.map((block, i) => {
-          const shown = resizing?.index === i ? { ...block, end: resizing.end } : block;
+        {blocks.map(({ key, item: block, leaving }) => {
+          const i = blocked.indexOf(block);
+          const shown = resizing && resizing.index === i ? { ...block, end: resizing.end } : block;
           const when = `${dayName(language, block.day)} ${time(block.start)}`;
           return (
-            // oxlint-disable-next-line react/no-array-index-key -- blocks have no identity
-            <div key={i} className={css.place} style={place(shown)}>
+            <div
+              key={key}
+              className={css.place}
+              style={place(shown)}
+              data-leaving={leaving || undefined}
+              inert={leaving}
+            >
               <div className={css.blocked} onPointerDown={(event) => event.stopPropagation()}>
                 <span>
                   {t.blocked}
@@ -298,7 +314,7 @@ export function Week({ slots, colors, blocked = [], actions, faded }: Props) {
             </div>
           </div>
         ))}
-        {slots.map((slot) => {
+        {classes.map(({ key, item: { slot, color }, leaving }) => {
           const isDragged = slot.key === drag?.key;
           const type = classType(language, slot.type);
           const often = patternText(language, slot.pattern);
@@ -309,8 +325,10 @@ export function Week({ slots, colors, blocked = [], actions, faded }: Props) {
           if (isDragged) style.transform = `translate(${drag.x}px, ${drag.y}px) rotate(1.5deg)`;
           return (
             <div
-              key={keyOf(slot)}
+              key={key}
               className={css.place}
+              data-leaving={leaving || undefined}
+              inert={leaving}
               data-narrow={slot.lanes > 1 || undefined}
               data-dragged={isDragged || undefined}
               data-sibling={(dragging?.course === slot.course && !isDragged) || undefined}
@@ -321,11 +339,7 @@ export function Week({ slots, colors, blocked = [], actions, faded }: Props) {
                 disabled={!actions}
                 aria-label={t.label([slot.course, type, note].filter(Boolean).join(", "), when)}
                 title={`${when}${slot.online ? `, ${t.online}` : ""}`}
-                className={
-                  slot.held
-                    ? `${css.class} color-${colors[slot.course] ?? 0}`
-                    : `${css.class} ${css.away}`
-                }
+                className={slot.held ? `${css.class} color-${color}` : `${css.class} ${css.away}`}
                 onPointerDown={dragClass(slot)}
                 onClick={() => {
                   if (!dragged.current) actions?.open(slot.course);

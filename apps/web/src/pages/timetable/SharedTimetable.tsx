@@ -61,7 +61,7 @@ export function SharedTimetable({ code }: { code: string }) {
     return { term, snapshots };
   });
 
-  const leave = () => void navigate({ to: "/", replace: true });
+  const leave = () => void navigate({ to: "/schedule", search: {}, replace: true });
   if (failed) return <Failed isPage retry={retry} />;
   if (elsewhere || value === undefined) {
     return (

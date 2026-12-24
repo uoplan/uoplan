@@ -1,5 +1,5 @@
-import { useState } from "react";
 import type { ReactNode } from "react";
+import { useSwap } from "../app/motion.ts";
 import { defineText, useText } from "../app/text.ts";
 import { Button } from "./Button.tsx";
 
@@ -15,7 +15,7 @@ interface Props {
 /** A long list in steps. Give it a `key` that changes when the list does. */
 export function ShowMore({ total, step, children }: Props) {
   const t = useText(text);
-  const [shown, setShown] = useState(step);
+  const [shown, setShown] = useSwap(step);
   return (
     <>
       {children(shown)}

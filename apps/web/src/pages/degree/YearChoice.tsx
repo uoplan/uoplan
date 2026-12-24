@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useSwap } from "../../app/motion.ts";
 import { useData } from "../../app/data.ts";
 import { defineText, useText } from "../../app/text.ts";
 import { Button } from "../../ui/Button.tsx";
@@ -23,7 +23,7 @@ interface Props {
 export function YearChoice({ label, hideLabel, year, onChoose }: Props) {
   const t = useText(text);
   const data = useData();
-  const [showsAll, setShowsAll] = useState(false);
+  const [showsAll, setShowsAll] = useSwap(false);
   const known = data?.index.programYears.map((y) => y.year) ?? [];
   const years = [...new Set([...known, year])].sort((a, b) => b - a);
   const isEarlier = !years.slice(0, RECENT).includes(year);

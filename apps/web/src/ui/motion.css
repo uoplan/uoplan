@@ -1,0 +1,153 @@
+/* Transitions between two states of the page. `app/motion.ts` and the router start them. */
+
+:root {
+  /* Lets a row that leaves close its gap. */
+  interpolate-size: allow-keywords;
+}
+
+/* What is under it can be used at once. */
+::view-transition {
+  background: var(--bg);
+  pointer-events: none;
+}
+
+::view-transition-group(*),
+::view-transition-old(*),
+::view-transition-new(*) {
+  animation-duration: 0.2s;
+  animation-timing-function: var(--ease);
+}
+
+@keyframes fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+@keyframes sheet-in {
+  from {
+    transform: translateY(100%);
+  }
+}
+
+@keyframes sheet-out {
+  to {
+    transform: translateY(100%);
+  }
+}
+
+@keyframes dialog-out {
+  to {
+    opacity: 0;
+    transform: translateY(10px) scale(0.985);
+  }
+}
+
+@keyframes from-side {
+  from {
+    opacity: 0;
+    transform: translateX(var(--from));
+  }
+}
+
+@keyframes to-side {
+  to {
+    opacity: 0;
+    transform: translateX(var(--to));
+  }
+}
+
+/* --- Another page: the bars stay, the rest goes and the new one rises -------- */
+
+html:active-view-transition-type(page) {
+  #bar {
+    view-transition-name: bar;
+  }
+  #tabs {
+    view-transition-name: tabs;
+  }
+  &::view-transition-old(root) {
+    animation: fade-out 0.1s ease-out both;
+  }
+  &::view-transition-new(root) {
+    animation: rise-in 0.24s 0.06s var(--ease) both;
+  }
+}
+
+/* --- Panels and dialogs ----------------------------------------------------- */
+
+html:active-view-transition-type(open, close) {
+  #side {
+    view-transition-name: side;
+  }
+  dialog[open] {
+    view-transition-name: dialog;
+  }
+  &::view-transition-old(dialog):only-child {
+    animation: dialog-out 0.18s ease-in both;
+  }
+}
+
+html:active-view-transition-type(open) {
+  --from: 16px;
+  --to: -16px;
+}
+
+html:active-view-transition-type(close) {
+  --from: -16px;
+  --to: 16px;
+}
+
+@media (min-width: 761px) {
+  ::view-transition-group(side) {
+    overflow: clip;
+    border-radius: 20px;
+  }
+  /* Their heights differ, and stretching either would look wrong. */
+  ::view-transition-old(side),
+  ::view-transition-new(side) {
+    height: auto;
+  }
+  ::view-transition-old(side) {
+    animation: to-side 0.12s ease-in both;
+  }
+  ::view-transition-new(side) {
+    animation: from-side 0.22s 0.05s var(--ease) both;
+  }
+}
+
+@media (max-width: 760px) {
+  ::view-transition-group(side) {
+    animation-duration: 0.26s;
+  }
+  ::view-transition-new(side):only-child {
+    animation: sheet-in 0.3s var(--ease) both;
+  }
+  ::view-transition-old(side):only-child {
+    animation: sheet-out 0.2s ease-in both;
+  }
+  html:active-view-transition-type(close)::view-transition-old(dialog):only-child {
+    animation: sheet-out 0.2s ease-in both;
+  }
+}
+
+/* --- What unfolds ------------------------------------------------------------ */
+
+details::details-content {
+  height: 0;
+  overflow: clip;
+  transition:
+    height 0.24s var(--ease),
+    content-visibility 0.24s allow-discrete;
+}
+
+details[open]::details-content {
+  height: auto;
+}

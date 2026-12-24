@@ -1,6 +1,6 @@
 import type { Need } from "@uoplan/degree";
 import { Link } from "@tanstack/react-router";
-import { useState } from "react";
+import { useSwap } from "../../app/motion.ts";
 import { defineText, useText } from "../../app/text.ts";
 import { Button } from "../../ui/Button.tsx";
 import { CourseLine } from "./CourseLine.tsx";
@@ -24,7 +24,7 @@ const text = defineText({
 /** The courses that could still fill a requirement, and where to look for others. */
 export function CourseNeeds({ needs }: { needs: readonly Need[] }) {
   const t = useText(text);
-  const [showsAll, setShowsAll] = useState(false);
+  const [showsAll, setShowsAll] = useSwap(false);
   const codes = [...new Set(needs.flatMap((need) => need.courses))];
   const shown = showsAll || codes.length <= 14 ? codes : codes.slice(0, 12);
 

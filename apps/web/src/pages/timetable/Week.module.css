@@ -1,7 +1,7 @@
 .week {
   --gutter: 52px;
-  /* As tall as the window allows, but never cramped. */
-  --hour: clamp(38px, calc((100svh - 330px) / var(--hours)), 64px);
+  /* At least. It grows with the window, so that the page need not scroll. */
+  --hour: 25px;
   display: grid;
   flex: 1;
   grid-template: auto minmax(calc(var(--hours) * var(--hour)), 1fr) / var(--gutter) 1fr;
@@ -56,7 +56,21 @@
     left 0.28s var(--ease),
     width 0.28s var(--ease),
     height 0.28s var(--ease),
-    opacity 0.2s;
+    opacity 0.2s,
+    transform 0.2s var(--ease);
+}
+
+@starting-style {
+  .place {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+}
+
+.place[data-leaving] {
+  opacity: 0;
+  transform: scale(0.94);
+  pointer-events: none;
 }
 
 .place[data-dragged] {

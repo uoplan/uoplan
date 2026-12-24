@@ -50,6 +50,25 @@
   flex: 1;
 }
 
+/* Clicks go through to the week, where time can be blocked. */
+.empty {
+  position: absolute;
+  inset: 0 0 0 52px;
+  display: grid;
+  place-content: center;
+  color: var(--mute);
+  text-align: center;
+  text-wrap: balance;
+  pointer-events: none;
+}
+
+/* The lines of the hours stop around it. */
+.empty span {
+  max-width: 420px;
+  padding: 10px 16px;
+  background: var(--panel);
+}
+
 .untimed {
   display: flex;
   flex-wrap: wrap;

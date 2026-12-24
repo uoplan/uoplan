@@ -79,7 +79,7 @@ function Card({ data, card, missing }: CardProps) {
   const isOpen = term && state !== "done" && data.term(term.id);
 
   const open = async (chosen: Term) => {
-    void navigate({ to: "/" });
+    void navigate({ to: "/schedule" });
     await planner.chooseTerm(chosen.id);
     await addPlanned(data, chosen);
   };

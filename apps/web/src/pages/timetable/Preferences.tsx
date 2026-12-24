@@ -1,5 +1,5 @@
 import type { Priority, Preferences as Values } from "@uoplan/planner";
-import { useState } from "react";
+import { useSwap } from "../../app/motion.ts";
 import { school } from "../../app/data.ts";
 import { dayName, time } from "../../app/format.ts";
 import { planner, usePlan, usePlanner } from "../../app/planner.ts";
@@ -193,7 +193,7 @@ function BlockedTimes() {
   const t = useText(text);
   const language = useLanguage();
   const { blocked } = usePlan();
-  const [adding, setAdding] = useState(false);
+  const [adding, setAdding] = useSwap(false);
   const add = (form: FormData) => {
     const minutes = (name: string) => {
       const [hours, rest] = (form.get(name) as string).split(":").map(Number);

@@ -18,7 +18,7 @@ import { Toast } from "./Toast.tsx";
 const text = defineText({
   en: {
     main: "Main",
-    home: "uoplan, go to your timetable",
+    home: "uoplan, home",
     timetable: "Timetable",
     courses: "Courses",
     degree: "Degree",
@@ -27,7 +27,7 @@ const text = defineText({
   },
   fr: {
     main: "Principal",
-    home: "uoplan, aller à votre horaire",
+    home: "uoplan, accueil",
     timetable: "Horaire",
     courses: "Cours",
     degree: "Diplôme",
@@ -41,14 +41,14 @@ const ImportDialog = lazy(() => import("../pages/timetable/ImportDialog.tsx"));
 
 type Tab = "timetable" | "courses" | "degree";
 
-const TABS: { tab: Tab; to: "/" | "/explore" | "/degree"; icon: IconName }[] = [
-  { tab: "timetable", to: "/", icon: "calendar" },
+const TABS: { tab: Tab; to: "/schedule" | "/explore" | "/degree"; icon: IconName }[] = [
+  { tab: "timetable", to: "/schedule", icon: "calendar" },
   { tab: "courses", to: "/explore", icon: "book" },
   { tab: "degree", to: "/degree", icon: "degree" },
 ];
 
 function tabOf(pathname: string): Tab | undefined {
-  if (pathname === "/" || pathname === "/schedule") return "timetable";
+  if (pathname === "/schedule") return "timetable";
   if (pathname.startsWith("/explore") || pathname.startsWith("/trends")) return "courses";
   return pathname === "/degree" ? "degree" : undefined;
 }
@@ -74,7 +74,7 @@ export function Shell() {
       <a href="#page" className={css.skip}>
         {t.skip}
       </a>
-      <header className={css.bar}>
+      <header id="bar" className={css.bar}>
         <Link to="/" aria-label={t.home} className={css.logo}>
           <Logo />
         </Link>
@@ -91,7 +91,7 @@ export function Shell() {
         <Outlet />
         {active !== "timetable" && <Footer />}
       </div>
-      <nav aria-label={t.main} className={`${css.tabs} phone-only`}>
+      <nav id="tabs" aria-label={t.main} className={`${css.tabs} phone-only`}>
         {links(css.tab, true)}
       </nav>
       <Overlays />

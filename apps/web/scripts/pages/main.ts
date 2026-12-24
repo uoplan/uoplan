@@ -74,7 +74,7 @@ export function mainPages({ school, index, path, read }: SchoolFiles): Page[] {
         link(`${school.base}/features`, "What uoplan does"),
       ]),
     },
-    "/schedule": timetable,
+    "/schedule": { ...timetable, component: "Timetable" },
     "/explore": {
       title: `${shortName} courses`,
       description: has.grades

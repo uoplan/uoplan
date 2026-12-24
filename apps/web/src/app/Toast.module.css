@@ -30,6 +30,15 @@
   }
 }
 
+/* The next message takes its place at once. */
+.toast[data-leaving] {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  opacity: 0;
+  transform: translate(-50%, 16px);
+}
+
 .toast button {
   min-height: 44px;
   margin-right: -12px;

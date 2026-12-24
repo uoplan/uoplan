@@ -7,4 +7,6 @@ export const Skeleton = ({
 }: {
   width?: number | string;
   height: number | string;
-}) => <span aria-hidden="true" className={css.skeleton} style={{ width, height }} />;
+}) => (
+  <span aria-hidden="true" data-skeleton="" className={css.skeleton} style={{ width, height }} />
+);

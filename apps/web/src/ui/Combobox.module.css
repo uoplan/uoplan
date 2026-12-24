@@ -50,6 +50,16 @@
   border-radius: 16px;
   background: var(--panel);
   box-shadow: 0 16px 40px rgb(0 0 0 / 18%);
+  transition:
+    opacity 0.12s,
+    transform 0.18s var(--ease);
+}
+
+@starting-style {
+  .list {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
 }
 
 .above {

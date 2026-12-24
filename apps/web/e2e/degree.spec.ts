@@ -11,7 +11,7 @@ test("a chosen degree shows what is left and suggests courses that fit it", asyn
 
   const next = page.getByRole("button", { name: /MAT 1341/ }).first();
   await next.click();
-  await page.goto("/");
+  await page.goto("/schedule");
   await expect(page.getByRole("button", { name: "MAT 1341, sections and options" })).toBeVisible();
 
   await page.reload();

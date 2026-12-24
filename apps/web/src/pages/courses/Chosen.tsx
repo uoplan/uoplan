@@ -32,7 +32,7 @@ export function Chosen() {
         <>
           <SmallWeek />
           <ChosenCourses swap={false} />
-          <LinkButton to="/">{t.open}</LinkButton>
+          <LinkButton to="/schedule">{t.open}</LinkButton>
         </>
       ) : (
         <p className="mute">{t.empty}</p>

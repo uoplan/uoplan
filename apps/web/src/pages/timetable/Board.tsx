@@ -30,6 +30,7 @@ const text = defineText({
     stays: "Nothing else moves",
     moves: (courses: string) => `Moves ${courses}`,
     noTime: "No set class time:",
+    empty: "Your classes go here. Add a course, or drag over the hours you want to keep free.",
   },
   fr: {
     after10: "Après 10 h",
@@ -45,6 +46,8 @@ const text = defineText({
     stays: "Rien d’autre ne bouge",
     moves: (courses) => `Déplace ${courses}`,
     noTime: "Sans horaire fixe :",
+    empty:
+      "Vos cours iront ici. Ajoutez un cours, ou glissez sur les heures que vous voulez garder libres.",
   },
 });
 
@@ -117,8 +120,12 @@ export function Board() {
         <div className={`${css.toggles} wide-only`}>
           <QuickToggles />
         </div>
-        <Stepper />
-        <SaveButton />
+        {courses.length > 0 && (
+          <>
+            <Stepper />
+            <SaveButton />
+          </>
+        )}
       </div>
       <Weeks term={term} plan={plan} week={week} onChoose={setWeek} />
       <div className={css.week}>
@@ -133,6 +140,11 @@ export function Board() {
             block: (blocks) => void planner.block(blocks),
           }}
         />
+        {courses.length === 0 && blocked.length === 0 && (
+          <p className={css.empty}>
+            <span>{t.empty}</span>
+          </p>
+        )}
         {problem && <NoFit problem={problem} />}
       </div>
       {untimed.length > 0 && <Untimed codes={untimed} plan={plan} label={t.noTime} />}

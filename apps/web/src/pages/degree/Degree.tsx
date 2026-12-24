@@ -3,6 +3,7 @@ import type { Degree as SavedDegree } from "@uoplan/planner";
 import { defaultTerm } from "@uoplan/planner";
 import { useState } from "react";
 import { knowsPast } from "../../app/degree.ts";
+import { animate, useSwap } from "../../app/motion.ts";
 import { Failed } from "../../app/Failed.tsx";
 import { number } from "../../app/format.ts";
 import { Page } from "../../app/Page.tsx";
@@ -76,7 +77,7 @@ const text = defineText({
 export function Degree() {
   const t = useText(text);
   const degree = usePlanner((s) => s.degree);
-  const [editing, setEditing] = useState(false);
+  const [editing, setEditing] = useSwap(false);
   return (
     <Page title={t.page}>
       {degree ? (
@@ -177,7 +178,7 @@ function Overview({ degree, editing, onEdit }: EditingProps) {
         <MoveDialog
           code={moving}
           requirements={progress.requirements}
-          onClose={() => setMoving(undefined)}
+          onClose={() => animate("close", () => setMoving(undefined))}
         />
       )}
     </>

@@ -66,7 +66,7 @@ export function Features() {
         <section>
           <h2>{t.timetable}</h2>
           <p>{t.timetableText}</p>
-          <LinkButton to="/">{t.timetableLink}</LinkButton>
+          <LinkButton to="/schedule">{t.timetableLink}</LinkButton>
         </section>
         <section>
           <h2>{t.courses}</h2>

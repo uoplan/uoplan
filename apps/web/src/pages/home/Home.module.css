@@ -27,7 +27,7 @@
   gap: 8px;
 }
 
-.degree {
+.card {
   display: flex;
   align-items: center;
   gap: 16px;
@@ -42,13 +42,28 @@
   transition: background-color 0.15s;
 }
 
-.degree svg:first-child {
+.card svg:first-child {
   color: var(--accent);
 }
 
-.degree span span {
+.card span span {
   display: block;
   color: var(--mute);
+}
+
+.card .codes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 6px;
+}
+
+.codes i {
+  padding: 2px 9px;
+  border-radius: 8px;
+  font-size: 0.875rem;
+  font-style: normal;
+  font-weight: 600;
 }
 
 .link {
@@ -60,7 +75,7 @@
 }
 
 @media (hover: hover) {
-  .degree:hover {
+  .card:hover {
     text-decoration: none;
     background: var(--soft);
   }

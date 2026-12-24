@@ -1,6 +1,7 @@
 import { useLocation } from "@tanstack/react-router";
 import { useEffect } from "react";
 import css from "./Toast.module.css";
+import { useLeaving } from "./motion.ts";
 import { say, useOverlay } from "./overlay.ts";
 import { planner, usePlanner } from "./planner.ts";
 import { defineText, useText } from "./text.ts";
@@ -38,20 +39,22 @@ export function Toast() {
     return () => clearTimeout(timer);
   }, [undo, message]);
   // On the timetable everyone sees the course appear, so it is only read aloud.
-  const seen = useLocation({ select: (at) => at.pathname === "/" }) && undo?.what === "added";
+  const seen =
+    useLocation({ select: (at) => at.pathname === "/schedule" }) && undo?.what === "added";
   const words = message ?? (undo && t[undo.what](undo.course ?? ""));
+  const shown = useLeaving(words ? [words] : [], String);
   return (
     <div role="status" className={seen && !message ? "hidden" : css.place}>
-      {words && (
-        <div key={words} className={css.toast}>
-          {words}
+      {shown.map(({ key, leaving }) => (
+        <div key={key} className={css.toast} data-leaving={leaving || undefined} inert={leaving}>
+          {key}
           {!message && !seen && (
             <button type="button" onClick={() => void planner.undo()}>
               {t.undo}
             </button>
           )}
         </div>
-      )}
+      ))}
     </div>
   );
 }

@@ -10,7 +10,7 @@ import {
 import { Shell } from "./app/Shell.tsx";
 import { school } from "./app/data.ts";
 import { Failed, NotFound } from "./app/Failed.tsx";
-import { Timetable } from "./pages/timetable/Timetable.tsx";
+import { Home } from "./pages/home/Home.tsx";
 
 const root = createRootRoute({ component: Shell, notFoundComponent: NotFound });
 
@@ -20,12 +20,22 @@ const text = (value: unknown): string | undefined =>
 const timetable = createRoute({
   getParentRoute: () => root,
   path: "/schedule",
-  component: Timetable,
+  component: lazyRouteComponent(() => import("./pages/timetable/Timetable.tsx"), "Timetable"),
   // `t` is a shared timetable.
   validateSearch: (search): { t?: string } => ({ t: text(search.t) }),
 });
 
-const home = createRoute({ getParentRoute: () => root, path: "/", component: Timetable });
+const home = createRoute({
+  getParentRoute: () => root,
+  path: "/",
+  component: Home,
+  // Shared timetables used to open here.
+  beforeLoad: ({ search }) => {
+    const shared = text((search as { t?: unknown }).t);
+    // oxlint-disable-next-line typescript/only-throw-error -- how the router redirects
+    if (shared) throw redirect({ to: "/schedule", search: { t: shared }, replace: true });
+  },
+});
 
 const courses = createRoute({
   getParentRoute: () => root,
@@ -175,6 +185,10 @@ export const router = createRouter({
   defaultPreload: "intent",
   defaultErrorComponent: Failed,
   scrollRestoration: true,
+  // Typing in a search changes the address too, but not the page.
+  defaultViewTransition: {
+    types: ({ fromLocation, pathChanged }) => (fromLocation && pathChanged ? ["page"] : false),
+  },
 });
 
 declare module "@tanstack/react-router" {

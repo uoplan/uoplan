@@ -3,6 +3,7 @@
 import { loadSchool, StaleDataError } from "@uoplan/data";
 import type { SchoolData } from "@uoplan/data";
 import { schoolOf } from "@uoplan/data/school";
+import { arrive } from "./motion.ts";
 import { useCallback, useEffect, useState } from "react";
 
 /** Changing school is a new page load, so this never changes. */
@@ -41,10 +42,10 @@ export function useLoaded<T>(key: string, load: (data: SchoolData) => T | Promis
     const run = async () => {
       try {
         const value = await load(await loadData());
-        if (current) setState({ key, value });
+        arrive(() => current && setState({ key, value }));
       } catch (error) {
         if (error instanceof StaleDataError) reloadOnce();
-        if (current) setState({ key, failed: true });
+        arrive(() => current && setState({ key, failed: true }));
       }
     };
     void run();

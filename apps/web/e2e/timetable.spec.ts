@@ -14,11 +14,10 @@ const classes = (page: Page, code: string) =>
   page.getByRole("main").getByRole("button", { name: new RegExp(`^${code}, .*\\d:\\d\\d`) });
 
 test.beforeEach(async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/schedule");
 });
 
 test("adding courses makes a timetable that is still there after a reload", async ({ page }) => {
-  await expect(page.getByRole("heading", { level: 1 })).toContainText("What are you taking");
   for (const code of COURSES) await add(page, code);
   for (const code of COURSES) await expect(classes(page, code).first()).toBeVisible();
   await page.reload();
@@ -99,6 +98,33 @@ test("a calendar file has the classes", async ({ page }) => {
 for (const old of ["/schedule/step/2", "/schedule/calendar/1", "/schedule"]) {
   test(`${old} leads to the timetable`, async ({ page }) => {
     await page.goto(old);
-    await expect(page.getByRole("heading", { level: 1 })).toContainText("What are you taking");
+    await expect(page.getByRole("heading", { level: 1 })).toContainText(/20\d\d/);
+  });
+}
+
+test("the home page stays the home page, and its search leads to the timetable", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.getByRole("combobox", { name: /course/i }).fill(COURSES[0]);
+  await page.getByRole("option", { name: new RegExp(`^${COURSES[0]}`) }).click();
+  await expect(page).toHaveURL(/\/schedule$/);
+  await expect(classes(page, COURSES[0]).first()).toBeVisible();
+  await page.getByRole("link", { name: "uoplan, home" }).click();
+  await expect(page).toHaveURL(/\/$/);
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("What are you taking");
+  await page.reload();
+  await expect(page.getByRole("link", { name: /^Your .* timetable/ })).toContainText(COURSES[0]);
+});
+
+for (const height of [660, 720, 900, 1200]) {
+  test(`the timetable fits a window ${height} high`, async ({ page }) => {
+    await page.setViewportSize({ width: 1366, height });
+    for (const code of COURSES) await add(page, code);
+    await expect(classes(page, COURSES[2]).first()).toBeVisible();
+    const over = await page.evaluate(
+      () => document.documentElement.scrollHeight - document.documentElement.clientHeight,
+    );
+    expect(over).toBe(0);
   });
 }
