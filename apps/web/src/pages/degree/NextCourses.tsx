@@ -10,16 +10,13 @@ import css from "./NextCourses.module.css";
 
 const text = defineText({
   en: {
-    title: "Courses to take next",
-    why: (term: string) => `You can take these in ${term}, and they count toward your degree.`,
+    title: (term: string) => `Take next in ${term}`,
     none: (term: string) => `No other course your degree asks for fits in ${term}.`,
     add: (code: string) => `Add ${code}`,
     added: (code: string, term: string) => `${code} added to ${term}`,
   },
   fr: {
-    title: "Cours à suivre ensuite",
-    why: (term) =>
-      `Vous pouvez suivre ces cours à la session ${term.toLowerCase()}, et ils comptent pour votre diplôme.`,
+    title: (term) => `À suivre à la session ${term.toLowerCase()}`,
     none: (term) =>
       `Aucun autre cours exigé par votre diplôme n’entre dans la session ${term.toLowerCase()}.`,
     add: (code) => `Ajouter ${code}`,
@@ -41,9 +38,10 @@ export function NextCourses() {
   const isEmpty = list && (!forDegree || list.length === 0);
   return (
     <section className={`card stack ${css.next}`}>
-      <h2>{t.title}</h2>
-      <p className="mute">{isEmpty ? t.none(name) : t.why(name)}</p>
-      {!isEmpty && (
+      <h2>{t.title(name)}</h2>
+      {isEmpty ? (
+        <p className="mute">{t.none(name)}</p>
+      ) : (
         <ul>
           {list?.map((course) => (
             <li key={course.code}>

@@ -6,11 +6,6 @@
   min-height: 44px;
 }
 
-.actions {
-  display: flex;
-  gap: 8px;
-}
-
 .terms {
   display: flex;
   gap: 8px;
@@ -25,13 +20,6 @@
   flex: none;
 }
 
-.columns {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 320px;
-  gap: 22px;
-  align-items: start;
-}
-
 .list {
   padding: 8px;
 }
@@ -43,27 +31,18 @@
   padding: 22px 24px;
 }
 
-.aside {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
-
 .lists {
   display: flex;
   flex-direction: column;
   gap: 14px;
 }
 
-.lists h2 {
-  margin-top: 10px;
+.lists > p {
+  padding: 0 24px;
 }
 
-@media (max-width: 1000px) {
-  .columns {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 16px;
-  }
+.lists h2 {
+  margin-top: 10px;
 }
 
 @media (max-width: 760px) {

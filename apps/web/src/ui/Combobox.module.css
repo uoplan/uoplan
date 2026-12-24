@@ -104,6 +104,11 @@
   .list {
     width: 100%;
   }
+  /* Part of the page, which then grows with it: nothing hides under the bar at the bottom. */
+  .list:not(.above) {
+    position: static;
+    margin-top: 6px;
+  }
 }
 
 .none {

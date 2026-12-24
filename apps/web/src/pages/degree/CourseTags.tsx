@@ -11,12 +11,15 @@ const text = defineText({
 export function CourseTags({
   codes,
   onRemove,
+  slots = 0,
 }: {
   codes: readonly string[];
   onRemove: (position: number) => void;
+  /** Places shown as open until there are this many. */
+  slots?: number;
 }) {
   const t = useText(text);
-  if (codes.length === 0) return null;
+  if (codes.length === 0 && slots === 0) return null;
   return (
     <ul className={css.tags}>
       {codes.map((code, i) => (
@@ -26,6 +29,9 @@ export function CourseTags({
             <Icon name="close" size={14} />
           </button>
         </li>
+      ))}
+      {Array.from({ length: Math.max(0, slots - codes.length) }, (_, i) => (
+        <li key={slots - i} aria-hidden="true" className={css.slot} />
       ))}
     </ul>
   );

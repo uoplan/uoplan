@@ -9,6 +9,10 @@ test("a chosen degree shows what is left and suggests courses that fit it", asyn
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("0 of 120 credits done");
   await expect(page.getByText("Required courses")).toBeVisible();
 
+  await page.getByRole("combobox", { name: "Add a course you passed" }).fill("ITI 1120");
+  await page.getByRole("option", { name: /^ITI 1120/ }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("3 of 120 credits done");
+
   const next = page.getByRole("button", { name: /MAT 1341/ }).first();
   await next.click();
   await page.goto("/schedule");
@@ -41,6 +45,15 @@ test("a transcript fills in the courses that are done", async ({ page }) => {
   await page.getByRole("combobox", { name: /Search programs/ }).fill("Computer Science");
   await page.getByRole("option", { name: "Honours BSc Computer Science", exact: true }).click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("6 of 120 credits done");
+
+  // Where a course counts is changed under the course itself.
+  await page.getByText("Required courses").click();
+  const move = page.getByRole("button", { name: "Count ITI 1120 toward something else" });
+  await move.click();
+  await expect(page.getByRole("heading", { name: /What should ITI 1120/ })).toBeVisible();
+  await expect(page.getByText("MAT 1341").first()).toBeVisible();
+  await page.getByRole("button", { name: /The best fit/ }).click();
+  await expect(page.getByRole("heading", { name: /What should/ })).toHaveCount(0);
 });
 
 test("a course is planned for a later term on the page itself", async ({ page }) => {

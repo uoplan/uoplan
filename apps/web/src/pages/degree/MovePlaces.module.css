@@ -1,6 +1,22 @@
+.panel {
+  flex-basis: 100%;
+  margin-bottom: 10px;
+  padding: 16px;
+  border-radius: 16px;
+  background: var(--bg);
+}
+
+.panel > h4 {
+  margin: 0 0 4px;
+  padding: 0;
+}
+
 .places {
   display: grid;
   gap: 6px;
+  max-height: 340px;
+  margin-top: 12px;
+  overflow-y: auto;
 }
 
 .places button {

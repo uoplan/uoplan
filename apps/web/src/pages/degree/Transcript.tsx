@@ -11,6 +11,7 @@ import css from "./Transcript.module.css";
 const text = defineText({
   en: {
     upload: "Upload your transcript",
+    drop: "Or drop in your transcript",
     does: "It fills in your program and the courses you passed. The PDF never leaves your device.",
     reading: "Reading your transcript",
     found: (n: number) => `Found ${n} passed courses.`,
@@ -19,6 +20,7 @@ const text = defineText({
   },
   fr: {
     upload: "Téléversez votre relevé de notes",
+    drop: "Ou déposez votre relevé de notes",
     does: "Il remplit votre programme et vos cours réussis. Le PDF ne quitte jamais votre appareil.",
     reading: "Lecture de votre relevé",
     found: (n) => `${n} cours réussis trouvés.`,
@@ -39,8 +41,14 @@ export function withTranscript(degree: Degree, found: FromTranscript): Degree {
   };
 }
 
+interface Props {
+  onRead: (found: FromTranscript) => void;
+  /** A place to drop it on, for next to a search field. */
+  drop?: boolean;
+}
+
 /** Reads the PDF of a transcript, as a line of text with a link in it. */
-export function Transcript({ onRead }: { onRead: (found: FromTranscript) => void }) {
+export function Transcript({ onRead, drop }: Props) {
   const t = useText(text);
   const [status, setStatus] = useState<string>();
   const read = async (file: File) => {
@@ -60,10 +68,14 @@ export function Transcript({ onRead }: { onRead: (found: FromTranscript) => void
   };
   return (
     <div className={css.transcript}>
-      <FileButton look="link" accept=".pdf" onChoose={(file) => void read(file)}>
-        {t.upload}
+      <FileButton
+        look={drop ? undefined : "link"}
+        accept=".pdf"
+        onChoose={(file) => void read(file)}
+      >
+        {drop ? t.drop : t.upload}
       </FileButton>
-      <p role="status">{status ?? t.does}</p>
+      <p role="status">{status ?? (drop ? "" : t.does)}</p>
     </div>
   );
 }

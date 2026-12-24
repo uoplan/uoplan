@@ -8,7 +8,8 @@
 .unfolding > *,
 .unfolding .columns section,
 .unfolding [data-state] {
-  animation: deal 0.55s cubic-bezier(0.2, 1.25, 0.4, 1) both;
+  /* Not "both": that would keep each part a layer, with lists that open under the next one. */
+  animation: deal 0.55s cubic-bezier(0.2, 1.25, 0.4, 1) backwards;
 }
 
 .unfolding > :nth-child(2) {
@@ -98,14 +99,6 @@
   color: var(--c2-ink);
 }
 
-.past {
-  gap: 14px 20px;
-}
-
-.past > div {
-  flex-basis: 260px;
-}
-
 .columns {
   display: flex;
   align-items: flex-start;
@@ -167,8 +160,7 @@
   }
   .top,
   .top + section,
-  .warning,
-  .past {
+  .warning {
     order: -2;
   }
 }

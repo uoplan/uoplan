@@ -35,7 +35,9 @@ export function Chosen() {
           <LinkButton to="/schedule">{t.open}</LinkButton>
         </>
       ) : (
-        <p className="mute">{t.empty}</p>
+        <div className={`${css.week} ${css.empty}`}>
+          <p>{t.empty}</p>
+        </div>
       )}
     </aside>
   );

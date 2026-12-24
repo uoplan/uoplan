@@ -1,6 +1,5 @@
 import type { DatesFile, IsoDate } from "@uoplan/data/schema";
 import { datesToCalendar } from "@uoplan/exchange/ics";
-import { useRef } from "react";
 import { useSwap } from "../../app/motion.ts";
 import { school, useLoaded } from "../../app/data.ts";
 import { download } from "../../app/download.ts";
@@ -21,14 +20,12 @@ const text = defineText({
     title: "Important dates",
     term: "Term",
     addAll: "Add all to calendar",
-    newTerms: "Notifications about new terms",
     undated: "Other dates",
     past: "Already passed",
     file: "Important dates",
     none: "No dates are published yet.",
-    check: "Always check with the university",
-    why: "Dates can change, and some depend on your program.",
-    official: "Open the official dates",
+    why: "Dates can change, and some depend on your program:",
+    official: "check the official dates",
     words: {
       begin: "Classes begin",
       end: "Last day of classes",
@@ -39,14 +36,12 @@ const text = defineText({
     title: "Dates importantes",
     term: "Trimestre",
     addAll: "Tout ajouter au calendrier",
-    newTerms: "Notifications sur les nouveaux trimestres",
     undated: "Autres dates",
     past: "Déjà passées",
     file: "Dates importantes",
     none: "Aucune date n’est encore publiée.",
-    check: "Vérifiez toujours auprès de l’université",
-    why: "Les dates peuvent changer, et certaines dépendent de votre programme.",
-    official: "Voir les dates officielles",
+    why: "Les dates peuvent changer, et certaines dépendent de votre programme :",
+    official: "vérifiez les dates officielles",
     words: {
       begin: "Début des cours",
       end: "Dernier jour des cours",
@@ -89,8 +84,6 @@ function Terms({ file }: { file: DatesFile }) {
   const [chosen, setChosen] = useSwap(first && keyOf(first));
   const term = terms.find((one) => keyOf(one) === chosen) ?? first;
 
-  const aside = useRef<HTMLElement>(null);
-
   const entries = entriesOf(term?.dates ?? [], t.words);
   const past = entries.filter((entry) => entry.from && isOver(entry, day));
   const coming = entries.filter((entry) => entry.from && !isOver(entry, day));
@@ -105,14 +98,7 @@ function Terms({ file }: { file: DatesFile }) {
           {t.addAll}
         </Button>
         <div className="phone-only">
-          <div className={css.actions}>
-            <IconButton
-              icon="bell"
-              label={t.newTerms}
-              onClick={() => aside.current?.scrollIntoView({ behavior: "smooth" })}
-            />
-            <IconButton icon="download" label={t.addAll} onClick={() => save(coming)} />
-          </div>
+          <IconButton icon="download" label={t.addAll} onClick={() => save(coming)} />
         </div>
       </div>
       <div role="group" aria-label={t.term} className={css.terms}>
@@ -121,31 +107,25 @@ function Terms({ file }: { file: DatesFile }) {
             {termName(language, one)}
           </Button>
         ))}
+        <NewTerms />
       </div>
-      <div className={css.columns}>
-        <div className={css.lists}>
-          {coming.length > 0 && <List entries={coming} day={day} onSave={save} />}
-          {undated.length > 0 && (
-            <>
-              <h2>{t.undated}</h2>
-              <List entries={undated} day={day} />
-            </>
-          )}
-          {past.length > 0 && (
-            <>
-              <h2>{t.past}</h2>
-              <List entries={past} day={day} />
-            </>
-          )}
-        </div>
-        <aside ref={aside} className={css.aside}>
-          <NewTerms />
-          <section className="card stack">
-            <h2>{t.check}</h2>
-            <p className="mute">{t.why}</p>
-            <a href={school.datesUrl}>{t.official}</a>
-          </section>
-        </aside>
+      <div className={css.lists}>
+        {coming.length > 0 && <List entries={coming} day={day} onSave={save} />}
+        {undated.length > 0 && (
+          <>
+            <h2>{t.undated}</h2>
+            <List entries={undated} day={day} />
+          </>
+        )}
+        {past.length > 0 && (
+          <>
+            <h2>{t.past}</h2>
+            <List entries={past} day={day} />
+          </>
+        )}
+        <p className="mute">
+          {t.why} <a href={school.datesUrl}>{t.official}</a>.
+        </p>
       </div>
     </>
   );
@@ -201,12 +181,10 @@ function Loading() {
           <Skeleton key={n} width={122} height={44} />
         ))}
       </div>
-      <div className={css.columns}>
-        <div className={`card ${css.list} ${css.loading}`}>
-          {Array.from({ length: 9 }, (_, n) => (
-            <Skeleton key={n} height={46} />
-          ))}
-        </div>
+      <div className={`card ${css.list} ${css.loading}`}>
+        {Array.from({ length: 9 }, (_, n) => (
+          <Skeleton key={n} height={46} />
+        ))}
       </div>
     </>
   );

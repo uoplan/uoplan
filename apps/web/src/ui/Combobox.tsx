@@ -102,6 +102,7 @@ export function Combobox({
           onQuery(event.target.value);
           setAt(0);
           setOpen(true);
+          if (!shown && !above && !hasMouse) makeRoom(box.current);
         }}
         onClick={() => setOpen(true)}
         onFocus={() => {

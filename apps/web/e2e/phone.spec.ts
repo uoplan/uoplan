@@ -57,3 +57,18 @@ test("the keyboard leaves a dialog in view and the page as it was", async ({ pag
     .toBe(true);
   expect(await page.locator("#root").boundingBox()).toEqual(before);
 });
+
+test("a long list of matches does not go under the bar at the bottom", async ({ page }) => {
+  await page.goto("/degree");
+  await page.getByRole("combobox", { name: /Search programs/ }).tap();
+  await page.getByRole("combobox", { name: /Search programs/ }).fill("computer");
+  await expect(page.getByRole("option").first()).toBeVisible();
+  await page.evaluate(() => scrollTo(0, 1e5));
+  const bottoms = () =>
+    page.evaluate(() => [
+      document.querySelector("#tabs")!.getBoundingClientRect().bottom - innerHeight,
+      document.querySelector("[role=listbox]")!.getBoundingClientRect().bottom <=
+        document.querySelector("#tabs")!.getBoundingClientRect().top,
+    ]);
+  await expect.poll(bottoms).toEqual([0, true]);
+});

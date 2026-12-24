@@ -1,0 +1,36 @@
+.bell {
+  border-color: var(--field);
+  border-style: dashed;
+  background: transparent;
+  color: var(--mute);
+}
+
+.bell svg {
+  transform-origin: 50% 10%;
+}
+
+.bell[aria-pressed="true"] {
+  border-style: solid;
+  border-color: transparent;
+  background: var(--soft);
+  color: var(--accent);
+}
+
+.bell[aria-pressed="true"] svg {
+  animation: ring 0.9s ease-out;
+}
+
+@keyframes ring {
+  20% {
+    transform: rotate(18deg);
+  }
+  40% {
+    transform: rotate(-15deg);
+  }
+  60% {
+    transform: rotate(10deg);
+  }
+  80% {
+    transform: rotate(-5deg);
+  }
+}

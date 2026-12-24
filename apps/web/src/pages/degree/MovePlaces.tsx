@@ -2,9 +2,8 @@ import type { Requirement } from "@uoplan/degree";
 import { usePlanner } from "../../app/planner.ts";
 import { countToward } from "../../app/studied.ts";
 import { defineText, useText } from "../../app/text.ts";
-import { Dialog } from "../../ui/Dialog.tsx";
 import { Icon } from "../../ui/Icon.tsx";
-import css from "./MoveDialog.module.css";
+import css from "./MovePlaces.module.css";
 import { useRequirementName } from "./Requirements.tsx";
 import { places, singleCourses } from "./requirementText.ts";
 import { editDegree } from "./useDegree.ts";
@@ -33,7 +32,7 @@ interface Props {
 }
 
 /** Counts a course toward the requirement the student chooses. */
-export function MoveDialog({ code, requirements, onClose }: Props) {
+export function MovePlaces({ code, requirements, onClose }: Props) {
   const t = useText(text);
   const nameOf = useRequirementName();
   const assigned = usePlanner((s) => s.degree?.assigned[code]) ?? null;
@@ -55,7 +54,9 @@ export function MoveDialog({ code, requirements, onClose }: Props) {
     onClose();
   };
   return (
-    <Dialog title={t.title(code)} sub={t.sub} onClose={onClose}>
+    <section className={css.panel}>
+      <h4>{t.title(code)}</h4>
+      <p className="mute small">{t.sub}</p>
       <ul className={css.places}>
         {options.map(({ id, name, sub }) => {
           const isChosen = assigned ? id === assigned : id === null;
@@ -72,6 +73,6 @@ export function MoveDialog({ code, requirements, onClose }: Props) {
           );
         })}
       </ul>
-    </Dialog>
+    </section>
   );
 }

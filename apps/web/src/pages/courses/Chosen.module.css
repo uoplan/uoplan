@@ -11,10 +11,6 @@
   background: var(--panel);
 }
 
-.chosen > p {
-  padding: 0 4px 4px;
-}
-
 .head {
   display: flex;
   flex-wrap: wrap;
@@ -30,6 +26,26 @@
   height: 190px;
   overflow: hidden;
   border-radius: 12px;
+  background: var(--bg);
+}
+
+/* The columns of the days, still open. */
+.empty {
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: repeating-linear-gradient(
+    to right,
+    var(--bg) 0 calc(20% - 4px),
+    var(--panel) calc(20% - 4px) 20%
+  );
+  color: var(--mute);
+  text-align: center;
+}
+
+.empty p {
+  padding: 6px 10px;
+  border-radius: 10px;
   background: var(--bg);
 }
 

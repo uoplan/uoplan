@@ -50,17 +50,21 @@ interface Props {
   upNext: Term;
   /** Prerequisites that will not be met, by course. */
   missing?: ReadonlyMap<CourseCode, PrerequisiteStatus>;
+  /** Whether to show the courses of no term in particular. */
+  withEarlier: boolean;
 }
 
-export function Terms({ data, courses, upNext, missing }: Props) {
+export function Terms({ data, courses, upNext, missing, withEarlier }: Props) {
   const t = useText(text);
   const [today] = useState(() => new Date());
+  const cards = termCards(courses, keyOf(upNext), today);
   return (
     <section className={css.terms}>
       <h2 className="hidden">{t.terms}</h2>
-      {termCards(courses, keyOf(upNext), today).map((card) => (
-        <Card key={card.key ?? ""} {...{ data, card, missing }} />
-      ))}
+      {cards.map(
+        (card) =>
+          (card.key || withEarlier) && <Card key={card.key ?? ""} {...{ data, card, missing }} />,
+      )}
     </section>
   );
 }

@@ -4,6 +4,7 @@ import { defineText, plural, useLanguage, useText } from "../../app/text.ts";
 import { Icon } from "../../ui/Icon.tsx";
 import { Bar } from "./Bar.tsx";
 import { CourseLine } from "./CourseLine.tsx";
+import type { Mover } from "./CourseLine.tsx";
 import { CourseNeeds } from "./CourseNeeds.tsx";
 import css from "./Requirements.module.css";
 import { arrange, singleCourses, tidyTitle } from "./requirementText.ts";
@@ -57,20 +58,20 @@ interface Props {
   plain?: boolean;
   /** Shows the courses at once. */
   open?: boolean;
-  onMove?: (code: string) => void;
+  mover?: Mover;
 }
 
 /** One row per requirement, which opens to show the courses. */
-export function Requirements({ requirements, plain, open, onMove }: Props) {
+export function Requirements({ requirements, plain, open, mover }: Props) {
   const t = useText(text);
   const nameOf = useRequirementName();
   const { required, others, checks } = arrange(requirements);
-  const body = { plain, onMove };
+  const body = { plain, mover };
   return (
     <>
       {required.length > 0 && (
         <Row name={t.required} plain={plain} open={open} amounts={required}>
-          <Singles requirements={required} onMove={onMove} />
+          <Singles requirements={required} mover={mover} />
         </Row>
       )}
       {others.map((requirement) => (
@@ -144,13 +145,7 @@ function Amount({ amounts, plain }: { amounts: readonly Requirement[]; plain?: b
   );
 }
 
-function Singles({
-  requirements,
-  onMove,
-}: {
-  requirements: readonly Requirement[];
-  onMove?: (code: string) => void;
-}) {
+function Singles({ requirements, mover }: { requirements: readonly Requirement[]; mover?: Mover }) {
   return (
     <ul className={css.courses}>
       {requirements.map((requirement) => {
@@ -160,7 +155,7 @@ function Singles({
             key={requirement.id}
             codes={taken ? [taken.code] : (singleCourses(requirement) ?? [])}
             status={taken?.status}
-            onMove={onMove}
+            mover={mover}
           />
         );
       })}
@@ -170,7 +165,7 @@ function Singles({
 
 type BodyProps = Omit<Props, "requirements" | "open"> & { requirement: Requirement };
 
-function Body({ requirement, plain, onMove }: BodyProps) {
+function Body({ requirement, plain, mover }: BodyProps) {
   const t = useText(text);
   const { kind, courses, needs, children, chosen } = requirement;
   if (kind === "courses") {
@@ -179,7 +174,7 @@ function Body({ requirement, plain, onMove }: BodyProps) {
         {courses.length > 0 && (
           <ul className={css.courses}>
             {courses.map(({ code, status }, i) => (
-              <CourseLine key={`${code} ${i}`} codes={[code]} status={status} onMove={onMove} />
+              <CourseLine key={`${code} ${i}`} codes={[code]} status={status} mover={mover} />
             ))}
           </ul>
         )}
@@ -193,7 +188,7 @@ function Body({ requirement, plain, onMove }: BodyProps) {
         key={child.id}
         requirement={child}
         plain={plain}
-        onMove={onMove}
+        mover={mover}
         note={i === chosen && courses.length > 0 ? t.yours : undefined}
       />
     ));
@@ -201,9 +196,9 @@ function Body({ requirement, plain, onMove }: BodyProps) {
   const { required, others, checks } = arrange(children);
   return (
     <>
-      {required.length > 0 && <Singles requirements={required} onMove={onMove} />}
+      {required.length > 0 && <Singles requirements={required} mover={mover} />}
       {others.map((child) => (
-        <Part key={child.id} requirement={child} plain={plain} onMove={onMove} />
+        <Part key={child.id} requirement={child} plain={plain} mover={mover} />
       ))}
       <Checks checks={checks} />
     </>

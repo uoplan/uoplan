@@ -15,11 +15,13 @@ import { Icon } from "../../ui/Icon.tsx";
 import { Skeleton } from "../../ui/Skeleton.tsx";
 import { Bar } from "./Bar.tsx";
 import { CourseLine } from "./CourseLine.tsx";
+import type { Mover } from "./CourseLine.tsx";
 import css from "./Degree.module.css";
 import { Immersion } from "./Immersion.tsx";
 import { Making } from "./Making.tsx";
-import { MoveDialog } from "./MoveDialog.tsx";
+import { MovePlaces } from "./MovePlaces.tsx";
 import { NextCourses } from "./NextCourses.tsx";
+import { Passed } from "./Passed.tsx";
 import { Requirements } from "./Requirements.tsx";
 import { Settings } from "./Settings.tsx";
 import { Start } from "./Start.tsx";
@@ -39,9 +41,6 @@ const text = defineText({
     unclear:
       "The catalogue lists several versions of this program together, so we cannot tell how many credits it takes.",
     gone: "Your program is not in the catalogue of that year. Change your degree to choose another.",
-    past: "Which courses have you passed?",
-    pastSub: "Add them, and only what is left will show here.",
-    addPast: "Add passed courses",
     needs: "What you still need",
     all: "You have a course for every requirement.",
     credits: "Credits",
@@ -61,9 +60,6 @@ const text = defineText({
     unclear:
       "L’annuaire présente plusieurs versions de ce programme ensemble : nous ne pouvons pas dire combien de crédits il faut.",
     gone: "Votre programme n’est pas dans l’annuaire de cette année-là. Changez de programme pour en choisir un autre.",
-    past: "Quels cours avez-vous réussis ?",
-    pastSub: "Ajoutez-les, et seul ce qu’il vous reste s’affichera ici.",
-    addPast: "Ajouter les cours réussis",
     needs: "Ce qu’il vous reste",
     all: "Vous avez un cours pour chaque exigence.",
     credits: "Crédits",
@@ -85,6 +81,7 @@ export function Degree() {
   const start = (chosen: SavedDegree, title: string) =>
     animate("degree", () => {
       planner.setDegree(chosen);
+      scrollTo(0, 0);
       setIsNew(true);
       if (!wantsLess()) setMaking(title);
     });
@@ -111,7 +108,7 @@ interface EditingProps {
 
 interface OverviewProps extends EditingProps {
   making: string | undefined;
-  /** Set just now, so there may be more to tell. */
+  /** Set just now, so there may be more to tell than the program. */
   isNew: boolean;
   onMade: () => void;
 }
@@ -120,8 +117,9 @@ function Overview({ degree, editing, onEdit, making, isNew, onMade }: OverviewPr
   const t = useText(text);
   const terms = usePlanner((s) => s.terms);
   const upNext = terms.find((term) => term.id === defaultTerm(terms));
+  // Stays while the courses are being added.
+  const [asks] = useState(() => isNew || !knowsPast(degree));
   const { value, missing, failed, retry } = useDegreeProgress(degree, upNext);
-  const [moving, setMoving] = useState<string>();
   if (failed) return <Failed retry={retry} />;
   if (making !== undefined) {
     return <Making title={making} credits={value?.progress.total} onDone={onMade} />;
@@ -134,6 +132,9 @@ function Overview({ degree, editing, onEdit, making, isNew, onMade }: OverviewPr
     summaries.length > 1
       ? progress.requirements.map((r) => ({ ...r, title: programTitle(r.title) }))
       : [{ id: "", title: t.needs, children: progress.requirements }];
+  const mover: Mover = (code, close) => (
+    <MovePlaces code={code} requirements={progress.requirements} onClose={close} />
+  );
   return (
     <>
       <Head {...{ degree, editing, onEdit, value }} />
@@ -144,18 +145,14 @@ function Overview({ degree, editing, onEdit, making, isNew, onMade }: OverviewPr
           {t.gone}
         </p>
       )}
-      {!editing && (isNew ? degree.passed.length === 0 : !knowsPast(degree)) && (
-        <section className={`card row ${css.past}`}>
-          <div className="grow">
-            <h2>{t.past}</h2>
-            <p className="mute">{t.pastSub}</p>
-          </div>
-          <Button look="primary" onClick={() => onEdit(true)}>
-            {t.addPast}
-          </Button>
-        </section>
-      )}
-      <Terms data={data} courses={courses} upNext={upNext} missing={missing} />
+      {!editing && asks && <Passed passed={degree.passed} />}
+      <Terms
+        data={data}
+        courses={courses}
+        upNext={upNext}
+        missing={missing}
+        withEarlier={editing || !asks}
+      />
       <div className={css.columns}>
         <div className={css.main}>
           {summaries.length > 0 &&
@@ -166,7 +163,7 @@ function Overview({ degree, editing, onEdit, making, isNew, onMade }: OverviewPr
                   <span className="mute small">{t.credits}</span>
                 </div>
                 {progress.complete && <p>{t.all}</p>}
-                <Requirements requirements={children} plain={!hasTotal} onMove={setMoving} />
+                <Requirements requirements={children} plain={!hasTotal} mover={mover} />
               </section>
             ))}
           {progress.unused.length > 0 && (
@@ -179,7 +176,7 @@ function Overview({ degree, editing, onEdit, making, isNew, onMade }: OverviewPr
                     key={code}
                     codes={[code]}
                     status={taken.find((c) => c.code === code)?.status}
-                    onMove={setMoving}
+                    mover={mover}
                   />
                 ))}
               </ul>
@@ -197,13 +194,6 @@ function Overview({ degree, editing, onEdit, making, isNew, onMade }: OverviewPr
         </div>
       </div>
       <p className={`mute small ${css.official}`}>{t.official}</p>
-      {moving && (
-        <MoveDialog
-          code={moving}
-          requirements={progress.requirements}
-          onClose={() => animate("close", () => setMoving(undefined))}
-        />
-      )}
     </>
   );
 }
