@@ -2,6 +2,8 @@ import * as cheerio from "cheerio";
 import { processRequirements } from "../../../catalogue/requirements.ts";
 import type { Program, ProgramRequirement } from "../../../catalogue/schema.ts";
 import { normalizeWhitespace } from "../../../shared/text.ts";
+import { isListHeading, isListName, namedBy, readPageLists } from "./programLists.ts";
+import type { PageLists } from "./programLists.ts";
 import type { Row } from "./programRows.ts";
 import { cleanText, itemNumber, readRows, readTotal } from "./programRows.ts";
 import { NOTE, note, noteOf, readTree } from "./programTree.ts";
@@ -28,10 +30,10 @@ const STATED_CREDITS = /\(\s*(\d+(?:\.\d+)?)\s+credits?\s*\)/i;
 
 /** Besides anchored h3s, any heading that states "(N.N credits)" is a program. */
 function isProgramHeading($heading: CheerioSelection): boolean {
-  return (
-    ($heading.is("h3") && !!$heading.attr("id")) ||
-    STATED_CREDITS.test(normalizeWhitespace($heading.text()))
-  );
+  const text = normalizeWhitespace($heading.text());
+  // "Minor in Medieval and Early Modern Studies (4.0 credits)" is a paragraph in red.
+  if ($heading.is("p")) return /^Minor in [^.:]+\(\d+\.\d+ credits\)$/.test(text);
+  return ($heading.is("h3") && !!$heading.attr("id")) || STATED_CREDITS.test(text);
 }
 
 /** One table of a program, with what is said right above it. */
@@ -54,19 +56,27 @@ interface Found {
 /** "… may replace them with:", "Note that the following courses have minimum grades. …" */
 const LEADS = /:$|^note that the following courses\b/i;
 
+/** "Notes" and "Notes for programs in History and Theory of Architecture" */
+const NOTES = /^\W*notes?\b/i;
+
 /** Everything between a program's heading and the next one, in the order of the page. */
 function findPrograms($: cheerio.CheerioAPI): Found[] {
   const programs: Found[] = [];
   let heading = "";
   let lead = "";
-  $("h2, h3, h4, h5, h6, p, li, table.sc_courselist").each((_, element) => {
+  /** Old pages have no tabs, and the regulations in the other tabs are not programs. */
+  const root = $($("#textcontainer").length > 0 ? "#textcontainer" : "body");
+  root.find("h2, h3, h4, h5, h6, p, li, table.sc_courselist").each((_, element) => {
     const $element = $(element);
     const text = cleanText($element.text());
     const program = programs.at(-1);
-    if (element.tagName.startsWith("h")) {
+    if (
+      element.tagName.startsWith("h") ||
+      (element.tagName === "p" && isProgramHeading($element))
+    ) {
       heading = lead = "";
       if (!isProgramHeading($element)) {
-        heading = text;
+        heading = NOTES.test(text) ? "" : text;
         return;
       }
       // A few minors have no anchor; derive one from the title.
@@ -81,6 +91,8 @@ function findPrograms($: cheerio.CheerioAPI): Found[] {
         program.tables.push({ heading, lead, rows, total: readTotal($, element) });
       }
       lead = "";
+    } else if (element.tagName === "p" && isListHeading(text)) {
+      heading = text;
     } else if (!heading) {
       lead = element.tagName === "p" && LEADS.test(text) ? text : "";
       addNote(program.notes, text, element.tagName === "li");
@@ -89,7 +101,8 @@ function findPrograms($: cheerio.CheerioAPI): Found[] {
   return programs;
 }
 
-const TELLS_STUDENT = /\b(?:must|may|required?|cannot|only|not|cgpa|count|grade)\b/i;
+const TELLS_STUDENT =
+  /\b(?:must|may|required?|cannot|should|only|not|cgpa|count|grade|exception|other than|maximum|replaced?|substitut\w+|preclu\w+)\b/i;
 
 /** Joins "Only students in these programs may take it:" with the points under it. */
 function addNote(notes: string[], text: string, isPoint: boolean) {
@@ -120,6 +133,21 @@ function replaceItems(found: Found, before: Found[]): Row[] | undefined {
   });
 }
 
+/** "The same as those listed under the B.Econ. Combined Honours, above." */
+const SAME_AS = /\b(?:same as those (?:listed under|for) the|must complete the) ([^,]+? Honours)\b/;
+
+/** The program whose rows a program without a table says it shares. */
+function sameAs(found: Found, all: Found[]): Found | undefined {
+  if (found.tables.length > 0) return undefined;
+  const name = found.notes.map((text) => SAME_AS.exec(text)?.[1]).find(Boolean);
+  if (!name) return undefined;
+  const lettersOf = (text: string) => text.replace(STATED_CREDITS, "").replaceAll(/[^A-Za-z]/g, "");
+  const isWhole = ({ title }: Found) => lettersOf(title) === lettersOf(name);
+  const ending = all.filter(({ title }) => lettersOf(title).endsWith(lettersOf(name)));
+  const other = all.find(isWhole) ?? (ending.length === 1 ? ending[0] : undefined);
+  return other?.tables.length ? other : undefined;
+}
+
 export function parseProgramPage(
   html: string,
   url: string,
@@ -128,6 +156,7 @@ export function parseProgramPage(
   const $ = cheerio.load(html);
   const unparsed = new Set<string>();
   const baseSlug = getBaseSlug(url);
+  const page = readPageLists($, isProgramHeading);
   const programs = findPrograms($).map((found, i, all): Program => {
     const read = (rows: Row[]) =>
       processRequirements(
@@ -138,10 +167,14 @@ export function parseProgramPage(
         }),
       );
     // Programs one after the other can share the table of the last one.
+    const same = sameAs(found, all);
     const next = all.slice(i).find((other) => other.tables.length > 0);
     const isShared = next?.tables[0].rows.some(({ prose }) => NAMES_STREAM.test(prose));
-    const source = next && isShared ? { ...next, title: found.title } : found;
-    const requirements = readTables(source, replaceItems(found, all.slice(0, i)), read);
+    const other = same ?? (isShared ? next : undefined);
+    const source = other
+      ? { ...other, title: found.title, notes: same ? found.notes : other.notes }
+      : found;
+    const requirements = readTables(source, replaceItems(found, all.slice(0, i)), read, page);
     return {
       title: found.title,
       url: anchorUrl(url, found.id),
@@ -157,23 +190,20 @@ export function parseProgramPage(
 
 const NAMES_STREAM = /^for the policy stream/i;
 
+/** "Core BCS Courses - 10.0 credits" */
+const SIZED = /[-–] \d+\.\d credits?$/;
+
 /** Whether a table asks for something, and is not a list or a remark. */
 const isMain = ({ rows, total }: Table) =>
-  total !== undefined || rows.some((row) => itemNumber(row) !== undefined);
-
-/** The courses of a list and its headings. Those with no credits are work terms. */
-function onlyCourses(rules: ProgramRequirement[]): ProgramRequirement[] {
-  return rules.flatMap((rule) => {
-    if (rule.code) return rule.credits === 0 ? [] : [rule];
-    const options = onlyCourses(rule.options ?? []);
-    return options.length > 0 ? [{ ...rule, options }] : [];
-  });
-}
+  total !== undefined ||
+  SIZED.test(rows[0].prose) ||
+  rows.some((row) => itemNumber(row) !== undefined);
 
 function readTables(
   { title, tables, notes }: Found,
   replaced: Row[] | undefined,
   read: (rows: Row[]) => ProgramRequirement[],
+  page: PageLists,
 ): ProgramRequirement[] {
   const credits = Number(STATED_CREDITS.exec(title)?.[1]);
   const wholes = tables.filter((table) => table.total === credits);
@@ -204,16 +234,14 @@ function readTables(
       others.push(noteOf(table.lead, table.rows));
     } else if (isFirst || isMain(table)) {
       requirements.push(...read(table.rows));
-    } else if (credits > 0) {
-      // Without stated credits the reader would count the lists too.
-      // "Course Categories": only the courses can count for something.
-      const options = onlyCourses(read(table.rows));
-      if (options.length > 0) others.push({ type: "and", title: table.heading, options });
+    } else if (!table.heading && !isListName(table.rows[0].prose)) {
+      // Those with a heading or a name are lists, which the rows have to name.
+      others.push(noteOf("", table.rows));
     }
   }
   if (requirements.length === 0) return [];
   const told = [...said].filter((text) => TELLS_STUDENT.test(text) && !REPLACES.test(text));
-  others.push(...told.map(note));
+  others.push(...told.map(note), ...namedBy({ title, rules: requirements }, page));
   // Without a heading, what comes after the last item would be read as a part of it.
   const isHeaded = requirements.some((rule) => rule.type === "and");
   if (others.length === 0 || isHeaded) return [...requirements, ...others];

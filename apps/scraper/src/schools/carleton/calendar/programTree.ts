@@ -4,6 +4,7 @@
  */
 
 import type { ProgramRequirement } from "../../../catalogue/schema.ts";
+import { fillItems } from "./programItems.ts";
 import { parseStatedCredits, readRule, subjectNamed } from "./parseRule.ts";
 import type { Row, RowCourse } from "./programRows.ts";
 import { ITEM } from "./programRows.ts";
@@ -32,6 +33,8 @@ const ADVICE = /\b(?:encouraged|recommended)\b/i;
 /** Says more about the rows around it: "(See Note 1, below)", "Must include 0.5 credit in…" */
 const REMARK = /^\*?\(?see note|^\((?!or\b)[^)]*\)$|^(?:must|at least|at most) /i;
 const SECTION = /^[A-F]\.\s.*(?:credits?|requirements?)\b/i;
+/** Also with a small letter, where only a heading can be meant. */
+const ADDITIONAL = /^[a-f]\.\s+additional requirements$/i;
 const PATH = /\b(?:pathway|focus|stream)\b/i;
 const STREAM = /^for the policy stream in (.+?):?$/i;
 /** "0.5 credit in COMP", "a. 1.0 credit in…" */
@@ -125,7 +128,9 @@ class TreeReader {
         const last = rules.at(-1);
         // "(9.0 credits included in the Major CGPA)" on its own row
         if (row.prose.startsWith("(") && last?.type === "section") last.title += ` ${row.prose}`;
-        else rules.push({ type: "section", title: row.prose });
+        // "c. Additional Requirements" after "B." is no part of it.
+        else
+          rules.push({ type: "section", title: row.prose[0].toUpperCase() + row.prose.slice(1) });
       } else if (NOTE.test(row.prose)) {
         // "Note that the following courses have…" is followed by them.
         const isLabel = /^\W*notes?\W*$/i.test(row.prose);
@@ -155,7 +160,10 @@ class TreeReader {
       const stream = STREAM.exec(row.prose)?.[1];
       if (stream) isOwn = this.options.title.includes(stream);
       else if (ITEM.test(row.prose) || SECTION.test(row.prose)) isOwn = true;
-      return isOwn && !stream;
+      // "Concentration in Computing Theory and Numerical Methods", in the program of that name
+      const isName =
+        /^concentration in\b/i.test(row.prose) && this.options.title.includes(row.prose);
+      return isOwn && !stream && !isName;
     });
   }
 
@@ -344,6 +352,8 @@ class TreeReader {
         if (isStart) {
           // "MATH 2100", "or MATH 3107", "and 0.5 credit from:"
           ways.push({ rules: found });
+        } else if (row.isAnd && isFrom && before > 0) {
+          target.push(...this.pair([target.pop()!, ...found], row));
         } else if (row.isOr && before > 0) {
           const count = replacedBy(target, sum(found), last, isFrom ? context.credits : undefined);
           target.push(any([all(target.splice(-count).map(indent)), all(found)]));
@@ -382,13 +392,31 @@ class TreeReader {
       const options = alternatives.map((course) => courseRule(course, row));
       return options.length === 1 ? options[0] : any(options);
     });
+    const [, word, more] = ASIDE.exec(row.title ?? "") ?? [];
+    if (more && rules.length === 1) {
+      const leaf = withDefault(this.leaf(more), creditsOf(rules[0]));
+      if (/or$/i.test(word)) return [any([rules[0], leaf])];
+      rules.push(leaf);
+    }
     // Two halves that go together count as one choice of a list.
-    return isFrom && rules.length > 1 ? [all(rules)] : rules;
+    return isFrom && rules.length > 1 ? this.pair(rules, row) : rules;
+  }
+
+  private pair(rules: Rule[], { title = "" }: Row): Rule[] {
+    const grade = /\((with an average grade of [^)]+)\)/i.exec(title)?.[1];
+    return [{ ...all(rules), ...(grade && { title: grade }) }];
   }
 
   /** "PHYS 4907 plus 0.5 credit 4000-level PHYS", "BUSI 1003 [0.5] & 0.5 credit in BUSI" */
   private compound(prose: string): Rule | undefined {
-    const text = prose.replace(/^or\s+/i, "").replace(/[,;]?\s+or$|,$/i, "");
+    const text = prose
+      .replace(/^or\s+/i, "")
+      .replace(/[,;]?\s+or$|,$/i, "")
+      // "Methods: SOCI 2000 plus one of SOCI 2001 or SOCI 2004"
+      .replace(/^[A-Z][a-z]+: (?=[A-Z]{3,4} \d{4})/, "");
+    const [, one, other] = /^\(([^()]+)\) or \(([^()]+)\)$/.exec(text) ?? [];
+    if (one)
+      return any([this.compound(one) ?? this.leaf(one), this.compound(other) ?? this.leaf(other)]);
     if (!/^\(?[A-Z]{3,4} \d{4}\b/.test(text)) return undefined;
     const parts = text.split(
       /\s+(?:plus|and|&)\s+(?=(?:an? )?(?:additional )?\[?\d|one of\b|\(?[A-Z]{3,4} \d{4})/,
@@ -444,6 +472,12 @@ function replacedBy(rules: Rule[], credits: number, last: number, total?: number
   return sum(rules.slice(-count)) === credits ? count : last;
 }
 
+/** What a course's title says after it: "Seminar in Science (or approved courses outside…)" */
+const ASIDE =
+  /\((and\/or|or|and) ((?!equivalent|higher|approved substitute|.*\b[A-Z]{3,4} \d{4}|.*\bonly applicable\b)[^()]+)\)$/i;
+
+const withDefault = (rule: Rule, credits: number): Rule => ({ credits, ...rule });
+
 const OR_ROW = (row: Row) => OR.test(row.prose);
 
 const markerOf = (row: Row) => MARKER.exec(row.prose)?.[1];
@@ -464,7 +498,7 @@ function isExpected(marker: string, expected: string, first: string): boolean {
 
 function isSection({ prose, isHeading, isIndented, credits }: Row): boolean {
   if (isIndented || !prose || OR.test(prose) || AND.test(prose)) return false;
-  if (SECTION.test(prose) && !MARKER.test(prose)) return true;
+  if ((SECTION.test(prose) && !MARKER.test(prose)) || ADDITIONAL.test(prose)) return true;
   if (SIZED.test(prose) && !MARKER.test(prose)) return true;
   // "4) International Migration" is a heading, "4. 0.5 credit in History" is a rule.
   const isRule =
@@ -505,7 +539,6 @@ function split(rows: Row[], isStart: (row: Row) => boolean): Row[][] {
 }
 
 const courseRule = ({ code, credits }: RowCourse, row?: Row): Rule => ({
-  ...(row?.title && { title: row.title }),
   ...((credits ?? row?.credits) !== undefined && { credits: credits ?? row?.credits }),
   type: "course",
   code,
@@ -554,4 +587,4 @@ function joinWays(ways: Way[], credits: number | undefined, isFrom: boolean): Ru
 }
 
 export const readTree = (rows: Row[], options: TreeOptions): Rule[] =>
-  new TreeReader(options).rules(rows);
+  fillItems(new TreeReader(options).rules(rows));

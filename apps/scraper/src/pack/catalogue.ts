@@ -99,6 +99,19 @@ export function programRule(r: SourceRule): ProgramRule {
   });
 }
 
+/** What the programs of the newest catalogue say courses are worth, for those it does not describe. */
+export function creditsInPrograms(catalogues: readonly SourceCatalogue[]): Map<string, number> {
+  const credits = new Map<string, number>();
+  const read = (rules: readonly SourceRule[]) => {
+    for (const rule of rules) {
+      if (rule.code && rule.credits) credits.set(courseCode(rule.code), rule.credits);
+      read(rule.options ?? []);
+    }
+  };
+  for (const program of catalogues.at(-1)!.programs) read(program.requirements);
+  return credits;
+}
+
 export function programLevel(slug: string, title: string): ProgramSummary["level"] {
   return /(^|\/)grad/.test(slug) || /\b(master|doctorate|ph\.? ?d|graduate)\b/i.test(title)
     ? "graduate"
@@ -109,7 +122,13 @@ const DEGREE =
   /\b(honours|bachelor|baccalauréat|master|maîtrise|doctorate|doctorat|juris doctor|major|[BM](A|Sc|ASc|Com|Eng|Ed|HSc|SocSc|FA|Mus)|[BM]\.\w)\b/i;
 
 export function programKind(title: string): ProgramSummary["kind"] {
-  if (/^(advanced )?minor\b|\bminor$|^mineure\b/i.test(title)) return "minor";
+  // "Bachelor of Commerce Option in Finance with Minor" is a degree.
+  const isDegree = /^(?:honours )?bachelor\b|^baccalauréat\b/i.test(title);
+  if (/^(advanced )?minor\b|^mineure\b/i.test(title) || (/\bminor$/i.test(title) && !isDegree)) {
+    return "minor";
+  }
+  // "Mention : français" is noted on a degree.
+  if (/^mention\b|\binternship program\b/i.test(title)) return "other";
   if (/certificate?\b|microprogram|diploma/i.test(title)) return "other";
   // "Honours BSc Biology, Physiology Option" is a degree, "Option in Physiology" goes with one.
   if (DEGREE.test(title)) return "degree";

@@ -5,7 +5,7 @@ import { immersionProgress } from "./immersion.ts";
 import { opensDoorTo, prerequisiteStatus, studentRecord } from "./prerequisites.ts";
 import { suggestCourses } from "./suggest.ts";
 
-const needs = (code: string): Requires => ({ type: "course", code });
+const needs = (code: string) => ({ type: "course" as const, code });
 const other = (kind?: "permission" | "language" | "recommended"): Requires => ({
   type: "other",
   text: "…",
@@ -25,6 +25,13 @@ describe("prerequisiteStatus", () => {
     expect(met(needs("MAT 1420"))).toBe("yes");
     expect(met(needs("CSI 2110"))).toBe("planned");
     expect(met(needs("CSI 3120"))).toBe("no");
+  });
+
+  it("counts a course of the same term only where the catalogue lets it", () => {
+    const now = studentRecord([], catalogue, ["MAT 1820"]);
+    expect(prerequisiteStatus({ ...needs("MAT 1420"), sameTerm: true }, now).met).toBe("planned");
+    expect(prerequisiteStatus(needs("MAT 1420"), now).met).toBe("no");
+    expect(met({ ...needs("CSI 3120"), sameTerm: true })).toBe("no");
   });
 
   it("combines them", () => {

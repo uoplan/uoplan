@@ -1,7 +1,7 @@
 import fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import type { SectionsFile, SubjectFile } from "@uoplan/data/schema";
-import { allCourses, programKind, requires } from "./catalogue.ts";
+import { allCourses, creditsInPrograms, programKind, requires } from "./catalogue.ts";
 import { trimRow } from "./codes.ts";
 import { answerAverage, Average, gradeRow, surveyRow, surveyTopic } from "./marks.ts";
 import { pack } from "./pack.ts";
@@ -253,6 +253,14 @@ it("keeps which prerequisites may be taken in the same term", () => {
   });
 });
 
+it("takes the credits of courses without a description from the programs", () => {
+  const row = { type: "course", code: "ACSE 4918", credits: 1 };
+  const requirements = [{ type: "group", title: "6. 1.0 credit from", options: [row] }];
+  const programs = [{ title: "Bachelor of Engineering", slug: "engineering", requirements }];
+  const credits = creditsInPrograms([{ year: 2026, courses: [], programs }]);
+  expect(credits.get("ACSE 4918")).toBe(1);
+});
+
 it.each([
   ["Minor in History", "minor"],
   ["Mineure en lettres françaises", "minor"],
@@ -261,6 +269,9 @@ it.each([
   ["Option in Management", "other"],
   ["Honours BSc Computer Science, Data Science Option", "degree"],
   ["Biology with Concentration in Physiology B.Sc. Honours", "degree"],
+  ["Bachelor of Science with Double Minor", "degree"],
+  ["Mention : français : Law (4.0 credits)", "other"],
+  ["Washington Center Internship Program (2.5 credits)", "other"],
 ])("%s is a %s", (title, kind) => {
   expect(programKind(title)).toBe(kind);
 });

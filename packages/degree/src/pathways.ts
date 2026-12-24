@@ -6,7 +6,7 @@
  * that starts over: "Compulsory Courses", "Thesis", "Compulsory Courses"….
  */
 
-import type { Part, Slot } from "./read.ts";
+import type { Part, Slot } from "./parts.ts";
 
 /** Credits so far, before the ones that are not known are given out. */
 const known = (part: Part): number =>

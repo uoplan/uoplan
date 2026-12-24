@@ -7,12 +7,26 @@
  */
 
 import type { CourseCode, ProgramRule } from "@uoplan/data/schema";
+import { subjectOf } from "./catalogue.ts";
 import type { Catalogue } from "./catalogue.ts";
-import { matches } from "./filter.ts";
+import {
+  complete,
+  fill,
+  headingCredits,
+  settleAll,
+  splitAt,
+  splitMinimums,
+  statedCredits,
+} from "./credits.ts";
 import type { CourseFilter } from "./filter.ts";
+import type { List } from "./lists.ts";
+import { allOf, either, isCourse, isSlot, LIST, merge, slotsOf, sum, UNKNOWN } from "./parts.ts";
+import type { Part, Slot } from "./parts.ts";
 import { joinPathways, joinProfiles } from "./pathways.ts";
-import { mendProgram } from "./rows.ts";
+import { lift, mendProgram } from "./rows.ts";
+import { dropLists, listOf, REFERS_TO_LIST, splitTails, useLists } from "./tails.ts";
 import { readTitle } from "./title.ts";
+import type { TitleFacts } from "./title.ts";
 
 export interface Program {
   /** Part of the requirement ids, so it has to stay the same: use the slug. */
@@ -21,46 +35,22 @@ export interface Program {
   rules: ProgramRule[];
 }
 
-/** `credits` worth of courses, from a list or matching a filter. */
-export interface Slot {
-  kind: "slot";
-  title: string;
-  credits: number;
-  courses: CourseCode[];
-  filters: CourseFilter[];
-}
-
-export type Part =
-  | Slot
-  /** `all` of the parts, or `one` of them. */
-  | { kind: "all" | "one"; title: string; credits: number; parts: Part[] }
-  /** Something the student has to check ("The language requirement must be met"). */
-  | { kind: "note"; title: string; credits: number };
-
-/** While reading, credits are NaN until something says how many. */
-const UNKNOWN = Number.NaN;
-
-/** Credits are multiples of 0.25, which add up exactly. */
-const sum = (parts: Part[]) => parts.reduce((total, part) => total + part.credits, 0);
-
-/** Courses printed at the end of a page, for rows that say "from the list of…". */
-interface List {
-  title: string;
-  courses: CourseCode[];
-  filters: CourseFilter[];
-}
-
 export function readProgram(program: Program, catalogue: Catalogue): Part {
   const total = statedCredits(program.title);
   const reader = new Reader(catalogue);
-  const parts = reader.rows(nest(mendProgram(program.rules)));
+  const isApart = (rule: ProgramRule) => rule.type === "and" && !!rule.title?.startsWith("List: ");
+  reader.learn(program.rules.filter(isApart));
+  const own = program.rules.filter((rule) => !isApart(rule));
+  const parts = reader.rows(nest(mendProgram(own)));
   const [sections, tails] = splitTails(joinProfiles(parts));
-  const [rows, headed] = dropLists(sections);
+  const [rows, headed] = keepMissing(sections, total);
   // What comes after a stated total is lists, not another way through the program.
   const ways = total > 0 ? rows : joinPathways(rows);
   const { kept, rest } = splitAt(settleAll(ways, total), total);
   const lists = [...reader.lists, ...[...tails, ...headed, ...rest].map(listOf)];
-  const read = kept.map((part) => complete(useLists(part, lists, catalogue), catalogue));
+  const read = kept.map((part) =>
+    complete(splitMinimums(useLists(part, lists, catalogue), catalogue), catalogue),
+  );
   const missing = total - sum(read);
   const all = missing > 0 ? fill(read, missing) : read;
   if (sum(all) === 0) {
@@ -72,51 +62,39 @@ export function readProgram(program: Program, catalogue: Catalogue): Part {
   return { kind: "all", title: program.title, credits: sum(all), parts: all };
 }
 
-const listOf = (part: Part): List => ({
-  title: part.title.replace(/:$/, ""),
-  courses: slotsOf(part).flatMap((slot) => slot.courses),
-  filters: slotsOf(part).flatMap((slot) => slot.filters),
-});
-
-/** Credits stated or implied by a program's name; NaN when it can be anything. */
-export function statedCredits(title: string): number {
-  const stated = /\((\d+(?:\.\d+)?)\s*credits?\b/i.exec(title);
-  if (stated) return Number(stated[1]);
-  const isHonours = /^(?:Joint )?Honours (?:B|Env)|spécialisé/.test(title);
-  const isCombined = / (?:and|et) (?:B|Doc|Juris|Lic|Master|Formation)|two years|Second Entry/.test(
-    title,
-  );
-  return isHonours && !isCombined ? 120 : UNKNOWN;
+/** Without the lists, but a heading as long as what is missing then is a requirement. */
+function keepMissing(sections: Part[], total: number): [kept: Part[], lists: Part[]] {
+  const [kept, lists] = dropLists(sections);
+  const missing = total - sum(settleAll(kept, total));
+  const needed = missing > 0 ? lists.filter((part) => part.credits === missing) : [];
+  if (needed.length !== 1 || LIST.test(needed[0].title)) return [kept, lists];
+  const isKept = (part: Part) => kept.includes(part) || part === needed[0];
+  return [sections.filter(isKept), lists.filter((part) => part !== needed[0])];
 }
-
-/** Any course, for the credits that are missing: "Sufficient free electives", or a row of its own. */
-function fill(parts: Part[], credits: number): Part[] {
-  const any = (title: string): Slot => ({
-    kind: "slot",
-    title,
-    credits,
-    courses: [],
-    filters: [{}],
-  });
-  const isRest = (part: Part) => part.kind === "note" && SUFFICIENT.test(part.title);
-  for (const [i, part] of parts.entries()) {
-    if (isRest(part)) return parts.with(i, any(part.title));
-    if (part.kind === "all" && part.parts.some(isRest)) {
-      const filled = fill(part.parts, credits);
-      return parts.with(i, { ...part, credits: sum(filled), parts: filled });
-    }
-  }
-  return [...parts, any("")];
-}
-
-const SUFFICIENT = /sufficient|free elective/i;
-
-const REFERS_TO_LIST = /\blists?\b|\blistes?\b|\bgroup\b|\bgroupe\b/i;
 
 class Reader {
   readonly lists: List[] = [];
+  /** Those with a name, which the page prints apart from its programs. */
+  private known: List[] = [];
 
   constructor(private readonly catalogue: Catalogue) {}
+
+  /** Lists name each other: "chosen from the Science Faculty Electives list above". */
+  learn(rules: ProgramRule[]) {
+    // Science Geography is in Science Faculty Electives, and those are in Advanced ones.
+    for (let round = 0; round < 3; round++) this.known = rules.flatMap((rule) => this.list(rule));
+  }
+
+  private list({ title = "", options = [] }: ProgramRule, isPart = false): List[] {
+    const parts = options.filter((option) => option.type === "and");
+    // Courses after "GERM, ITAL or SPAN at the 3000-level" are choices too, not that row's list.
+    const [codes, others] = [options.filter((o) => o.code), options.filter((o) => !o.code)];
+    const name = title.replace(/^List: /, "");
+    const { courses, filters } = listOf(allOf(this.rows([...codes, ...others]), title));
+    const limited = filters.filter((filter) => !filter.approval && Object.keys(filter).length > 0);
+    const list: List = { title: name, courses, filters: limited, isPart };
+    return [list, ...parts.flatMap((part) => this.list(part, true))];
+  }
 
   rows(source: ProgramRule[]): Part[] {
     const rules = source.flatMap(lift);
@@ -154,7 +132,16 @@ class Reader {
       i += count;
       // Sometimes only the first course of the list is indented.
       const isOpen = count === 0 || (count === 1 && under[0]?.type === "course");
-      if (isOpen && isElective(rule) && !rule.indented) i += this.listAfter(rules, i, rule);
+      if (isOpen && isElective(rule) && !rule.indented) {
+        const end = rules.findIndex((other, at) => at > i && !other.code);
+        const after = rules.slice(i + 1, end < 0 ? rules.length : end);
+        if (count === 0 && ENDS_IN_FROM.test(title) && after.length > 1) {
+          under.push(...after);
+          i += after.length;
+        } else {
+          i += this.listAfter(rules, i, rule);
+        }
+      }
       const part = this.row(rule, title, under);
 
       if (/^or\s/i.test(title) && parts.length > 0 && parts.at(-1)!.kind !== "note") {
@@ -180,9 +167,13 @@ class Reader {
     const isEnd = end === rules.length;
     // Three courses after "Internship" are not a list.
     const isAsking = count > 4 || !!asking.credits || /^\d|\bcours|elective|crédit/i.test(title);
+    const isOneSubject =
+      new Set(rules.slice(at + 1, end).map((r) => subjectOf(r.code!))).size === 1;
+    // An option in commerce asks its seven courses after "15 elective course units".
+    if (/^\d+ elective course units$/i.test(title) && isOneSubject && count < 10) return 0;
     if (count < 2 || !(REFERS_TO_LIST.test(title) || (isEnd && isAsking))) return 0;
     // Two courses can also be the next rows of the program.
-    if (count === 2 && !(isEnd && asking.credits)) return 0;
+    if (count === 2 && !(isEnd && asking.credits && REFERS_TO_LIST.test(title))) return 0;
     const courses = rules.slice(at + 1, end).flatMap((rule) => rule.code ?? []);
     this.lists.push({ title: end < rules.length ? title : "", courses, filters: [] });
     return count;
@@ -193,14 +184,20 @@ class Reader {
       const credits = rule.credits ?? this.creditsOf(rule.code);
       return { kind: "slot", title, credits, courses: [rule.code], filters: [] };
     }
-    const facts = readTitle(title, this.catalogue);
+    // "in Music History and Musicology selected from:" has its own list under it.
+    const hasList = /\bfrom:$/i.test(title) && (rule.options?.length ?? 0) + under.length > 0;
+    const facts = readTitle(title, this.catalogue, hasList ? [] : this.known);
     // "3 units in each of the following categories" is worth 12, which its row knows.
     const isPerPart = /\bin (?:each|two|three|four) of\b/i.test(title);
     const credits =
       isPerPart && rule.credits! % facts.credits! === 0
         ? rule.credits!
         : (facts.credits ?? rule.credits ?? UNKNOWN);
-    const options = [...(rule.options ?? []), ...under];
+    const isSingle = Number.isNaN(credits) && /^(?:1 course|at least one)\b/i.test(title);
+    const options = [...(rule.options ?? []), ...under].filter(
+      // Read from the title, less well than here.
+      (option) => rule.type !== "pick" || !/^Any [A-Z]{3,4}$/.test(option.title ?? ""),
+    );
 
     switch (rule.type) {
       case "options_group":
@@ -212,19 +209,31 @@ class Reader {
       case "and":
         return this.section(title, options);
     }
-    const own: Slot = {
-      kind: "slot",
-      title,
-      credits,
-      courses: facts.codes.filter((code) => this.catalogue.course(code)),
-      filters: [this.filterOf(rule, facts.filter)],
-    };
-    const [said] = own.filters;
-    if (own.courses.length > 0 && said.approval && !said.levels && !/includ/i.test(title)) {
-      own.filters = [];
-    }
+    const filters = this.filtersOf(rule, facts);
+    const [first] = options;
+    const worth = isSingle && first?.code ? (first.credits ?? this.creditsOf(first.code)) : credits;
+    const own: Slot = { kind: "slot", title, credits: worth, courses: facts.courses, filters };
     const choices = this.rows(options).filter((part) => part.kind !== "note");
-    return choices.length > 0 ? choose(own, choices) : own;
+    const listed = facts.minimums.findIndex((minimum) => minimum.isList);
+    if (listed >= 0 && choices.length > 0) {
+      // "2.0 credits in history seminars, with at least 0.5 credit from:"
+      const from = {
+        ...facts.minimums[listed],
+        ...merge(choices.flatMap(slotsOf), own),
+        title: "",
+      };
+      own.minimums = facts.minimums.with(listed, {
+        ...from,
+        credits: facts.minimums[listed].credits,
+      });
+      return own;
+    }
+    if (facts.minimums.length > 0) own.minimums = facts.minimums;
+    // "in Italian (ITA) or LCM 1101", with LCM 1101 also under the row
+    const isPicked = rule.type === "pick" && filters.some((f) => f.subjects ?? f.faculties);
+    return choices.length > 0
+      ? choose(own, choices, facts.isOpen || isPicked || OR_LIST.test(title))
+      : own;
   }
 
   private section(title: string, rules: ProgramRule[]): Part {
@@ -238,35 +247,42 @@ class Reader {
     return this.catalogue.course(code)?.credits ?? this.catalogue.usualCredits;
   }
 
-  private filterOf(rule: ProgramRule, said: CourseFilter): CourseFilter {
-    const filter = { ...said };
-    const except = [...new Set([...(rule.except ?? []), ...(said.except ?? [])])];
-    const subjects = rule.subjects?.filter(
-      ({ subject }) =>
-        !except.includes(subject) &&
-        this.catalogue.isSubject(subject) &&
-        // Not when only a course is named: "may include ISAP 1000".
-        !(
-          rule.title?.includes(`${subject} `) && !said.subjects?.some((s) => s.subject === subject)
-        ),
-    );
+  /** What the row says, or else what was found in it when it was scraped. */
+  private filtersOf(rule: ProgramRule, said: TitleFacts): CourseFilter[] {
+    const [first, ...others] = said.filters;
+    if (!first || others.length > 0 || said.isFree) return said.filters;
+    const filter = { ...first };
+    const except = [...new Set([...(rule.except ?? []), ...(first.except ?? [])])];
     if (except.length > 0) filter.except = except;
-    if (subjects?.length) {
-      filter.subjects = subjects;
-      if (subjects.some((s) => s.levels)) delete filter.levels;
+    if (!first.subjects && !first.faculties) {
+      // Not when only a course is named: "may include ISAP 1000".
+      const isNamed = (subject: string) => rule.title?.includes(`${subject} `);
+      const subjects = rule.subjects?.filter(
+        ({ subject }) =>
+          !except.includes(subject) && this.catalogue.isSubject(subject) && !isNamed(subject),
+      );
+      if (subjects?.length) filter.subjects = subjects;
+      if (rule.faculty) {
+        const [named] = readTitle(`Faculty of ${rule.faculty}`, this.catalogue).filters;
+        if (named?.faculties) filter.faculties = named.faculties;
+      }
     }
-    if (rule.levels) filter.levels = rule.levels;
-    if (rule.faculty && !filter.faculties) {
-      const faculties = readTitle(`Faculty of ${rule.faculty}`, this.catalogue).filter.faculties;
-      if (faculties) filter.faculties = faculties;
-    }
-    const isLimited = filter.subjects || filter.except || filter.faculties;
+    // "3 units in CSI" with its levels in the data
+    const isSame = (subjects: { subject: string }[]) =>
+      subjects.map((s) => s.subject).join() === first.subjects?.map((s) => s.subject).join();
+    const isLevelled = filter.levels ?? (said.minimums.length > 0 ? [] : undefined);
+    if (!isLevelled && rule.subjects && isSame(rule.subjects)) filter.subjects = rule.subjects;
+    const hasLevels = isLevelled ?? filter.subjects?.some((s) => s.levels);
+    if (rule.levels && !hasLevels) filter.levels = rule.levels;
+    const isLimited = filter.subjects ?? filter.faculties ?? filter.except;
     if (isLimited || rule.type === "free_elective") delete filter.approval;
-    return filter;
+    return [filter];
   }
 }
 
-const LIST = /^(?:list|courses offered by)\b/i;
+/** "in mathematics (MAT) or statistics (STA), or from the following list:" */
+const OR_LIST = /\bor from the following list ?:$/i;
+const ENDS_IN_FROM = /\b(?:from|parmi) ?:$|^at least one of ?:$/i;
 /** "a.", "b)" or "ii." at the start. */
 const LETTER = /^(?:[a-z]|i{2,3}|iv)[.)](?:\s|\d)/;
 const ITEM = /^\d+(?:\.(?!\d)| ?[a-z][.)]\s)/;
@@ -312,23 +328,6 @@ function nest(rules: ProgramRule[]): ProgramRule[] {
   return nested;
 }
 
-/** An "or" with all the rows after it as the alternative, which is too many. */
-function lift(rule: ProgramRule): ProgramRule[] {
-  const { options = [] } = rule;
-  const last = options.at(-1);
-  if (rule.type !== "or_group" || last?.title !== "Alternative") return [rule];
-  const or: ProgramRule = { type: "section", title: "or" };
-  return [...options.slice(0, -1), or, ...(last.options ?? [])].flatMap(lift);
-}
-
-/** "A. Credits Included in the Major CGPA (13.5 credits)" */
-function headingCredits(title: string): number | undefined {
-  // "List A (minimum of 12 units)" is longer than that.
-  if (LIST.test(title)) return undefined;
-  const stated = /(\d+(?:\.\d+)?) ?(?:course )?(?:credits?|units?)\b|\((\d+\.\d)\)$/i.exec(title);
-  return stated ? Number(stated[1] ?? stated[2]) : undefined;
-}
-
 const isElective = (rule: ProgramRule) => rule.type.endsWith("elective") || rule.type === "pick";
 
 function exclude(part: Part | undefined, codes: CourseCode[]) {
@@ -336,51 +335,29 @@ function exclude(part: Part | undefined, codes: CourseCode[]) {
   for (const filter of part.filters) filter.except = [...(filter.except ?? []), ...codes];
 }
 
-function allOf(parts: Part[], title = ""): Part {
-  return parts.length === 1 && !title
-    ? parts[0]
-    : { kind: "all", title, credits: sum(parts), parts };
-}
-
-const isSlot = (part: Part): part is Slot => part.kind === "slot";
-/** One course, and no choice. */
-const isCourse = (part: Part) =>
-  isSlot(part) && part.courses.length === 1 && part.filters.length === 0;
-
-function either(choices: Part[]): Part {
-  // "A", "or B", "or C" are read one after the other.
-  const parts = choices.flatMap((part) => (part.kind === "one" && !part.title ? part.parts : part));
-  if (parts.length === 0) return { kind: "note", title: "", credits: 0 };
-  if (parts.length === 1) return parts[0];
-  const [first] = parts;
-  // "A or B" of the same size is one slot that takes either.
-  if (
-    parts.every(isSlot) &&
-    parts.every((p) => p.credits === first.credits || !(p.credits > 0)) &&
-    !parts.some((p) => p.filters.length > 0 && p.credits > 0)
-  ) {
-    return merge(parts, first);
+/** "5.5 credits in History including: a. 1.0 credit at the 1000-level" */
+function inherit(part: Part, own: Slot): Part {
+  if (!isSlot(part) || part.filters.length === 0) return part;
+  const { subjects, levels } = own.filters.length === 1 ? own.filters[0] : {};
+  const isOnlyLevels = (filter: CourseFilter) => Object.keys(filter).join() === "levels";
+  // "1.5 credits in ARTH at the 4000-level collectively satisfying: a. 0.5 credit in ARTH"
+  const isSame = (filter: CourseFilter) =>
+    !filter.levels && JSON.stringify(filter.subjects) === JSON.stringify(subjects);
+  if (levels && part.courses.length === 0 && part.filters.every(isSame)) {
+    return { ...part, filters: part.filters.map((filter) => ({ ...filter, levels })) };
   }
-  return { kind: "one", title: "", credits: first.credits, parts };
-}
-
-/** One slot that takes the courses of all of them. */
-function merge(slots: Slot[], { title, credits }: { title: string; credits: number }): Slot {
-  const filters = slots.flatMap((slot) => slot.filters);
-  return {
-    kind: "slot",
-    title,
-    credits,
-    courses: [...new Set(slots.flatMap((slot) => slot.courses))],
-    filters,
-  };
+  if (!subjects || !part.filters.every(isOnlyLevels)) return part;
+  return { ...part, filters: part.filters.map((filter) => ({ ...filter, subjects })) };
 }
 
 /** "3 units from:" with rows under it: they are all needed, or choices, or details. */
-function choose(own: Slot, parts: Part[]): Part {
+function choose(own: Slot, inner: Part[], isOpen = false): Part {
+  const parts = inner.map((part) => inherit(part, own));
   const { title, credits } = own;
   const total = sum(parts);
-  const isDetailed = parts.every((part) => isSlot(part) && part.courses.length === 0);
+  const isDetailed =
+    /\bsatisfying:$/i.test(title) ||
+    parts.every((part) => isSlot(part) && part.courses.length === 0);
   // "2. Music Theory:" does not say how many credits, but what is under it does.
   const isWhole = total === credits || (Number.isNaN(credits) && total > 0);
   if (isWhole && (credits === 0 || !parts.every(isCourse))) {
@@ -394,14 +371,16 @@ function choose(own: Slot, parts: Part[]): Part {
   }
   if (isDetailed && total < credits) {
     // "9 units, including: 3 units of A", or "39 units" with "or 9 units and a minor" under it.
-    if (!/includ|consist|compris|follow/i.test(title)) return own;
+    if (!/includ|consist|compris|follow|satisfying:$/i.test(title)) return own;
     const rest: Slot = { ...own, title: "", credits: credits - total };
     return { kind: "all", title, credits, parts: [...parts, rest] };
   }
   const { levels, except = [] } = own.filters[0] ?? {};
-  const merged = merge(parts.flatMap(slotsOf), own);
+  // "2.0 credits in PHIL, which may include:"
+  const merged = merge([...(isOpen ? [own] : []), ...parts.flatMap(slotsOf)], own);
   return {
     ...merged,
+    ...(own.minimums && { minimums: own.minimums }),
     // "any course in physics (PHY), excluding PHY 3902", which is one of the rows
     courses: [...new Set([...own.courses, ...merged.courses])].filter((c) => !except.includes(c)),
     filters: merged.filters.map((filter) => ({
@@ -439,11 +418,6 @@ function fromLonger(option: Part, credits: number): Part {
   return isLonger ? merge(slotsOf(option), { title: option.title, credits }) : option;
 }
 
-function slotsOf(part: Part): Slot[] {
-  if (part.kind === "note") return [];
-  return isSlot(part) ? [part] : part.parts.flatMap(slotsOf);
-}
-
 /** "a) Thesis pathway", "b) Course pathway" and "Option 1", "Option 2" are alternatives. */
 function joinNamed(parts: Part[]): Part[] {
   const joined: Part[] = [];
@@ -462,171 +436,4 @@ function joinNamed(parts: Part[]): Part[] {
   // An options group holds only these, and is a choice already.
   if (joined.length === 1 && open) return open;
   return joined;
-}
-
-/** Lists of courses whose heading is lost are printed as the last rows of a section. */
-function splitTails(parts: Part[]): [kept: Part[], lists: Part[]] {
-  const lists: Part[] = [];
-  const kept = parts.map((part) => {
-    if (part.kind !== "all") return part;
-    const from = tailOf(part.title, part.parts);
-    if (from === part.parts.length) return part;
-    lists.push(allOf(part.parts.slice(from)));
-    const rows = part.parts.slice(0, from);
-    return { ...part, credits: sum(rows), parts: rows };
-  });
-  return [kept, lists];
-}
-
-/** Where the list at the end of a section starts. */
-function tailOf(title: string, rows: Part[]): number {
-  // A thesis ends a program.
-  if (THESIS.test(title) && sum(rows.slice(1)) > MOST_WITH_THESIS) return 1;
-  // Required courses are not among the optional ones.
-  const from = rows.findLastIndex((row) => !isCourse(row)) + 1;
-  return OPTIONAL.test(title) && from > 0 ? from : rows.length;
-}
-
-const OPTIONAL = /^(?:optional courses|cours (?:optionnel|d.option))/i;
-const THESIS = /^(?:major )?(?:thesis|research (?:paper|project)|project)(?:$|:)/i;
-const MOST_WITH_THESIS = 12;
-
-/** Headings that are requirements, also at the end of a page. */
-const NEEDED =
-  /compulsory|required|obligatoire|\b(?:years?|terms?|level|thesis|paper|projects?|seminars?|field|placements?|internship|practicum)\b/i;
-
-/** Takes away the headings that only hold lists for other rows to refer to. */
-function dropLists(parts: Part[]): [kept: Part[], lists: Part[]] {
-  const hasCredits = (part: Part) => part.kind === "all" && !!headingCredits(part.title);
-  const isPlain = (part: Part) =>
-    part.kind === "all" && slotsOf(part).every((s) => isCourse(s) || Number.isNaN(s.credits));
-  const lastElective = parts.findLastIndex((part) => !isPlain(part));
-  const asked = parts.flatMap(slotsOf).map((slot) => slot.title.toLowerCase());
-  /** "3 units from the International Law group" or "from the list of computing electives" */
-  const isNamed = (title: string) => {
-    const name = title.toLowerCase().replace(/:$/, "");
-    return (
-      !!name && asked.some((t) => t.includes(`${name} group`) || t.includes(`list of ${name}`))
-    );
-  };
-  const firstHeaded = parts.findIndex(hasCredits);
-  /** Each pathway repeats the lists that it refers to. */
-  const isAgain = (part: Part) =>
-    !NEEDED.test(part.title) &&
-    slotsOf(part).length > 3 &&
-    parts.some((p) => p !== part && !!p.title && p.title === part.title);
-  const isList = (part: Part, i: number): boolean => {
-    if (part.kind !== "all" || part.credits === 0) return false;
-    // "List A" can also be a requirement: "3 units from".
-    if (LIST.test(part.title)) return !part.parts.some((child) => /^\d/.test(child.title));
-    if (hasCredits(part)) return false;
-    if (isPlain(part) && (isNamed(part.title) || isAgain(part))) return true;
-    // After "Requirements (12.0 credits)", a heading without credits or numbered rows.
-    if (firstHeaded >= 0) {
-      return i > firstHeaded && !part.parts.some((child) => /^\d/.test(child.title));
-    }
-    return lastElective >= 0 && i > lastElective && !NEEDED.test(part.title);
-  };
-  return [parts.filter((p, i) => !isList(p, i)), parts.filter(isList)];
-}
-
-// --- Credits ----------------------------------------------------------------
-
-/** Gives `total` out to the parts whose credits are not known. */
-function settleAll(parts: Part[], total: number): Part[] {
-  const isOpen = (part: Part): boolean =>
-    Number.isNaN(part.credits) &&
-    (part.kind !== "all" || part.parts.length === 0 || part.parts.every(isOpen));
-  const settled = parts.map((part) => (isOpen(part) ? part : settle(part, UNKNOWN)));
-  const open = settled.filter(isOpen);
-  if (open.length === 0) return settled;
-  const left = total - sum(settled.filter((part) => !isOpen(part)));
-  const taker =
-    open.find((part) => SUFFICIENT.test(part.title)) ??
-    open.find((part) => part.kind !== "slot") ??
-    open.find((part) => !/requirement/i.test(part.title));
-  return settled.map((part) =>
-    isOpen(part) ? settle(part, part === taker && left > 0 ? left : 0) : part,
-  );
-}
-
-function settle(part: Part, given: number): Part {
-  if (part.kind === "note") return part;
-  const credits = Number.isNaN(part.credits) ? given : part.credits;
-  if (isSlot(part)) {
-    const isNote = Number.isNaN(part.credits) && !(given > 0);
-    return isNote ? { kind: "note", title: part.title, credits: 0 } : { ...part, credits };
-  }
-  if (part.kind === "all") {
-    const parts = settleAll(part.parts, credits);
-    return { ...part, parts, credits: sum(parts) };
-  }
-  const parts = part.parts.map((option) => settle(option, credits));
-  return { ...part, parts, credits: parts[0]?.credits ?? 0 };
-}
-
-/** Splits after the row where the program is full. What follows are lists of courses. */
-function splitAt(parts: Part[], total: number): { kept: Part[]; rest: Part[] } {
-  const kept: Part[] = [];
-  let left = total;
-  for (const [i, part] of parts.entries()) {
-    if (left === 0) {
-      // "The language requirement must be met" comes last and has no credits.
-      const isFree = (other: Part) =>
-        other.credits === 0 && !("parts" in other && other.parts.length === 0);
-      const after = parts.slice(i);
-      return {
-        kept: [...kept, ...after.filter(isFree)],
-        rest: after.filter((other) => !isFree(other)),
-      };
-    }
-    if (part.kind === "all" && part.credits > left) {
-      const inner = splitAt(part.parts, left);
-      if (inner.rest.length === 0) break;
-      kept.push({ ...part, parts: inner.kept, credits: left });
-      return { kept, rest: [...inner.rest, ...parts.slice(i + 1)] };
-    }
-    kept.push(part);
-    left -= part.credits;
-  }
-  return { kept: parts, rest: [] };
-}
-
-/** "9 units from the list of optional courses" takes the courses of that list. */
-function useLists(part: Part, lists: List[], catalogue: Catalogue): Part {
-  if (part.kind === "note") return part;
-  if (!isSlot(part)) {
-    return { ...part, parts: part.parts.map((p) => useLists(p, lists, catalogue)) };
-  }
-  if (part.filters.length === 0 || !(REFERS_TO_LIST.test(part.title) || isTechnical(part))) {
-    return part;
-  }
-  const isAlso = / or from the lists?\b/i.test(part.title) && !part.filters[0].approval;
-  const named = lists.filter(
-    ({ title }) => title && part.title.toLowerCase().includes(title.toLowerCase().split(" - ")[0]),
-  );
-  const used = named.length > 0 ? named : lists;
-  const courses = used
-    .flatMap((list) => list.courses)
-    .filter((code) => isAlso || part.filters.some((filter) => matches(filter, code, catalogue)));
-  if (courses.length === 0) return part;
-  // "in Indigenous Studies (EAS) or from the list of optional courses"
-  const filters = isAlso ? part.filters : named.flatMap((list) => list.filters);
-  return { ...part, courses: [...new Set(courses)], filters };
-}
-
-const isTechnical = (slot: Slot) => /technical elective/i.test(slot.title);
-
-/**
- * Some lists are shorter than the credits asked for, because rows are missing
- * from the data. Something else then has to count, but only a person can say what.
- */
-function complete(part: Part, catalogue: Catalogue): Part {
-  if (part.kind === "note") return part;
-  if (!isSlot(part)) return { ...part, parts: part.parts.map((p) => complete(p, catalogue)) };
-  const listed = part.courses.map(
-    (code) => catalogue.course(code)?.credits ?? catalogue.usualCredits,
-  );
-  const isShort = part.filters.length === 0 && listed.reduce((a, b) => a + b, 0) < part.credits;
-  return isShort ? { ...part, filters: [{ approval: true }] } : part;
 }

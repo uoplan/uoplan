@@ -7,8 +7,9 @@ import { courseKey } from "./catalogue.ts";
 import type { Catalogue } from "./catalogue.ts";
 import { matches } from "./filter.ts";
 import type { CourseFilter } from "./filter.ts";
+import type { Part, Slot } from "./parts.ts";
 import { readProgram } from "./read.ts";
-import type { Part, Program, Slot } from "./read.ts";
+import type { Program } from "./read.ts";
 
 export type CourseStatus = "done" | "planned";
 

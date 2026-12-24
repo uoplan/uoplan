@@ -7,8 +7,21 @@ export function mendProgram(rules: ProgramRule[]): ProgramRule[] {
     all.flatMap((rule) => [rule, ...flat(rule.options ?? [])]);
   // "3 units must be taken in each of the following three lists"
   const hasLists = flat(rules).some((rule) => /\bfollowing .*\blists\b/i.test(rule.title ?? ""));
-  return mendRows(hasLists ? rules.flatMap(asList) : rules);
+  return mendRows(hasLists ? rules.flatMap(asList) : rules.flatMap(cutAtHeading));
 }
+
+/** "Compulsory courses" printed as a row, not as a heading, starts a section all the same. */
+function cutAtHeading(rule: ProgramRule): ProgramRule[] {
+  const rows = rule.options ?? [];
+  const at = isSection(rule)
+    ? rows.findIndex((row) => !row.code && HEADING.test(row.title ?? ""))
+    : -1;
+  if (at < 0 || rows[at].options?.length) return [rule];
+  const rest: ProgramRule = { type: "and", title: rows[at].title, options: rows.slice(at + 1) };
+  return [{ ...rule, options: rows.slice(0, at) }, ...cutAtHeading(rest)];
+}
+
+const HEADING = /^compulsory courses:?$/i;
 
 /** A heading with only courses to choose from under it, in words: it is not a requirement. */
 function asList(rule: ProgramRule): ProgramRule[] {
@@ -21,14 +34,50 @@ function asList(rule: ProgramRule): ProgramRule[] {
 }
 
 function mendRows(rules: ProgramRule[]): ProgramRule[] {
-  return joinOptions(rules.filter((rule) => !isTotal(rule)))
+  return joinOptions(joinWays(rules).filter((rule) => !isTotal(rule)))
     .flatMap(cutTail)
+    .flatMap(cutGroup)
     .map(mendSection);
 }
 
 const isSection = (rule?: ProgramRule) => rule?.type === "and";
 /** "Total:42 Units" at the foot of a table. */
 const isTotal = (rule: ProgramRule) => isSection(rule) && /^total\b/i.test(rule.title ?? "");
+
+/** An "or" with all the rows after it as the alternative, which is too many. */
+export function lift(rule: ProgramRule): ProgramRule[] {
+  const { options = [] } = rule;
+  const last = options.at(-1);
+  if (rule.type !== "or_group" || last?.title !== "Alternative") return [rule];
+  const or: ProgramRule = { type: "section", title: "or" };
+  return [...options.slice(0, -1), or, ...(last.options ?? [])].flatMap(lift);
+}
+
+/**
+ * "9 units in ADM", "30 elective units", "or", "9 units in ADM", "a minor (30 units)", "Total: 39
+ * units": the ways that are as long as the total, where the "or" is between all of their rows.
+ */
+function joinWays(rules: ProgramRule[]): ProgramRule[] {
+  const at = rules.findIndex(isTotal);
+  const credits = Number(/\d+/.exec(rules[at]?.title ?? "")?.[0]);
+  const last = at > 0 ? lift(rules[at - 1]) : [];
+  if (!credits || last.length < 2) return rules;
+  const rows = [...rules.slice(0, at - 1), ...last];
+  const ways: ProgramRule[][] = [[]];
+  while (
+    rows.length > 0 &&
+    !(ways.length > 1 && total(ways[0]) >= credits && !isOr(rows.at(-1)!))
+  ) {
+    const row = rows.pop()!;
+    if (isOr(row)) ways.unshift([]);
+    else ways[0].unshift(row);
+  }
+  if (ways.some((way) => total(way) !== credits)) return rules;
+  const options = ways.map((way): ProgramRule => ({ type: "and", options: way }));
+  return [...rows, { type: "options_group", credits, options }, ...rules.slice(at)];
+}
+
+const isOr = (rule: ProgramRule) => rule.type === "section" && rule.title === "or";
 
 /** The number of a footnote stuck to a heading, but not "Year 1" or "Université Lyon 2". */
 const FOOTNOTE =
@@ -41,7 +90,7 @@ function mendSection(rule: ProgramRule): ProgramRule {
   // "Normal Pattern" stands above the headings of one of two ways.
   const isNamed = !rule.title && isSection(first) && !first.options?.length;
   const title = (isNamed ? first : rule).title?.replace(FOOTNOTE, "") ?? "";
-  const options = takeBelow(rule.options.slice(isNamed ? 1 : 0).flatMap(unnest));
+  const options = takeBelow(takeOptions(rule.options.slice(isNamed ? 1 : 0)).flatMap(unnest));
   return { ...rule, title, options: mendRows(options) };
 }
 
@@ -50,6 +99,28 @@ function unnest(rule: ProgramRule): ProgramRule[] {
   if (!isSection(rule) || !rule.options?.some(isSection)) return [rule];
   const own = rule.options.filter((option) => !isSection(option));
   return [{ ...rule, options: own }, ...rule.options.filter(isSection).flatMap(unnest)];
+}
+
+/** "6 units from one of the following options:", with "Option 1" and "Option 2" as plain rows. */
+function takeOptions(rules: ProgramRule[]): ProgramRule[] {
+  const isOption = (rule?: ProgramRule) =>
+    !!rule && !rule.code && !rule.options?.length && /^option \d/i.test(rule.title ?? "");
+  const at = rules.findIndex(
+    (rule, i) => /\bone\b.*\bfollowing options\b/i.test(rule.title ?? "") && isOption(rules[i + 1]),
+  );
+  if (at < 0) return rules;
+  const options: ProgramRule[] = [];
+  let end = at + 1;
+  for (; isOption(rules[end]) || rules[end]?.code; end++) {
+    if (rules[end].code) options.at(-1)!.options!.push(rules[end]);
+    else options.push({ type: "and", title: rules[end].title, options: [] });
+  }
+  const { title, credits } = rules[at];
+  return [
+    ...rules.slice(0, at),
+    { type: "options_group", title, credits, options },
+    ...rules.slice(end),
+  ];
 }
 
 /** "6 units to be selected among the themes below:", and then a heading for each theme. */
@@ -83,6 +154,21 @@ function cutTail(rule: ProgramRule): ProgramRule[] {
   if (!last || end <= 0 || total(own) < (rule.credits ?? Number.POSITIVE_INFINITY)) return [rule];
   const options = [...rule.options!.slice(0, -1), { ...last, options: own }];
   return [{ ...rule, options }, ...last.options!.slice(end)];
+}
+
+/** "6 units in science" was put among the courses of the "3 units from:" before it. */
+function cutGroup(rule: ProgramRule): ProgramRule[] {
+  const asked = worth(rule);
+  if (rule.type !== "group" || !asked) return [rule];
+  const rows = rule.options ?? [];
+  const isNext = (row: ProgramRule, i: number) => {
+    if (row.code || i < 2 || !/^\d\S* .*\bunits\b/i.test(row.title ?? "")) return false;
+    // One course is asked for, which 1.5 units are not.
+    const isOther = worth(row) > asked || (asked <= 3 && worth(row) < asked);
+    return isOther || /\bfrom:$/i.test(row.title ?? "");
+  };
+  const at = rows.findIndex(isNext);
+  return at < 0 ? [rule] : [{ ...rule, options: rows.slice(0, at) }, ...rows.slice(at)];
 }
 
 /**

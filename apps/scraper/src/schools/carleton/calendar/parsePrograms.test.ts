@@ -17,6 +17,20 @@ function countRules(programs: Program[]): number {
   return count(programs.flatMap((program) => program.requirements));
 }
 
+const url = "https://calendar.carleton.ca/undergrad/undergradprograms/x/";
+const subjects = new Set(["AFRI", "ANTH", "CHST", "FYSM", "PHYS", "SOCI", "COMP", "CHEM"]);
+const code = (text: string) =>
+  `<tr><td class="codecol"><div style="margin-left: 20px;">${text}</div></td><td>T</td><td class="hourscol"></td></tr>`;
+const orRow = (text: string) =>
+  `<tr class="orclass"><td class="codecol orclass"><div style="margin-left: 20px;">or ${text}</div></td><td colspan="2">T</td></tr>`;
+const comment = (text: string, hours = "", rowClass = "", cls = "courselistcomment") =>
+  `<tr class="${rowClass}"><td colspan="2"><span class="${cls}">${text}</span></td><td class="hourscol">${hours}</td></tr>`;
+const table = (...rows: string[]) => `<table class="sc_courselist">${rows.join("")}</table>`;
+const parse = (...rows: string[]) =>
+  parseProgramPage(`<h3 id="p">P (20.0 credits)</h3>${table(...rows)}`, url, subjects).programs[0]
+    ?.requirements;
+const course = (value: string, credits = 0.5) => ({ type: "course", code: value, credits });
+
 describe("parseProgramPage", () => {
   it("parses multiple anchored programs from one CourseLeaf page", async () => {
     const html = await readFile(join(fixtures, "calendar.programs.computerscience.html"), "utf8");
@@ -134,20 +148,6 @@ describe("readRule", () => {
 });
 
 describe("CourseLeaf row and heading shapes", () => {
-  const url = "https://calendar.carleton.ca/undergrad/undergradprograms/x/";
-  const subjects = new Set(["AFRI", "ANTH", "CHST", "FYSM", "PHYS", "SOCI", "COMP", "CHEM"]);
-  const code = (text: string) =>
-    `<tr><td class="codecol"><div style="margin-left: 20px;">${text}</div></td><td>T</td><td class="hourscol"></td></tr>`;
-  const orRow = (text: string) =>
-    `<tr class="orclass"><td class="codecol orclass"><div style="margin-left: 20px;">or ${text}</div></td><td colspan="2">T</td></tr>`;
-  const comment = (text: string, hours = "", rowClass = "", cls = "courselistcomment") =>
-    `<tr class="${rowClass}"><td colspan="2"><span class="${cls}">${text}</span></td><td class="hourscol">${hours}</td></tr>`;
-  const table = (...rows: string[]) => `<table class="sc_courselist">${rows.join("")}</table>`;
-  const parse = (...rows: string[]) =>
-    parseProgramPage(`<h3 id="p">P (20.0 credits)</h3>${table(...rows)}`, url, subjects).programs[0]
-      ?.requirements;
-  const course = (value: string, credits = 0.5) => ({ type: "course", code: value, credits });
-
   it("requires both halves of an & row and accepts either side of a / row", () => {
     expect(
       parse(
@@ -245,5 +245,47 @@ describe("CourseLeaf row and heading shapes", () => {
       ["x#B", 2],
       ["x#Minor_in_C", 1],
     ]);
+  });
+});
+
+describe("what a page prints outside the tables of its programs", () => {
+  const program = '<h3 id="A">Greek B.A. (4.0 credits)</h3>';
+  const parsePage = (html: string) => parseProgramPage(html, url).programs;
+
+  it("a list after the last program belongs to all that name it", () => {
+    const rows = (credits: string) =>
+      table(comment(`1. ${credits} credits from Approved Classics Electives`, credits));
+    const programs = parsePage(
+      `<div id="textcontainer">${program}${rows("4.0")}<h3 id="B">Minor in Greek (3.0 credits)</h3>${rows("3.0")}
+       <h3>Approved Classics Electives</h3>${table(code("CLCV 2008 [0.5]"), code("CLCV 2009 [0.5]"))}</div>`,
+    );
+    expect(programs).toHaveLength(2);
+    for (const { requirements } of programs) {
+      expect(requirements.at(-1)).toMatchObject({
+        title: "List: Approved Classics Electives",
+        options: [{ code: "CLCV 2008" }, { code: "CLCV 2009" }],
+      });
+    }
+  });
+
+  it("the regulations tab holds no programs", () => {
+    const programs = parsePage(
+      `<div id="textcontainer">${program}${table(code("CLCV 2008 [0.5]"))}</div>
+       <div id="regulationstextcontainer"><h3 id="R">Work Term (2.0 credits)</h3>${table(code("COOP 1000 [0.5]"))}</div>`,
+    );
+    expect(programs.map((p) => p.slug)).toEqual(["x#A"]);
+  });
+
+  it("'from the list in Item 2' takes the courses of that item", () => {
+    const [{ requirements }] = parsePage(
+      program +
+        table(
+          comment("1. 0.5 credit from:", "0.5"),
+          code("CLCV 2008 [0.5]"),
+          code("CLCV 2009 [0.5]"),
+          comment("2. 1.0 credit from the list in Item 1", "1.0"),
+        ),
+    );
+    expect(JSON.stringify(requirements.at(-1))).toContain("CLCV 2009");
   });
 });

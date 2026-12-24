@@ -3,8 +3,8 @@
 import type { ProgramRule } from "@uoplan/data/schema";
 import { describe, expect, it } from "vitest";
 import { catalogue, course, from, inSubject } from "./fixtures.ts";
+import type { Part } from "./parts.ts";
 import { readProgram } from "./read.ts";
-import type { Part } from "./read.ts";
 
 const row = (title: string, credits?: number, more: Partial<ProgramRule> = {}): ProgramRule => ({
   type: "elective",
@@ -249,7 +249,9 @@ describe("what a row asks", () => {
       ],
     };
     const slot = first([rule]);
-    expect(slot).toMatchObject({ filters: [{ levels: [3000, 4000] }, { levels: [3000, 4000] }] });
+    expect(slot).toMatchObject({
+      filters: [{ levels: [3000, 4000], subjects: [{ subject: "HIS" }, { subject: "MAT" }] }],
+    });
   });
 
   it("courses to leave out are not choices", () => {
@@ -390,5 +392,171 @@ describe("numbered requirements", () => {
       section("C. Additional Requirements", row("5. The language requirement must be met.")),
     ];
     expect(shown(rules, "Program (3.0 credits)")).toBe("3(3(3 HIS 1100), 0(note))");
+  });
+});
+
+describe("rows that the catalogue printed or stored out of place", () => {
+  const plain = (title: string, credits?: number) => row(title, credits);
+
+  it("'Compulsory courses' as a row starts a way of its own", () => {
+    const rules = [
+      section("Compulsory Courses:", ...all("CSI 5185, CSI 6120"), inSubject(9, "CSI")),
+      section("Major Research Paper:", course("SEM 1000")),
+    ];
+    rules[1].options!.push(plain("Compulsory courses"), ...all("CSI 5185, CSI 6120"));
+    rules[1].options!.push(inSubject(15, "CSI"));
+    expect(shown(rules)).toBe(
+      "15(15(15(15(3 CSI 5185, 3 CSI 6120, 9 CSI), 0(0 SEM 1000)) or 21(3 CSI 5185, 3 CSI 6120, 15 CSI)))",
+    );
+  });
+
+  it("'3 course units from:' takes the courses after it, indented or not", () => {
+    const rules = [
+      section("Optional Courses", plain("3 course units from:"), ...all("CSI 6340, CSI 6350")),
+    ];
+    expect(shown(rules)).toBe("3(3(3 CSI 6340|CSI 6350))");
+  });
+
+  it("the seven courses of an option after '15 elective course units' are required", () => {
+    const rules = [
+      section(
+        "Electives",
+        plain("15 elective course units", 15),
+        ...all("CSI 3311, CSI 3333, CSI 3334"),
+      ),
+    ];
+    expect(shown(rules)).toBe("24(24(15 any, 3 CSI 3311, 3 CSI 3333, 3 CSI 3334))");
+  });
+
+  it("an examination at the end is not a list", () => {
+    const rules = [inSubject(6, "CSI"), section("Comprehensive Examination:", course("CSI 9998"))];
+    expect(shown(rules)).toBe("9(6 CSI, 3(3 CSI 9998))");
+  });
+
+  it("'6 optional course units' is not one of '3 course units from:'", () => {
+    const group = from(3, "CSI 4104, CSI 4127");
+    group.options!.push(
+      row("6 optional course units in history (HIS)", 6, { type: "discipline_elective" }),
+    );
+    expect(shown([section("Honours Project Substitution", group)])).toBe(
+      "9(9(3 CSI 4104|CSI 4127, 6 HIS))",
+    );
+  });
+
+  it("each 'or' is between ways that are as long as the total under them", () => {
+    const or = (...rows: ProgramRule[]): ProgramRule => ({
+      type: "or_group",
+      options: [rows[0], { type: "and", title: "Alternative", options: rows.slice(1) }],
+    });
+    const rules = [
+      course("CSI 1100"),
+      row("9 optional course units in history (HIS)", 9, { type: "discipline_elective" }),
+      plain("15 elective course units from another faculty", 15),
+      or(
+        plain("15 elective course units", 15),
+        plain("33 elective course units", 33),
+        or(
+          plain("6 elective course units", 6),
+          plain("9 elective course units", 9),
+          plain("one additional minor (30 course units)", 30),
+        ),
+      ),
+      section("Total:39 Units"),
+    ];
+    expect(shown(rules)).toBe(
+      "42(3 CSI 1100, 39(39(9 HIS, 15 ?, 15 any) or 39(33 any, 6 any) or 39(9 any, 30 ?)))",
+    );
+  });
+
+  it("'one of the following options:' has them as plain rows under it", () => {
+    const rules = [
+      section(
+        "Optional courses",
+        plain("6 optional course units from one of the following options:", 6),
+        plain("Option 1"),
+        ...["MAT 1320", "MAT 1322"].map(under),
+        plain("Option 2"),
+        ...["MAT 1330", "MAT 1332"].map(under),
+      ),
+    ];
+    expect(shown(rules)).toBe("6(6(6(6(3 MAT 1320, 3 MAT 1322) or 6(3 MAT 1330, 3 MAT 1332))))");
+  });
+
+  it("Chinese and Japanese courses do not add up to one option", () => {
+    const choice = options(
+      6,
+      section("Option 1: Chinese", ...["CSI 1901", "CSI 1902", "CSI 2901"].map(under)),
+      section("Option 2: Japanese", ...["MAT 1901", "MAT 1902", "MAT 2901"].map(under)),
+    );
+    expect(shown([choice])).toBe(
+      "6(6(6 CSI 1901|CSI 1902|CSI 2901 or 6 MAT 1901|MAT 1902|MAT 2901))",
+    );
+  });
+
+  it("a heading as long as what is missing is not a list", () => {
+    const rules = [
+      section("Optional courses", inSubject(111, "CSI")),
+      section("Global Management (EDHEC) Option Courses", ...all("CSI 3319, CSI 4318, CSI 4328")),
+    ];
+    expect(shown(rules, "Honours Bachelor of Commerce")).toBe(
+      "120(111(111 CSI), 9(3 CSI 3319, 3 CSI 4318, 3 CSI 4328))",
+    );
+  });
+});
+
+describe("lists that rows name", () => {
+  const list = (title: string, codes: string) => section(title, ...all(codes));
+
+  it("'from List A or B' takes no other list", () => {
+    const rules = [
+      section("Optional Courses:", row("6 optional course units from List A or B", 6)),
+      list("List A : Writing", "CSI 5541, CSI 5542"),
+      list("List B: Translation", "MAT 5131, MAT 5132"),
+      list("List C: Terminology", "HIS 5966, HIS 5967"),
+    ];
+    expect(shown(rules)).toBe("6(6(6 CSI 5541|CSI 5542|MAT 5131|MAT 5132))");
+  });
+
+  it("'Block II' is not in 'Block I'", () => {
+    const rules = [
+      section("Optional", row("3 units from Block II - Genres list of optional courses", 3)),
+      list("Block I - Cultures", "CSI 1100, CSI 1200, CSI 1300"),
+      list("Block II - Genres", "HIS 1100, HIS 1200, HIS 1300"),
+    ];
+    expect(shown(rules)).toBe("3(3(3 HIS 1100|HIS 1200|HIS 1300))");
+  });
+
+  it("printed apart, take the place of the words that name them", () => {
+    const rules = [
+      row("0.5 credit in approved electives (see list below)", 3),
+      list("List: Approved Electives - B.Sc. Earth Sciences", "MAT 1005, MAT 2007"),
+      list("List: Science Faculty Electives", "CSI 1103, CSI 1104"),
+    ];
+    expect(shown(rules)).toContain("MAT 1005|MAT 2007");
+    expect(shown(rules)).not.toContain("CSI");
+  });
+
+  it("'at the graduate level' leaves undergraduate courses out", () => {
+    const rules = [row("6 course units in history (HIS) at the graduate level", 6)];
+    expect(first(rules)).toMatchObject({
+      filters: [{ subjects: [{ subject: "HIS" }], levels: [5000, 6000, 7000, 8000, 9000] }],
+    });
+  });
+
+  it("'at least 12 at the 3000 level' is a part of the 18", () => {
+    const title =
+      "18 course units within the Faculty of Arts, of which at least 12 units must be at the 3000 or 4000 level.";
+    expect(first([row(title, 18)])).toMatchObject({
+      kind: "all",
+      parts: [{ credits: 12, filters: [{ levels: [3000, 4000] }] }, { credits: 6 }],
+    });
+  });
+
+  it("'(maximum 2.5 credits in history)' does not limit free electives to history", () => {
+    const [part] = [
+      first([row("3.5 credits in free electives (maximum 2.5 credits in HIS)", 3.5)]),
+    ];
+    expect(part).toMatchObject({ filters: [{}] });
+    expect(JSON.stringify(part)).not.toContain('"subject":"HIS"');
   });
 });

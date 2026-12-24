@@ -21,6 +21,8 @@ export interface Row {
   credits?: number;
   /** "or COMP 1006", which belongs to the course above it. */
   isOr: boolean;
+  /** "& PHYS 1002", which goes together with the course above it. */
+  isAnd?: true;
   /** Printed as a heading, though many of these are ordinary rows. */
   isHeading: boolean;
   isIndented: boolean;
@@ -71,7 +73,7 @@ export function readRows($: cheerio.CheerioAPI, table: Node): Row[] {
       const codes = isRemark ? comment : comment ? "" : cell("td.codecol");
       const courses = readCodes(codes);
       const credits = cell("td.hourscol").match(/\d+(?:\.\d+)?/)?.[0];
-      const title = cell("td.titlecol");
+      const title = cell("td.codecol + td");
       return [
         {
           prose: courses.length > 0 ? "" : comment || text,
@@ -79,6 +81,7 @@ export function readRows($: cheerio.CheerioAPI, table: Node): Row[] {
           ...(title && { title }),
           ...(credits && { credits: Number(credits) }),
           isOr: /^or\s/i.test(codes),
+          ...(codes.startsWith("&") && { isAnd: true as const }),
           isHeading: ($row.attr("class") ?? "").includes("areaheader"),
           isIndented: $row.find('[style*="margin-left"], .commentindent').length > 0,
         },

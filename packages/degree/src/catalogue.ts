@@ -12,6 +12,8 @@ export interface Catalogue {
   facultyOf: (subject: string) => number | null;
   faculties: { name: string; nameFr: string }[];
   isSubject: (code: string) => boolean;
+  /** Codes of the subjects with this name, in either language. */
+  named: (name: string) => string[];
   /** Credits of a course that is not in the catalogue. */
   usualCredits: number;
   /** CSI 2110 is given in French as CSI 2510, and either will do. */
@@ -19,12 +21,21 @@ export interface Catalogue {
 }
 
 export function catalogueOf(data: SchoolData): Catalogue {
+  const byName = new Map<string, string[]>();
+  for (const { code, name, nameFr, courses } of data.index.subjects) {
+    // "Modern languages" are not the two courses of LLM.
+    if (courses.length < 3) continue;
+    for (const key of new Set([name.toLowerCase(), nameFr.toLowerCase()])) {
+      byName.set(key, [...(byName.get(key) ?? []), code]);
+    }
+  }
   const school = SCHOOLS[data.index.school];
   return {
     course: (code) => data.course(code),
     facultyOf: (subject) => data.subjects.get(subject)?.faculty ?? null,
     faculties: data.index.faculties,
     isSubject: (code) => data.subjects.has(code),
+    named: (name) => byName.get(name.toLowerCase()) ?? [],
     usualCredits: school.courseCredits,
     languageTwins: school.has.languageTwins,
   };

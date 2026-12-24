@@ -22,7 +22,14 @@ import type {
 import { slugify } from "@uoplan/data/words";
 import { professorFinder } from "../professors/registry.ts";
 import { guessTeachers, pastTeachers } from "./predict.ts";
-import { allCourses, programKind, programLevel, programRule, requires } from "./catalogue.ts";
+import {
+  allCourses,
+  creditsInPrograms,
+  programKind,
+  programLevel,
+  programRule,
+  requires,
+} from "./catalogue.ts";
 import { courseCode, splitCode, trimRow } from "./codes.ts";
 import { daysOff, packDates, season } from "./dates.ts";
 import { Average, gradeRow, surveyRow, surveyScore } from "./marks.ts";
@@ -44,6 +51,7 @@ const UNKNOWN = /^(staff|tba|tbd|to be announced)?$/i;
 /** Writes every file of a school and returns its index. */
 export function pack(school: SchoolId, source: Source, today: string, save: Save): IndexFile {
   const courses = allCourses(source.catalogues);
+  const stated = creditsInPrograms(source.catalogues);
   const find = professorFinder(source.professors);
   const nameOf = (raw: string | undefined, id?: number | null): number =>
     raw && !UNKNOWN.test(raw.trim()) ? (find(raw, id ?? undefined) ?? -1) : -1;
@@ -210,7 +218,7 @@ export function pack(school: SchoolId, source: Source, today: string, save: Save
       const row: CourseRow = [
         number,
         course.title,
-        course.credits ?? 0,
+        course.credits ?? stated.get(full) ?? 0,
         offered.get(full) ?? 0,
         value,
         students,

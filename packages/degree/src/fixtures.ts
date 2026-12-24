@@ -19,6 +19,7 @@ export const catalogue: Catalogue = {
     { name: "Faculty of Science", nameFr: "Faculté des sciences" },
   ],
   isSubject: (code) => SUBJECTS.includes(code),
+  named: (name) => (name.toLowerCase() === "history" ? ["HIS"] : []),
   usualCredits: 3,
   languageTwins: true,
 };

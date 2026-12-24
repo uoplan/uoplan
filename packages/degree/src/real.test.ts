@@ -7,9 +7,11 @@ import { describe, expect, it } from "vitest";
 import { catalogueOf } from "./catalogue.ts";
 import { evaluateDegree } from "./evaluate.ts";
 import type { TakenCourse } from "./evaluate.ts";
-import { statedCredits } from "./read.ts";
+import { statedCredits } from "./credits.ts";
 
-const root = path.join(import.meta.dirname, "../../../apps/web/public/data");
+/** UOPLAN_DATA is another folder that `pnpm scrape pack --out=…` wrote. */
+const root =
+  process.env.UOPLAN_DATA ?? path.join(import.meta.dirname, "../../../apps/web/public/data");
 const read = (file: string) => JSON.parse(readFileSync(path.join(root, file), "utf8"));
 
 describe.each(["uottawa", "carleton"])("%s", (school) => {

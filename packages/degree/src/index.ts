@@ -44,5 +44,6 @@ export {
   type PrerequisiteStatus,
   type StudentRecord,
 } from "./prerequisites.ts";
-export { statedCredits, type Program } from "./read.ts";
+export { statedCredits } from "./credits.ts";
+export type { Program } from "./read.ts";
 export { suggestCourses, type SuggestInput, type Suggestion } from "./suggest.ts";
