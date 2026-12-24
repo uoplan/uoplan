@@ -63,7 +63,8 @@ test("shows a course with its grades, sections and prerequisites", async () => {
   await open("/explore/course/csi-2110");
   expect(await screen.findByText("Most students get an A or better")).toBeOnTheScreen();
   expect(await screen.findByText("Winter 2027 sections")).toBeOnTheScreen();
-  expect(await screen.findByRole("link", { name: "ITI 1121" })).toBeOnTheScreen();
+  // As a rule, and in the school's own words.
+  expect(await screen.findAllByRole("link", { name: "ITI 1121" })).toHaveLength(2);
   await press("Add CSI 2110 to your timetable");
   await waitFor(() => expect(planner.plan.courses).toEqual(["CSI 2110"]));
 });
