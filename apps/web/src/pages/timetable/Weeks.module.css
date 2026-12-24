@@ -1,0 +1,94 @@
+.weeks {
+  display: grid;
+  gap: 6px;
+}
+
+.strip {
+  display: flex;
+  gap: 2px;
+}
+
+.strip button {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  height: 50px;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.15;
+  transition: background-color 0.15s;
+}
+
+.strip small {
+  height: 14px;
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+
+.strip i {
+  width: 5px;
+  height: 5px;
+  margin-top: 2px;
+  border-radius: 50%;
+}
+
+.strip i[data-differs] {
+  background: var(--accent);
+}
+
+.strip .off {
+  color: var(--mute);
+}
+
+.strip button[aria-pressed="true"] {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.strip button[aria-pressed="true"] i[data-differs] {
+  background: currentcolor;
+}
+
+@media (hover: hover) {
+  .strip button:hover:not([aria-pressed="true"]) {
+    background: var(--bg);
+  }
+}
+
+.note {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 14px;
+  min-height: 30px;
+  font-size: 0.9375rem;
+}
+
+.note button {
+  min-height: 30px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--accent);
+  font-weight: 600;
+}
+
+@media (max-width: 760px) {
+  .strip {
+    margin: 0 -12px;
+    padding: 0 12px 4px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .strip button {
+    flex: none;
+    width: 44px;
+  }
+}

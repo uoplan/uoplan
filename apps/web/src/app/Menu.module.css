@@ -1,0 +1,51 @@
+.menu {
+  position: relative;
+}
+
+.panel {
+  position: absolute;
+  z-index: 30;
+  top: 52px;
+  right: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  width: min(320px, calc(100vw - 28px));
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--panel);
+  box-shadow: 0 18px 48px rgb(0 0 0 / 22%);
+  transform-origin: top right;
+  transition:
+    opacity 0.15s,
+    transform 0.2s var(--ease);
+}
+
+@starting-style {
+  .panel {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+}
+
+.links {
+  display: grid;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+}
+
+.links a {
+  display: flex;
+  align-items: center;
+  min-height: 42px;
+  padding: 0 10px;
+  border-radius: 10px;
+  color: var(--ink);
+  font-weight: 500;
+}
+
+.links a:hover {
+  background: var(--bg);
+  text-decoration: none;
+}

@@ -1,0 +1,92 @@
+.aims {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.aims legend {
+  margin-bottom: 6px;
+  padding: 0;
+  font-weight: 600;
+}
+
+.aims button {
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: transparent;
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+.aims button[aria-pressed="true"] {
+  border-color: transparent;
+  background: var(--soft);
+  color: var(--accent);
+}
+
+.blocked {
+  display: grid;
+  gap: 6px;
+}
+
+.title {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.title button {
+  min-height: 32px;
+  border: 0;
+  background: transparent;
+  color: var(--accent);
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+.item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 4px;
+  padding-left: 14px;
+  border-radius: 12px;
+  background: var(--bg);
+}
+
+.form {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.form label {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  color: var(--mute);
+  font-size: 0.875rem;
+}
+
+.form label:first-child,
+.form > button {
+  grid-column: 1 / -1;
+}
+
+.form select,
+.form input {
+  width: 100%;
+  min-height: 44px;
+  padding: 0 10px;
+  border: 1px solid var(--field);
+  border-radius: 12px;
+  background: var(--panel);
+  color: var(--ink);
+  font-size: 1rem;
+}

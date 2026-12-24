@@ -1,0 +1,39 @@
+.section {
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px 16px 16px;
+  border-top: 1px solid var(--line);
+}
+
+.toggles {
+  display: flex;
+  gap: 8px;
+}
+
+.toggles > :last-child {
+  margin-left: auto;
+}
+
+.courses {
+  display: flex;
+  gap: 6px;
+  margin: 0 -16px;
+  padding: 0 16px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.courses button {
+  flex: none;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 12px;
+  font-weight: 700;
+}
+
+@media (max-width: 760px) {
+  .section {
+    display: flex !important;
+  }
+}

@@ -1,0 +1,38 @@
+.select,
+.quiet {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.select select,
+.quiet select {
+  field-sizing: content;
+  padding: 2px 26px 2px 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  appearance: none;
+  cursor: pointer;
+  font-weight: inherit;
+}
+
+.quiet select {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.select svg,
+.quiet svg {
+  position: absolute;
+  right: 4px;
+  color: var(--mute);
+  pointer-events: none;
+}
+
+.select option,
+.quiet option {
+  background: var(--panel);
+  color: var(--ink);
+  font-size: 1rem;
+}

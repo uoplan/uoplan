@@ -1,0 +1,30 @@
+.row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  min-height: 64px;
+  padding: 10px 16px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--bg);
+  line-height: 1.35;
+  text-align: left;
+  transition: background-color 0.15s;
+}
+
+.row svg {
+  color: var(--accent);
+}
+
+.row span span {
+  display: block;
+  color: var(--mute);
+  font-size: 0.9375rem;
+}
+
+@media (hover: hover) {
+  .row:hover {
+    background: var(--soft);
+  }
+}

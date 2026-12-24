@@ -1,0 +1,38 @@
+.shared {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 18px;
+  width: min(1240px, 100% - 48px);
+  margin: 20px auto;
+  padding: 20px;
+  border-radius: 20px;
+  background: var(--panel);
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.courses {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.courses li {
+  padding: 8px 12px;
+  border-radius: 10px;
+}
+
+@media (max-width: 760px) {
+  .shared {
+    width: 100%;
+    margin: 0;
+    padding: 12px;
+    border-radius: 0;
+  }
+}

@@ -5,10 +5,14 @@ import type { SchoolId } from "@uoplan/data/school";
 import type { Snapshots } from "./calendar.ts";
 import type { Block, Priority, Timetable } from "./engine.ts";
 
+export const COLORS = 6;
+
 /** One term's timetable. */
 export interface Plan {
-  /** In the order they were added, which also decides their colours. */
+  /** In the order they were added. */
   courses: CourseCode[];
+  /** Each course keeps its colour, a number below {@link COLORS}. */
+  colors: Record<CourseCode, number>;
   /** The sections chosen for each course that fits. */
   timetable: Timetable;
   /** Sections the student picked themselves. */
@@ -63,6 +67,7 @@ export interface Saved {
 
 export const emptyPlan: Plan = {
   courses: [],
+  colors: {},
   timetable: {},
   pins: {},
   blocked: [],

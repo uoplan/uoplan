@@ -1,0 +1,28 @@
+.steps {
+  display: grid;
+  gap: 4px;
+  padding-left: 20px;
+  list-style: decimal;
+}
+
+.link {
+  display: flex;
+  gap: 8px;
+}
+
+.link input {
+  flex: 1;
+  min-width: 0;
+  height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--field);
+  border-radius: 12px;
+  background: var(--panel);
+}
+
+.problem {
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--c2);
+  color: var(--c2-ink);
+}

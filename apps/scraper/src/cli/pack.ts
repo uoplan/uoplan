@@ -8,7 +8,8 @@ import { createHash } from "node:crypto";
 import { existsSync } from "node:fs";
 import { mkdir, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { SCHOOL_IDS } from "@uoplan/data/school";
+import { SCHOOLS } from "@uoplan/data/school";
+import type { SchoolId } from "@uoplan/data/school";
 import { pack } from "../pack/pack.ts";
 import type { Save } from "../pack/pack.ts";
 import { readSource } from "../pack/source.ts";
@@ -20,7 +21,7 @@ const OUT = path.join(ROOT, "apps/web/public/data");
 const hash = (text: string) =>
   createHash("sha256").update(text).digest("base64url").slice(0, 8).replaceAll("-", "_");
 
-async function packSchool(school: (typeof SCHOOL_IDS)[number]): Promise<string> {
+async function packSchool(school: SchoolId): Promise<string> {
   const source = await readSource(path.join(DATA, school));
   const files = new Map<string, string>();
   const save: Save = {
@@ -51,7 +52,7 @@ async function packSchool(school: (typeof SCHOOL_IDS)[number]): Promise<string> 
   return index;
 }
 
-const present = SCHOOL_IDS.filter((school) => existsSync(path.join(DATA, school, "terms.json")));
+const present = (Object.keys(SCHOOLS) as SchoolId[]).filter((school) => existsSync(path.join(DATA, school, "terms.json")));
 if (present.length === 0) throw new Error(`No data in ${DATA}. Run \`pnpm data:fetch\` first.`);
 const entries = await Promise.all(
   present.map(async (school) => [school, await packSchool(school)] as const),

@@ -1,0 +1,259 @@
+import type { Preferences as Values, Priority } from "@uoplan/planner";
+import { useState } from "react";
+import { school } from "../../app/data.ts";
+import { dayName, time } from "../../app/format.ts";
+import { planner, usePlan, usePlanner } from "../../app/planner.ts";
+import { defineText, useLanguage, useText } from "../../app/text.ts";
+import { Button, IconButton } from "../../ui/Button.tsx";
+import { Choice } from "../../ui/Choice.tsx";
+import { PanelHead } from "./PanelHead.tsx";
+import css from "./Preferences.module.css";
+
+const text = defineText({
+  en: {
+    title: "Preferences",
+    sub: "Used every time we arrange your week",
+    matters: "What matters most",
+    order: "Choose in order. The first counts most.",
+    aims: {
+      daysOff: "Days off",
+      goodBreaks: "Good breaks",
+      professors: "Better-rated professors",
+      grades: "Higher grades",
+    },
+    earliest: "Earliest start",
+    latest: "Latest finish",
+    any: "Any",
+    daysOff: "Days off",
+    blocked: "Blocked times",
+    clear: "Clear all",
+    howToBlock: "Drag over any empty part of the week to keep it free.",
+    unblock: "Unblock",
+    block: "Block a time",
+    day: "Day",
+    from: "From",
+    to: "To",
+    add: "Block",
+    language: "Suggest courses in",
+    either: "Either",
+    where: "Where",
+    campus: "Campus",
+    online: "Online",
+    full: "Full sections",
+    hide: "Hide",
+    show: "Show",
+    never: "Never suggest",
+    again: (code: string) => `Suggest ${code} again`,
+  },
+  fr: {
+    title: "Préférences",
+    sub: "Utilisées chaque fois que nous organisons votre semaine",
+    matters: "Le plus important",
+    order: "Choisissez dans l’ordre. Le premier compte le plus.",
+    aims: {
+      daysOff: "Jours libres",
+      goodBreaks: "Bonnes pauses",
+      professors: "Professeurs mieux notés",
+      grades: "Notes plus élevées",
+    },
+    earliest: "Début au plus tôt",
+    latest: "Fin au plus tard",
+    any: "Libre",
+    daysOff: "Jours libres",
+    blocked: "Plages bloquées",
+    clear: "Tout effacer",
+    howToBlock: "Glissez sur une partie vide de la semaine pour la garder libre.",
+    unblock: "Débloquer",
+    block: "Bloquer une plage",
+    day: "Jour",
+    from: "De",
+    to: "À",
+    add: "Bloquer",
+    language: "Suggérer des cours en",
+    either: "Les deux",
+    where: "Lieu",
+    campus: "Campus",
+    online: "En ligne",
+    full: "Sections complètes",
+    hide: "Cacher",
+    show: "Montrer",
+    never: "Ne jamais suggérer",
+    again: (code) => `Suggérer ${code} de nouveau`,
+  },
+});
+
+const PRIORITIES: Priority[] = ["daysOff", "goodBreaks", "professors", "grades"];
+
+/** Takes a value out of the list, or adds it at the end. */
+const flip = <T,>(list: readonly T[], value: T): T[] =>
+  list.includes(value) ? list.filter((v) => v !== value) : [...list, value];
+
+export function Preferences() {
+  const t = useText(text);
+  const language = useLanguage();
+  const values = usePlanner((s) => s.preferences);
+  const { priorities, earliest, latest, daysOff, place, includeFull, never } = values;
+  const set = (changes: Partial<Values>) => void planner.prefer(changes);
+  const clock = (minutes: number[]) =>
+    [[undefined, t.any], ...minutes.map((m) => [m, time(m)] as const)] as const;
+  const aims = PRIORITIES.filter((p) => p !== "grades" || school.has.grades);
+  return (
+    <>
+      <PanelHead title={t.title} sub={t.sub} />
+      <fieldset className={css.aims}>
+        <legend>{t.matters}</legend>
+        {aims.map((aim) => {
+          const at = priorities.indexOf(aim);
+          return (
+            <button
+              key={aim}
+              type="button"
+              aria-pressed={at >= 0}
+              onClick={() => set({ priorities: flip(priorities, aim) })}
+            >
+              {at >= 0 && `${at + 1}. `}
+              {t.aims[aim]}
+            </button>
+          );
+        })}
+        <p className="mute small">{t.order}</p>
+      </fieldset>
+      <Choice
+        label={t.earliest}
+        options={clock([540, 600, 690])}
+        value={earliest}
+        onChoose={(chosen) => set({ earliest: chosen })}
+      />
+      <Choice
+        label={t.latest}
+        options={clock([870, 960, 1050])}
+        value={latest}
+        onChoose={(chosen) => set({ latest: chosen })}
+      />
+      <Choice
+        label={t.daysOff}
+        options={[0, 1, 2, 3, 4].map((d) => [d, dayName(language, d, "short")] as const)}
+        value={daysOff}
+        onChoose={(day) => set({ daysOff: flip(daysOff, day) })}
+      />
+      <BlockedTimes />
+      <Choice
+        label={t.where}
+        options={[
+          [undefined, t.either],
+          ["campus", t.campus],
+          ["online", t.online],
+        ]}
+        value={place}
+        onChoose={(chosen) => set({ place: chosen })}
+      />
+      <Choice
+        label={t.full}
+        options={[
+          [false, t.hide],
+          [true, t.show],
+        ]}
+        value={includeFull}
+        onChoose={(chosen) => set({ includeFull: chosen })}
+      />
+      {school.has.languageTwins && (
+        <Choice
+          label={t.language}
+          options={[
+            [undefined, t.either],
+            ["en", "English"],
+            ["fr", "Français"],
+          ]}
+          value={values.language}
+          onChoose={(chosen) => set({ language: chosen })}
+        />
+      )}
+      {never.length > 0 && (
+        <div>
+          <h3>{t.never}</h3>
+          {never.map((code) => (
+            <div key={code} className={css.item}>
+              {code}
+              <IconButton
+                look="quiet"
+                icon="close"
+                size={16}
+                label={t.again(code)}
+                onClick={() => set({ never: flip(never, code) })}
+              />
+            </div>
+          ))}
+        </div>
+      )}
+    </>
+  );
+}
+
+function BlockedTimes() {
+  const t = useText(text);
+  const language = useLanguage();
+  const { blocked } = usePlan();
+  const [adding, setAdding] = useState(false);
+  const add = (form: FormData) => {
+    const minutes = (name: string) => {
+      const [hours, rest] = String(form.get(name)).split(":").map(Number);
+      return hours * 60 + rest;
+    };
+    const block = { day: Number(form.get("day")), start: minutes("from"), end: minutes("to") };
+    if (block.start < block.end) void planner.block([...blocked, block]);
+    setAdding(false);
+  };
+  return (
+    <div className={css.blocked}>
+      <div className={css.title}>
+        <h3>{t.blocked}</h3>
+        {blocked.length > 0 && (
+          <button type="button" onClick={() => void planner.block([])}>
+            {t.clear}
+          </button>
+        )}
+      </div>
+      {blocked.length === 0 && <p className="mute small">{t.howToBlock}</p>}
+      {blocked.map((block, i) => (
+        // oxlint-disable-next-line react/no-array-index-key -- blocks have no identity
+        <div key={i} className={css.item}>
+          {dayName(language, block.day)}, {time(block.start)}–{time(block.end)}
+          <IconButton
+            look="quiet"
+            icon="close"
+            size={16}
+            label={t.unblock}
+            onClick={() => void planner.block(blocked.filter((_, j) => j !== i))}
+          />
+        </div>
+      ))}
+      {adding ? (
+        <form action={add} className={css.form}>
+          <label>
+            {t.day}
+            <select name="day">
+              {[0, 1, 2, 3, 4].map((day) => (
+                <option key={day} value={day}>
+                  {dayName(language, day)}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label>
+            {t.from}
+            <input type="time" name="from" defaultValue="12:00" step={1800} required />
+          </label>
+          <label>
+            {t.to}
+            <input type="time" name="to" defaultValue="13:00" step={1800} required />
+          </label>
+          <Button type="submit">{t.add}</Button>
+        </form>
+      ) : (
+        <Button icon="plus" onClick={() => setAdding(true)}>
+          {t.block}
+        </Button>
+      )}
+    </div>
+  );
+}

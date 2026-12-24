@@ -1,0 +1,20 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  width: 100%;
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 30px 24px 40px;
+}
+
+.narrow {
+  max-width: 720px;
+}
+
+@media (max-width: 760px) {
+  .page {
+    gap: 16px;
+    padding: 18px 16px 24px;
+  }
+}

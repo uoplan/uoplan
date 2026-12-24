@@ -1,0 +1,316 @@
+/**
+ * The week with its classes.
+ *
+ * Dragging a class shows where its other sections are and lets it be dropped on
+ * one. Dragging over free time blocks it. On a touch screen both start with a
+ * long press, so that a swipe still scrolls.
+ */
+
+import { daysShown, hoursShown } from "@uoplan/planner";
+import type { Block, ClassSlot } from "@uoplan/planner";
+import { useRef, useState } from "react";
+import type { CSSProperties, PointerEvent as ReactPointerEvent } from "react";
+import { classType } from "../../app/classTypes.ts";
+import { dayName, time } from "../../app/format.ts";
+import { say } from "../../app/overlay.ts";
+import { patternText, shortPattern } from "../../app/patterns.ts";
+import { defineText, useLanguage, useText } from "../../app/text.ts";
+import { Icon } from "../../ui/Icon.tsx";
+import { startDrag } from "./drag.ts";
+import css from "./Week.module.css";
+
+const text = defineText({
+  en: {
+    away: "Not this week",
+    awayShort: "Not on",
+    blocked: "Blocked",
+    unblock: (when: string) => `Unblock ${when}`,
+    resize: "Drag to change the end",
+    label: (what: string, when: string) => `${what}, ${when}`,
+    online: "online",
+    alone: "No other section fits this timetable",
+  },
+  fr: {
+    away: "Pas cette semaine",
+    awayShort: "Absent",
+    blocked: "Bloqué",
+    unblock: (when) => `Débloquer ${when}`,
+    resize: "Glisser pour changer la fin",
+    label: (what, when) => `${what}, ${when}`,
+    online: "en ligne",
+    alone: "Aucune autre section n’entre dans cet horaire",
+  },
+});
+
+/** Another place for the class being dragged. */
+export interface Spot extends Block {
+  /** "Section B00" */
+  title: string;
+  /** "Nothing else moves" */
+  note: string;
+  take: () => void;
+  /** Spots of the same section, which light up together. */
+  section: string;
+}
+
+interface Props {
+  slots: ClassSlot[];
+  colors: Record<string, number>;
+  blocked?: Block[];
+  /** Absent: the week can only be looked at. */
+  actions?: {
+    open: (course: string) => void;
+    /** Where else the class could go. */
+    spots: (slot: ClassSlot) => Promise<Spot[]>;
+    block: (blocked: Block[]) => void;
+  };
+  faded?: boolean;
+}
+
+interface Drag {
+  key: string;
+  x: number;
+  y: number;
+  spots: Spot[];
+  over?: string;
+}
+
+const STEP = 30;
+
+export function Week({ slots, colors, blocked = [], actions, faded }: Props) {
+  const t = useText(text);
+  const language = useLanguage();
+  const grid = useRef<HTMLDivElement>(null);
+  const [drag, setDrag] = useState<Drag | null>(null);
+  const [painting, setPainting] = useState<Block | null>(null);
+  const [resizing, setResizing] = useState<{ index: number; end: number } | null>(null);
+  /** The click that ends a drag must not open the class. */
+  const dragged = useRef(false);
+
+  const days = daysShown([...slots, ...blocked]);
+  const [from, to] = hoursShown([...slots, ...blocked]);
+  const place = ({ day, start, end }: Block, lane = 0, lanes = 1): CSSProperties => ({
+    left: `${((day + lane / lanes) / days.length) * 100}%`,
+    width: `${100 / days.length / lanes}%`,
+    top: `${((start - from) / (to - from)) * 100}%`,
+    height: `${((end - start) / (to - from)) * 100}%`,
+  });
+  /** The day and time under the pointer. */
+  const spotAt = ({ clientX, clientY }: { clientX: number; clientY: number }) => {
+    const box = grid.current!.getBoundingClientRect();
+    const day = Math.floor(((clientX - box.left) / box.width) * days.length);
+    const minute = from + ((clientY - box.top) / box.height) * (to - from);
+    return {
+      day: Math.max(0, Math.min(days.length - 1, day)),
+      minute: Math.max(from, Math.min(to, minute)),
+    };
+  };
+
+  const dragClass = (slot: ClassSlot) => (event: ReactPointerEvent) => {
+    if (!actions) return;
+    event.stopPropagation();
+    dragged.current = false;
+    let spots: Spot[] = [];
+    let over: Spot | undefined;
+    startDrag(event, {
+      start: async () => {
+        dragged.current = true;
+        setDrag({ key: slot.key, x: 0, y: 0, spots });
+        spots = await actions.spots(slot);
+        if (spots.length === 0) say(t.alone);
+        setDrag((now) => now && { ...now, spots });
+      },
+      move: (at, x, y) => {
+        const { day, minute } = spotAt(at);
+        const hit = spots.find((s) => s.day === day && minute >= s.start && minute < s.end);
+        over = hit;
+        setDrag({ key: slot.key, x, y, spots, over: hit?.section });
+      },
+      end: (dropped) => {
+        setDrag(null);
+        if (dropped) over?.take();
+      },
+    });
+  };
+
+  const paint = (event: ReactPointerEvent) => {
+    if (!actions) return;
+    const first = spotAt(event);
+    const base = Math.floor(first.minute / STEP) * STEP;
+    let block: Block = { day: first.day, start: base, end: Math.min(to, base + STEP) };
+    startDrag(event, {
+      start: () => setPainting(block),
+      move: (at) => {
+        const { minute } = spotAt(at);
+        block = {
+          day: first.day,
+          start: Math.min(base, Math.floor(minute / STEP) * STEP),
+          end: Math.max(base + STEP, Math.ceil(minute / STEP) * STEP),
+        };
+        setPainting(block);
+      },
+      end: (dropped) => {
+        setPainting(null);
+        if (dropped) actions.block([...blocked, block]);
+      },
+    });
+  };
+
+  const resize = (index: number) => (event: ReactPointerEvent) => {
+    event.stopPropagation();
+    let { end } = blocked[index];
+    startDrag(event, {
+      start: () => setResizing({ index, end }),
+      move: (at) => {
+        const { minute } = spotAt(at);
+        end = Math.max(blocked[index].start + STEP, Math.round(minute / STEP) * STEP);
+        setResizing({ index, end });
+      },
+      end: (dropped) => {
+        setResizing(null);
+        if (dropped) actions?.block(blocked.map((b, i) => (i === index ? { ...b, end } : b)));
+      },
+    });
+  };
+
+  const hours = Array.from({ length: (to - from) / 60 + 1 }, (_, i) => from + i * 60);
+  // A class keeps its element when its section changes, so that it slides over.
+  const seen = new Map<string, number>();
+  const keyOf = ({ course, type }: ClassSlot) => {
+    const n = seen.get(course + type) ?? 0;
+    seen.set(course + type, n + 1);
+    return `${course} ${type} ${n}`;
+  };
+  const dragging = drag && slots.find((s) => s.key === drag.key);
+
+  return (
+    <div className={css.week} style={{ "--days": days.length, "--hours": hours.length - 1 } as CSSProperties}>
+      <div className={css.days} aria-hidden="true">
+        {days.map((day) => (
+          <span key={day}>{dayName(language, day, "short")}</span>
+        ))}
+      </div>
+      <div className={css.hours} aria-hidden="true">
+        {hours.map(
+          (hour, i) =>
+            i % 2 === 0 && (
+              <span key={hour} data-last={i === hours.length - 1 || undefined} style={{ top: `${(i / (hours.length - 1)) * 100}%` }}>
+                {time(hour)}
+              </span>
+            ),
+        )}
+      </div>
+      <div
+        ref={grid}
+        className={`${css.grid} ${faded ? css.faded : ""} ${drag ? css.dragging : ""}`}
+        onPointerDown={paint}
+        onContextMenu={(event) => {
+          // A long press would open it on a touch screen.
+          if ((event.nativeEvent as PointerEvent).pointerType !== "mouse") event.preventDefault();
+        }}
+      >
+        {hours.map(
+          (hour, i) =>
+            i % 2 === 0 && (
+              <i key={hour} className={css.line} style={{ top: `${(i / (hours.length - 1)) * 100}%` }} />
+            ),
+        )}
+        {blocked.map((block, i) => {
+          const shown = resizing?.index === i ? { ...block, end: resizing.end } : block;
+          const when = `${dayName(language, block.day)} ${time(block.start)}`;
+          return (
+            // oxlint-disable-next-line react/no-array-index-key -- blocks have no identity
+            <div key={i} className={css.place} style={place(shown)}>
+              <div className={css.blocked} onPointerDown={(event) => event.stopPropagation()}>
+                <span>
+                  {t.blocked}
+                  <small>
+                    {time(shown.start)}–{time(shown.end)}
+                  </small>
+                </span>
+                {actions && (
+                  <>
+                    <button
+                      type="button"
+                      aria-label={t.unblock(when)}
+                      title={t.unblock(when)}
+                      onClick={() => actions.block(blocked.filter((_, j) => j !== i))}
+                    >
+                      <Icon name="close" size={14} />
+                    </button>
+                    <i title={t.resize} onPointerDown={resize(i)} />
+                  </>
+                )}
+              </div>
+            </div>
+          );
+        })}
+        {painting && (
+          <div className={css.place} style={place(painting)}>
+            <div className={css.blocked}>
+              <span>
+                {t.blocked}
+                <small>
+                  {time(painting.start)}–{time(painting.end)}
+                </small>
+              </span>
+            </div>
+          </div>
+        )}
+        {drag?.spots.map((spot) => (
+          <div
+            key={`${spot.section} ${spot.day} ${spot.start}`}
+            className={css.place}
+            style={place(spot)}
+          >
+            <div
+              className={`${css.spot} color-${dragging ? colors[dragging.course] : 0}`}
+              data-over={drag.over === spot.section || undefined}
+            >
+              <b>{spot.title}</b>
+              <span>{spot.note}</span>
+            </div>
+          </div>
+        ))}
+        {slots.map((slot) => {
+          const isDragged = slot.key === drag?.key;
+          const type = classType(language, slot.type);
+          const often = patternText(language, slot.pattern);
+          const note = slot.held ? often : t.away;
+          const line = slot.held ? [type, often].filter(Boolean).join(", ") : t.away;
+          const when = `${dayName(language, slot.day)} ${time(slot.start)}–${time(slot.end)}`;
+          const style: CSSProperties = place(slot, slot.lane, slot.lanes);
+          if (isDragged) style.transform = `translate(${drag.x}px, ${drag.y}px) rotate(1.5deg)`;
+          return (
+            <div
+              key={keyOf(slot)}
+              className={css.place}
+              data-dragged={isDragged || undefined}
+              data-sibling={(dragging?.course === slot.course && !isDragged) || undefined}
+              style={style}
+            >
+              <button
+                type="button"
+                disabled={!actions}
+                aria-label={t.label([slot.course, type, note].filter(Boolean).join(", "), when)}
+                title={`${when}${slot.online ? `, ${t.online}` : ""}`}
+                className={slot.held ? `${css.class} color-${colors[slot.course] ?? 0}` : `${css.class} ${css.away}`}
+                onPointerDown={dragClass(slot)}
+                onClick={() => {
+                  if (!dragged.current) actions?.open(slot.course);
+                  dragged.current = false;
+                }}
+              >
+                <b>{slot.course}</b>
+                <span className="wide-only">{line}</span>
+                <span className="phone-only">
+                  {slot.held ? shortPattern(language, slot.pattern) : t.awayShort}
+                </span>
+              </button>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}

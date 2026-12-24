@@ -1,0 +1,28 @@
+{
+  "name": "@uoplan/exchange",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Brings a student's information in and out: calendars, share links, transcripts, imports, enrolment.",
+  "type": "module",
+  "exports": {
+    "./enrol": "./src/enrol.ts",
+    "./ics": "./src/ics.ts",
+    "./imports": "./src/imports.ts",
+    "./share": "./src/share.ts",
+    "./transcript": "./src/transcript.ts"
+  },
+  "scripts": {
+    "typecheck": "tsgo --noEmit -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@uoplan/data": "workspace:*",
+    "pdfjs-dist": "^5.5.207"
+  },
+  "devDependencies": {
+    "@types/node": "^25.5.0",
+    "fast-check": "^4.3.0",
+    "jsdom": "^28.1.0",
+    "vitest": "^4.1.7"
+  }
+}

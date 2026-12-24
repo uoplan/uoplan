@@ -131,6 +131,25 @@ describe("Planner", () => {
     expect(p.plan).toEqual(before);
   });
 
+  it("keeps each course's colour when another goes", async () => {
+    const p = await started("CSI 2110", "MAT 1348", "CSI 2132");
+    expect(p.plan.colors).toEqual({ "CSI 2110": 0, "MAT 1348": 1, "CSI 2132": 2 });
+    await p.remove("MAT 1348");
+    expect(p.plan.colors).toEqual({ "CSI 2110": 0, "CSI 2132": 2 });
+    await p.add("MAT 1348");
+    expect(p.plan.colors["MAT 1348"]).toBe(1);
+  });
+
+  it("stops suggesting a course until that is undone", async () => {
+    const p = await started("CSI 2110");
+    await p.never("CSI 2110");
+    expect(p.plan.courses).toEqual([]);
+    expect(p.store.getState().preferences.never).toEqual(["CSI 2110"]);
+    await p.undo();
+    expect(p.store.getState().preferences.never).toEqual([]);
+    expect(p.plan.courses).toEqual(["CSI 2110"]);
+  });
+
   it("takes a swap and keeps to it", async () => {
     const p = await started("CSI 2110");
     const other = (await p.swaps("CSI 2110")).find((s) => s.sections.LEC === "B00")!;

@@ -1,0 +1,86 @@
+.sections {
+  display: grid;
+  gap: 6px;
+  max-height: 300px;
+  margin: 6px -6px 0;
+  padding: 0 6px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.option {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 10px 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: transparent;
+  line-height: 1.35;
+  text-align: left;
+  transition: background-color 0.15s;
+}
+
+.option > span:first-child > span {
+  display: block;
+}
+
+.option[aria-pressed="true"] {
+  border-color: transparent;
+  background: var(--soft);
+}
+
+.option:disabled {
+  color: var(--mute);
+}
+
+.people {
+  color: var(--mute);
+  font-size: 0.875rem;
+}
+
+.people span + span::before {
+  content: ", ";
+}
+
+.note {
+  color: var(--mute);
+  font-size: 0.875rem;
+}
+
+.status {
+  padding: 2px 8px;
+  border-radius: 8px;
+  background: var(--c2);
+  color: var(--c2-ink);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.actions {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.actions > * {
+  padding: 0 8px;
+}
+
+.never {
+  min-height: 36px;
+  border: 0;
+  background: transparent;
+  color: var(--mute);
+  font-size: 0.9375rem;
+}
+
+@media (hover: hover) {
+  .option:hover:not(:disabled, [aria-pressed="true"]) {
+    border-color: var(--field);
+  }
+  .never:hover {
+    color: var(--ink);
+  }
+}

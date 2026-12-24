@@ -1,0 +1,46 @@
+.list {
+  display: grid;
+  gap: 6px;
+}
+
+.list button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--bg);
+  line-height: 1.35;
+  text-align: left;
+}
+
+.list button:disabled {
+  opacity: 0.6;
+}
+
+.list svg {
+  color: var(--accent);
+}
+
+.list span span {
+  display: block;
+  color: var(--mute);
+  font-size: 0.875rem;
+}
+
+.list span .note,
+.list span .good {
+  margin-top: 4px;
+  font-weight: 600;
+}
+
+.list span .good {
+  color: color-mix(in srgb, var(--c1-ink) 85%, var(--ink));
+}
+
+@media (hover: hover) {
+  .list button:hover:not(:disabled) {
+    background: var(--soft);
+  }
+}

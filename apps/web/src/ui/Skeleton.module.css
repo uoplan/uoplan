@@ -1,0 +1,13 @@
+.skeleton {
+  display: block;
+  max-width: 100%;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--mute) 14%, transparent);
+  animation: breathe 1.6s ease-in-out infinite;
+}
+
+@keyframes breathe {
+  50% {
+    opacity: 0.45;
+  }
+}

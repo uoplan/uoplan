@@ -1,0 +1,31 @@
+.place {
+  position: absolute;
+  z-index: 6;
+  inset: 34px 0 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  pointer-events: none;
+}
+
+.card {
+  max-width: 400px;
+  margin: 12px;
+  padding: 24px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--panel);
+  box-shadow: 0 12px 36px rgb(0 0 0 / 16%);
+  pointer-events: auto;
+}
+
+.card p {
+  margin: 8px 0 16px;
+  color: var(--mute);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}

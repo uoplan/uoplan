@@ -86,11 +86,17 @@ export type CourseRow = [
   aliases?: CourseCode[],
 ];
 
+export interface Faculty {
+  slug: string;
+  name: string;
+  nameFr: string;
+}
+
 export interface IndexFile {
   school: SchoolId;
   /** When the data was packed. */
   updated: IsoDate;
-  faculties: { slug: string; name: string; nameFr: string }[];
+  faculties: Faculty[];
   subjects: Subject[];
   /** Oldest first. */
   terms: Term[];

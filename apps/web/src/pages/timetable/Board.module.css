@@ -1,0 +1,86 @@
+.board {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+  padding: 18px 20px 20px;
+  border-radius: 20px;
+  background: var(--panel);
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.head h1 {
+  margin-right: auto;
+  font-size: 1.625rem;
+  letter-spacing: -0.02em;
+}
+
+.toggles {
+  display: flex;
+  gap: 8px;
+}
+
+.tune[aria-expanded="true"] {
+  background: var(--soft);
+  color: var(--accent);
+}
+
+.stepper {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.stepper span {
+  min-width: 72px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  text-align: center;
+}
+
+.week {
+  position: relative;
+  display: flex;
+  flex: 1;
+}
+
+.untimed {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.9375rem;
+}
+
+.untimed button {
+  min-height: 36px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 10px;
+  font-weight: 700;
+}
+
+@media (max-width: 760px) {
+  .board {
+    flex: 1;
+    gap: 6px;
+    padding: 0 12px 10px;
+    border-radius: 0;
+  }
+  .head h1 {
+    margin-left: 4px;
+    font-size: 1.5rem;
+  }
+  .stepper span {
+    min-width: 64px;
+  }
+  .first {
+    order: -1;
+  }
+}

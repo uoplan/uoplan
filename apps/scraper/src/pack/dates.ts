@@ -40,7 +40,15 @@ export function packDates(source: SourceDates): DatesFile {
 }
 
 /** "Reading week. No classes in programs at…" is just "Reading week". */
-const shortName = (topic: string) => topic.split(/\.\s|\s\(/)[0].replace(/\.$/, "");
+const shortName = (topic: string) => topic.split(/\.\s|\s\(|\s:\s/)[0].replace(/\.$/, "");
+
+/** Carleton only writes its dates in English. */
+const FRENCH: Record<string, string> = {
+  "Statutory holiday": "Jour férié",
+  "Fall break, no classes": "Semaine de relâche, aucun cours",
+  "Winter break, no classes": "Semaine de relâche, aucun cours",
+  "No classes or examinations take place": "Aucun cours ni examen",
+};
 
 export function daysOff(
   termId: string,
@@ -62,7 +70,7 @@ export function daysOff(
             from: i.interval.startDate,
             to: i.interval.endDate,
             name: shortName(i.topic),
-            nameFr: shortName(french.get(i.id) ?? i.topic),
+            nameFr: FRENCH[shortName(i.topic)] ?? shortName(french.get(i.id) ?? i.topic),
           }
         : [],
     ),

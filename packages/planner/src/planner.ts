@@ -21,7 +21,7 @@ import type {
   Timetable,
   Wishes,
 } from "./engine.ts";
-import { emptyPlan, readSaved, writeSaved } from "./state.ts";
+import { COLORS, emptyPlan, readSaved, writeSaved } from "./state.ts";
 import type { Degree, Plan, Preferences, Saved, Storage } from "./state.ts";
 import type { SchoolId } from "@uoplan/data/school";
 
@@ -33,6 +33,8 @@ export interface Results {
   /** There are more than `total`. */
   more: boolean;
 }
+
+export type Change = "added" | "removed" | "swapped" | "cleared" | "never";
 
 export interface PlannerState extends Saved {
   school: SchoolId;
@@ -48,9 +50,10 @@ export interface PlannerState extends Saved {
   changed: CourseCode[];
   /** What the last change was, for the undo message. */
   undo: {
-    what: "added" | "removed" | "swapped" | "cleared";
+    what: Change;
     course?: CourseCode;
     plan: Plan;
+    preferences: Preferences;
   } | null;
 }
 
@@ -142,6 +145,16 @@ export class Planner {
     await this.arrange({ keep: true });
   }
 
+  /** Removes a course and never suggests it again. */
+  async never(code: CourseCode): Promise<void> {
+    this.remember("never", code);
+    const { preferences } = this.state;
+    const never = [...new Set([...preferences.never, code])];
+    this.store.setState({ preferences: { ...preferences, never } });
+    this.change(without(this.plan, code));
+    await this.arrange({ keep: true });
+  }
+
   /** Puts one course in another's place. */
   async exchange(out: CourseCode, into: CourseCode): Promise<void> {
     this.remember("swapped", into);
@@ -173,7 +186,7 @@ export class Planner {
     const { undo, term } = this.state;
     if (!undo || !term) return Promise.resolve();
     this.change(undo.plan);
-    this.store.setState({ undo: null });
+    this.store.setState({ undo: null, preferences: undo.preferences });
     return this.arrange({ keep: true });
   }
 
@@ -229,13 +242,14 @@ export class Planner {
     this.store.setState({ degree });
   }
 
-  /** Which of these courses fit beside the current classes. */
+  /** Which of these courses fit beside the current classes, or in place of one of them. */
   async fitting(
     codes: CourseCode[],
-    options?: { allowMoves?: boolean; limit?: number },
+    { instead, ...options }: { instead?: CourseCode; allowMoves?: boolean; limit?: number } = {},
   ): Promise<Addition[]> {
-    const { arranger } = await this.loaded([...this.plan.courses, ...codes]);
-    return arranger.additions(this.wishes(), this.plan.timetable, codes, options);
+    const plan = instead ? without(this.plan, instead) : this.plan;
+    const { arranger } = await this.loaded([...plan.courses, ...codes]);
+    return arranger.additions(this.wishes(plan), plan.timetable, codes, options);
   }
 
   /** Adds the first of these courses that fits. Returns it, or null if none does. */
@@ -357,12 +371,30 @@ export class Planner {
   private change(changes: Partial<Plan>): void {
     const { term, plans } = this.state;
     if (!term) return;
-    this.store.setState({ plans: { ...plans, [term]: { ...this.plan, ...changes } } });
+    const plan = { ...this.plan, ...changes };
+    if (changes.courses) plan.colors = colorsFor(plan);
+    this.store.setState({ plans: { ...plans, [term]: plan } });
   }
 
-  private remember(what: "added" | "removed" | "swapped" | "cleared", course?: CourseCode): void {
-    this.store.setState({ undo: { what, course, plan: this.plan }, changed: [] });
+  private remember(what: Change, course?: CourseCode): void {
+    const { preferences } = this.state;
+    this.store.setState({ undo: { what, course, plan: this.plan, preferences }, changed: [] });
   }
+}
+
+/** The way of taking a course with this section that changes the least. */
+export function swapTo(
+  swaps: Swap[],
+  now: Record<string, string>,
+  type: string,
+  section: string,
+): Swap | undefined {
+  const changes = (swap: Swap) =>
+    swap.moves.length * 10 +
+    Object.entries(swap.sections).filter(([t, id]) => t !== type && now[t] !== id).length;
+  return swaps
+    .filter((swap) => swap.sections[type] === section)
+    .reduce<Swap | undefined>((a, b) => (a && changes(a) <= changes(b) ? a : b), undefined);
 }
 
 export const planOf = (state: Pick<Saved, "term" | "plans">): Plan =>
@@ -389,6 +421,23 @@ function snapshot(
   };
 }
 
+/** What is needed to draw a timetable that is not the student's own. */
+export async function loadSnapshots(
+  data: SchoolData,
+  term: TermId,
+  codes: CourseCode[],
+): Promise<Snapshots> {
+  const subjects = [...new Set(codes.map((c) => c.split(" ")[0]))];
+  const files = await Promise.all(subjects.map((subject) => data.sections(term, subject)));
+  return Object.fromEntries(
+    files.flatMap(({ courses, people }) =>
+      courses
+        .filter((c) => codes.includes(c.code))
+        .map((c) => [c.code, snapshot(data.course(c.code), c.sections, people)]),
+    ),
+  );
+}
+
 /** Courses whose chosen section is gone, or meets at other times than remembered. */
 function changedCourses(before: Plan, now: Timetable, snapshots: Snapshots): CourseCode[] {
   const times = (from: Snapshots, code: CourseCode) =>
@@ -406,6 +455,18 @@ function changedCourses(before: Plan, now: Timetable, snapshots: Snapshots): Cou
   );
 }
 
+/** Keeps the colours there are and gives new courses the least used one. */
+function colorsFor({ courses, colors }: Plan): Plan["colors"] {
+  const result = pick(colors, courses);
+  for (const code of courses) {
+    if (code in result) continue;
+    const used = Object.values(result);
+    const times = Array.from({ length: COLORS }, (_, c) => used.filter((u) => u === c).length);
+    result[code] = times.indexOf(Math.min(...times));
+  }
+  return result;
+}
+
 function without(plan: Plan, code: CourseCode): Plan {
   const drop = <T>(record: Record<string, T>) =>
     Object.fromEntries(Object.entries(record).filter(([key]) => key !== code));
@@ -419,7 +480,7 @@ function without(plan: Plan, code: CourseCode): Plan {
 }
 
 function pick<T>(record: Record<string, T>, keys: string[]): Record<string, T> {
-  return Object.fromEntries(keys.flatMap((k) => (record[k] ? [[k, record[k]]] : [])));
+  return Object.fromEntries(keys.flatMap((k) => (k in record ? [[k, record[k]]] : [])));
 }
 
 const sameSections = (

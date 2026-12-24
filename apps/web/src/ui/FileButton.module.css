@@ -1,0 +1,22 @@
+.file {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 56px;
+  padding: 0 16px;
+  border: 1px dashed var(--field);
+  border-radius: 14px;
+  color: var(--accent);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.file:hover {
+  background: var(--soft);
+}
+
+.file:focus-within {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}

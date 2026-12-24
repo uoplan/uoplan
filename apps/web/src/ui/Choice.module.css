@@ -1,0 +1,43 @@
+.choice {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.choice > div {
+  display: grid;
+  gap: 6px;
+}
+
+.label {
+  margin-bottom: 6px;
+  padding: 0;
+  font-weight: 600;
+}
+
+.choice button {
+  min-height: 44px;
+  padding: 0 4px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: transparent;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.2;
+  transition:
+    background-color 0.15s,
+    color 0.15s;
+}
+
+.choice button[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+@media (hover: hover) {
+  .choice button:hover:not([aria-pressed="true"]) {
+    border-color: var(--field);
+  }
+}

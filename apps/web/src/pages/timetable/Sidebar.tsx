@@ -1,0 +1,183 @@
+import type { Course } from "@uoplan/data";
+import { useState } from "react";
+import { courseCredits } from "../../app/credits.ts";
+import { number } from "../../app/format.ts";
+import { openOverlay, say } from "../../app/overlay.ts";
+import { planner, usePlan, usePlanner } from "../../app/planner.ts";
+import { courseTimes } from "../../app/sections.ts";
+import { pickElective, useSuggestions } from "../../app/suggestions.ts";
+import { defineText, plural, useLanguage, useText } from "../../app/text.ts";
+import { Button } from "../../ui/Button.tsx";
+import { CourseSearch } from "../../ui/CourseSearch.tsx";
+import { Icon } from "../../ui/Icon.tsx";
+import { Skeleton } from "../../ui/Skeleton.tsx";
+import { openSide } from "./side.ts";
+import css from "./Sidebar.module.css";
+
+const text = defineText({
+  en: {
+    open: (code: string) => `${code}, sections and options`,
+    swap: "Swap for another course",
+    remove: "Remove",
+    needed: "Next for your degree",
+    popular: "Popular courses",
+    elective: "Pick an elective for me",
+    noElective: "No elective fits around these classes",
+    changed: "Its section changed, please check",
+    checking: "Checking for section changes",
+    offline: "Could not check for section changes",
+    credits: "credits",
+    course: "course",
+    courses: "courses",
+  },
+  fr: {
+    open: (code) => `${code}, sections et options`,
+    swap: "Remplacer par un autre cours",
+    remove: "Retirer",
+    needed: "À suivre pour votre diplôme",
+    popular: "Cours populaires",
+    elective: "Choisir un cours au choix pour moi",
+    noElective: "Aucun cours au choix n’entre dans cet horaire",
+    changed: "Sa section a changé, vérifiez-la",
+    checking: "Vérification des sections",
+    offline: "Impossible de vérifier les sections",
+    credits: "crédits",
+    course: "cours",
+    courses: "cours",
+  },
+});
+
+const add = (course: Course) => void planner.add(course.code);
+
+export function Sidebar() {
+  const t = useText(text);
+  const { courses } = usePlan();
+  const status = usePlanner((s) => s.status);
+  // The first course replaces the start page; typing can go on here.
+  const typing = usePlanner((s) => s.undo?.what === "added") && courses.length === 1;
+  return (
+    <>
+      <CourseSearch autoFocus={typing} onPick={add} except={courses} />
+      <div>
+        <ChosenCourses />
+        <p className={css.count}>
+          <CourseCount />
+        </p>
+        {status !== "idle" && (
+          <p role="status" className={css.status} data-failed={status === "failed" || undefined}>
+            {status === "loading" ? t.checking : t.offline}
+          </p>
+        )}
+      </div>
+      <Suggestions count={4} />
+      <ElectiveButton />
+    </>
+  );
+}
+
+/** "4 courses · 12 credits" */
+export function CourseCount() {
+  const t = useText(text);
+  const language = useLanguage();
+  const plan = usePlan();
+  const credits = plan.courses.reduce((sum, code) => sum + courseCredits(plan, code), 0);
+  const { length } = plan.courses;
+  return (
+    <>
+      {length} {plural(language, length, t.course, t.courses)} · {number(language, credits, 2)}{" "}
+      {t.credits}
+    </>
+  );
+}
+
+export function ChosenCourses({ swap = true }: { swap?: boolean }) {
+  const t = useText(text);
+  const language = useLanguage();
+  const plan = usePlan();
+  const changed = usePlanner((s) => s.changed);
+  return (
+    <ul className={css.courses}>
+      {plan.courses.map((code) => (
+        <li key={code} className={`${css.course} color-${plan.colors[code]}`}>
+          <button
+            type="button"
+            className={css.open}
+            aria-label={t.open(code)}
+            onClick={() => openOverlay({ show: "course", code })}
+          >
+            <b>{code}</b>
+            <span>{courseTimes(language, plan, code) || plan.snapshots[code]?.title}</span>
+            {changed.includes(code) && (
+              <span className={css.changed}>
+                <Icon name="warning" size={14} />
+                {t.changed}
+              </span>
+            )}
+          </button>
+          {swap && (
+            <button
+              type="button"
+              className={css.action}
+              aria-label={`${t.swap}: ${code}`}
+              title={t.swap}
+              onClick={() => openSide({ show: "swap", code })}
+            >
+              <Icon name="swap" />
+            </button>
+          )}
+          <button
+            type="button"
+            className={css.action}
+            aria-label={`${t.remove}: ${code}`}
+            title={t.remove}
+            onClick={() => void planner.remove(code)}
+          >
+            <Icon name="close" size={16} />
+          </button>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+export function Suggestions({ count }: { count: number }) {
+  const t = useText(text);
+  const { list, forDegree } = useSuggestions();
+  if (list?.length === 0) return null;
+  return (
+    <section className={css.suggestions}>
+      <h2>{forDegree ? t.needed : t.popular}</h2>
+      {list
+        ? list.slice(0, count).map((course) => (
+            <button key={course.code} type="button" onClick={() => add(course)}>
+              <span className="grow">
+                <b>{course.code}</b>
+                <span>{course.title}</span>
+              </span>
+              <Icon name="plus" />
+            </button>
+          ))
+        : Array.from({ length: count }, (_, i) => <Skeleton key={i} height={57} />)}
+    </section>
+  );
+}
+
+function ElectiveButton() {
+  const t = useText(text);
+  const [busy, setBusy] = useState(false);
+  const pick = async () => {
+    setBusy(true);
+    try {
+      if (!(await pickElective())) say(t.noElective);
+    } catch {
+      say(t.offline);
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <Button icon="plus" disabled={busy} onClick={() => void pick()}>
+      {t.elective}
+    </Button>
+  );
+}

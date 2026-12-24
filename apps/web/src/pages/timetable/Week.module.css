@@ -1,0 +1,244 @@
+.week {
+  --gutter: 52px;
+  /* As tall as the window allows, but never cramped. */
+  --hour: clamp(38px, calc((100dvh - 330px) / var(--hours)), 64px);
+  display: grid;
+  flex: 1;
+  grid-template: auto minmax(calc(var(--hours) * var(--hour)), 1fr) / var(--gutter) 1fr;
+}
+
+.days {
+  display: grid;
+  grid-column: 2;
+  grid-template-columns: repeat(var(--days), minmax(0, 1fr));
+  padding-bottom: 8px;
+  font-weight: 600;
+  text-align: center;
+}
+
+.hours {
+  position: relative;
+  grid-row: 2;
+  color: var(--mute);
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.hours span {
+  position: absolute;
+  transform: translateY(-2px);
+}
+
+.hours span[data-last] {
+  transform: translateY(-100%);
+}
+
+.grid {
+  position: relative;
+  cursor: crosshair;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.line {
+  position: absolute;
+  inset-inline: 0;
+  border-top: 1px solid var(--line);
+}
+
+.place {
+  position: absolute;
+  z-index: 1;
+  container-type: size;
+  padding: 2px;
+  transition:
+    top 0.28s var(--ease),
+    left 0.28s var(--ease),
+    width 0.28s var(--ease),
+    height 0.28s var(--ease),
+    opacity 0.2s;
+}
+
+.place[data-dragged] {
+  z-index: 5;
+  pointer-events: none;
+  transition: none;
+}
+
+.place[data-dragged] .class {
+  box-shadow: 0 12px 28px rgb(0 0 0 / 28%);
+}
+
+.place[data-sibling] {
+  opacity: 0.6;
+}
+
+.class {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  padding: 7px 10px;
+  overflow: hidden;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  font-size: 0.875rem;
+  line-height: 1.25;
+  text-align: left;
+  cursor: grab;
+  transition:
+    background-color 0.2s,
+    color 0.2s,
+    box-shadow 0.15s;
+}
+
+.class:disabled {
+  cursor: default;
+}
+
+.class b {
+  flex: none;
+  font-size: 0.9375rem;
+  font-weight: 700;
+}
+
+@container (max-height: 46px) {
+  .class {
+    justify-content: center;
+    padding-block: 2px;
+    line-height: 1.1;
+  }
+}
+
+@media (hover: hover) {
+  .class:hover:not(:disabled) {
+    box-shadow: 0 3px 10px rgb(0 0 0 / 14%);
+  }
+}
+
+.away {
+  border: 1px dashed var(--field);
+  background: transparent;
+  color: var(--mute);
+}
+
+.faded .place {
+  opacity: 0.3;
+}
+
+.dragging,
+.dragging .class {
+  cursor: grabbing;
+}
+
+.spot {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: 6px 9px;
+  overflow: hidden;
+  border: 2px dashed currentcolor;
+  border-radius: 10px;
+  font-size: 0.8125rem;
+  line-height: 1.25;
+  opacity: 0.75;
+}
+
+.spot[data-over] {
+  border-style: solid;
+  opacity: 1;
+}
+
+.blocked {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  height: 100%;
+  padding: 6px 4px 6px 10px;
+  overflow: hidden;
+  border-radius: 10px;
+  background: repeating-linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--mute) 22%, var(--panel)) 0 2px,
+    color-mix(in srgb, var(--mute) 8%, var(--panel)) 2px 9px
+  );
+  color: var(--ink);
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.25;
+  cursor: default;
+}
+
+.blocked small {
+  display: block;
+  color: var(--mute);
+  font-size: inherit;
+  font-weight: 400;
+}
+
+.blocked button {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  margin: -3px 0;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+}
+
+/* The handle at the bottom. */
+.blocked i {
+  position: absolute;
+  inset: auto 0 0;
+  height: 12px;
+  cursor: ns-resize;
+  touch-action: none;
+}
+
+.blocked i::after {
+  content: "";
+  position: absolute;
+  bottom: 4px;
+  left: 50%;
+  width: 28px;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--mute);
+  transform: translateX(-50%);
+}
+
+@media (max-width: 760px) {
+  .week {
+    --gutter: 42px;
+    --hour: 34px;
+  }
+  .days {
+    font-size: 0.875rem;
+  }
+  .place {
+    padding: 1px;
+  }
+  .class {
+    padding: 3px 5px;
+    border-radius: 8px;
+    font-size: 0.75rem;
+    line-height: 1.1;
+  }
+  .class b {
+    font-size: 0.8125rem;
+  }
+  .spot {
+    padding: 3px 4px;
+    font-size: 0.75rem;
+  }
+  .spot span,
+  .blocked small {
+    display: none;
+  }
+  .blocked {
+    padding: 3px 2px 3px 5px;
+    font-size: 0.75rem;
+  }
+}
