@@ -1,30 +1,17 @@
 import * as cheerio from "cheerio";
-import type { Program, ProgramRequirement } from "@uoplan/domain/dataTypes";
-import { normalizeCourseCode } from "@uoplan/domain/utils/courseUtils";
+import type { Program, ProgramRequirement } from "../../../catalogue/schema.ts";
+import { normalizeCourseCode, normalizeWhitespace } from "../../../shared/text.ts";
+import { parseStatedCredits, readRule } from "./parseRule.ts";
 import { processRequirements } from "../../../catalogue/requirements.ts";
 
 type CheerioNode = NonNullable<Parameters<cheerio.CheerioAPI>[0]>;
 type CheerioSelection = ReturnType<cheerio.CheerioAPI>;
 
-export type ParseProgramPageStats = {
-  totalRequirements: number;
-  parsedRequirements: number;
-};
-
 export type ParseProgramPageResult = {
   programs: Program[];
+  /** Rules that were kept only as text. */
   unparsed: string[];
-  stats: ParseProgramPageStats;
 };
-
-type RequirementParse = {
-  requirement: ProgramRequirement;
-  parsed: boolean;
-};
-
-function normalizeText(text: string): string {
-  return text.replaceAll("\u00a0", " ").replaceAll(/\s+/g, " ").trim();
-}
 
 function parseCredits(text: string): number | undefined {
   const match = text.match(/(\d+(?:\.\d+)?)/);
@@ -40,7 +27,7 @@ function parseCredits(text: string): number | undefined {
  */
 function parseCodeCell(text: string): { code: string; credits?: number }[][] {
   let subject = "";
-  return normalizeText(text)
+  return normalizeWhitespace(text)
     .replace(/^or\s+/i, "")
     .split("&")
     .map((part) => {
@@ -58,115 +45,6 @@ function parseCodeCell(text: string): { code: string; credits?: number }[][] {
       });
     })
     .filter((alternatives) => alternatives.length > 0);
-}
-
-const SUBJECT_LIST = String.raw`[A-Z]{3,4}\b(?:\s*(?:,|/|\bor\b|\band\b)\s*(?:(?:or|and)\s+)?[A-Z]{3,4}\b)*`;
-/** "not in ANTH or SOCI", "(not CHEM or ERTH)"; not "excluding LING 1100". */
-const EXCLUDED_SUBJECTS = new RegExp(
-  String.raw`\b(?:[Nn]ot(?:\s+in)?|[Ee]xcluding)\s+(${SUBJECT_LIST})(?!\s*\d)`,
-);
-
-function subjectCodes(text: string, knownSubjects?: ReadonlySet<string>): string[] {
-  const codes = Array.from(text.matchAll(/\b([A-Z]{3,4})\b/g), (match) => match[1]);
-  return Array.from(new Set(codes)).filter((code) => knownSubjects?.has(code) ?? true);
-}
-
-function parseDisciplines(text: string, knownSubjects?: ReadonlySet<string>): string[] {
-  const positive = text.split(/\b(?:not|excluding|except)\b/i)[0];
-  const afterIn = positive.match(/\b(?:in|from)\s+(.+)$/i)?.[1] ?? "";
-  return subjectCodes(afterIn.split(/\bat\s+the\b/i)[0], knownSubjects);
-}
-
-function parseDisciplineLevels(text: string): number[] | undefined {
-  const normalized = text.replaceAll(/[–—]/g, "-");
-  const levelClause = normalized.match(/\bat\s+the\s+(.+?)\s*[- ]?levels?\b/i);
-  const simpleLevelClause = normalized.match(/\bat\s+the\s+(\d000)\s*[- ]?level\b/i);
-  const source = levelClause?.[1] ?? simpleLevelClause?.[1];
-  if (!source) return undefined;
-  const numbers = Array.from(source.matchAll(/\b(\d000)\b/g), (match) =>
-    Number.parseInt(match[1], 10),
-  );
-  if (numbers.length === 0) return undefined;
-  if (/or\s+above|or\s+higher/i.test(normalized)) {
-    const start = Math.min(...numbers);
-    const levels: number[] = [];
-    for (let level = start; level <= 4000; level += 1000) levels.push(level);
-    return levels;
-  }
-  return Array.from(new Set(numbers)).sort((a, b) => a - b);
-}
-
-function cleanRequirementTitle(text: string): string {
-  return normalizeText(text).replace(/\s+\.$/, ".");
-}
-
-/** Credits stated in prose; list numbers and course levels don't count. */
-function parseStatedCredits(text: string): number | undefined {
-  const match = text.match(/(\d+(?:\.\d+)?)\s*(?:course\s+)?credits?\b/i);
-  return match ? Number.parseFloat(match[1]) : undefined;
-}
-
-function parseProgramRequirementCommentWithStatus(
-  text: string,
-  credits?: number,
-  knownSubjects?: ReadonlySet<string>,
-): RequirementParse {
-  const title = cleanRequirementTitle(text);
-  const effectiveCredits = credits ?? parseStatedCredits(title);
-  const excluded = subjectCodes(title.match(EXCLUDED_SUBJECTS)?.[1] ?? "", knownSubjects);
-  const exclusions = excluded.length > 0 ? { excluded_disciplines: excluded } : {};
-
-  if (/\bfree electives?\b/i.test(title)) {
-    return {
-      parsed: true,
-      requirement: { type: "free_elective", title, credits: effectiveCredits, ...exclusions },
-    };
-  }
-
-  const disciplines = parseDisciplines(title, knownSubjects);
-  if (disciplines.length > 0) {
-    const levels = parseDisciplineLevels(title);
-    return {
-      parsed: true,
-      requirement: {
-        type: "discipline_elective",
-        title,
-        credits: effectiveCredits,
-        disciplineLevels: disciplines.map((discipline) => ({
-          discipline,
-          ...(levels ? { levels } : {}),
-        })),
-        ...exclusions,
-      },
-    };
-  }
-
-  if (excluded.length > 0) {
-    const levels = parseDisciplineLevels(title);
-    return {
-      parsed: true,
-      requirement: {
-        type: "non_discipline_elective",
-        title,
-        credits: effectiveCredits,
-        ...(levels ? { levels } : {}),
-        ...exclusions,
-      },
-    };
-  }
-
-  return {
-    parsed: false,
-    requirement: { type: "elective", title, credits: effectiveCredits },
-  };
-}
-
-export function parseProgramRequirementComment(
-  text: string,
-  credits?: number,
-  knownSubjects?: ReadonlySet<string>,
-): ProgramRequirement {
-  return parseProgramRequirementCommentWithStatus(text, credits, knownSubjects).requirement;
 }
 
 function getBaseSlug(url: string): string {
@@ -248,7 +126,6 @@ function parseProgramTable(
   $: cheerio.CheerioAPI,
   table: CheerioNode,
   unparsed: string[],
-  stats: ParseProgramPageStats,
   knownSubjects?: ReadonlySet<string>,
 ): ProgramRequirement[] {
   const flat: ProgramRequirement[] = [];
@@ -262,7 +139,7 @@ function parseProgramTable(
     .toArray()
     .map((row) => $(row))
     .filter(
-      ($row) => !($row.attr("class") ?? "").includes("listsum") && normalizeText($row.text()),
+      ($row) => !($row.attr("class") ?? "").includes("listsum") && normalizeWhitespace($row.text()),
     );
 
   const pushRequirement = (requirement: ProgramRequirement, indent: number): void => {
@@ -276,19 +153,17 @@ function parseProgramTable(
   };
 
   for (const [index, $row] of rows.entries()) {
-    const text = normalizeText($row.text());
+    const text = normalizeWhitespace($row.text());
     const indent = rowIndent($row);
     const isIndented = indent > 0;
     const indentFields = isIndented ? { indented: true } : {};
     const isAreaHeader = ($row.attr("class") ?? "").includes("areaheader");
-    const hours = normalizeText($row.find("td.hourscol").first().text());
+    const hours = normalizeWhitespace($row.find("td.hourscol").first().text());
     const credits = parseCredits(hours);
-    const rawComment = normalizeText($row.find(".courselistcomment").first().text());
+    const rawComment = normalizeWhitespace($row.find(".courselistcomment").first().text());
     // "& PHYS 1002 [0.5]" / "or IPAF 2000 [0.5]" rows are courses styled as comments.
     const isCourseComment = /^(?:&|or)\s+[A-Z]{3,4}\s*\d{4}[A-Z]?\s+\[/.test(rawComment);
     const comment = isCourseComment ? "" : rawComment;
-
-    stats.totalRequirements++;
 
     const next = rows[index + 1];
     const nested = !!next && isCodeRow(next) && rowIndent(next) > indent;
@@ -306,7 +181,6 @@ function parseProgramTable(
       groupIndent = indent;
       lastCourses = 0;
       flat.push(currentGroup);
-      stats.parsedRequirements++;
       continue;
     }
 
@@ -314,18 +188,16 @@ function parseProgramTable(
       currentGroup = undefined;
       lastCourses = 0;
       flat.push({ type: "section", title: comment || text });
-      stats.parsedRequirements++;
       continue;
     }
 
     if (!comment) {
       const codeText = isCourseComment
         ? rawComment
-        : normalizeText($row.find("td.codecol").first().text());
+        : normalizeWhitespace($row.find("td.codecol").first().text());
       const parts = parseCodeCell(codeText);
       if (parts.length > 0) {
-        stats.parsedRequirements++;
-        const title = normalizeText($row.find("td.titlecol").first().text()) || undefined;
+        const title = normalizeWhitespace($row.find("td.titlecol").first().text()) || undefined;
         const rowFields = { credits, ...(title ? { title } : {}), ...indentFields };
         const isAlternative = /^or\s/i.test(codeText);
 
@@ -356,12 +228,8 @@ function parseProgramTable(
     }
 
     const prose = comment || text;
-    const parsed = parseProgramRequirementCommentWithStatus(prose, credits, knownSubjects);
-    if (parsed.parsed) {
-      stats.parsedRequirements++;
-    } else {
-      unparsed.push(prose);
-    }
+    const parsed = readRule(prose, credits, knownSubjects);
+    if (!parsed.parsed) unparsed.push(prose);
     pushRequirement({ ...parsed.requirement, ...indentFields }, indent);
   }
 
@@ -372,7 +240,7 @@ function parseProgramTable(
 function isProgramHeading($heading: CheerioSelection): boolean {
   return (
     ($heading.is("h3") && !!$heading.attr("id")) ||
-    /\(\s*\d+(?:\.\d+)?\s+credits?\s*\)/i.test(normalizeText($heading.text()))
+    /\(\s*\d+(?:\.\d+)?\s+credits?\s*\)/i.test(normalizeWhitespace($heading.text()))
   );
 }
 
@@ -384,12 +252,11 @@ export function parseProgramPage(
   const $ = cheerio.load(html);
   const programs: Program[] = [];
   const unparsed: string[] = [];
-  const stats: ParseProgramPageStats = { totalRequirements: 0, parsedRequirements: 0 };
   const baseSlug = getBaseSlug(url);
   const headings = $("h2, h3, h4, h5, h6").filter((_, el) => isProgramHeading($(el)));
 
   headings.each((_, heading) => {
-    const title = normalizeText($(heading).text());
+    const title = normalizeWhitespace($(heading).text());
     // A few minors have no anchor; derive one from the title.
     const id =
       $(heading).attr("id") ?? title.replace(/\s*\([^)]*\)$/, "").replaceAll(/[^A-Za-z0-9]+/g, "_");
@@ -397,7 +264,7 @@ export function parseProgramPage(
     if (tables.length === 0) return;
 
     const requirements = tables.flatMap((table) =>
-      parseProgramTable($, table, unparsed, stats, knownSubjects),
+      parseProgramTable($, table, unparsed, knownSubjects),
     );
     if (requirements.length === 0) return;
 
@@ -409,5 +276,5 @@ export function parseProgramPage(
     });
   });
 
-  return { programs, unparsed: Array.from(new Set(unparsed)), stats };
+  return { programs, unparsed: Array.from(new Set(unparsed)) };
 }

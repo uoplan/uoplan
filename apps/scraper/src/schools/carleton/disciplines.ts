@@ -1,7 +1,8 @@
-import fs from "node:fs/promises";
-import path from "node:path";
 import * as cheerio from "cheerio";
-import { scraperDataDir } from "../../shared/paths.ts";
+import { addSubjects } from "../../catalogue/indices.ts";
+import { writeJson } from "../../shared/json.ts";
+import { dataPath } from "../../shared/paths.ts";
+import { normalizeWhitespace } from "../../shared/text.ts";
 
 const COURSES_URL = "https://calendar.carleton.ca/undergrad/courses/";
 
@@ -16,7 +17,7 @@ type FacultyRow = {
   name: string;
 };
 
-export type CarletonDisciplinesData = {
+type DisciplinesData = {
   sources: string[];
   count: number;
   faculties: FacultyRow[];
@@ -31,6 +32,7 @@ const FACULTIES: FacultyRow[] = [
   { id: "sprott-school-of-business", name: "Sprott School of Business" },
 ];
 
+/** The site does not say this anywhere, so new subjects have to be added by hand. */
 const FACULTY_BY_CODE: Record<string, string> = {
   ACSE: "engineering-and-design",
   AERO: "engineering-and-design",
@@ -151,15 +153,11 @@ const FACULTY_BY_CODE: Record<string, string> = {
   SOWK: "public-global-affairs",
 };
 
-function normalizeText(text: string): string {
-  return text.replaceAll("\u00a0", " ").replaceAll(/\s+/g, " ").trim();
-}
-
 function parseDisciplineLine(line: string): DisciplineRow[] {
-  const normalized = normalizeText(line);
+  const normalized = normalizeWhitespace(line);
   const match = normalized.match(/^(.+?)\s+\(([^)]+)\)$/);
   if (!match) return [];
-  const name = normalizeText(match[1]!);
+  const name = normalizeWhitespace(match[1]!);
   const codes = Array.from(new Set(Array.from(match[2]!.matchAll(/[A-Z]{2,5}/g), (m) => m[0])));
   return codes.map((code) => ({
     code,
@@ -168,7 +166,7 @@ function parseDisciplineLine(line: string): DisciplineRow[] {
   }));
 }
 
-export function parseCarletonDisciplines(html: string): CarletonDisciplinesData {
+export function parseDisciplines(html: string): DisciplinesData {
   const $ = cheerio.load(html);
   const sourceHtml = $("#textcontainer").html() ?? $.root().html() ?? "";
   const text = cheerio
@@ -184,46 +182,17 @@ export function parseCarletonDisciplines(html: string): CarletonDisciplinesData 
   return { sources: [COURSES_URL], count: disciplines.length, faculties, disciplines };
 }
 
-async function scrapeCarletonDisciplines(): Promise<CarletonDisciplinesData> {
+export async function scrapeDisciplines(): Promise<void> {
   const response = await fetch(COURSES_URL, {
     headers: { "User-Agent": "uoplan-scraper/1.0 (+https://uoplan.party; Carleton CourseLeaf)" },
   });
   if (!response.ok) throw new Error(`Failed to fetch ${COURSES_URL}: HTTP ${response.status}`);
-  return parseCarletonDisciplines(await response.text());
-}
-
-export async function writeCarletonDisciplines(): Promise<CarletonDisciplinesData> {
-  const data = await scrapeCarletonDisciplines();
-  const dataDir = scraperDataDir("carleton");
-  const outPath = path.join(dataDir, "disciplines.json");
-  await fs.mkdir(dataDir, { recursive: true });
-  await fs.writeFile(outPath, `${JSON.stringify(data, null, 2)}\n`, "utf-8");
-  console.log(
-    `Wrote ${data.disciplines.length} disciplines and ${data.faculties.length} faculties to ${outPath}`,
+  const data = parseDisciplines(await response.text());
+  await writeJson(dataPath("carleton", "disciplines.json"), data);
+  await addSubjects(
+    "carleton",
+    data.disciplines.map((d) => d.code),
+    "\n",
   );
-
-  const indicesPath = path.join(dataDir, "indices.json");
-  let indices: Record<string, unknown> = {};
-  try {
-    indices = JSON.parse(await fs.readFile(indicesPath, "utf-8")) as Record<string, unknown>;
-  } catch {
-    // Missing indices are created here and later enriched by the catalogue scraper.
-  }
-  const existingCodes = Array.isArray(indices.disciplines)
-    ? (indices.disciplines as string[]).filter((code): code is string => typeof code === "string")
-    : [];
-  const seen = new Set(existingCodes);
-  let appended = 0;
-  for (const discipline of data.disciplines) {
-    if (seen.has(discipline.code)) continue;
-    seen.add(discipline.code);
-    existingCodes.push(discipline.code);
-    appended += 1;
-  }
-  indices.disciplines = existingCodes;
-  await fs.writeFile(indicesPath, `${JSON.stringify(indices, null, 2)}\n`, "utf-8");
-  console.log(
-    `Updated indices.json with ${existingCodes.length} discipline codes (+${appended} new)`,
-  );
-  return data;
+  console.log(`${data.disciplines.length} disciplines, ${data.faculties.length} faculties`);
 }

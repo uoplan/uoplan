@@ -1,28 +1,10 @@
 import * as cheerio from "cheerio";
 
-export interface CarletonSearchForm {
-  action: string;
-  hiddenFields: Array<[string, string]>;
-}
-
-export function parseSearchForm(html: string): CarletonSearchForm {
+/** Where the search form goes, and what a browser would send with it, in order. */
+export function parseSearchForm(html: string): { action: string; fields: [string, string][] } {
   const $ = cheerio.load(html);
   const form = $('form[action*="p_course_search"]').first();
-  const hiddenFields: Array<[string, string]> = [];
-
-  form.find('input[type="hidden"]').each((_, input) => {
-    const name = $(input).attr("name")?.trim();
-    if (!name) return;
-    hiddenFields.push([name, $(input).attr("value") ?? ""]);
-  });
-
-  return { action: form.attr("action")?.trim() ?? "", hiddenFields };
-}
-
-export function parseSearchPostFields(html: string): Array<[string, string]> {
-  const $ = cheerio.load(html);
-  const form = $('form[action*="p_course_search"]').first();
-  const fields: Array<[string, string]> = [];
+  const fields: [string, string][] = [];
 
   form.find("input, select, textarea").each((_, element) => {
     const control = $(element);
@@ -44,7 +26,7 @@ export function parseSearchPostFields(html: string): Array<[string, string]> {
     fields.push([name, control.attr("value") ?? ""]);
   });
 
-  return fields;
+  return { action: form.attr("action")?.trim() ?? "", fields };
 }
 
 /** Every subject code the term can be searched by. */

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { mutate, seededRandom } from "../../../schedules/mutate.testUtils.ts";
+import { mutate, seededRandom } from "../../../schedules/testUtils.ts";
 import { parseAlsoRegisterIn, parseCourseSearch } from "./parseCourseSearch.ts";
 import { readFixture } from "./testUtils.ts";
 
@@ -39,11 +39,9 @@ describe("parseCourseSearch", () => {
       catalogNumber: "1005",
       section: "A",
       title: "Introduc to Computer Science I",
-      credits: 0.5,
       scheduleType: "Lecture",
       status: "Open",
       instructor: "Robert Collier",
-      detailUrl: "bwysched.p_display_course?wsea_code=EXT&term_code=202630&disp=26061541&crn=31054",
       online: false, // "MIX OF IN-PERSON AND ONLINE SECTION"
     });
     expect(sections[0]!.meetings).toEqual([
@@ -58,7 +56,7 @@ describe("parseCourseSearch", () => {
     expect(sections[0]!.links).toEqual([["A1"]]);
 
     const tutorial = sections.find((section) => section.crn === "31055");
-    expect(tutorial).toMatchObject({ section: "A1", credits: 0, scheduleType: "Tutorial" });
+    expect(tutorial).toMatchObject({ section: "A1", scheduleType: "Tutorial" });
     expect(tutorial!.meetings).toEqual([
       {
         days: [],

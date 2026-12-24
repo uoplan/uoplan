@@ -1,6 +1,6 @@
 /** One term's timetable: sections with week masks and lecture groups. */
 
-import type { Meeting, Section, SectionCourse, Term } from "@uoplan/data/schema";
+import type { Meeting, Section, SectionCourse } from "@uoplan/data/schema";
 import { courseCode, splitCode } from "./codes.ts";
 import type { SourceSchedule, SourceSection, SourceTime } from "./source.ts";
 import { termWeeks, weekMask } from "./weeks.ts";
@@ -10,7 +10,7 @@ const DAYS = ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"];
 
 export interface SectionPeople {
   professors: (course: string, section: SourceSection) => number[];
-  likely: (course: string, section: SourceSection) => number[];
+  likely: (section: SourceSection) => number[];
   rating: (refs: number[]) => number | undefined;
   grade: (course: string, refs: number[]) => number | undefined;
 }
@@ -124,7 +124,7 @@ export function packSections(
       for (let n = 2; seen.has(`${s.component} ${id}`); n++) id = `${s.sectionCode}-${n}`;
       seen.add(`${s.component} ${id}`);
       const professors = people.professors(code, s);
-      const likely = professors.length === 0 ? people.likely(code, s) : [];
+      const likely = professors.length === 0 ? people.likely(s) : [];
       const times = meetings(s.times, term);
       return withoutEmpty({
         id,
@@ -157,5 +157,3 @@ function withoutEmpty(section: Section): Section {
   );
   return Object.fromEntries(keep) as unknown as Section;
 }
-
-export type TermCalendar = Omit<Term, "files">;

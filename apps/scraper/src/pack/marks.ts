@@ -1,6 +1,6 @@
 /** Grades and student surveys. */
 
-import { LETTERS, LETTER_POINTS, SURVEY_TOPICS } from "@uoplan/data/schema";
+import { LETTER_POINTS, LETTERS, SURVEY_TOPICS } from "@uoplan/data/schema";
 import type { Centi, GradeRow, SurveyRow, SurveyTopic } from "@uoplan/data/schema";
 import type { SourceSurveys } from "./source.ts";
 

@@ -1,45 +1,35 @@
 import fs from "node:fs/promises";
-import path from "node:path";
+import { keepPage, pageFile, useCache } from "./cache.ts";
 import { BotChallengeError, getErrorMessage, NotFoundError } from "./errors.ts";
+import { sleep } from "./sleep.ts";
 
-const USE_CACHE_ONLY = process.argv.includes("use-cache");
-const WRITE_CACHE = process.argv.includes("write-cache");
-
-export async function fetchHtml(url: string, retries = 3): Promise<string> {
-  const cacheDir = ".cache/catalogue";
-  await fs.mkdir(cacheDir, { recursive: true });
-
-  const filename = `${encodeURIComponent(url.replace(/^https?:\/\//, ""))}.html`;
-  const filePath = path.join(cacheDir, filename);
-
-  if (USE_CACHE_ONLY) {
-    try {
-      const cached = await fs.readFile(filePath, "utf-8");
-      return cached;
-    } catch {
-      // not cached
-      throw new Error(`Cache miss for ${url} with use-cache enabled (expected ${filePath})`);
-    }
+/** Loads a page, trying again after 1 and 2 seconds. */
+export async function fetchHtml(url: string, attempts = 3): Promise<string> {
+  const file = pageFile("catalogue", encodeURIComponent(url.replace(/^https?:\/\//, "")));
+  if (useCache) {
+    return fs.readFile(file, "utf8").catch(() => {
+      throw new Error(`--use-cache, but ${url} was not kept in ${file}`);
+    });
   }
 
-  for (let i = 0; i < retries; i++) {
+  for (let attempt = 1; ; attempt++) {
     try {
-      const res = await fetch(url);
-      if (res.status === 404) throw new NotFoundError(url);
-      if (res.headers.has("x-amzn-waf-action")) throw new BotChallengeError(url);
-      if (!res.ok) throw new Error(`Status ${res.status}`);
-      const text = await res.text();
-      // A 2xx with an empty body is a challenge/stub page, not real content.
-      if (res.status === 202 || text.trim() === "") throw new BotChallengeError(url);
-      if (WRITE_CACHE) await fs.writeFile(filePath, text, "utf-8");
-      return text;
-    } catch (err: unknown) {
-      // Don't retry 404s or bot challenges
-      if (err instanceof NotFoundError || err instanceof BotChallengeError) throw err;
-      if (i === retries - 1)
-        throw new Error(`Failed to fetch ${url}: ${getErrorMessage(err)}`, { cause: err });
-      await new Promise((resolve) => setTimeout(resolve, 1000 * (i + 1)));
+      const response = await fetch(url);
+      if (response.status === 404) throw new NotFoundError(url);
+      if (response.headers.has("x-amzn-waf-action")) throw new BotChallengeError(url);
+      if (!response.ok) throw new Error(`Status ${response.status}`);
+      const html = await response.text();
+      // A success without content is a page that asks whether you are a robot.
+      if (response.status === 202 || html.trim() === "") throw new BotChallengeError(url);
+      await keepPage(file, html);
+      return html;
+    } catch (error) {
+      // Asking again does not help here.
+      if (error instanceof NotFoundError || error instanceof BotChallengeError) throw error;
+      if (attempt === attempts) {
+        throw new Error(`Failed to fetch ${url}: ${getErrorMessage(error)}`, { cause: error });
+      }
+      await sleep(1000 * attempt);
     }
   }
-  throw new Error(`Failed to fetch ${url}`);
 }

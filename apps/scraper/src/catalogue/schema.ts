@@ -1,7 +1,4 @@
 import { z } from "zod";
-import type { CoursePrereqKind, CoursePrereqNode } from "@uoplan/core";
-
-export type { CoursePrereqKind, CoursePrereqNode };
 
 const CoursePrereqKindSchema = z.enum([
   "permission",
@@ -15,6 +12,22 @@ const CoursePrereqKindSchema = z.enum([
   "knowledge",
   "recommended",
 ]);
+
+/** What a condition that names no course is about. */
+export type CoursePrereqKind = z.infer<typeof CoursePrereqKindSchema>;
+
+export interface CoursePrereqNode {
+  type: "course" | "or_group" | "and_group" | "non_course";
+  code?: string;
+  text?: string;
+  credits?: number;
+  disciplines?: string[];
+  levels?: number[];
+  disciplineLevels?: { discipline: string; levels?: number[] }[];
+  programs?: string[];
+  kind?: CoursePrereqKind;
+  children?: CoursePrereqNode[];
+}
 
 const CoursePrereqNodeSchema: z.ZodType<CoursePrereqNode> = z.lazy(() =>
   z.object({

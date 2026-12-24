@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       term_name:
-        description: 'Term name to notify about (e.g. "Fall 2026")'
+        description: The new term, such as "Fall 2026"
         required: true
         type: string
   workflow_call:
@@ -16,31 +16,29 @@ on:
       NOTIFY_SECRET:
         required: true
 
+permissions: {}
+
 jobs:
   notify:
     runs-on: ubuntu-latest
-
+    timeout-minutes: 5
     steps:
       - name: Send push notification
         env:
           NOTIFY_SECRET: ${{ secrets.NOTIFY_SECRET }}
+          TERM_NAME: ${{ inputs.term_name }}
         run: |
-          TERM_NAME="${{ inputs.term_name }}"
           PAYLOAD=$(jq -n \
             --arg title "$TERM_NAME Schedules Are In" \
             --arg body "You can now view the new class schedules on uoplan.party. Start planning your timetable so you're ready for registration day." \
             --arg url "https://uoplan.party" \
             '{title: $title, body: $body, url: $url}')
-
-          echo "Sending notification for: $TERM_NAME"
-          HTTP_CODE=$(curl -s -o /tmp/notif_response.json -w "%{http_code}" \
+          STATUS=$(curl -s -o response.json -w "%{http_code}" \
             -X POST "https://uoplan.party/api/send" \
             -H "Content-Type: application/json" \
             -H "Authorization: Bearer $NOTIFY_SECRET" \
             -d "$PAYLOAD")
-
-          echo "  HTTP $HTTP_CODE: $(cat /tmp/notif_response.json)"
-
-          if [ "$HTTP_CODE" != "200" ]; then
-            echo "::warning::Notification request returned HTTP $HTTP_CODE"
+          echo "$TERM_NAME: HTTP $STATUS $(cat response.json)"
+          if [ "$STATUS" != "200" ]; then
+            echo "::warning::The notification for $TERM_NAME returned HTTP $STATUS"
           fi

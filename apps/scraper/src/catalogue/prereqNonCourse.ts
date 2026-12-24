@@ -1,6 +1,4 @@
-// Non-course prerequisite handling: coarse classification of opaque requirements
-// (permission, standing, language, …) plus level/discipline enrichment used by
-// the clause parser.
+/** Conditions that name no course: permission, a year of study, credits in a subject. */
 
 import { extractCourseCodes } from "../shared/text.ts";
 import type { CoursePrereqKind, CoursePrereqNode } from "./schema.ts";
@@ -12,12 +10,8 @@ const HS_HINT_RE =
   /\b4U\b|Ontario|Calculus and Vectors|Advanced Functions|fonctions avanc|calcul et vecteurs|niveau secondaire/i;
 
 /**
- * Classify an opaque `non_course` prerequisite (one with no credit pool and no
- * extractable course codes) into a coarse {@link CoursePrereqKind}. Returns
- * `undefined` when the text doesn't match any known shape (kept conservative —
- * the evaluator treats unclassified opaque requirements as blocking).
- *
- * Ordering matters: more specific / higher-confidence patterns are tested first.
+ * What a condition without courses or credits is about. The first pattern that fits counts,
+ * so the surest come first. Undefined when none does.
  */
 export function classifyNonCourse(text: string): CoursePrereqKind | undefined {
   const t = text.trim();
@@ -93,14 +87,7 @@ export function classifyNonCourse(text: string): CoursePrereqKind | undefined {
   return undefined;
 }
 
-/**
- * Walk a parsed prerequisite tree and annotate every opaque `non_course` node
- * with a {@link CoursePrereqKind}. "Opaque" = no credit pool and no
- * discipline/level constraints (those are already structured). Mutates and
- * returns the same tree. `kind` is additive metadata only — it does not change
- * node structure, so regression comparisons against the old parser are
- * unaffected.
- */
+/** Adds the `kind` to every condition that says nothing a program can check. */
 export function annotateNonCourseKinds(node: CoursePrereqNode): CoursePrereqNode {
   if (
     node.type === "non_course" &&

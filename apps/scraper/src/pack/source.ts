@@ -194,7 +194,7 @@ async function readNumbered<T, U>(
 
 async function must<T>(file: string): Promise<T> {
   const content = await read<T>(file);
-  if (content === undefined) throw new Error(`Missing ${file}. Run \`pnpm data:fetch\` first.`);
+  if (content === undefined) throw new Error(`Missing ${file}. Run \`pnpm data\`.`);
   return content;
 }
 

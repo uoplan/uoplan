@@ -1,12 +1,7 @@
-// Course prerequisite parsing entry point. Turns raw catalogue prose into a
-// structured CoursePrereqNode tree. Implementation is split across cohesive
-// siblings; this file owns the top-level clause-splitting orchestration and
-// re-exports the public API.
-//
-//   prereqText.ts      — leaf text primitives (split/credit/discipline)
-//   prereqSentence.ts  — extract the prerequisite sentence from bilingual prose
-//   prereqNonCourse.ts — classify + enrich opaque non-course requirements
-//   prereqClause.ts    — recursive clause → CoursePrereqNode parser
+/**
+ * Reads the prerequisites of a course. `prereqSentence.ts` finds the sentence, this file cuts
+ * it into clauses, and `prereqClause.ts` reads those.
+ */
 
 import type { CoursePrereqNode } from "./schema.ts";
 import { annotateNonCourseKinds, isGradeIndicator } from "./prereqNonCourse.ts";

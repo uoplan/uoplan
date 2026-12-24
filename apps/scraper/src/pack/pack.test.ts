@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import type { SectionsFile, SubjectFile } from "@uoplan/data/schema";
 import { requires } from "./catalogue.ts";
 import { trimRow } from "./codes.ts";
-import { Average, answerAverage, gradeRow, surveyRow, surveyTopic } from "./marks.ts";
+import { answerAverage, Average, gradeRow, surveyRow, surveyTopic } from "./marks.ts";
 import { pack } from "./pack.ts";
 import type { Save } from "./pack.ts";
 import { lectureGroups, meetings } from "./sections.ts";
@@ -210,7 +210,10 @@ describe("pack", () => {
   const files = new Map<string, unknown>();
   const save: Save = {
     file: (name, content) => (files.set(name, content), name),
-    folder: (name, all) => (all.forEach((c, key) => files.set(`${name}/${key}`, c)), name),
+    folder: (name, all) => {
+      for (const [key, content] of all) files.set(`${name}/${key}`, content);
+      return name;
+    },
   };
   const index = pack("uottawa", source, "2026-12-24", save);
 

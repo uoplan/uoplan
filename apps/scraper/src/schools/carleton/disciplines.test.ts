@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
 
-import { parseCarletonDisciplines } from "./disciplines.ts";
+import { parseDisciplines } from "./disciplines.ts";
 import { readFixture } from "./banner/testUtils.ts";
 
-describe("parseCarletonDisciplines", () => {
+describe("parseDisciplines", () => {
   it("extracts CourseLeaf subject rows, expands multi-code labels, and attaches known faculties", () => {
-    const result = parseCarletonDisciplines(readFixture("calendar.courses-index.html"));
+    const result = parseDisciplines(readFixture("calendar.courses-index.html"));
 
     expect(result.sources).toEqual(["https://calendar.carleton.ca/undergrad/courses/"]);
     expect(result.count).toBeGreaterThan(100);

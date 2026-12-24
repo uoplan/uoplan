@@ -1,5 +1,4 @@
-// Extraction of the prerequisite sentence from bilingual catalogue prose (the
-// "Prerequisites: … / Préalables : …" fragment) plus first-sentence trimming.
+/** Finds "Prerequisites: …" or "Préalables : …" in a course description. */
 
 const EN_PREREQ_LABEL_SOURCE = String.raw`(?:P?Prerequisites?|Prererequisites?|Prerequistes?)(?:\s+or\s+Corequisites?)?`;
 const FR_PREREQ_LABEL_SOURCE = String.raw`(?:P?Pr[ée]alables?|Pr[ée]requis?s?)`;

@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import oracle from "./__fixtures__/programReqOracle.json" with { type: "json" };
 import type { ProgramRequirement } from "./schema.ts";
 import { parseElectiveRequirement } from "./requirements.ts";
-import { canonicalizeDisciplineLevels } from "./regressionTestHelpers.ts";
+import { canonicalizeDisciplineLevels } from "./testUtils.ts";
 
 /**
  * Frozen-corpus regression guard for the program degree-requirement parser.

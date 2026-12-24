@@ -1,6 +1,4 @@
-// Leaf text primitives shared across the prerequisite parser modules. No
-// dependencies on the non-course/sentence/clause layers, so they can be imported
-// freely without introducing cycles.
+/** Small steps that the other files for prerequisites share. */
 
 export function parseCreditRequirement(text: string): number | undefined {
   // Match both English (credit/credits) and French (crédit/crédits/unit/unités)

@@ -1,0 +1,93 @@
+name: Push scraped data
+
+# Commits the data that a scrape kept in the artifact `data-<school>` to the `data` branch,
+# and has the site built again.
+
+on:
+  workflow_call:
+    inputs:
+      school:
+        required: true
+        type: string
+      files:
+        description: The files to commit, relative to the school's folder
+        required: false
+        type: string
+        default: "."
+      message:
+        required: true
+        type: string
+      amend-any-bot-commit:
+        description: Add to the last commit of any scrape, not only to one with the same message
+        required: false
+        type: boolean
+        default: false
+    secrets:
+      CF_DEPLOY_HOOK_URL:
+        required: true
+
+permissions: {}
+
+jobs:
+  push:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    defaults:
+      run:
+        working-directory: apps/scraper/data/${{ inputs.school }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: data
+          fetch-depth: 0
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: data-${{ inputs.school }}
+          path: apps/scraper/data/${{ inputs.school }}
+
+      - name: Commit and push
+        id: push
+        env:
+          FILES: ${{ inputs.files }}
+          MESSAGE: ${{ inputs.message }}
+          AMEND_ANY: ${{ inputs.amend-any-bot-commit }}
+        run: |
+          # Not quoted on purpose: a list of names and patterns.
+          git add -- $FILES
+          if git diff --cached --quiet; then
+            echo "Nothing changed."
+            exit 0
+          fi
+          git --no-pager diff --cached --stat
+
+          BOT="github-actions[bot]@users.noreply.github.com"
+          git config user.name "github-actions[bot]"
+          git config user.email "$BOT"
+
+          # The branch may have moved on since the checkout.
+          git stash push --include-untracked --quiet
+          git pull --rebase origin data || { git stash pop; exit 1; }
+          git stash pop
+          git add -- $FILES
+
+          # Daily commits of this much data would make the branch huge, so a scrape adds to the
+          # last one, unless a person has committed since.
+          if [ "$(git log -1 --format=%ae)" = "$BOT" ] &&
+            { [ "$AMEND_ANY" = true ] || [ "$(git log -1 --format=%s)" = "$MESSAGE" ]; }; then
+            git commit --quiet --amend --no-edit
+            git push --force-with-lease origin HEAD:data
+          else
+            git commit --quiet -m "$MESSAGE"
+            git push origin HEAD:data
+          fi
+          echo "pushed=true" >> "$GITHUB_OUTPUT"
+
+      # Cloudflare builds only when `main` changes, so ask for it.
+      - name: Build the site
+        if: steps.push.outputs.pushed == 'true'
+        env:
+          HOOK: ${{ secrets.CF_DEPLOY_HOOK_URL }}
+        run: curl -sf -X POST "$HOOK"

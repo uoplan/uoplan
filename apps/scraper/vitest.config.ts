@@ -9,7 +9,7 @@ export default defineConfig({
       reporter: ["text", "html"],
       reportsDirectory: "coverage",
       include: ["src/**"],
-      exclude: ["src/**/*.test.ts", "src/**/*.d.ts", "src/cli/**"],
+      exclude: ["src/**/*.test.ts", "src/**/*.d.ts", "src/cli.ts"],
     },
   },
 });

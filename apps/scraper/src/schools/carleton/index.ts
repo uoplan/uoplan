@@ -1,12 +1,19 @@
-export * from "./banner/client.ts";
-export * from "./banner/parseCourseDetail.ts";
-export * from "./banner/parseCourseSearch.ts";
-export * from "./banner/parseSearchFields.ts";
-export * from "./banner/parseTerms.ts";
-export * from "./banner/toSchedulesData.ts";
-export * from "./catalogue.ts";
-export * from "./calendar/index.ts";
-export * from "./disciplines.ts";
-export * from "./importantDates.ts";
-export * from "./rateMyProfessors.ts";
-export * from "./schedules.ts";
+import type { SchoolScraper } from "../types.ts";
+import { scrapeCatalogue } from "./catalogue.ts";
+import { scrapeDates } from "./dates.ts";
+import { scrapeDisciplines } from "./disciplines.ts";
+import { firstNameFirst } from "./instructorName.ts";
+import { fetchTerms, scrapeSchedules } from "./schedules.ts";
+
+export const carleton: SchoolScraper = {
+  rateMyProfessorsId: 1420,
+  frenchDates: false,
+  instructorName: firstNameFirst,
+  fetchTerms,
+  steps: {
+    catalogue: scrapeCatalogue,
+    schedules: scrapeSchedules,
+    disciplines: scrapeDisciplines,
+    dates: scrapeDates,
+  },
+};

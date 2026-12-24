@@ -1,471 +1,156 @@
-name: Daily catalogue and schedule scrape
+name: Daily uOttawa scrape
 
 on:
   schedule:
-    # 05:00 UTC ≈ midnight America/Toronto (standard) / 1am (DST)
+    # Around midnight in Ottawa.
     - cron: "0 5 * * *"
   workflow_dispatch:
     inputs:
       terms:
-        description: "Full terms.json content (JSON). If provided, overrides the committed file."
+        description: The whole content of terms.json, to use instead of asking the class search
         required: false
         default: ""
 
 concurrency:
-  # Shared with the Carleton scrape: both push to the `data` branch, so they
-  # must not run concurrently. Queue rather than cancel — the uOttawa scrape can
-  # take hours, and cancelling it because the (2-minute) Carleton run came due
-  # would mean it never finishes.
+  # Shared with the Carleton scrape, as both push to the `data` branch. This one can take
+  # hours, so the other waits rather than cancelling it.
   group: data-branch-scrape
   cancel-in-progress: false
 
 permissions:
-  contents: write
+  contents: read
+
+env:
+  DATA: apps/scraper/data/uottawa
 
 jobs:
-  catalogue_and_terms:
+  catalogue:
     runs-on: ubuntu-latest
     timeout-minutes: 360
-
     outputs:
-      terms: ${{ steps.set_terms.outputs.terms }}
-
+      terms: ${{ steps.terms.outputs.terms }}
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup
+      - run: pnpm data:fetch --school=uottawa
 
-      - name: Setup pnpm
-        uses: pnpm/action-setup@v4
-        with:
-          run_install: false
-
-      - name: Setup Node 24
-        uses: actions/setup-node@v4
-        with:
-          node-version: 24.x
-          cache: pnpm
-
-      - name: Install dependencies
-        run: pnpm install --frozen-lockfile
-
-      - name: Clear scraper caches (no cache mode)
-        run: rm -rf .cache
-
-      - name: Fetch existing scraper data from the data branch
-        run: pnpm data:fetch
-        env:
-          DATA_SCHOOLS: uottawa
-
-      - name: Write terms override
+      - name: Use the given terms
         if: inputs.terms != ''
         env:
-          TERMS_CONTENT: ${{ inputs.terms }}
-        run: echo "$TERMS_CONTENT" > apps/scraper/data/uottawa/terms.json
+          TERMS: ${{ inputs.terms }}
+        run: printf '%s\n' "$TERMS" > "$DATA/terms.json"
+      - if: inputs.terms == ''
+        run: pnpm scrape terms
 
-      - name: Sync terms from uOttawa class search
-        if: inputs.terms == ''
-        run: pnpm --filter scraper check:terms
+      - run: pnpm scrape catalogue
 
-      - name: Run catalogue scraper
-        run: pnpm --filter scraper scrape:catalogue
-
-      - name: Set terms matrix output
-        id: set_terms
-        run: |
-          {
-            echo 'terms<<EOF'
-            jq -c '[.terms[].termId]' apps/scraper/data/uottawa/terms.json
-            echo EOF
-          } >> "$GITHUB_OUTPUT"
-
-      - name: Upload catalogue and shared data for schedule jobs
-        uses: actions/upload-artifact@v4
+      - id: terms
+        run: echo "terms=$(jq -c '[.terms[].termId]' "$DATA/terms.json")" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v4
         with:
-          name: catalogue-data
-          path: apps/scraper/data/uottawa
+          name: catalogue
+          path: ${{ env.DATA }}
           if-no-files-found: error
 
-  important_dates:
+  dates:
     runs-on: ubuntu-latest
     timeout-minutes: 30
-
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Setup pnpm
-        uses: pnpm/action-setup@v4
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup
+      - run: pnpm scrape dates
+      - uses: actions/upload-artifact@v4
         with:
-          run_install: false
-
-      - name: Setup Node 24
-        uses: actions/setup-node@v4
-        with:
-          node-version: 24.x
-          cache: pnpm
-
-      - name: Install dependencies
-        run: pnpm install --frozen-lockfile
-
-      - name: Clear scraper caches (no cache mode)
-        run: rm -rf .cache
-
-      - name: Run important dates scraper
-        run: pnpm --filter scraper scrape:important-dates
-
-      - name: Upload important dates data
-        uses: actions/upload-artifact@v4
-        with:
-          name: important-dates-data
-          path: |
-            apps/scraper/data/uottawa/important-dates.en.json
-            apps/scraper/data/uottawa/important-dates.fr.json
+          name: dates
+          path: ${{ env.DATA }}/important-dates.*.json
           if-no-files-found: error
 
-  schedule_term:
-    needs: catalogue_and_terms
+  schedules:
+    needs: catalogue
     runs-on: ubuntu-latest
     timeout-minutes: 360
     strategy:
       fail-fast: true
       matrix:
-        term: ${{ fromJSON(needs.catalogue_and_terms.outputs.terms) }}
-
+        term: ${{ fromJSON(needs.catalogue.outputs.terms) }}
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup
+      - uses: actions/download-artifact@v4
         with:
-          fetch-depth: 0
-
-      - name: Setup pnpm
-        uses: pnpm/action-setup@v4
+          name: catalogue
+          path: ${{ env.DATA }}
+      - run: pnpm scrape schedules --terms=${{ matrix.term }}
+      - uses: actions/upload-artifact@v4
         with:
-          run_install: false
-
-      - name: Setup Node 24
-        uses: actions/setup-node@v4
-        with:
-          node-version: 24.x
-          cache: pnpm
-
-      - name: Install dependencies
-        run: pnpm install --frozen-lockfile
-
-      - name: Download catalogue and shared data
-        uses: actions/download-artifact@v4
-        with:
-          name: catalogue-data
-          path: apps/scraper/data/uottawa
-
-      - name: Clear scraper caches (no cache mode)
-        run: rm -rf .cache
-
-      - name: Run schedule scraper for one term
-        env:
-          ONLY_TERM_ID: ${{ matrix.term }}
-        run: pnpm --filter scraper scrape:schedules
-
-      - name: Upload schedules for this term
-        uses: actions/upload-artifact@v4
-        with:
-          name: schedule-${{ matrix.term }}
-          path: apps/scraper/data/uottawa/schedules/schedules.${{ matrix.term }}.json
+          name: schedules-${{ matrix.term }}
+          path: ${{ env.DATA }}/schedules/schedules.${{ matrix.term }}.json
           if-no-files-found: error
 
   ratemyprofessors:
-    needs: catalogue_and_terms
+    needs: catalogue
     runs-on: ubuntu-latest
     timeout-minutes: 120
-
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup
+      - run: pnpm scrape ratemyprofessors
+      - uses: actions/upload-artifact@v4
         with:
-          fetch-depth: 0
-
-      - name: Setup pnpm
-        uses: pnpm/action-setup@v4
-        with:
-          run_install: false
-
-      - name: Setup Node 24
-        uses: actions/setup-node@v4
-        with:
-          node-version: 24.x
-          cache: pnpm
-
-      - name: Install dependencies
-        run: pnpm install --frozen-lockfile
-
-      - name: Clear scraper caches (no cache mode)
-        run: rm -rf .cache
-
-      - name: Run RateMyProfessors scraper
-        run: pnpm --filter scraper scrape:ratemyprofessors
-
-      - name: Upload RateMyProfessors data
-        uses: actions/upload-artifact@v4
-        with:
-          name: ratemyprofessors-data
-          path: apps/scraper/data/uottawa/ratemyprofessors.json
+          name: ratemyprofessors
+          path: ${{ env.DATA }}/ratemyprofessors.json
           if-no-files-found: error
 
-  # The `data` branch is JSON-only (no scripts/ or package.json), so the
-  # sanity check must run on a main checkout — same pattern as the Carleton
-  # scrape job. merge_and_push then commits on `data` only after this passes.
-  validate:
-    needs:
-      - catalogue_and_terms
-      - important_dates
-      - schedule_term
-      - ratemyprofessors
+  check:
+    needs: [catalogue, dates, schedules, ratemyprofessors]
+    # Without new dates the old ones stay; everything else has to be there.
     if: >-
-      always() &&
-      needs.catalogue_and_terms.result == 'success' &&
-      needs.schedule_term.result == 'success' &&
+      !cancelled() &&
+      needs.catalogue.result == 'success' &&
+      needs.schedules.result == 'success' &&
       needs.ratemyprofessors.result == 'success'
     runs-on: ubuntu-latest
     timeout-minutes: 15
-
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Setup pnpm
-        uses: pnpm/action-setup@v4
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup
+      - uses: actions/download-artifact@v4
         with:
-          run_install: false
-
-      - name: Setup Node 24
-        uses: actions/setup-node@v4
-        with:
-          node-version: 24.x
-          cache: pnpm
-
-      - name: Install dependencies
-        run: pnpm install --frozen-lockfile
-
-      - name: Download catalogue and shared data from setup job
+          name: catalogue
+          path: ${{ env.DATA }}
+      - if: needs.dates.result == 'success'
         uses: actions/download-artifact@v4
         with:
-          name: catalogue-data
-          path: apps/scraper/data/uottawa
-
-      - name: Download refreshed important dates data
-        if: needs.important_dates.result == 'success'
-        uses: actions/download-artifact@v4
+          name: dates
+          path: ${{ env.DATA }}
+      - uses: actions/download-artifact@v4
         with:
-          name: important-dates-data
-          path: apps/scraper/data/uottawa
-
-      - name: Download per-term schedule JSONs
-        uses: actions/download-artifact@v4
-        with:
-          pattern: schedule-*
-          path: apps/scraper/data/uottawa/schedules
+          pattern: schedules-*
+          path: ${{ env.DATA }}/schedules
           merge-multiple: true
-
-      - name: Download RateMyProfessors data
-        uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v4
         with:
-          name: ratemyprofessors-data
-          path: apps/scraper/data/uottawa
-
-      - name: Sanity-check the scraped data
-        run: node scripts/check-scraped-data.ts --school=uottawa
-
-  merge_and_push:
-    needs:
-      - catalogue_and_terms
-      - important_dates
-      - schedule_term
-      - ratemyprofessors
-      - validate
-    if: >-
-      always() &&
-      needs.catalogue_and_terms.result == 'success' &&
-      needs.schedule_term.result == 'success' &&
-      needs.ratemyprofessors.result == 'success' &&
-      needs.validate.result == 'success'
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
+          name: ratemyprofessors
+          path: ${{ env.DATA }}
+      - run: pnpm scrape check
+      - uses: actions/upload-artifact@v4
         with:
-          ref: data
-          fetch-depth: 0
+          name: data-uottawa
+          path: ${{ env.DATA }}
+          if-no-files-found: error
 
-      - name: Backup existing JSON data
-        run: |
-          # Determine current academic year (Sep = new year)
-          MONTH=$(date +%-m)
-          YEAR=$(date +%Y)
-          if [ "$MONTH" -ge 9 ]; then
-            CURRENT_YEAR=$YEAR
-          else
-            CURRENT_YEAR=$((YEAR - 1))
-          fi
-          echo "CURRENT_YEAR=$CURRENT_YEAR" >> "$GITHUB_ENV"
-
-          # Manifest and missing log
-          cp apps/scraper/data/uottawa/catalogue/catalogue.json /tmp/catalogue_manifest_old.json || true
-          cp apps/scraper/data/uottawa/catalogue/catalogue.missing.json /tmp/catalogue_missing_old.json || true
-
-          # Only the current year is re-scraped every run
-          cp "apps/scraper/data/uottawa/catalogue/catalogue.${CURRENT_YEAR}.json" "/tmp/catalogue_current_old.json" || true
-
-          cp apps/scraper/data/uottawa/important-dates.en.json /tmp/important_dates_en_old.json || true
-          cp apps/scraper/data/uottawa/important-dates.fr.json /tmp/important_dates_fr_old.json || true
-          cp apps/scraper/data/uottawa/terms.json /tmp/terms_old.json || true
-          cp apps/scraper/data/uottawa/ratemyprofessors.json /tmp/ratemyprofessors_old.json || true
-          mkdir -p /tmp/schedules_old
-          shopt -s nullglob
-          for f in apps/scraper/data/uottawa/schedules/schedules.*.json; do
-            cp "$f" "/tmp/schedules_old/$(basename "$f")"
-          done
-          shopt -u nullglob
-
-      - name: Download catalogue and shared data from setup job
-        uses: actions/download-artifact@v4
-        with:
-          name: catalogue-data
-          path: apps/scraper/data/uottawa
-
-      - name: Download refreshed important dates data
-        if: needs.important_dates.result == 'success'
-        uses: actions/download-artifact@v4
-        with:
-          name: important-dates-data
-          path: apps/scraper/data/uottawa
-
-      - name: Download per-term schedule JSONs
-        uses: actions/download-artifact@v4
-        with:
-          pattern: schedule-*
-          path: apps/scraper/data/uottawa/schedules
-          merge-multiple: true
-
-      - name: Download RateMyProfessors data
-        uses: actions/download-artifact@v4
-        with:
-          name: ratemyprofessors-data
-          path: apps/scraper/data/uottawa
-
-      - name: Show JSON diffs (catalogue and schedules)
-        run: |
-          echo "::group::Diff catalogue.json (manifest)"
-          diff -u /tmp/catalogue_manifest_old.json apps/scraper/data/uottawa/catalogue/catalogue.json || true
-          echo "::endgroup::"
-
-          echo "::group::Diff catalogue.${CURRENT_YEAR}.json (current year)"
-          diff -u /tmp/catalogue_current_old.json "apps/scraper/data/uottawa/catalogue/catalogue.${CURRENT_YEAR}.json" || true
-          echo "::endgroup::"
-
-          echo "::group::New archive catalogue files"
-          shopt -s nullglob
-          for f in apps/scraper/data/uottawa/catalogue/catalogue.*.json; do
-            base=$(basename "$f")
-            # Skip manifest and current year (already diffed above)
-            [ "$base" = "catalogue.json" ] && continue
-            [ "$base" = "catalogue.${CURRENT_YEAR}.json" ] && continue
-            if ! git show "HEAD:apps/scraper/data/uottawa/catalogue/$base" &>/dev/null; then
-              echo "New file: $f"
-            fi
-          done
-          shopt -u nullglob
-          echo "::endgroup::"
-
-          echo "::group::Diff catalogue.missing.json"
-          diff -u /tmp/catalogue_missing_old.json apps/scraper/data/uottawa/catalogue/catalogue.missing.json || true
-          echo "::endgroup::"
-
-          echo "::group::Diff terms.json"
-          diff -u /tmp/terms_old.json apps/scraper/data/uottawa/terms.json || true
-          echo "::endgroup::"
-
-          echo "::group::Diff important-dates.en.json"
-          diff -u /tmp/important_dates_en_old.json apps/scraper/data/uottawa/important-dates.en.json || true
-          echo "::endgroup::"
-
-          echo "::group::Diff important-dates.fr.json"
-          diff -u /tmp/important_dates_fr_old.json apps/scraper/data/uottawa/important-dates.fr.json || true
-          echo "::endgroup::"
-
-          echo "::group::Diff ratemyprofessors.json"
-          diff -u /tmp/ratemyprofessors_old.json apps/scraper/data/uottawa/ratemyprofessors.json || true
-          echo "::endgroup::"
-
-          echo "::group::Diff schedules.*.json"
-          shopt -s nullglob
-          for f in apps/scraper/data/uottawa/schedules/schedules.*.json; do
-            old="/tmp/schedules_old/$(basename "$f")"
-            if [ -f "$old" ]; then
-              diff -u "$old" "$f" || true
-            else
-              echo "New file: $f"
-            fi
-          done
-          shopt -u nullglob
-          echo "::endgroup::"
-
-      - name: Check for data changes
-        id: check_changes
-        run: |
-          # git status --porcelain detects both modified tracked files and new untracked files
-          CHANGED=$(git status --porcelain -- \
-            'apps/scraper/data/uottawa/catalogue/catalogue.json' \
-            'apps/scraper/data/uottawa/catalogue/catalogue.missing.json' \
-            apps/scraper/data/uottawa/catalogue/catalogue.*.json \
-            'apps/scraper/data/uottawa/indices.json' \
-            apps/scraper/data/uottawa/terms.json \
-            apps/scraper/data/uottawa/important-dates.en.json \
-            apps/scraper/data/uottawa/important-dates.fr.json \
-            apps/scraper/data/uottawa/ratemyprofessors.json \
-            apps/scraper/data/uottawa/schedules/schedules.*.json \
-          | wc -l)
-          if [ "$CHANGED" -gt 0 ]; then
-            echo "changed=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "changed=false" >> "$GITHUB_OUTPUT"
-          fi
-
-      - name: Commit and push updated data
-        if: steps.check_changes.outputs.changed == 'true'
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
-
-          # data may advance while scraper runs — rebase our working changes onto latest data
-          git stash push -u -m "daily-scrape pre-sync" -- apps/scraper/data/uottawa/
-          if ! git pull --rebase origin data; then
-            git stash pop
-            exit 1
-          fi
-          git stash pop
-
-          git add apps/scraper/data/uottawa/catalogue/catalogue.json apps/scraper/data/uottawa/catalogue/catalogue.missing.json apps/scraper/data/uottawa/catalogue/catalogue.*.json apps/scraper/data/uottawa/indices.json apps/scraper/data/uottawa/terms.json apps/scraper/data/uottawa/important-dates.en.json apps/scraper/data/uottawa/important-dates.fr.json apps/scraper/data/uottawa/ratemyprofessors.json apps/scraper/data/uottawa/schedules/schedules.*.json
-
-          BOT_EMAIL="github-actions[bot]@users.noreply.github.com"
-          LAST_AUTHOR_EMAIL=$(git log -1 --format='%ae')
-
-          if [ "$LAST_AUTHOR_EMAIL" = "$BOT_EMAIL" ]; then
-            # Previous commit was from the bot — amend it in place
-            git commit --amend --no-edit
-            git push --force-with-lease origin HEAD:data
-          else
-            # Previous commit was from a human — make a new commit
-            git commit -m "chore: update daily scrape data"
-            git push origin HEAD:data
-          fi
-
-      # `data` isn't the Worker's build branch, so pushing to it doesn't
-      # trigger a Workers Build on its own — kick one off for `main` directly.
-      - name: Trigger Workers Build
-        if: steps.check_changes.outputs.changed == 'true'
-        run: curl -sf -X POST "${{ secrets.CF_DEPLOY_HOOK_URL }}"
+  push:
+    needs: check
+    if: ${{ !cancelled() && needs.check.result == 'success' }}
+    permissions:
+      contents: write
+    uses: ./.github/workflows/push-data.yml
+    with:
+      school: uottawa
+      files: >-
+        catalogue indices.json terms.json important-dates.en.json important-dates.fr.json
+        ratemyprofessors.json schedules
+      message: "chore: update daily scrape data"
+      amend-any-bot-commit: true
+    secrets:
+      CF_DEPLOY_HOOK_URL: ${{ secrets.CF_DEPLOY_HOOK_URL }}

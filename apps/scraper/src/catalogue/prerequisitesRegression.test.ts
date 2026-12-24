@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import oracle from "./__fixtures__/prereqOracle.json" with { type: "json" };
 import type { CoursePrereqNode } from "./schema.ts";
 import { classifyNonCourse, parseCoursePrerequisites } from "./prerequisites.ts";
-import { canonicalizeDisciplineLevels } from "./regressionTestHelpers.ts";
+import { canonicalizeDisciplineLevels } from "./testUtils.ts";
 
 /**
  * Frozen-corpus regression guard for the prerequisite parser.

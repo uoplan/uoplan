@@ -1,10 +1,10 @@
-import type { DayOfWeekCode } from "@uoplan/domain/dataTypes";
+import type { DayCode } from "../shared/types.ts";
 
 /** ISO dates, both included. */
 export type DateRange = [start: string, end: string];
 
 export interface MeetingTime {
-  day: DayOfWeekCode;
+  day: DayCode;
   startMinutes: number;
   endMinutes: number;
   virtual: boolean;

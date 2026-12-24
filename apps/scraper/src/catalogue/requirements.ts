@@ -7,12 +7,9 @@ import {
 } from "./prerequisites.ts";
 
 /**
- * Capture course-level constraints ("at the 3000 or 4000 level") only when they
- * apply to the WHOLE requirement. Subtotal phrasing such as "…of which at least
- * 12 units must be at the 3000 or 4000 level" scopes the levels to a subset of
- * the credits, so attaching them to the requirement would wrongly force the
- * entire pool to those levels. In that case we drop the levels (conservative:
- * keep the old broad pool) rather than over-constrain.
+ * The levels of the courses, as in "at the 3000 or 4000 level", if they apply to all of the
+ * credits. "Of which at least 12 units must be at the 3000 level" says less than that, and is
+ * left out.
  */
 function wholeRequirementLevels(text: string): number[] | undefined {
   const levels = parseLevelsFromClause(text);

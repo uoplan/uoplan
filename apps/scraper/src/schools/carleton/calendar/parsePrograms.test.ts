@@ -3,10 +3,19 @@ import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 import { describe, expect, it } from "vitest";
 
-import { parseProgramPage, parseProgramRequirementComment } from "./parsePrograms.ts";
+import type { Program, ProgramRequirement } from "../../../catalogue/schema.ts";
+import { parseProgramPage } from "./parsePrograms.ts";
+import { readRule } from "./parseRule.ts";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const fixtures = join(here, "../__fixtures__");
+
+/** With the ones inside other rules. */
+function countRules(programs: Program[]): number {
+  const count = (rules: ProgramRequirement[]): number =>
+    rules.reduce((sum, rule) => sum + 1 + count(rule.options ?? []), 0);
+  return count(programs.flatMap((program) => program.requirements));
+}
 
 describe("parseProgramPage", () => {
   it("parses multiple anchored programs from one CourseLeaf page", async () => {
@@ -46,8 +55,8 @@ describe("parseProgramPage", () => {
         }),
       ]),
     );
-    expect(result.stats.totalRequirements).toBeGreaterThan(100);
-    expect(result.stats.parsedRequirements / result.stats.totalRequirements).toBeGreaterThan(0.6);
+    expect(countRules(result.programs)).toBeGreaterThan(100);
+    expect(result.unparsed.length).toBeLessThan(40);
   });
 
   it("parses structurally different engineering and arts pages", async () => {
@@ -83,15 +92,13 @@ describe("parseProgramPage", () => {
     );
 
     expect(result.programs.length).toBeGreaterThan(5);
-    expect(result.stats.totalRequirements).toBeGreaterThan(50);
+    expect(countRules(result.programs)).toBeGreaterThan(50);
   });
 });
 
-describe("parseProgramRequirementComment", () => {
+describe("readRule", () => {
   it("parses discipline electives at and above a level", () => {
-    expect(
-      parseProgramRequirementComment("0.5 credit in COMP at the 2000-level or above", 0.5),
-    ).toEqual({
+    expect(readRule("0.5 credit in COMP at the 2000-level or above", 0.5).requirement).toEqual({
       type: "discipline_elective",
       title: "0.5 credit in COMP at the 2000-level or above",
       credits: 0.5,
@@ -100,7 +107,7 @@ describe("parseProgramRequirementComment", () => {
   });
 
   it("parses free electives", () => {
-    expect(parseProgramRequirementComment("1.0 credit in free electives", 1)).toEqual({
+    expect(readRule("1.0 credit in free electives", 1).requirement).toEqual({
       type: "free_elective",
       title: "1.0 credit in free electives",
       credits: 1,
@@ -118,7 +125,7 @@ describe("parseProgramRequirementComment", () => {
   });
 
   it("falls back safely for prose that cannot be machine parsed", () => {
-    expect(parseProgramRequirementComment("5.0 credits in Breadth Electives", 5)).toEqual({
+    expect(readRule("5.0 credits in Breadth Electives", 5).requirement).toEqual({
       type: "elective",
       title: "5.0 credits in Breadth Electives",
       credits: 5,

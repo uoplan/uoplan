@@ -1,5 +1,7 @@
 name: Check for new terms and notify
 
+# When uOttawa publishes a new term: scrape it, wait until the site has it, and notify people.
+
 on:
   schedule:
     - cron: "0 * * * *"
@@ -11,158 +13,96 @@ concurrency:
 
 permissions:
   contents: read
-  actions: write
 
 jobs:
   check:
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 15
     outputs:
-      new_terms: ${{ steps.check_terms.outputs.new_terms }}
-
+      new_terms: ${{ steps.check.outputs.new_terms }}
+      terms_json: ${{ steps.check.outputs.terms_json }}
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Setup pnpm
-        uses: pnpm/action-setup@v4
-        with:
-          run_install: false
-
-      - name: Setup Node 24
-        uses: actions/setup-node@v4
-        with:
-          node-version: 24.x
-          cache: pnpm
-
-      - name: Install dependencies
-        run: pnpm install --frozen-lockfile
-
-      - name: Fetch existing scraper data from the data branch
-        run: pnpm data:fetch
-        env:
-          DATA_SCHOOLS: uottawa
-
-      - name: Check for new terms
-        id: check_terms
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup
+      - run: pnpm data:fetch --school=uottawa
+      - id: check
         run: |
-          NEW_TERMS=$(pnpm --silent --filter scraper check:terms 2>/dev/null) || { echo "new_terms=[]" >> "$GITHUB_OUTPUT"; exit 0; }
-          echo "new_terms=$NEW_TERMS" >> "$GITHUB_OUTPUT"
-          echo "New terms detected: $NEW_TERMS"
+          # The class search is down now and then; the next hour will do.
+          NEW_TERMS=$(pnpm --silent scrape terms) || NEW_TERMS="[]"
+          echo "New terms: $NEW_TERMS"
+          {
+            echo "new_terms=$NEW_TERMS"
+            echo "terms_json=$(jq -c . apps/scraper/data/uottawa/terms.json)"
+          } >> "$GITHUB_OUTPUT"
 
-      - name: Exit early if no new terms
-        if: steps.check_terms.outputs.new_terms == '[]'
-        run: |
-          echo "No new terms found. Nothing to do."
-
-      - name: Trigger daily scrape
-        if: steps.check_terms.outputs.new_terms != '[]'
+  publish:
+    needs: check
+    if: needs.check.outputs.new_terms != '[]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    permissions:
+      actions: write
+      checks: read
+      contents: read
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Start the daily scrape
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TERMS_JSON: ${{ needs.check.outputs.terms_json }}
         run: |
           BEFORE=$(date -u +%Y-%m-%dT%H:%M:%SZ)
-          echo "Dispatching daily-scrape.yml at $BEFORE"
-          TERMS_JSON=$(cat apps/scraper/data/uottawa/terms.json)
           gh workflow run daily-scrape.yml --field "terms=$TERMS_JSON"
 
-          # Wait for the run to appear in the API
-          echo "Waiting for run to appear..."
-          sleep 20
-
-          SCRAPE_RUN_ID=""
-          for i in $(seq 1 24); do
-            RUN_ID=$(gh run list --workflow=daily-scrape.yml --limit=5 \
-              --json createdAt,databaseId \
-              --jq "[.[] | select(.createdAt > \"$BEFORE\")] | .[0].databaseId // empty")
-            if [ -n "$RUN_ID" ]; then
-              echo "Found triggered run: $RUN_ID"
-              SCRAPE_RUN_ID=$RUN_ID
-              echo "SCRAPE_RUN_ID=$RUN_ID" >> "$GITHUB_ENV"
-              break
-            fi
-            echo "Run not yet visible (attempt $i/24), retrying in 5s..."
+          # It takes a moment to show up.
+          for _ in $(seq 1 28); do
             sleep 5
-          done
-
-          if [ -z "$SCRAPE_RUN_ID" ]; then
-            echo "::error::Could not locate the triggered daily-scrape run"
-            exit 1
-          fi
-
-      - name: Wait for daily scrape to complete
-        if: steps.check_terms.outputs.new_terms != '[]'
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          echo "Waiting for run $SCRAPE_RUN_ID to complete..."
-          while true; do
-            RESULT=$(gh run view "$SCRAPE_RUN_ID" --json status,conclusion)
-            STATUS=$(echo "$RESULT" | jq -r '.status')
-            CONCLUSION=$(echo "$RESULT" | jq -r '.conclusion')
-            echo "  status=$STATUS conclusion=$CONCLUSION"
-            if [ "$STATUS" = "completed" ]; then
-              if [ "$CONCLUSION" != "success" ]; then
-                echo "::error::daily-scrape run $SCRAPE_RUN_ID ended with conclusion: $CONCLUSION"
-                exit 1
-              fi
-              echo "daily-scrape completed successfully"
-              break
+            RUN=$(gh run list --workflow=daily-scrape.yml --limit=5 --json createdAt,databaseId \
+              --jq "[.[] | select(.createdAt >= \"$BEFORE\")] | .[0].databaseId // empty")
+            if [ -n "$RUN" ]; then
+              echo "RUN=$RUN" >> "$GITHUB_ENV"
+              exit 0
             fi
+          done
+          echo "::error::The scrape did not start."
+          exit 1
+
+      - name: Wait for the scrape
+        run: |
+          while true; do
+            RESULT=$(gh run view "$RUN" --json status,conclusion --jq '.status + " " + .conclusion')
+            echo "$RESULT"
+            case "$RESULT" in
+              "completed success") exit 0 ;;
+              completed*) exit 1 ;;
+            esac
             sleep 60
           done
 
-      - name: Get HEAD SHA after scrape push
-        if: steps.check_terms.outputs.new_terms != '[]'
+      - name: Wait for Cloudflare to build the site
         run: |
-          NEW_SHA=$(git ls-remote origin main | cut -f1)
-          echo "NEW_SHA=$NEW_SHA" >> "$GITHUB_ENV"
-          echo "HEAD after scrape: $NEW_SHA"
-
-      - name: Wait for Cloudflare Pages build
-        if: steps.check_terms.outputs.new_terms != '[]'
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          TIMEOUT=600
-          START=$(date +%s)
-          echo "Polling CF Pages check-run for commit $NEW_SHA (timeout ${TIMEOUT}s)..."
-
-          while true; do
-            ELAPSED=$(( $(date +%s) - START ))
-            if [ "$ELAPSED" -ge "$TIMEOUT" ]; then
-              echo "::error::Timed out after ${TIMEOUT}s waiting for Cloudflare Pages build"
-              exit 1
-            fi
-
-            # Look for a check whose name contains "cloudflare" or "pages" (case-insensitive)
-            CHECK=$(gh api "repos/$GITHUB_REPOSITORY/commits/$NEW_SHA/check-runs" \
-              --jq '[.check_runs[] | select(.name | test("cloudflare|pages"; "i"))] | .[0] | {status: .status, conclusion: .conclusion}' \
-              2>/dev/null || echo '{}')
-
-            CF_STATUS=$(echo "$CHECK" | jq -r '.status // "not_found"')
-            CF_CONCLUSION=$(echo "$CHECK" | jq -r '.conclusion // "null"')
-
-            echo "  CF Pages: status=$CF_STATUS conclusion=$CF_CONCLUSION (${ELAPSED}s elapsed)"
-
-            if [ "$CF_STATUS" = "completed" ]; then
-              if [ "$CF_CONCLUSION" = "success" ]; then
-                echo "Cloudflare Pages build succeeded"
-                break
-              else
-                echo "::error::Cloudflare Pages build ended with: $CF_CONCLUSION"
-                exit 1
-              fi
-            fi
-
+          SHA=$(gh api "repos/$GH_REPO/commits/main" --jq .sha)
+          for _ in $(seq 1 20); do
+            RESULT=$(gh api "repos/$GH_REPO/commits/$SHA/check-runs" --jq \
+              '[.check_runs[] | select(.name | test("cloudflare|pages"; "i"))][0]
+                | "\(.status) \(.conclusion)"' || true)
+            echo "$RESULT"
+            case "$RESULT" in
+              "completed success") exit 0 ;;
+              completed*) exit 1 ;;
+            esac
             sleep 30
           done
+          echo "::error::The site was not built within ten minutes."
+          exit 1
 
   notify:
-    needs: check
-    if: needs.check.outputs.new_terms != '[]'
+    needs: [check, publish]
+    permissions: {}
     strategy:
       matrix:
-        term: ${{ fromJson(needs.check.outputs.new_terms) }}
+        term: ${{ fromJSON(needs.check.outputs.new_terms) }}
     uses: ./.github/workflows/notify-term.yml
     with:
       term_name: ${{ matrix.term.name }}

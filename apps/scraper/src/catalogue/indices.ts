@@ -1,110 +1,66 @@
+/**
+ * `indices.json`: every course, program and subject ever seen, in the order they were
+ * first seen. New ones are added at the end, so a position never changes its meaning.
+ */
+
 import fs from "node:fs/promises";
-import path from "node:path";
-import { urlToSlug } from "./links.ts";
+import type { SchoolId } from "@uoplan/data/school";
+import { readJson, readJsonIfPresent, writeJson } from "../shared/json.ts";
+import { dataPath } from "../shared/paths.ts";
 import { CatalogueSchema } from "./schema.ts";
-import type { SchoolId } from "@uoplan/domain/school";
-import { catalogueDataDir, scraperDataDir } from "../shared/paths.ts";
 
-function parseIndicesStringArray(value: unknown): string[] {
-  if (!Array.isArray(value)) return [];
-  return value.filter((x): x is string => typeof x === "string");
+interface Indices {
+  courses?: string[];
+  programs?: string[];
+  disciplines?: string[];
 }
 
-export function parseMissingByYear(value: unknown): Record<string, string[]> {
-  if (!value || typeof value !== "object" || Array.isArray(value)) return {};
-  const out: Record<string, string[]> = {};
-  for (const [year, urls] of Object.entries(value)) {
-    out[year] = parseIndicesStringArray(urls);
-  }
-  return out;
+/** Years with a catalogue file, oldest first. */
+export async function catalogueYears(school: SchoolId): Promise<number[]> {
+  const names = await fs.readdir(dataPath(school, "catalogue"));
+  return names
+    .flatMap((name) => /^catalogue\.(\d{4})\.json$/.exec(name)?.[1] ?? [])
+    .map(Number)
+    .sort((a, b) => a - b);
 }
 
-const CATALOGUE_JSON_RE = /^catalogue\.(\d{4})\.json$/;
-
-export function parseCatalogueYears(
-  dirEntries: string[],
-  sortOrder: "ascending" | "descending" = "ascending",
-): number[] {
-  return dirEntries
-    .map((name) => {
-      const m = CATALOGUE_JSON_RE.exec(name);
-      return m ? Number(m[1]) : null;
-    })
-    .filter((y): y is number => y !== null)
-    .sort((a, b) => (sortOrder === "ascending" ? a - b : b - a));
-}
-
-export async function generateIndices(school: SchoolId): Promise<void> {
-  const dataDir = scraperDataDir(school);
-  const catalogueDir = catalogueDataDir(school);
-  const indicesPath = path.join(dataDir, "indices.json");
-  let existingCourses: string[] = [];
-  let existingPrograms: string[] = [];
-  try {
-    const rawExisting = await fs.readFile(indicesPath, "utf-8");
-    const parsed: unknown = JSON.parse(rawExisting);
-    if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
-      const o = parsed as Record<string, unknown>;
-      existingCourses = parseIndicesStringArray(o.courses);
-      existingPrograms = parseIndicesStringArray(o.programs);
-    }
-  } catch {
-    // Missing or unreadable file — start fresh
+/** Adds what the catalogue files have and works out the subjects again from the courses. */
+export async function updateIndices(school: SchoolId): Promise<void> {
+  const file = dataPath(school, "indices.json");
+  const known = await readJsonIfPresent<Indices>(file);
+  const courses = new Set(known?.courses);
+  const programs = new Set(known?.programs);
+  for (const year of await catalogueYears(school)) {
+    const catalogue = CatalogueSchema.parse(
+      await readJson(dataPath(school, "catalogue", `catalogue.${year}.json`)),
+    );
+    for (const { code } of catalogue.courses) courses.add(code);
+    for (const { slug } of catalogue.programs) programs.add(slug);
   }
-
-  const dirEntries = await fs.readdir(catalogueDir);
-  const catalogueYears = parseCatalogueYears(dirEntries);
-
-  const seenCourses = new Set(existingCourses);
-  const coursesOut = [...existingCourses];
-  const seenPrograms = new Set(existingPrograms);
-  const programsOut = [...existingPrograms];
-
-  for (const y of catalogueYears) {
-    const raw = await fs.readFile(path.join(catalogueDir, `catalogue.${y}.json`), "utf-8");
-    const catalogue = CatalogueSchema.parse(JSON.parse(raw) as unknown);
-    for (const c of catalogue.courses) {
-      const code = c.code;
-      if (!seenCourses.has(code)) {
-        seenCourses.add(code);
-        coursesOut.push(code);
-      }
-    }
-    for (const p of catalogue.programs) {
-      const slug = p.slug ?? urlToSlug(p.url);
-      if (!seenPrograms.has(slug)) {
-        seenPrograms.add(slug);
-        programsOut.push(slug);
-      }
-    }
-  }
-
-  const newCourses = coursesOut.length - existingCourses.length;
-  const newPrograms = programsOut.length - existingPrograms.length;
-
-  // Derive the discipline dictionary (distinct 3-letter subject prefixes) in
-  // first-occurrence order over the append-ordered course list. Stored in
-  // indices.json for the domain/state index space and used by the columnar
-  // indices.pb encoder.
-  const disciplinesOut: string[] = [];
-  const seenDisciplines = new Set<string>();
-  for (const code of coursesOut) {
-    const disc = /^([A-Za-z]+) /.exec(code)?.[1];
-    if (disc !== undefined && !seenDisciplines.has(disc)) {
-      seenDisciplines.add(disc);
-      disciplinesOut.push(disc);
-    }
-  }
-  await fs.writeFile(
-    indicesPath,
-    JSON.stringify(
-      { courses: coursesOut, programs: programsOut, disciplines: disciplinesOut },
-      null,
-      2,
-    ),
-    "utf-8",
+  const disciplines = new Set(
+    [...courses].flatMap((code) => /^([A-Za-z]+) /.exec(code)?.[1] ?? []),
+  );
+  await writeJson(
+    file,
+    { courses: [...courses], programs: [...programs], disciplines: [...disciplines] },
+    "",
   );
   console.log(
-    `\nWrote indices.json (${coursesOut.length} courses, ${programsOut.length} programs, ${disciplinesOut.length} disciplines; +${newCourses} courses, +${newPrograms} programs appended from ${catalogueYears.length} catalogue file(s))`,
+    `indices.json: ${courses.size} courses, ${programs.size} programs, ${disciplines.size} subjects`,
+  );
+}
+
+/** Adds subjects from the school's own list, which can have some without courses. */
+export async function addSubjects(
+  school: SchoolId,
+  codes: Iterable<string>,
+  end: "\n" | "",
+): Promise<void> {
+  const file = dataPath(school, "indices.json");
+  const indices = (await readJsonIfPresent<Indices>(file)) ?? {};
+  await writeJson(
+    file,
+    { ...indices, disciplines: [...new Set([...(indices.disciplines ?? []), ...codes])] },
+    end,
   );
 }

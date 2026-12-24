@@ -1,10 +1,6 @@
-import type { CoursePrereqNode } from "@uoplan/domain/dataTypes";
-import { normalizeCourseCode } from "@uoplan/domain/utils/courseUtils";
+import type { CoursePrereqNode } from "../../../catalogue/schema.ts";
+import { normalizeCourseCode, normalizeWhitespace } from "../../../shared/text.ts";
 import { classifyNonCourse, parseCoursePrerequisites } from "../../../catalogue/prerequisites.ts";
-
-function normalizeText(text: string): string {
-  return text.replaceAll("\u00a0", " ").replaceAll(/\s+/g, " ").trim();
-}
 
 function stripTrailingPeriod(text: string): string {
   return text.replace(/[.;]\s*$/, "").trim();
@@ -83,7 +79,7 @@ function annotateOpaque(node: CoursePrereqNode): CoursePrereqNode {
 }
 
 export function parseCarletonPrereqs(text: string): CoursePrereqNode | undefined {
-  const withoutLabel = normalizeText(text).replace(/^Prerequisite\(s\):\s*/i, "");
+  const withoutLabel = normalizeWhitespace(text).replace(/^Prerequisite\(s\):\s*/i, "");
   const body = stripTrailingPeriod(stripNonRequirements(withoutLabel));
   if (!body) return undefined;
 

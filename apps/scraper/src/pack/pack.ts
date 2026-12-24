@@ -20,13 +20,8 @@ import type {
   TrendsFile,
 } from "@uoplan/data/schema";
 import { slugify } from "@uoplan/data/words";
-import { createResolverFromRegistry } from "../professors/buildRegistry.ts";
-import type { ProfessorRegistryEntry } from "../professors/buildRegistry.ts";
-import {
-  buildPredictionContext,
-  predictInstructorsForTerm,
-  sectionKey,
-} from "../schedules/predictInstructors.ts";
+import { professorFinder } from "../professors/registry.ts";
+import { guessTeachers, pastTeachers } from "./predict.ts";
 import { allCourses, programKind, programLevel, programRule, requires } from "./catalogue.ts";
 import { courseCode, splitCode, trimRow } from "./codes.ts";
 import { daysOff, packDates, season } from "./dates.ts";
@@ -47,9 +42,9 @@ const UNKNOWN = /^(staff|tba|tbd|to be announced)?$/i;
 /** Writes every file of a school and returns its index. */
 export function pack(school: SchoolId, source: Source, today: string, save: Save): IndexFile {
   const courses = allCourses(source.catalogues);
-  const people = createResolverFromRegistry(source.professors as ProfessorRegistryEntry[]);
+  const find = professorFinder(source.professors);
   const nameOf = (raw: string | undefined, id?: number | null): number =>
-    raw && !UNKNOWN.test(raw.trim()) ? (people.index(raw, id ?? undefined) ?? -1) : -1;
+    raw && !UNKNOWN.test(raw.trim()) ? (find(raw, id ?? undefined) ?? -1) : -1;
 
   // Grades and surveys, by course.
   const grades = new Map<string, GradeRow[]>();
@@ -85,10 +80,7 @@ export function pack(school: SchoolId, source: Source, today: string, save: Save
     rows.reduce((sum, r) => sum.add(r[2]), new Average());
 
   // Sections, by term and subject.
-  const context = buildPredictionContext({
-    grades: source.grades,
-    scheduleFiles: source.schedules,
-  });
+  const past = pastTeachers(source.grades, source.schedules);
   const open = new Set(source.terms.map((t) => t.termId));
   const teaches = new Map<number, Set<string>>();
   const taught = (professor: number, code: string) => {
@@ -101,7 +93,7 @@ export function pack(school: SchoolId, source: Source, today: string, save: Save
     const dated = source.dates.en?.terms.find((t) => t.termId === id);
     const regular = dated?.courseInterval;
     const weeks = scheduleWeeks(schedule, regular && [regular.startDate, regular.endDate]);
-    const guesses = predictInstructorsForTerm(schedule, context);
+    const guesses = guessTeachers(schedule, past);
     const bySubject = packSections(schedule, weeks, {
       professors: (code, s) => {
         const refs = instructorsOf(s)
@@ -110,10 +102,8 @@ export function pack(school: SchoolId, source: Source, today: string, save: Save
         for (const ref of refs) taught(ref, code);
         return [...new Set(refs)];
       },
-      likely: (code, s) =>
-        (guesses.get(sectionKey(code, s.component, s.section)) ?? [])
-          .map((g) => nameOf(g.name, g.legacyId))
-          .filter((ref) => ref >= 0),
+      likely: (s) =>
+        (guesses.get(s) ?? []).map((g) => nameOf(g.name, g.legacyId)).filter((ref) => ref >= 0),
       rating: (refs) => {
         const ratings = refs.map((ref) => source.professors[ref].rating ?? 0);
         const best = Math.max(0, ...ratings);
@@ -289,7 +279,7 @@ export function pack(school: SchoolId, source: Source, today: string, save: Save
   };
 }
 
-export function instructorsOf(section: SourceSection): string[] {
+function instructorsOf(section: SourceSection): string[] {
   return section.instructors ?? section.times.flatMap((t) => t.instructor ?? []);
 }
 
@@ -314,15 +304,17 @@ function trends(grades: Map<string, GradeRow[]>, surveys: Map<string, SurveyRow[
     terms,
     school: school.map((counts) => Array.from(counts, (n) => n ?? 0)),
     subjects: Object.fromEntries(
-      [...subjects].sort().map(([s, list]) => [s, list.map((a) => [a.value, a.students])]),
+      [...subjects].sort(byName).map(([s, list]) => [s, list.map((a) => [a.value, a.students])]),
     ),
     surveys: Object.fromEntries(
       [...answers]
-        .sort()
+        .sort(byName)
         .map(([s, rows]) => [s, terms.map((t) => surveyScore(rows.filter((r) => r[0] === t)))]),
     ),
   };
 }
+
+const byName = ([a]: [string, unknown], [b]: [string, unknown]) => (a < b ? -1 : 1);
 
 const fileName = (slug: string) =>
   slug

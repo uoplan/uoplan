@@ -1,13 +1,7 @@
 import * as cheerio from "cheerio";
-import type { DayOfWeekCode } from "@uoplan/domain/dataTypes";
-import { normalizeCourseCode } from "@uoplan/domain/utils/courseUtils";
-import {
-  normalizeSpaces,
-  parseCredits,
-  parseDateRange,
-  parseDayList,
-  parseTimeRange,
-} from "./utils.ts";
+import type { DayCode } from "../../../shared/types.ts";
+import { normalizeCourseCode, normalizeWhitespace } from "../../../shared/text.ts";
+import { parseDateRange, parseDayList, parseTimeRange } from "./utils.ts";
 
 export interface CarletonSection {
   crn: string;
@@ -16,12 +10,11 @@ export interface CarletonSection {
   catalogNumber: string;
   section: string;
   title: string;
-  credits: number;
   scheduleType: string;
   status: string;
   instructor: string | null;
   meetings: Array<{
-    days: DayOfWeekCode[];
+    days: DayCode[];
     startMinutes: number | null;
     endMinutes: number | null;
     startDate: string | null;
@@ -31,7 +24,6 @@ export interface CarletonSection {
   links: string[][];
   sectionInformation: string | null;
   online: boolean;
-  detailUrl: string | null;
 }
 
 type CourseParts = { courseCode: string; subject: string; catalogNumber: string };
@@ -44,7 +36,7 @@ function parseCourseParts(raw: string): CourseParts | null {
 }
 
 function parseMeetingDetail(text: string): CarletonSection["meetings"][number] | null {
-  const normalized = normalizeSpaces(text);
+  const normalized = normalizeWhitespace(text);
   const match = normalized.match(/Meeting Date:\s*(.*?)\s*Days:\s*(.*?)\s*Time:\s*(.*)$/i);
   if (!match) return null;
   const { startDate, endDate } = parseDateRange(match[1]!);
@@ -70,7 +62,7 @@ function isOnline(sectionInformation: string): boolean {
 /** "CHEM 1001 A1 or A2 and CHEM 1001 ATU" → [["A1", "A2"], ["ATU"]] for a CHEM 1001 section. */
 export function parseAlsoRegisterIn(text: string, ownCourse: string): string[][] {
   let course = ownCourse;
-  return normalizeSpaces(text)
+  return normalizeWhitespace(text)
     .split(/\s+and\s+/i)
     .map((group) =>
       group
@@ -98,7 +90,7 @@ export function parseCourseSearch(html: string): CarletonSection[] {
   for (const rowHtml of html.split(/(?=<tr\b)/i).slice(1)) {
     const $ = cheerio.load(rowHtml, null, false);
     const cells = $("td");
-    const cell = (i: number) => normalizeSpaces(cells.eq(i).text());
+    const cell = (i: number) => normalizeWhitespace(cells.eq(i).text());
 
     const label = cell(1).match(/^(Meeting Date|Also Register in|Section Information):/i)?.[1];
     if (!label) {
@@ -110,7 +102,6 @@ export function parseCourseSearch(html: string): CarletonSection[] {
         ...course,
         section: cell(4),
         title: cell(5),
-        credits: parseCredits(cell(6)),
         scheduleType: cell(7),
         status: cell(1),
         instructor: cell(10) || null,
@@ -118,7 +109,6 @@ export function parseCourseSearch(html: string): CarletonSection[] {
         links: [],
         sectionInformation: null,
         online: false,
-        detailUrl: cells.eq(2).find("a").attr("href")?.trim() ?? null,
       };
       if (current) sections.push(current);
       continue;
