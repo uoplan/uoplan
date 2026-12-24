@@ -11,12 +11,45 @@ import type { Program, ProgramRequirement } from "../../../catalogue/schema.ts";
  */
 const CHOICE_HEADER_RE = /(?:\bfrom\b|\bparmi\b|\bat (?:least|most) one\b|\baccepted as\b)[^:]*:$/i;
 
+/** Headings above a table that say nothing about it. */
+const PLAIN_HEADING_RE = /^(?:(?:program|course|degree) )?requirements?:?$|^exigences\b[^:]*:?$/i;
+
+const textOf = (element: { text: () => string }) => element.text().replaceAll(/\s+/g, " ").trim();
+
+/**
+ * The headings above each table, such as "Thesis option" and "Course option". A
+ * page with the same one above all of its tables does not need it.
+ */
+function headingsByTable($: cheerio.CheerioAPI): Map<unknown, string[]> {
+  const byTable = new Map<unknown, string[]>();
+  let above: { level: string; title: string }[] = [];
+  $("h2, h3, h4, table.sc_courselist").each((_, el) => {
+    if (el.tagName === "table") {
+      byTable.set(
+        el,
+        above.map(({ title }) => title),
+      );
+      above = [];
+      return;
+    }
+    const title = textOf($(el));
+    // An "h3" ends what was under the last one.
+    above = above.filter(({ level }) => level < el.tagName);
+    if (title && !PLAIN_HEADING_RE.test(title)) above.push({ level: el.tagName, title });
+  });
+  return new Set([...byTable.values()].flat()).size > 1 ? byTable : new Map();
+}
+
 export async function scrapeProgram(url: string): Promise<Program> {
   return parseProgramHtml(await fetchHtml(url), url);
 }
 
 export function parseProgramHtml(html: string, url: string): Program {
   const $ = cheerio.load(html);
+  // The numbers of footnotes, but not "1<sup>re</sup> année".
+  $("table.sc_courselist sup")
+    .filter((_, el) => /^[\d\s,*]+$/.test($(el).text()))
+    .remove();
   const title = $("#page-title-area>h1, h1.page-title")
     .first()
     .text()
@@ -40,7 +73,17 @@ export function parseProgramHtml(html: string, url: string): Program {
     );
   }
 
+  const headings = headingsByTable($);
+  let isUnderHeading = false;
+
   $("table.sc_courselist tr").each((_, el) => {
+    const table = $(el).closest("table.sc_courselist")[0];
+    for (const heading of headings.get(table) ?? []) {
+      pushSectionHeader(heading, false);
+      isUnderHeading = true;
+    }
+    headings.delete(table);
+
     const rowClass = $(el).attr("class") || "";
     if (rowClass.includes("listsum")) return;
 
@@ -53,14 +96,12 @@ export function parseProgramHtml(html: string, url: string): Program {
     const isSectionHeader = $(el).find(".areaheader").length > 0;
 
     if (isHeaderRow) {
-      if (isSectionHeader) {
-        pushSectionHeader($(el).text().replaceAll(/\s+/g, " ").trim(), isIndented);
-      }
+      if (isSectionHeader) pushSectionHeader(textOf($(el)), isIndented || isUnderHeading);
       return;
     }
 
     if (isSectionHeader) {
-      pushSectionHeader($(el).text().replaceAll(/\s+/g, " ").trim(), isIndented);
+      pushSectionHeader(textOf($(el)), isIndented || isUnderHeading);
       return;
     }
 

@@ -201,7 +201,10 @@ describe("CourseLeaf row and heading shapes", () => {
       {
         type: "group",
         credits: 1,
-        options: [course("AFRI 1001"), course("AFRI 1002"), course("FYSM 1901", 1)],
+        options: [
+          { type: "and", options: [course("AFRI 1001"), course("AFRI 1002")] },
+          course("FYSM 1901", 1),
+        ],
       },
       { type: "group", credits: 1.5, options: [course("COMP 1005")] },
     ]);
@@ -210,7 +213,7 @@ describe("CourseLeaf row and heading shapes", () => {
   it("does not read list numbers or course levels as credits", () => {
     expect(
       parse(comment("3. 7.5 credits in: the Specialization"), comment("or 4000-level COMP")),
-    ).toMatchObject([{ credits: 7.5 }, { type: "elective" }]);
+    ).toMatchObject([{ credits: 7.5, options: [{ type: "discipline_elective" }] }]);
     expect(parse(comment("or 4000-level COMP"))?.[0]).not.toHaveProperty("credits");
   });
 
@@ -225,8 +228,7 @@ describe("CourseLeaf row and heading shapes", () => {
     ).toMatchObject([
       { type: "non_discipline_elective", excluded_disciplines: ["ANTH", "SOCI"] },
       { type: "non_discipline_elective", excluded_disciplines: ["CHEM"] },
-      { type: "elective" },
-      { type: "elective" },
+      { type: "and", options: [{ type: "elective", credits: 2.5 }] },
     ]);
   });
 

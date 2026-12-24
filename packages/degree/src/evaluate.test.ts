@@ -119,10 +119,7 @@ describe("kinds of rules", () => {
   });
 
   it("requirements in words are left to the student", () => {
-    const progress = evaluate(
-      [row("12. The language requirement must be met", { credits: 12 })],
-      [],
-    );
+    const progress = evaluate([row("12. The language requirement must be met")], []);
     expect(progress).toMatchObject({ total: 0, requirements: [{ kind: "check" }] });
   });
 });
@@ -149,7 +146,7 @@ describe("how catalogue pages are laid out", () => {
         credits: 6,
         options: [
           under("MAT 1320"),
-          row("or MAT 1330 [3.0] Calculus for Biology", { credits: 1330, indented: true }),
+          row("or MAT 1330 [3.0] Calculus for Biology", { credits: 3, indented: true }),
           under("CSI 1100"),
         ],
       },
