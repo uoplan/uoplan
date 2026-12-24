@@ -85,7 +85,8 @@ fn courses_in_alternate_weeks_share_a_time() {
         1
     );
     let out = ask(&mut p, "arrange", json!({ "courses": ["ODD", "ALL"] }));
-    assert_eq!(out["problem"]["clashes"], json!([["ODD", "ALL"]]));
+    let conflict = &out["problem"]["conflicts"][0];
+    assert_eq!(conflict["courses"], json!(["ODD", "ALL"]));
 }
 
 #[test]
@@ -96,8 +97,11 @@ fn says_which_rule_leaves_nothing() {
         json!({ "courses": ["CSI", "NOPE"], "earliest": 660, "latest": 1000 }),
     );
     assert_eq!(out["problem"]["missing"], json!(["NOPE"]));
-    assert_eq!(out["problem"]["ruledOut"], json!(["CSI"]));
-    assert_eq!(out["problem"]["drop"], json!(["earliest"]));
+    assert_eq!(
+        out["problem"]["conflicts"],
+        json!([{ "courses": ["CSI"], "rules": ["earliest"], "at": null }])
+    );
+    assert_eq!(out["problem"]["drop"], json!([["earliest"]]));
 }
 
 #[test]
@@ -132,7 +136,7 @@ fn full_sections_need_asking_for_unless_pinned() {
         { "id": "A00", "type": "LEC", "status": "full", "meetings": [[0, 600, 680, TERM]] },
     ]}]));
     let out = ask(&mut p, "arrange", json!({ "courses": ["X"] }));
-    assert_eq!(out["problem"]["drop"], json!(["includeFull"]));
+    assert_eq!(out["problem"]["drop"], json!([["includeFull"]]));
     assert_eq!(
         ask(
             &mut p,
@@ -230,6 +234,101 @@ fn suggests_nothing_when_a_course_is_not_offered() {
     let out = ask(&mut small(), "arrange", json!({ "courses": ["NOPE"] }));
     assert_eq!(out["problem"]["missing"], json!(["NOPE"]));
     assert_eq!(out["problem"]["drop"], json!([]));
+}
+
+/// Courses with one lecture each, on Monday at these hours.
+fn mondays(hours: &[(u32, u32)]) -> Planner {
+    let course = |(i, (from, to)): (usize, &(u32, u32))| {
+        let times = json!([[0, from * 60, to * 60, TERM]]);
+        json!({ "code": format!("C{i}"), "sections": [section("A00", "LEC", &[], times)] })
+    };
+    planner(hours.iter().enumerate().map(course).collect())
+}
+
+#[test]
+fn says_which_courses_overlap_and_when() {
+    let mut p = mondays(&[(10, 12), (14, 15), (11, 13)]);
+    let out = ask(&mut p, "arrange", json!({ "courses": ["C0", "C1", "C2"] }));
+    assert_eq!(
+        out["problem"],
+        json!({
+            "missing": [],
+            "conflicts": [{
+                "courses": ["C0", "C2"],
+                "rules": [],
+                "at": { "day": 0, "start": 660, "end": 720 },
+            }],
+            "drop": [],
+            // The one added last comes first.
+            "remove": [["C2"], ["C0"]],
+        })
+    );
+}
+
+#[test]
+fn names_the_fewest_courses_to_remove() {
+    let mut p = mondays(&[(10, 11), (10, 11), (12, 13), (10, 11)]);
+    let wishes = json!({ "courses": ["C0", "C1", "C2", "C3", "NOPE"] });
+    assert_eq!(
+        ask(&mut p, "arrange", wishes)["problem"]["remove"],
+        json!([
+            ["C1", "C3", "NOPE"],
+            ["C0", "C3", "NOPE"],
+            ["C0", "C1", "NOPE"]
+        ])
+    );
+}
+
+#[test]
+fn finds_three_courses_that_only_fit_two_at_a_time() {
+    let either = json!([
+        section("A00", "LEC", &[], json!([[0, 600, 680, TERM]])),
+        section("B00", "LEC", &[], json!([[1, 600, 680, TERM]])),
+    ]);
+    let course = |code: &str| json!({ "code": code, "sections": either });
+    let mut p = planner(json!([course("X"), course("Y"), course("Z")]));
+    let out = ask(&mut p, "arrange", json!({ "courses": ["X", "Y", "Z"] }));
+    assert_eq!(
+        out["problem"]["conflicts"],
+        json!([{ "courses": ["X", "Y", "Z"], "rules": [], "at": null }])
+    );
+}
+
+#[test]
+fn names_two_rules_when_dropping_one_is_not_enough() {
+    let mut p = mondays(&[(8, 18)]);
+    let wishes = json!({ "courses": ["C0"], "earliest": 600, "latest": 960, "daysOff": [4] });
+    let out = ask(&mut p, "arrange", wishes);
+    assert_eq!(out["problem"]["drop"], json!([["earliest", "latest"]]));
+}
+
+#[test]
+fn many_courses_that_cannot_fit_are_still_explained_quickly() {
+    // Fourteen courses for ten places: hopeless, but only after trying a great deal.
+    let sections: Vec<Value> = (0..10)
+        .map(|s| {
+            section(
+                &format!("S{s}"),
+                "LEC",
+                &[],
+                json!([[s / 5, 480 + s % 5 * 90, 560 + s % 5 * 90, TERM]]),
+            )
+        })
+        .collect();
+    let codes: Vec<String> = (0..14).map(|c| format!("C{c}")).collect();
+    let courses: Vec<Value> = codes
+        .iter()
+        .map(|c| json!({ "code": c, "sections": sections }))
+        .collect();
+    let start = std::time::Instant::now();
+    let out = ask(
+        &mut planner(json!(courses)),
+        "arrange",
+        json!({ "courses": codes, "earliest": 400 }),
+    );
+    assert_eq!(out["total"], 0);
+    assert!(out["problem"].is_object());
+    assert!(start.elapsed().as_secs() < 10, "{:?}", start.elapsed());
 }
 
 #[test]

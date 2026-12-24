@@ -108,14 +108,20 @@ impl Fits {
         &mut self.rows[from..from + width]
     }
 
-    /// The options still open once `option` is taken, or false when a later course has none.
-    fn narrow(&self, open: &mut [u64], at: usize, option: usize) -> bool {
-        let (now, next) = open.split_at_mut((at + 1) * self.width());
-        let now = &now[at * self.width()..];
-        let row = self.row(at, option);
-        (at + 1..self.order.len()).all(|later| {
+    /// The options of the `later` courses still open beside those of `row`, or false when
+    /// one of them has none left.
+    fn narrow(
+        &self,
+        open: &mut [u64],
+        depth: usize,
+        row: &[u64],
+        mut later: impl Iterator<Item = usize>,
+    ) -> bool {
+        let (now, next) = open.split_at_mut((depth + 1) * self.width());
+        let now = &now[depth * self.width()..];
+        later.all(|course| {
             let mut any = 0;
-            for w in self.starts[later]..self.starts[later + 1] {
+            for w in self.starts[course]..self.starts[course + 1] {
                 next[w] = now[w] & row[w];
                 any |= next[w];
             }
@@ -170,31 +176,56 @@ fn meetings(options: &[Choice]) -> Vec<(Meeting, Vec<u64>)> {
     found.into_iter().collect()
 }
 
-/// Whether there is any clash-free way of combining `courses`.
-pub fn any(courses: &[Vec<Choice>]) -> bool {
-    fn run(fits: &Fits, open: &mut [u64], at: usize, steps: &mut u32) -> bool {
-        if at == fits.order.len() {
-            return true;
+/// Tells which of some courses fit together, looking at a limited number of partial
+/// timetables for all questions.
+pub struct Together {
+    fits: Fits,
+    open: Vec<u64>,
+    /// Steps not used yet.
+    pub left: u32,
+}
+
+impl Together {
+    pub fn new(courses: &[Vec<Choice>], steps: u32) -> Self {
+        let fits = Fits::new(courses);
+        Together {
+            open: fits.open(courses),
+            fits,
+            left: steps,
         }
-        for w in fits.starts[at]..fits.starts[at + 1] {
-            let mut left = open[at * fits.width() + w];
+    }
+
+    /// Whether `courses`, each with an option at least, fit. `None` when out of steps.
+    pub fn fit(&mut self, courses: &[usize]) -> Option<bool> {
+        let order = self.fits.order.iter().enumerate();
+        let wanted: Vec<usize> = order
+            .filter(|(_, c)| courses.contains(c))
+            .map(|(at, _)| at)
+            .collect();
+        self.run(&wanted, 0)
+    }
+
+    fn run(&mut self, wanted: &[usize], depth: usize) -> Option<bool> {
+        let Some((&at, later)) = wanted.split_first() else {
+            return Some(true);
+        };
+        for w in self.fits.starts[at]..self.fits.starts[at + 1] {
+            let mut left = self.open[depth * self.fits.width() + w];
             while left != 0 {
-                let option = (w - fits.starts[at]) * 64 + left.trailing_zeros() as usize;
+                let option = (w - self.fits.starts[at]) * 64 + left.trailing_zeros() as usize;
                 left &= left - 1;
-                *steps += 1;
-                if *steps > MAX_STEPS {
-                    return false;
-                }
-                if fits.narrow(open, at, option) && run(fits, open, at + 1, steps) {
-                    return true;
+                self.left = self.left.checked_sub(1)?;
+                let row = self.fits.row(at, option);
+                let has_room = self
+                    .fits
+                    .narrow(&mut self.open, depth, row, later.iter().copied());
+                if has_room && self.run(later, depth + 1)? {
+                    return Some(true);
                 }
             }
         }
-        false
+        Some(false)
     }
-    let fits = Fits::new(courses);
-    let mut open = fits.open(courses);
-    run(&fits, &mut open, 0, &mut 0)
 }
 
 struct Search<'a, 'b> {
@@ -261,7 +292,9 @@ impl Search<'_, '_> {
                 if self.steps > MAX_STEPS {
                     return false;
                 }
-                if !self.fits.narrow(&mut self.open, at, i) {
+                let later = at + 1..self.courses.len();
+                let row = self.fits.row(at, i);
+                if !self.fits.narrow(&mut self.open, at, row, later) {
                     continue;
                 }
                 self.taken[course] = u16::try_from(i).unwrap_or(u16::MAX);

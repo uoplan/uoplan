@@ -17,6 +17,7 @@ import type {
   Arranger,
   Block,
   Problem,
+  Rule,
   Swap,
   Timetable,
   Wishes,
@@ -51,7 +52,8 @@ export interface PlannerState extends Saved {
   /** What the last change was, for the undo message. */
   undo: {
     what: Change;
-    course?: CourseCode;
+    /** One, or a list of several. */
+    course?: string;
     plan: Plan;
     preferences: Preferences;
   } | null;
@@ -137,10 +139,11 @@ export class Planner {
     await this.arrange();
   }
 
-  async remove(code: CourseCode): Promise<void> {
-    if (!this.plan.courses.includes(code)) return;
-    this.remember("removed", code);
-    this.change(without(this.plan, code));
+  async remove(...codes: CourseCode[]): Promise<void> {
+    const gone = codes.filter((code) => this.plan.courses.includes(code));
+    if (gone.length === 0) return;
+    this.remember("removed", gone.join(", "));
+    this.change(gone.reduce(without, this.plan));
     // Taking a course away never moves the others.
     await this.arrange({ keep: true });
   }
@@ -251,6 +254,19 @@ export class Planner {
   async prefer(changes: Partial<Preferences>): Promise<void> {
     this.store.setState({ preferences: { ...this.state.preferences, ...changes } });
     await this.arrange();
+  }
+
+  /** Lets go of what the student asked for, all of it at once. */
+  async allow(rules: readonly Rule[]): Promise<void> {
+    const on = (rule: Rule) => rules.includes(rule);
+    this.change({ ...(on("blocked") && { blocked: [] }), ...(on("pins") && { pins: {} }) });
+    await this.prefer({
+      ...(on("earliest") && { earliest: undefined }),
+      ...(on("latest") && { latest: undefined }),
+      ...(on("daysOff") && { daysOff: [] }),
+      ...(on("place") && { place: undefined }),
+      ...(on("includeFull") && { includeFull: true }),
+    });
   }
 
   setDegree(degree: Degree | null): void {
@@ -395,7 +411,7 @@ export class Planner {
     this.store.setState({ plans: { ...plans, [term]: plan } });
   }
 
-  private remember(what: Change, course?: CourseCode): void {
+  private remember(what: Change, course?: string): void {
     const { preferences } = this.state;
     this.store.setState({ undo: { what, course, plan: this.plan, preferences }, changed: [] });
   }

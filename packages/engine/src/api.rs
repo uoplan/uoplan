@@ -111,7 +111,7 @@ pub enum Place {
     Online,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Block {
     pub day: u8,
     pub start: u16,
@@ -143,18 +143,28 @@ pub struct Arranged {
     pub problem: Option<Problem>,
 }
 
-/// Why nothing fits.
+/// Why nothing fits. Of what could help, only the smallest changes are named.
 #[derive(Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase")]
 pub struct Problem {
     /// Courses with no sections this term at all.
     pub missing: Vec<String>,
-    /// Courses that the student's own rules leave without any section.
-    pub ruled_out: Vec<String>,
-    /// Pairs whose sections always overlap.
-    pub clashes: Vec<[String; 2]>,
-    /// Rules that would each, alone, make room if dropped.
-    pub drop: Vec<Rule>,
+    /// Courses that cannot be taken: single ones first, then the smallest groups that do
+    /// not fit together.
+    pub conflicts: Vec<Conflict>,
+    /// Sets of rules: without any one set, all courses that have sections fit.
+    pub drop: Vec<Vec<Rule>>,
+    /// Sets of courses: without any one set, the others fit. Courses that have to go
+    /// anyway are in each.
+    pub remove: Vec<Vec<String>>,
+}
+
+#[derive(Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Conflict {
+    pub courses: Vec<String>,
+    /// The rules that are in the way. Empty: they never fit.
+    pub rules: Vec<Rule>,
+    /// Where two courses overlap, when that is the same in all their sections.
+    pub at: Option<Block>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]

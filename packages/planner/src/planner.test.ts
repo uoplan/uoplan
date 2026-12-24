@@ -164,7 +164,18 @@ describe("Planner", () => {
     await p.block([{ day: 1, start: 13 * 60, end: 14 * 60 }]);
     const { problem, results } = p.store.getState();
     expect(results).toBeNull();
-    expect(problem?.drop).toEqual(["blocked"]);
+    expect(problem?.drop).toEqual([["blocked"]]);
+    await p.allow(["blocked"]);
+    expect(p.plan.blocked).toEqual([]);
+    expect(p.store.getState().problem).toBeNull();
+  });
+
+  it("removes several courses at once, and brings them back", async () => {
+    const p = await started("CSI 2132", "CSI 2110", "MAT 1348");
+    await p.remove("CSI 2132", "MAT 1348");
+    expect(p.plan.courses).toEqual(["CSI 2110"]);
+    await p.undo();
+    expect(p.plan.courses).toEqual(["CSI 2132", "CSI 2110", "MAT 1348"]);
   });
 
   it("tells which courses fit", async () => {

@@ -10,6 +10,7 @@
 //! `ffi`, Android through `jni_android`.
 
 pub mod api;
+mod explain;
 mod ffi;
 #[cfg(target_os = "android")]
 mod jni_android;
@@ -17,9 +18,7 @@ mod options;
 mod search;
 mod shape;
 
-use api::{
-    AddQuery, Addition, Arranged, CourseData, Problem, Rule, Swap, SwapQuery, Timetable, Wishes,
-};
+use api::{AddQuery, Addition, Arranged, CourseData, Swap, SwapQuery, Timetable, Wishes};
 use options::{all_choices, choices, Choice, Rules};
 use std::collections::{BTreeMap, HashMap};
 
@@ -62,76 +61,16 @@ impl Planner {
                 };
             }
         }
-        let problem =
-            (!wishes.courses.is_empty()).then(|| self.explain(wishes, &courses, &options));
+        let problem = (!wishes.courses.is_empty()).then(|| {
+            let is_unknown = |c: &&String| !self.courses.contains_key(*c);
+            let unknown = distinct(&wishes.courses).into_iter().filter(is_unknown);
+            explain::explain(wishes, &courses, &options, unknown.cloned().collect())
+        });
         Arranged {
             timetables: Vec::new(),
             total: 0,
             more: false,
             problem,
-        }
-    }
-
-    fn explain(
-        &self,
-        wishes: &Wishes,
-        courses: &[&CourseData],
-        options: &[Vec<Choice>],
-    ) -> Problem {
-        let missing = distinct(&wishes.courses)
-            .into_iter()
-            .filter(|c| self.courses.get(*c).is_none_or(|c| c.sections.is_empty()))
-            .cloned()
-            .collect();
-        let empty = |i: &usize| options[*i].is_empty() && !courses[*i].sections.is_empty();
-        let ruled_out = (0..courses.len())
-            .filter(empty)
-            .map(|i| courses[i].code.clone())
-            .collect();
-        let mut clashes = Vec::new();
-        for i in 0..courses.len() {
-            for j in i + 1..courses.len() {
-                let (a, b) = (&options[i], &options[j]);
-                let never = a.iter().all(|x| b.iter().all(|y| x.clashes(y)));
-                if !a.is_empty() && !b.is_empty() && never {
-                    clashes.push([courses[i].code.clone(), courses[j].code.clone()]);
-                }
-            }
-        }
-        let used = |rule: &Rule| match rule {
-            Rule::Earliest => wishes.earliest.is_some(),
-            Rule::Latest => wishes.latest.is_some(),
-            Rule::DaysOff => !wishes.days_off.is_empty(),
-            Rule::Blocked => !wishes.blocked.is_empty(),
-            Rule::Place => wishes.place.is_some(),
-            Rule::IncludeFull => !wishes.include_full,
-            Rule::Pins => !wishes.pins.is_empty(),
-        };
-        let helps = |rule: &Rule| {
-            let rules = Rules::without(wishes, *rule);
-            let options: Vec<Vec<Choice>> = courses.iter().map(|c| choices(c, &rules)).collect();
-            search::any(&options)
-        };
-        let rules = [
-            Rule::Earliest,
-            Rule::Latest,
-            Rule::DaysOff,
-            Rule::Blocked,
-            Rule::Place,
-            Rule::IncludeFull,
-            Rule::Pins,
-        ];
-        // When the other courses fit already, a missing one is the only problem.
-        let fits = search::any(options);
-        let drop = rules
-            .into_iter()
-            .filter(|r| !fits && used(r) && helps(r))
-            .collect();
-        Problem {
-            missing,
-            ruled_out,
-            clashes,
-            drop,
         }
     }
 

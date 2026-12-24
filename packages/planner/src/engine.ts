@@ -33,11 +33,22 @@ export type Rule = "earliest" | "latest" | "daysOff" | "blocked" | "place" | "in
 
 /** Why nothing fits. */
 export interface Problem {
+  /** Without classes this term. */
   missing: CourseCode[];
-  ruledOut: CourseCode[];
-  clashes: [CourseCode, CourseCode][];
-  /** Dropping any one of these would help. */
-  drop: Rule[];
+  conflicts: Conflict[];
+  /** Dropping any one of these sets makes room for all courses that have classes. */
+  drop: Rule[][];
+  /** Removing any one of these sets does too, and none is smaller. */
+  remove: CourseCode[][];
+}
+
+/** A course that cannot be taken, or the fewest that do not fit together. */
+export interface Conflict {
+  courses: CourseCode[];
+  /** What is in the way. Empty: they never fit. */
+  rules: Rule[];
+  /** Where two courses overlap in all their sections. */
+  at: Block | null;
 }
 
 export interface Arranged {

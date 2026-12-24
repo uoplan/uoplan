@@ -5,7 +5,9 @@
 use proptest::prelude::*;
 use serde_json::{json, Value};
 use std::collections::{BTreeMap, BTreeSet};
-use uoplan_engine::api::{Addition, Arranged, CourseData, SectionData, Status, Swap, Timetable};
+use uoplan_engine::api::{
+    Addition, Arranged, CourseData, Rule, SectionData, Status, Swap, Timetable,
+};
 use uoplan_engine::{call, Planner};
 
 const RULES: [&str; 7] = [
@@ -420,29 +422,86 @@ proptest! {
         let is_missing = term.wishes["courses"].as_array().unwrap().len() > courses.len();
         prop_assert_eq!(!problem.missing.is_empty(), is_missing);
 
-        let options: Vec<_> = courses.iter().map(|c| ways(c, &term.wishes)).collect();
-        let empty: Vec<_> = courses.iter().zip(&options)
-            .filter(|(_, o)| o.is_empty()).map(|(c, _)| c.code.clone()).collect();
-        prop_assert_eq!(problem.ruled_out, empty);
-        let mut clashes = Vec::new();
-        for (i, a) in options.iter().enumerate() {
-            for (j, b) in options.iter().enumerate().skip(i + 1) {
-                let never = a.iter().all(|x| b.iter().all(|y| !free(&[&x[..], &y[..]].concat())));
-                if !a.is_empty() && !b.is_empty() && never {
-                    clashes.push([courses[i].code.clone(), courses[j].code.clone()]);
+        // Which courses fit, by trying every set of them: the bits of `set`.
+        let some = |set: usize| -> Vec<CourseData> {
+            let is_in = |(i, _): &(usize, &CourseData)| set >> i & 1 == 1;
+            courses.iter().enumerate().filter(is_in).map(|(_, c)| c.clone()).collect()
+        };
+        let fits = |set: usize, wishes: &Value| !brute(&some(set), wishes).is_empty();
+        let names = |set: usize| -> Vec<String> { some(set).iter().map(|c| c.code.clone()).collect() };
+        let every = (1 << courses.len()) - 1;
+        let size = |set: usize| set.count_ones();
+
+        // Every course that cannot be taken, then the smallest groups that do not fit.
+        let alone = |i: &usize| fits(1 << i, &term.wishes);
+        let (possible, stuck): (Vec<usize>, Vec<usize>) = (0..courses.len()).partition(alone);
+        let possible: usize = possible.iter().map(|i| 1 << i).sum();
+        let groups: Vec<usize> = (1..=every)
+            .filter(|set| set & !possible == 0 && size(*set) > 1 && !fits(*set, &term.wishes))
+            .collect();
+        let least = groups.iter().map(|g| size(*g)).min();
+        let expected: BTreeSet<Vec<String>> = stuck.iter().map(|i| names(1 << i))
+            .chain(groups.iter().filter(|g| Some(size(**g)) == least).map(|g| names(*g)))
+            .collect();
+        let named: BTreeSet<_> = problem.conflicts.iter().map(|c| c.courses.clone()).collect();
+        prop_assert_eq!(&named, &expected);
+
+        // The smallest sets of rules in the way, for each conflict and for all courses.
+        let smallest = |set: usize| -> BTreeSet<Vec<&str>> {
+            let sets = (1..1usize << RULES.len()).filter_map(|rules| {
+                let dropped: Vec<&str> =
+                    (0..RULES.len()).filter(|i| rules >> i & 1 == 1).map(|i| RULES[i]).collect();
+                let used = |rule: &&str| without(&term.wishes, rule) != term.wishes;
+                let wishes = dropped.iter().fold(term.wishes.clone(), |w, rule| without(&w, rule));
+                (dropped.iter().all(used) && fits(set, &wishes)).then_some(dropped)
+            });
+            let sets: Vec<_> = sets.collect();
+            let least = sets.iter().map(Vec::len).min();
+            sets.into_iter().filter(|s| Some(s.len()) == least).collect()
+        };
+        let plain = |rules: &Vec<Rule>| -> Vec<String> {
+            serde_json::from_value(serde_json::to_value(rules).unwrap()).unwrap()
+        };
+        let text = |sets: BTreeSet<Vec<&str>>| -> BTreeSet<Vec<String>> {
+            sets.iter().map(|s| s.iter().map(ToString::to_string).collect()).collect()
+        };
+        for conflict in &problem.conflicts {
+            let set = (0..courses.len())
+                .filter(|i| conflict.courses.contains(&courses[*i].code)).map(|i| 1 << i).sum();
+            let rules = text(smallest(set));
+            if conflict.rules.is_empty() {
+                prop_assert!(rules.is_empty());
+            } else {
+                prop_assert!(rules.contains(&plain(&conflict.rules)));
+            }
+            // The time named is in every way of taking either course.
+            for course in some(set).iter().filter(|_| conflict.at.is_some()) {
+                let at = conflict.at.unwrap();
+                for way in ways(course, &term.wishes) {
+                    prop_assert!(way.iter().flat_map(|s| &s.meetings).any(
+                        |m| m.day == at.day && m.start <= at.start && m.end >= at.end
+                    ));
                 }
             }
         }
-        prop_assert_eq!(problem.clashes, clashes);
+        let drop: BTreeSet<_> = problem.drop.iter().map(plain).collect();
+        let expected =
+            if fits(every, &term.wishes) { BTreeSet::new() } else { text(smallest(every)) };
+        if expected.len() <= 8 {
+            prop_assert_eq!(drop, expected);
+        } else {
+            prop_assert!(drop.len() == 8 && drop.is_subset(&expected));
+        }
 
-        // Each rule that would make room is named, and no other.
-        let drop: Vec<Value> =
-            problem.drop.iter().map(|r| serde_json::to_value(r).unwrap()).collect();
-        let helps = |rule: &&&str| {
-            brute(&courses, &term.wishes).is_empty()
-                && !brute(&courses, &without(&term.wishes, rule)).is_empty()
-        };
-        prop_assert_eq!(drop, RULES.iter().filter(helps).map(|r| json!(r)).collect::<Vec<_>>());
+        // The fewest courses to remove, with at least one left.
+        let kept: Vec<usize> = (1..=every).filter(|set| fits(*set, &term.wishes)).collect();
+        let most = kept.iter().map(|s| size(*s)).max();
+        let missing = || problem.missing.iter().cloned();
+        let expected: BTreeSet<Vec<String>> = kept.iter()
+            .filter(|s| Some(size(**s)) == most)
+            .map(|s| names(every & !s).into_iter().chain(missing()).collect())
+            .collect();
+        prop_assert_eq!(problem.remove.into_iter().collect::<BTreeSet<_>>(), expected);
     }
 
     #[test]

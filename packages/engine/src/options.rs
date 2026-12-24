@@ -28,29 +28,26 @@ impl Choice<'_> {
     }
 }
 
-/// The student's rules, minus an optional one we are testing without.
+/// The student's rules, minus those we are testing without.
 pub struct Rules<'a> {
     wishes: &'a Wishes,
-    without: Option<Rule>,
+    without: &'a [Rule],
 }
 
 impl<'a> Rules<'a> {
     pub fn new(wishes: &'a Wishes) -> Self {
         Rules {
             wishes,
-            without: None,
+            without: &[],
         }
     }
 
-    pub fn without(wishes: &'a Wishes, rule: Rule) -> Self {
-        Rules {
-            wishes,
-            without: Some(rule),
-        }
+    pub fn without(wishes: &'a Wishes, without: &'a [Rule]) -> Self {
+        Rules { wishes, without }
     }
 
     fn on(&self, rule: Rule) -> bool {
-        self.without != Some(rule)
+        !self.without.contains(&rule)
     }
 
     /// Which of two ways with the same class times is the better one: what the student

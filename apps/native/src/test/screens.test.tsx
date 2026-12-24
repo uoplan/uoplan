@@ -49,6 +49,11 @@ test("says when nothing fits, and what to give up", async () => {
   await act(() => planner.block([{ day: 3, start: 780, end: 900 }]));
   await open("/");
   expect(await screen.findByText("No fit")).toBeOnTheScreen();
+  expect(
+    await screen.findByText(/^CSI.2132 always overlaps a time you blocked$/),
+  ).toBeOnTheScreen();
+  await press("Clear blocked time");
+  await waitFor(() => expect(screen.queryByText("No fit")).toBeNull());
 });
 
 test("searches courses", async () => {
