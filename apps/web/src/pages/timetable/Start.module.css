@@ -15,7 +15,7 @@
   line-height: 1.05;
 }
 
-.start p {
+.start > p {
   color: var(--mute);
   text-align: center;
   line-height: 2;

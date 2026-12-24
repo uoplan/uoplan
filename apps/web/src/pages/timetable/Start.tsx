@@ -1,3 +1,4 @@
+import { Failed } from "../../app/Failed.tsx";
 import { termName } from "../../app/format.ts";
 import { openOverlay } from "../../app/overlay.ts";
 import { school } from "../../app/data.ts";
@@ -39,6 +40,14 @@ export function Start() {
   const term = useTerm();
   const degree = usePlanner((s) => s.degree);
   const { list } = useSuggestions();
+  const failed = usePlanner((s) => s.status === "failed");
+  if (failed && !term) {
+    return (
+      <main className={css.start}>
+        <Failed />
+      </main>
+    );
+  }
   return (
     <main className={css.start}>
       <h1>{term ? t.title(termName(language, term)) : t.noTerm}</h1>
@@ -67,10 +76,14 @@ export function Start() {
         </button>
       )}
       <p>
-        {t.other} <TermSelect quiet />
+        {term && (
+          <>
+            {t.other} <TermSelect quiet />
+            <br />
+          </>
+        )}
         {school.has.imports && (
           <>
-            <br />
             {t.import}{" "}
             <button
               type="button"

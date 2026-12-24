@@ -29,7 +29,9 @@ export function useSuggestions(): Suggestions {
   const reader = useLanguage();
   const plans = usePlanner(keyOfPlans);
   const key = [term, never, language, reader, plans].join("|");
-  const shown = useKept(useLoaded(key, (data) => suggest(data, reader)).value);
+  const { value, failed } = useLoaded(key, (data) => suggest(data, reader));
+  const shown = useKept(value);
+  if (failed && !shown) return { list: [], forDegree: false };
   return {
     list: shown?.list?.filter((c) => isOffered(c, term) && !courses.includes(c.code)),
     forDegree: shown?.forDegree ?? false,

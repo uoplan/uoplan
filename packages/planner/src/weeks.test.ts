@@ -67,6 +67,11 @@ describe("weeks", () => {
     const last = heldIn(term, facts[13], [[4, 600, 680, ALL & ~weeks(13)]]);
     expect(last.map((h) => h.day)).toEqual([1]);
   });
+
+  it("leaves out a make-up day's own classes", () => {
+    expect(heldIn(term, facts[12], [[1, 600, 680, ALL]])).toHaveLength(1);
+    expect(heldIn(term, facts[13], [[1, 600, 680, ALL]])).toEqual([]);
+  });
 });
 
 describe("classSlots", () => {

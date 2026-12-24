@@ -104,7 +104,7 @@ export function termWeeks(term: Term, meetings: readonly Meeting[]): WeekFacts[]
     return {
       week,
       monday,
-      breaks: term.breaks.filter((b) => b.from <= friday && b.to >= monday),
+      breaks: term.breaks.filter((b) => b.from <= friday && b.to >= monday && b.from <= term.ends),
       makeups: term.makeups.filter((m) => inWeek(m.heldOn)),
     };
   });
@@ -114,6 +114,10 @@ export function termWeeks(term: Term, meetings: readonly Meeting[]): WeekFacts[]
 export function heldIn(term: Term, facts: WeekFacts, meetings: readonly Meeting[]): Held[] {
   const held = meetings
     .filter((m) => classWeeks(term, m).includes(facts.week))
+    // A make-up day follows the cancelled day's timetable instead of its own.
+    .filter(
+      (m) => !facts.makeups.some((makeup) => makeup.heldOn === dateOf(term, facts.week, m[0])),
+    )
     .map((meeting): Held => ({ day: meeting[0], meeting }));
   for (const makeup of facts.makeups) {
     const day = toDay(makeup.heldOn) - toDay(facts.monday);

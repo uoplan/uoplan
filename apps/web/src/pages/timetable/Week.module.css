@@ -229,6 +229,13 @@
   .class b {
     font-size: 0.8125rem;
   }
+  /* Half a day is 30 pixels, just enough for the code. */
+  .place[data-narrow] .class {
+    padding-inline: 2px;
+  }
+  .place[data-narrow] b {
+    font-size: 0.6875rem;
+  }
   .spot {
     padding: 3px 4px;
     font-size: 0.75rem;

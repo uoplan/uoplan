@@ -311,6 +311,7 @@ export function Week({ slots, colors, blocked = [], actions, faded }: Props) {
             <div
               key={keyOf(slot)}
               className={css.place}
+              data-narrow={slot.lanes > 1 || undefined}
               data-dragged={isDragged || undefined}
               data-sibling={(dragging?.course === slot.course && !isDragged) || undefined}
               style={style}

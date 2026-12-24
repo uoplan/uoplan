@@ -31,6 +31,13 @@
   margin-top: 8px;
 }
 
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
 .chips {
   display: flex;
   flex-wrap: wrap;
@@ -95,6 +102,10 @@
 
   .chips > * {
     flex: none;
+  }
+
+  .bar {
+    display: grid;
   }
 
   .count {

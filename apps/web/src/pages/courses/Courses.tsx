@@ -1,6 +1,6 @@
 import { Link, useNavigate, useSearch } from "@tanstack/react-router";
 import { useDeferredValue, useEffect, useRef, useState } from "react";
-import { school, useData } from "../../app/data.ts";
+import { school, useLoaded } from "../../app/data.ts";
 import { Failed } from "../../app/Failed.tsx";
 import { nameIn, number } from "../../app/format.ts";
 import { Page } from "../../app/Page.tsx";
@@ -102,7 +102,8 @@ function useQuery(): [string, (query: string) => void] {
 function Finder() {
   const t = useText(text);
   const language = useLanguage();
-  const data = useData();
+  const base = useLoaded("data", (loaded) => loaded);
+  const data = base.value;
   const navigate = useNavigate({ from: "/explore" });
   const [query, setQuery] = useQuery();
   const typed = useDeferredValue(query.trim());
@@ -135,22 +136,24 @@ function Finder() {
   return (
     <div className={css.finder}>
       <SearchField label={t.search} value={query} onChange={setQuery} />
-      <div className={css.chips}>
-        {chosenSubject && (
-          <Button
-            pressed
-            aria-label={t.filterOff(nameIn(language, chosenSubject))}
-            onClick={() => chooseSubject()}
-          >
-            {nameIn(language, chosenSubject)}
+      <div className={css.bar}>
+        <div className={css.chips}>
+          {chosenSubject && (
+            <Button
+              pressed
+              aria-label={t.filterOff(nameIn(language, chosenSubject))}
+              onClick={() => chooseSubject()}
+            >
+              {nameIn(language, chosenSubject)}
+            </Button>
+          )}
+          {hasDegree && toggle("needed")}
+          {hasCourses && toggle("fits")}
+          {school.has.grades && toggle("highGrades")}
+          <Button icon="tune" aria-expanded={isOpen} onClick={() => setOpen(!isOpen)}>
+            {t.more}
           </Button>
-        )}
-        {hasDegree && toggle("needed")}
-        {hasCourses && toggle("fits")}
-        {school.has.grades && toggle("highGrades")}
-        <Button icon="tune" aria-expanded={isOpen} onClick={() => setOpen(!isOpen)}>
-          {t.more}
-        </Button>
+        </div>
         {!isStart && courses && (
           <span role="status" className={css.count}>
             {number(language, courses.length)}
@@ -161,7 +164,9 @@ function Finder() {
       {isOpen && data && (
         <FilterPanel data={data} filters={filters} subject={subject} onSubject={chooseSubject} />
       )}
-      {isStart ? (
+      {base.failed ? (
+        <Failed retry={base.retry} />
+      ) : isStart ? (
         <Browse data={data} />
       ) : results.failed ? (
         <Failed retry={results.retry} />

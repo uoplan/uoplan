@@ -65,8 +65,8 @@ function describeWeeks(term: Term, plan: Plan, language: Language): WeekInfo[] {
     const parts = [
       ...breaks,
       ...moved,
-      // During a break it is plain why classes are missing.
-      ...(missing.length > 0 && breaks.length === 0 ? [t.no(unique(missing))] : []),
+      // During a break or on a make-up day it is plain why classes are missing.
+      ...(missing.length > 0 && breaks.length + moved.length === 0 ? [t.no(unique(missing))] : []),
       ...(extra.length > 0 ? [t.extra(unique(extra))] : []),
     ];
     return { facts, note: affected || moved.length > 0 ? parts.join(". ") : "" };
