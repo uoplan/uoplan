@@ -152,7 +152,7 @@ function extractLevelsFromPrerequisiteText(text: string): number[] | undefined {
     if (nums) for (const n of nums) found.add(parseInt(n, 10));
   }
 
-  const frNiveau = normalized.match(/\b(?:de|au)\s+niveau\s+([^.;]+)/i);
+  const frNiveau = normalized.match(/\b(?:de|au)\s+niveau\s+((?:\d{4}|[\s,/]|ou|et|or|and)+)/i);
   if (frNiveau) {
     const nums = frNiveau[1].match(/\b(\d{4})\b/g);
     if (nums) for (const n of nums) found.add(parseInt(n, 10));

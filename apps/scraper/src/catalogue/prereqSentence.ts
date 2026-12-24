@@ -69,6 +69,9 @@ export function extractPrereqSentence(raw: string): string | undefined {
       const before = trimmed.slice(Math.max(0, i - 10), i);
       const after = trimmed.slice(i + 1, Math.min(trimmed.length, i + 20));
 
+      // "B. Com"
+      if (/\bB$/.test(before) && /^ Com\b/.test(after)) continue;
+
       // Could be B., M., etc. - likely part of abbreviation like B.Com, M.Sc.
       if (
         (/\b[A-Z]$/.test(before) || /\b[A-Z]\.$/.test(before)) &&

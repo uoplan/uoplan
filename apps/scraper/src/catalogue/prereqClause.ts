@@ -221,6 +221,13 @@ export function parsePrereqClause(clause: string): CoursePrereqNode | undefined 
   // Also handles "CHM 3120, CHM 4120, CHM 4125, equivalent. or A basic knowledge..."
   if (inner.includes(",") && (inner.includes("(") || /,\s*equivalent\.?\s+or\s+/i.test(inner))) {
     const commaParts = splitTopLevel(inner, /,/);
+    // "(A, B), or an equivalent"
+    const instead = commaParts.at(-1)!.match(/^(?:or|ou)\s+(.+)$/i)?.[1];
+    if (instead && commaParts.length > 1) {
+      const before = parsePrereqPartsAsGroup(commaParts.slice(0, -1), "and_group", inner);
+      const other = parsePrereqClause(instead);
+      if (before && other) return { type: "or_group", text: inner, children: [before, other] };
+    }
     if (commaParts.length > 1) {
       return parsePrereqPartsAsGroup(commaParts, "and_group", inner);
     }
@@ -235,12 +242,8 @@ export function parsePrereqClause(clause: string): CoursePrereqNode | undefined 
   if (frenchEt) return frenchEt;
 
   // Strip redundant outer parentheses (e.g. `((MAT 2371, STA 2100) or STA 2391)` → inner OR at depth 0).
-  while (true) {
-    const peeled = stripOuterParensOnce(inner);
-    if (peeled === undefined || peeled === "") break;
-    inner = peeled;
-  }
-  if (!inner) return undefined;
+  const peeled = stripOuterParensOnce(inner);
+  if (peeled) return parsePrereqClause(peeled);
 
   // Detect "X or Y for students enrolled in A (P1) or B (P2) programs or Z for all other students"
   const enrolledPattern =
@@ -307,7 +310,13 @@ export function parsePrereqClause(clause: string): CoursePrereqNode | undefined 
       }
       const codes = extractCourseCodes(partTrim);
       const credits = parseCreditRequirement(partTrim);
-      if (codes.length === 0) {
+      const last = children.at(-1);
+      const subjects = extractDisciplines(partTrim);
+      if (codes.length === 0 && credits === undefined && subjects.length > 0 && last?.credits) {
+        // "6 units in (EAS) or in Indigenous Languages (ILA)"
+        last.disciplines = [...(last.disciplines ?? []), ...subjects];
+        last.text += ` or ${partTrim}`;
+      } else if (codes.length === 0) {
         children.push(creditNode(partTrim, credits));
       } else if (codes.length === 1 && credits === undefined) {
         children.push({ type: "course", code: codes[0], text: partTrim });

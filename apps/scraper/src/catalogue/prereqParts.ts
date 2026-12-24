@@ -13,6 +13,9 @@ import type { CoursePrereqNode } from "./schema.ts";
 // Common abbreviations that shouldn't trigger splits
 const ABBREVIATIONS = new Set(["b.com", "m.com", "b.a", "m.a", "m.sc", "ph.d", "b.mus", "b.eng"]);
 
+const PERMISSION =
+  /^(?:the |la |l['’])?(?:permission|approval|approbation|autorisation|consent)\b(?!.* (?:or|ou) )/;
+
 export function hasTopLevelOr(text: string): boolean {
   return splitTopLevel(text, /\s+(?:or|ou)\s+/i).length > 1;
 }
@@ -35,6 +38,8 @@ export function shouldSplitPrereqAndAt(left: string, right: string): boolean {
   if (/^[A-Z]{3,4}\s*\d{4}/.test(rightRaw) && !hasTopLevelOr(rightRaw)) return true;
   if (leftTrim.endsWith(")")) return true;
 
+  if (PERMISSION.test(rightTrim)) return true;
+
   // Only split on digit if it looks like a credit count (1-3 digits, not 4-digit level/course code)
   const creditMatch = rightTrim.match(/^(\d+)\s/);
   if (creditMatch) {
@@ -54,7 +59,7 @@ export function shouldSplitPrereqEtAt(left: string, right: string): boolean {
   if (rightTrim.startsWith("(") && !hasTopLevelOr(rightRaw)) return true;
   if (/^[A-Z]{3,4}\s*\d{4}/.test(rightRaw) && !hasTopLevelOr(rightRaw)) return true;
   if (leftTrim.endsWith(")")) return true;
-  if (/^(\d+(?:\.\d+)?)\s/.test(rightTrim) && !/\s+ou\s+/.test(leftTrim)) return true;
+  if (/^\d+(?:\.\d+)?\s/.test(rightTrim) || PERMISSION.test(rightTrim)) return true;
   return false;
 }
 

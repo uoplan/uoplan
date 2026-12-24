@@ -2,7 +2,7 @@
 
 export function parseCreditRequirement(text: string): number | undefined {
   // Match both English (credit/credits) and French (crédit/crédits/unit/unités)
-  const match = text.match(/(\d+(?:\.\d+)?)[^0-9]*?(?:units?|cr[ée]dits?|unit[ée]s?)\b/i);
+  const match = text.match(/\b(\d{1,3}(?:\.\d+)?)\b[^0-9]*?(?:units?|cr[ée]dits?|unit[ée]s?)\b/i);
   if (!match) return undefined;
   const value = parseFloat(match[1]);
   return Number.isNaN(value) ? undefined : value;
@@ -31,7 +31,9 @@ export function creditDisciplines(text: string): string[] {
   const found = patterns.flatMap((source) =>
     Array.from(text.matchAll(new RegExp(source, "g")), (m) => m[1].split("/")).flat(),
   );
-  return Array.from(new Set(found)).filter((d) => !["GPA", "MPC", "CGPA", "RAEA"].includes(d));
+  return Array.from(new Set(found)).filter(
+    (d) => !["GPA", "MPC", "CGPA", "RAEA", "DCAE"].includes(d),
+  );
 }
 
 export function splitTopLevel(text: string, separators: RegExp): string[] {

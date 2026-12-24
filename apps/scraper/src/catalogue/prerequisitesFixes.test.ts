@@ -169,26 +169,26 @@ describe("F2 parenthesized disjunctions", () => {
 });
 
 describe("F3 or branches with one course and a credit clause", () => {
-  it("keeps ART 4919's credit pool attached to the second alternative", () => {
+  it("asks for ART 4919's credits whichever course was taken", () => {
     expect(
       parseCoursePrerequisites("ART 3916 ou ART 3917 et 3 crédits (P) de niveau 3000"),
     ).toEqual({
-      type: "or_group",
+      type: "and_group",
       text: "ART 3916 ou ART 3917 et 3 crédits (P) de niveau 3000",
       children: [
-        { type: "course", code: "ART 3916", text: "ART 3916" },
         {
-          type: "and_group",
-          text: "ART 3917 et 3 crédits (P) de niveau 3000",
+          type: "or_group",
+          text: "ART 3916 ou ART 3917",
           children: [
-            { type: "course", code: "ART 3917" },
-            {
-              type: "non_course",
-              text: "ART 3917 et 3 crédits (P) de niveau 3000",
-              credits: 3,
-              levels: [3000],
-            },
+            { type: "course", code: "ART 3916", text: "ART 3916" },
+            { type: "course", code: "ART 3917", text: "ART 3917" },
           ],
+        },
+        {
+          type: "non_course",
+          text: "3 crédits (P) de niveau 3000",
+          credits: 3,
+          levels: [3000],
         },
       ],
     });
@@ -324,15 +324,18 @@ describe("F5 prerequisite label typos", () => {
     );
     expect(sentence).toBe("ALG 3901 ou l'équivalent et permission du Département");
     expect(parseCoursePrerequisites(sentence ?? "")).toEqual({
-      type: "or_group",
+      type: "and_group",
       text: "ALG 3901 ou l'équivalent et permission du Département",
       children: [
-        { type: "course", code: "ALG 3901", text: "ALG 3901" },
         {
-          type: "non_course",
-          text: "l'équivalent et permission du Département",
-          kind: "permission",
+          type: "or_group",
+          text: "ALG 3901 ou l'équivalent",
+          children: [
+            { type: "course", code: "ALG 3901", text: "ALG 3901" },
+            { type: "non_course", text: "l'équivalent", kind: "equivalent" },
+          ],
         },
+        { type: "non_course", text: "permission du Département", kind: "permission" },
       ],
     });
   });
