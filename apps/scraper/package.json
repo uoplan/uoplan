@@ -18,11 +18,13 @@
     "scrape:grades": "node src/cli/grades.ts",
     "build:professors": "node --experimental-transform-types src/cli/professors.ts",
     "build:proto": "node --experimental-transform-types src/cli/proto.ts",
+    "pack": "node src/cli/pack.ts",
     "check:terms": "node src/cli/terms.ts",
     "typecheck": "tsgo --noEmit -p tsconfig.json"
   },
   "dependencies": {
     "@uoplan/core": "workspace:*",
+    "@uoplan/data": "workspace:*",
     "@uoplan/domain": "workspace:*",
     "@uoplan/proto": "workspace:*",
     "@uoplan/search": "workspace:*",
@@ -39,6 +41,7 @@
     "@types/node": "^25.5.0",
     "@vitest/coverage-v8": "4.1.7",
     "@vitest/ui": "4.1.7",
+    "fast-check": "^4.3.0",
     "tesseract.js": "^7.0.0",
     "vitest": "^4.1.0"
   }

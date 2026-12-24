@@ -1,27 +1,21 @@
 {
   "name": "@uoplan/engine",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
-  "files": [
-    "pkg"
-  ],
+  "description": "Finds clash-free timetables. Rust, run as WASM on the web and natively in the apps.",
   "type": "module",
-  "main": "./pkg/uoplan_engine.js",
-  "types": "./pkg/uoplan_engine.d.ts",
   "exports": {
-    ".": {
-      "types": "./pkg/uoplan_engine.d.ts",
-      "default": "./pkg/uoplan_engine.js"
-    },
-    "./wasm": "./pkg/uoplan_engine_bg.wasm",
-    "./engine.wasm": "./pkg/uoplan_engine_bg.wasm"
+    ".": "./js/index.ts",
+    "./engine.wasm": "./engine.wasm"
   },
   "scripts": {
-    "build:wasm": "wasm-pack build --target web --out-dir pkg --release",
-    "build:wasm:dev": "wasm-pack build --target web --out-dir pkg --dev",
+    "build": "cargo build --release --target wasm32-unknown-unknown && node -e \"fs.copyFileSync('target/wasm32-unknown-unknown/release/uoplan_engine.wasm', 'engine.wasm')\"",
     "test:rust": "cargo test --release",
-    "coverage": "cargo llvm-cov --release --html",
-    "coverage:lcov": "cargo llvm-cov --release --lcov --output-path lcov.info",
-    "bench": "cargo bench"
+    "test": "vitest run",
+    "typecheck": "tsgo --noEmit -p tsconfig.json"
+  },
+  "devDependencies": {
+    "@types/node": "^25.5.0",
+    "vitest": "^4.1.7"
   }
 }

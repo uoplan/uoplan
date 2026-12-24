@@ -1,136 +1,67 @@
-//! C-ABI binding over [`EngineCore`] for the native iOS/Android apps.
-//!
-//! The engine is the single source of truth for schedule generation. The web app
-//! and OG-image worker run it as WASM (see the `Engine` `wasm_bindgen` wrapper in
-//! `lib.rs`); the native apps link this crate as a **static library** and call the
-//! functions below through a thin Swift/Kotlin Expo module. The whole surface is
-//! bytes-in / bytes-out (protobuf), so the FFI boundary stays trivial and the
-//! generated timetables are byte-for-byte identical to the web app.
-//!
-//! Excluded from the WASM build (`cfg(not(target_arch = "wasm32"))`) so it never
-//! affects the web bundle.
-#![cfg(not(target_arch = "wasm32"))]
+//! The C binding, for browsers (as WASM) and the iOS app. JSON in, JSON out.
 
-use crate::EngineCore;
-use std::os::raw::c_void;
-use std::ptr;
-use std::slice;
+use crate::Planner;
+use std::ffi::{c_char, c_void, CStr};
+use std::{ptr, slice};
 
-/// Construct an engine from the encoded `Catalogue` + `SchedulesData` protobufs.
-///
-/// Returns an opaque handle that must be released with [`uoplan_engine_free`], or
-/// a null pointer if either dataset fails to decode.
-///
-/// # Safety
-/// `catalogue_ptr`/`schedules_ptr` must point to at least `catalogue_len` /
-/// `schedules_len` readable bytes (or be null, in which case null is returned).
+/// Makes an empty planner. Release it with [`uoplan_engine_free`].
 #[no_mangle]
-pub unsafe extern "C" fn uoplan_engine_new(
-    catalogue_ptr: *const u8,
-    catalogue_len: usize,
-    schedules_ptr: *const u8,
-    schedules_len: usize,
-) -> *mut c_void {
-    if catalogue_ptr.is_null() || schedules_ptr.is_null() {
-        return ptr::null_mut();
-    }
-    let catalogue = slice::from_raw_parts(catalogue_ptr, catalogue_len);
-    let schedules = slice::from_raw_parts(schedules_ptr, schedules_len);
-    match EngineCore::new(catalogue, schedules) {
-        Ok(core) => Box::into_raw(Box::new(core)).cast::<c_void>(),
-        Err(_) => ptr::null_mut(),
-    }
+pub extern "C" fn uoplan_engine_new() -> *mut c_void {
+    Box::into_raw(Box::<Planner>::default()).cast()
 }
 
-/// Generate a schedule for the serialized `GenerationRequest` at
-/// `request_ptr`/`request_len`. On success, writes the response length to
-/// `out_len` and returns a heap buffer (free with [`uoplan_engine_free_buf`]). On
-/// any error returns null and sets `*out_len = 0`.
+/// Makes a buffer for a request. Browsers can only write into our memory.
+/// Release it with [`uoplan_engine_free_buf`].
+#[no_mangle]
+pub extern "C" fn uoplan_engine_buf(len: usize) -> *mut u8 {
+    Box::into_raw(vec![0u8; len].into_boxed_slice()).cast()
+}
+
+/// See [`crate::call`]. Returns a buffer to release with
+/// [`uoplan_engine_free_buf`]. On an error it returns the message, and `ok` is 0.
 ///
 /// # Safety
-/// `handle` must be a pointer returned by [`uoplan_engine_new`] that has not been
-/// freed; `request_ptr` must be readable for `request_len` bytes; `out_len` must
-/// be a valid writable pointer.
+/// `handle` must come from [`uoplan_engine_new`], `method` must be a
+/// NUL-terminated string, `request` must be readable for `len` bytes, and
+/// `out_len` and `ok` must be writable. Calls on one handle must not overlap.
 #[no_mangle]
-pub unsafe extern "C" fn uoplan_engine_generate(
+pub unsafe extern "C" fn uoplan_engine_call(
     handle: *mut c_void,
-    request_ptr: *const u8,
-    request_len: usize,
+    method: *const c_char,
+    request: *const u8,
+    len: usize,
     out_len: *mut usize,
+    ok: *mut u32,
 ) -> *mut u8 {
-    run(handle, request_ptr, request_len, out_len, |core, req| {
-        core.generate(req)
-    })
+    let planner = &mut *handle.cast::<Planner>();
+    let answer = match CStr::from_ptr(method).to_str() {
+        Ok(method) => crate::call(planner, method, slice::from_raw_parts(request, len)),
+        Err(error) => Err(error.to_string()),
+    };
+    *ok = u32::from(answer.is_ok());
+    let bytes = answer.unwrap_or_else(String::into_bytes).into_boxed_slice();
+    *out_len = bytes.len();
+    Box::into_raw(bytes).cast()
 }
 
-/// Re-timetable a FIXED set of courses (the UI swap feature) for the serialized
-/// `TimetableRequest`. Same contract as [`uoplan_engine_generate`].
+/// Releases a buffer from [`uoplan_engine_call`].
 ///
 /// # Safety
-/// See [`uoplan_engine_generate`].
+/// `buffer` and `len` must be exactly what one call returned, released once.
 #[no_mangle]
-pub unsafe extern "C" fn uoplan_engine_timetable_fixed_set(
-    handle: *mut c_void,
-    request_ptr: *const u8,
-    request_len: usize,
-    out_len: *mut usize,
-) -> *mut u8 {
-    run(handle, request_ptr, request_len, out_len, |core, req| {
-        core.timetable_fixed_set(req)
-    })
-}
-
-/// Free a buffer returned by [`uoplan_engine_generate`] /
-/// [`uoplan_engine_timetable_fixed_set`].
-///
-/// # Safety
-/// `ptr`/`len` must be exactly the values returned by a previous call (or null).
-#[no_mangle]
-pub unsafe extern "C" fn uoplan_engine_free_buf(ptr: *mut u8, len: usize) {
-    if !ptr.is_null() && len > 0 {
-        // The buffer was handed out as a `Box<[u8]>` (see `run`), so reclaim it as
-        // one rather than a `Vec`.
-        drop(Box::from_raw(std::ptr::slice_from_raw_parts_mut(ptr, len)));
+pub unsafe extern "C" fn uoplan_engine_free_buf(buffer: *mut u8, len: usize) {
+    if !buffer.is_null() {
+        drop(Box::from_raw(ptr::slice_from_raw_parts_mut(buffer, len)));
     }
 }
 
-/// Release an engine handle returned by [`uoplan_engine_new`].
+/// Releases a planner.
 ///
 /// # Safety
-/// `handle` must be a pointer returned by [`uoplan_engine_new`] that has not
-/// already been freed (or null).
+/// `handle` must come from [`uoplan_engine_new`] and be released once.
 #[no_mangle]
 pub unsafe extern "C" fn uoplan_engine_free(handle: *mut c_void) {
     if !handle.is_null() {
-        drop(Box::from_raw(handle.cast::<EngineCore>()));
-    }
-}
-
-/// Shared body for the bytes-in/bytes-out engine calls.
-unsafe fn run(
-    handle: *mut c_void,
-    request_ptr: *const u8,
-    request_len: usize,
-    out_len: *mut usize,
-    op: impl FnOnce(&EngineCore, &[u8]) -> Result<Vec<u8>, crate::EngineError>,
-) -> *mut u8 {
-    if !out_len.is_null() {
-        *out_len = 0;
-    }
-    if handle.is_null() || request_ptr.is_null() || out_len.is_null() {
-        return ptr::null_mut();
-    }
-    let core = &*handle.cast::<EngineCore>();
-    let request = slice::from_raw_parts(request_ptr, request_len);
-    match op(core, request) {
-        Ok(bytes) => {
-            // Hand ownership of a tightly-sized allocation to the caller; it is
-            // reclaimed via `uoplan_engine_free_buf(ptr, len)`.
-            let boxed = bytes.into_boxed_slice();
-            let len = boxed.len();
-            *out_len = len;
-            Box::into_raw(boxed).cast::<u8>()
-        }
-        Err(_) => ptr::null_mut(),
+        drop(Box::from_raw(handle.cast::<Planner>()));
     }
 }

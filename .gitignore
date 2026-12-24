@@ -48,3 +48,4 @@ apps/scraper/data/*
 # contract (social cards in the wild reference it); the prefixed ones are pure
 # build output.
 apps/web/public/*/og-image.png
+/apps/web/public/data

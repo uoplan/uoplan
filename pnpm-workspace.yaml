@@ -9,7 +9,8 @@ packages:
   - "!apps/marketing"
   - packages/*
 
-minimumReleaseAge: 10080
+# Two weeks, so that a hijacked release is caught before we install it.
+minimumReleaseAge: 20160
 
 # Collapse the @lingui peer-resolution fan-out onto a single instance. The
 # build-time @lingui/format-po / vite-plugin pull @lingui/core/react 5.9.4 and a

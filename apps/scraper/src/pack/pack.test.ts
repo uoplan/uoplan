@@ -1,0 +1,224 @@
+import fc from "fast-check";
+import { describe, expect, it } from "vitest";
+import type { SectionsFile, SubjectFile } from "@uoplan/data/schema";
+import { requires } from "./catalogue.ts";
+import { trimRow } from "./codes.ts";
+import { Average, answerAverage, gradeRow, surveyRow, surveyTopic } from "./marks.ts";
+import { pack } from "./pack.ts";
+import type { Save } from "./pack.ts";
+import { lectureGroups, meetings } from "./sections.ts";
+import type { Source, SourceSection, SourceTime } from "./source.ts";
+import { termWeeks, weekMask } from "./weeks.ts";
+
+const winter = termWeeks([["2027-01-11", "2027-04-14"]]);
+const DAYS = ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"];
+const iso = (day: number) => new Date(Date.UTC(2027, 0, 11 + day)).toISOString().slice(0, 10);
+
+const section = (sectionCode: string, component: string, more: Partial<SourceSection> = {}) =>
+  ({ sectionCode, component, section: sectionCode, times: [], ...more }) satisfies SourceSection;
+
+describe("weeks", () => {
+  it("counts from the Monday of the first class", () => {
+    expect(termWeeks([["2026-09-09", "2026-12-09"]])).toEqual({
+      firstMonday: "2026-09-07",
+      weeks: 14,
+      starts: "2026-09-09",
+      ends: "2026-12-09",
+    });
+  });
+
+  it("ignores a date far outside the term", () => {
+    const ranges: [string, string][] = [
+      ["2026-09-09", "2026-12-09"],
+      ["2026-09-09", "2026-12-09"],
+      ["2026-05-11", "2027-04-27"],
+    ];
+    expect(termWeeks(ranges).weeks).toBe(14);
+  });
+
+  it("skips the first week for a day before the start", () => {
+    const fall = termWeeks([["2026-09-09", "2026-12-09"]]);
+    expect(weekMask(fall, 0, fall.starts, fall.ends) & 1).toBe(0);
+    expect(weekMask(fall, 2, fall.starts, fall.ends) & 1).toBe(1);
+  });
+});
+
+describe("meetings", () => {
+  it("joins the dates of a class held every two weeks", () => {
+    const times = [0, 14, 28].map((d) => ({
+      day: "Mo",
+      startMinutes: 600,
+      endMinutes: 680,
+      meetingDates: [iso(d), iso(d)],
+    }));
+    expect(meetings(times, winter)).toEqual([[0, 600, 680, 0b10101]]);
+  });
+
+  it("holds exactly the classes of the source, whatever the ranges", () => {
+    const time = fc
+      .tuple(fc.nat(6), fc.nat(2), fc.nat(80), fc.nat(40))
+      .map(([day, slot, from, length]): SourceTime => ({
+        day: DAYS[day],
+        startMinutes: 600 + slot * 90,
+        endMinutes: 680 + slot * 90,
+        meetingDates: [iso(from), iso(from + length)],
+      }));
+    fc.assert(
+      fc.property(fc.array(time, { maxLength: 8 }), (times) => {
+        const expected = new Set<string>();
+        for (const t of times) {
+          for (let d = 0; d < winter.weeks * 7; d++) {
+            const inside = iso(d) >= t.meetingDates![0] && iso(d) <= t.meetingDates![1];
+            if (inside && DAYS[d % 7] === t.day) expected.add(`${iso(d)} ${t.startMinutes}`);
+          }
+        }
+        const packed = new Set<string>();
+        for (const [day, start, , weeks] of meetings(times, winter)) {
+          for (let w = 0; w < 32; w++) {
+            if ((weeks >>> w) & 1) packed.add(`${iso(w * 7 + day)} ${start}`);
+          }
+        }
+        expect(packed).toEqual(expected);
+      }),
+    );
+  });
+});
+
+describe("lectureGroups", () => {
+  const groups = (list: SourceSection[]) =>
+    Object.fromEntries([...lectureGroups(list)].map(([s, g]) => [s.sectionCode, g]));
+
+  it("matches labs by letter", () => {
+    const list = ["A00", "B00"].map((s) => section(s, "LEC"));
+    const labs = ["A01", "B01", "Z01"].map((s) => section(s, "LAB"));
+    expect(groups([...list, ...labs])).toEqual({ A00: [1], B00: [2], A01: [1], B01: [2] });
+  });
+
+  it("prefers the school's own links", () => {
+    const list = [
+      section("A", "LEC", { links: [["T01", "T02"]] }),
+      section("B", "LEC", { links: [["T02"]] }),
+      section("T01", "TUT"),
+      section("T02", "TUT"),
+    ];
+    expect(groups(list)).toEqual({ A: [1], B: [2], T01: [1], T02: [1, 2] });
+  });
+
+  it("leaves a single lecture alone", () => {
+    expect(groups([section("A00", "LEC"), section("A01", "LAB")])).toEqual({});
+  });
+});
+
+describe("marks", () => {
+  it("averages letters only", () => {
+    const row = gradeRow("2261", 4, { "A+": 1, B: 1, F: 0, DR: 2, S: 3 })!;
+    expect(row).toEqual(["2261", 4, [1, 0, 0, 0, 1], 2, 3]);
+    expect(new Average().add(row[2]).value).toBe(800);
+    expect(gradeRow("2261", 4, { A: 0 })).toBeNull();
+  });
+
+  it("reads both survey wordings", () => {
+    expect(surveyTopic("The course is well organized")).toBe("organized");
+    expect(surveyTopic("The professor’s feedback contributes to my learning.")).toBe("feedback");
+    expect(surveyTopic("What is the percentage of classes you attended?")).toBeUndefined();
+    const options = [
+      { label: "agree", count: 1 },
+      { label: "disagree", count: 1 },
+      { label: "question not applicable", count: 9 },
+    ];
+    expect(answerAverage(options)).toBe(3);
+    expect(surveyRow("2261", 1, { section: "A", professor: "", questions: [] })).toBeNull();
+  });
+});
+
+it("trims empty values from the end of a row only", () => {
+  expect(trimRow(["1", 0, 5, 0, undefined])).toEqual(["1", 0, 5]);
+});
+
+it("drops prerequisite groups that hold one thing", () => {
+  const course = { type: "course" as const, code: "mat1320" };
+  expect(requires({ type: "and_group", children: [course] })).toEqual({
+    type: "course",
+    code: "MAT 1320",
+  });
+  expect(requires({ type: "or_group", children: [] })).toBeNull();
+});
+
+describe("pack", () => {
+  const source: Source = {
+    catalogues: [
+      { year: 2025, courses: [{ code: "CSI 1000", title: "Old" }], programs: [] },
+      {
+        year: 2026,
+        courses: [{ code: "CSI 2110", title: "Data Structures", credits: 3, description: "Trees" }],
+        programs: [{ title: "Minor in X", slug: "undergrad/minor-x", requirements: [] }],
+      },
+    ],
+    disciplines: { faculties: [], disciplines: [{ code: "CSI", name: "Computer Science" }] },
+    terms: [{ termId: "2271", name: "2027 Winter Term" }],
+    schedules: [
+      {
+        termId: "2271",
+        schedules: [
+          {
+            courseCode: "CSI2110",
+            components: {
+              LEC: [
+                section("A00", "LEC", {
+                  status: "Closed",
+                  times: [
+                    {
+                      day: "Mo",
+                      startMinutes: 600,
+                      endMinutes: 680,
+                      instructor: "Ada Lovelace",
+                      meetingDates: ["2027-01-11", "2027-04-14"],
+                    },
+                  ],
+                }),
+              ],
+            },
+          },
+          { courseCode: "NEW 1100", title: "Brand New", components: { LEC: [section("A00", "LEC")] } },
+        ],
+      },
+    ],
+    grades: [
+      {
+        code: "CSI 2110",
+        sections: [{ termId: 2261, section: "A", name: "Ada Lovelace", distribution: { A: 10 } }],
+      },
+    ],
+    professors: [{ slug: "ada-2", name: "Ada Lovelace", legacyIds: [], rating: 4.5, aliases: [] }],
+    surveys: [],
+    dates: {},
+  };
+  const files = new Map<string, unknown>();
+  const save: Save = {
+    file: (name, content) => (files.set(name, content), name),
+    folder: (name, all) => (all.forEach((c, key) => files.set(`${name}/${key}`, c)), name),
+  };
+  const index = pack("uottawa", source, "2026-12-24", save);
+
+  it("lists current courses, and keeps old ones apart", () => {
+    expect(index.subjects.map((s) => [s.code, s.courses])).toEqual([
+      ["CSI", [["2110", "Data Structures", 3, 1, 900, 10]]],
+      ["NEW", [["1100", "Brand New", 0, 1]]],
+    ]);
+    expect(files.get("retired")).toEqual({ CSI: [["1000", "Old"]] });
+  });
+
+  it("names the people in each file", () => {
+    const sections = files.get("sections/2271/CSI") as SectionsFile;
+    expect(sections.people).toEqual({ 0: ["Ada Lovelace", 45, "ada-2"] });
+    expect(sections.courses[0].sections[0]).toMatchObject({
+      status: "full",
+      professors: [0],
+      rating: 45,
+      grade: 900,
+    });
+    const subject = files.get("subjects/CSI-2") as SubjectFile;
+    expect(subject.courses["2110"].grades).toEqual([["2261", 0, [0, 10]]]);
+    expect(subject.people).toEqual(sections.people);
+  });
+});
