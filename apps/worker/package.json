@@ -10,18 +10,13 @@
     "test:ui": "vitest --ui --coverage"
   },
   "dependencies": {
-    "@resvg/resvg-wasm": "^2.6.2",
-    "@uoplan/calendar": "workspace:*",
-    "@uoplan/core": "workspace:*",
-    "@uoplan/data": "workspace:*",
-    "@uoplan/proto": "workspace:*",
-    "hono": "^4.13.19",
     "postal-mime": "^2.7.4"
   },
   "devDependencies": {
     "@types/node": "^25.5.0",
     "@vitest/coverage-v8": "4.1.7",
     "@vitest/ui": "4.1.7",
+    "fast-check": "^4.3.0",
     "typescript": "^5.8.3",
     "vitest": "^4.1.0",
     "wrangler": "^4.166.0"

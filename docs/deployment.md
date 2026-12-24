@@ -18,6 +18,29 @@ upload` loads the root config instead and fails with
 > `The 'assets' property in your configuration is missing the required 'directory'
 property.`
 
+## What the Worker does
+
+Cloudflare serves the site as static files. `run_worker_first: ["/api/*"]` in
+`wrangler.json` sends only the API to the Worker (`apps/worker`):
+
+| Path                                                   | Purpose                                          |
+| ------------------------------------------------------ | ------------------------------------------------ |
+| `GET /api/donations`                                   | Donation total and goal                          |
+| `POST /api/subscribe`, `/api/unsubscribe`, `/api/send` | [Push notifications](./webpush-notifications.md) |
+| `/api/share/*`                                         | Old share links: `301` to `/schedule`            |
+| `/api/og-image/*`                                      | Old preview images: `301` to `/og-image.png`     |
+
+There is one exception: when a client that does not send `Sec-Fetch-Mode: navigate`
+(a crawler or link preview, not a browser) asks for a path that is not a file,
+Cloudflare calls the Worker, which hands the request back to the static files.
+
+The Worker also receives mail for `donate@uoplan.party`. It records Interac e-Transfer
+notices in the D1 table `donations` and forwards every message to `FORWARD_EMAIL`.
+The KV namespace `DONATIONS` caches the total for an hour.
+
+Secrets, set with `wrangler secret put`: `FORWARD_EMAIL`, `NOTIFY_SECRET`,
+`TURNSTILE_SECRET_KEY`, `VAPID_PRIVATE_KEY`.
+
 ## Why the build is slow by default
 
 The build runs `pnpm build`, which runs `pnpm build:engine-wasm`
@@ -72,8 +95,7 @@ The Cloudflare build needs **no per-school configuration**:
 - `assets.not_found_handling: "single-page-application"` in `wrangler.json`
   already falls `/carleton/*` back to `index.html`, so the school path prefix
   routes without a rule.
-- The `run_worker_first` routes are all `/api/*` — school-neutral paths whose
-  handlers read the school out of the state blob.
+- The Worker only answers `/api/*`, and none of those paths depend on the school.
 - `public/_redirects` only contains legacy uOttawa path migrations
   (`/step/*`, `/calendar/*`), which never existed under another school and so
   need no prefixed variants.

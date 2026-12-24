@@ -7,14 +7,7 @@
     "binding": "ASSETS",
     "html_handling": "drop-trailing-slash",
     "not_found_handling": "single-page-application",
-    "run_worker_first": [
-      "/api/subscribe",
-      "/api/unsubscribe",
-      "/api/send",
-      "/api/share/*",
-      "/api/og-image/*",
-      "/api/donations"
-    ]
+    "run_worker_first": ["/api/*"]
   },
   "kv_namespaces": [
     {

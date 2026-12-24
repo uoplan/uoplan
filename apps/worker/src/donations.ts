@@ -1,48 +1,39 @@
-import type { Env } from "./index.js";
+import type { Env } from "./env.js";
 
-export const TOTAL_CENTS_KEY = "total_cents";
+/** The D1 `donations` table is the truth; KV only caches its sum. */
+const TOTAL_KEY = "total_cents";
+/** The cached sum expires so that a missed update corrects itself. */
+const TOTAL_TTL_SECONDS = 60 * 60;
 
-interface DonationSummary {
-  goalCents: number;
-  totalCents: number;
-  currency: string;
-  updatedAt: string;
-  reason?: string;
-}
-
-/**
- * Returns the running donation total in integer cents. The KV value is the fast
- * path; if it is missing (e.g. first run or after a KV reset) we recompute the
- * authoritative sum from D1 and backfill KV.
- */
-async function getDonationTotalCents(env: Env): Promise<number> {
-  const cached = await env.DONATIONS.get(TOTAL_CENTS_KEY);
-  if (cached !== null) {
-    const parsed = Number.parseInt(cached, 10);
-    if (Number.isFinite(parsed)) return parsed;
-  }
-
-  const total = await sumDonationsFromD1(env);
-  await env.DONATIONS.put(TOTAL_CENTS_KEY, String(total));
-  return total;
-}
-
-async function sumDonationsFromD1(env: Env): Promise<number> {
-  const row = await env.DONATIONS_DB.prepare(
-    "SELECT COALESCE(SUM(amount_cents), 0) AS total FROM donations",
-  ).first<{ total: number }>();
-  return row?.total ?? 0;
-}
-
-export async function buildDonationSummary(env: Env): Promise<DonationSummary> {
-  const goalCents = Number.parseInt(env.DONATION_GOAL_CENTS ?? "0", 10) || 0;
-  const totalCents = await getDonationTotalCents(env);
+/** `GET /api/donations`: progress towards the donation goal. */
+export async function getDonations(_request: Request, env: Env): Promise<Response> {
   const reason = env.DONATION_REASON?.trim();
-  return {
-    goalCents,
-    totalCents,
-    currency: env.DONATION_CURRENCY ?? "CAD",
+  const summary = {
+    goalCents: Number.parseInt(env.DONATION_GOAL_CENTS, 10) || 0,
+    totalCents: await getTotalCents(env),
+    currency: env.DONATION_CURRENCY,
     updatedAt: new Date().toISOString(),
     ...(reason ? { reason } : {}),
   };
+  return Response.json(summary, { headers: { "Cache-Control": "public, max-age=60" } });
+}
+
+async function getTotalCents(env: Env): Promise<number> {
+  const cached = await env.DONATIONS.get(TOTAL_KEY);
+  return cached && /^\d+$/.test(cached) ? Number(cached) : refreshTotalCents(env);
+}
+
+/** Sums the donations again and caches the result. */
+export async function refreshTotalCents(env: Env): Promise<number> {
+  const row = await env.DONATIONS_DB.prepare(
+    "SELECT COALESCE(SUM(amount_cents), 0) AS total FROM donations",
+  ).first<{ total: number }>();
+  const total = row?.total ?? 0;
+  try {
+    await env.DONATIONS.put(TOTAL_KEY, String(total), { expirationTtl: TOTAL_TTL_SECONDS });
+  } catch (error) {
+    // oxlint-disable-next-line no-console -- Worker logs
+    console.error("Failed to cache the donation total:", error);
+  }
+  return total;
 }
