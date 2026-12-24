@@ -31,7 +31,6 @@ jobs:
         if: success() || failure()
       - run: pnpm check:arch
         if: success() || failure()
-        if: success() || failure()
 
   test:
     runs-on: ubuntu-latest
