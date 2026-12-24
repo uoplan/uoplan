@@ -1,0 +1,20 @@
+{
+  "description": "A timetable as the website hands it to the command-line tool: the protobuf SchedulePayload in base64. Tests on both sides read this file.",
+  "base64Std": "CMkREiEKB0NTSTIxMTASCgoDTEVDEgNBMDASCgoDTEFCEgNMMDESFQoHTUFUMTMyMBIKCgNMRUMSA0IwMA==",
+  "payload": {
+    "termId": 2249,
+    "courses": [
+      {
+        "courseCode": "CSI2110",
+        "sections": [
+          { "component": "LEC", "section": "A00" },
+          { "component": "LAB", "section": "L01" }
+        ]
+      },
+      {
+        "courseCode": "MAT1320",
+        "sections": [{ "component": "LEC", "section": "B00" }]
+      }
+    ]
+  }
+}

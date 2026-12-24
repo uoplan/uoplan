@@ -1,28 +1,12 @@
-# Docs
+# Documentation
 
-| Document                                                                                                                       | What it covers                                                                                     |
-| ------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------- |
-| [feedback-survey.md](./feedback-survey.md)                                                                                     | Feedback form and persistent website invitation                                                    |
-| [multi-school.md](./multi-school.md)                                                                                           | uOttawa + Carleton — school registry, URL prefixes, asset namespacing, feature gating, scrape CI   |
-| [multi-year-catalogue.md](./multi-year-catalogue.md)                                                                           | Per-year catalogue scraping, manifest format, first-year program selection                         |
-| [course-prerequisites.md](./course-prerequisites.md)                                                                           | Prerequisite data model and how prerequisites are parsed and represented                           |
-| [schedule-generation.md](./schedule-generation.md)                                                                             | Schedule generation algorithm and constraints                                                      |
-| [state-encoding.md](./state-encoding.md)                                                                                       | Binary state encoding for URL sharing and localStorage persistence                                 |
-| [modularization.md](./modularization.md)                                                                                       | Package graph north star, write-once stack, core split, dual-impl collapse plan                    |
-| [store-architecture.md](./store-architecture.md)                                                                               | Zustand slice pattern (`@uoplan/store`) and projection hooks                                       |
-| [requirements-steps.md](./requirements-steps.md)                                                                               | Assign and Constrain wizard steps — state, semantics, and how to change constraint logic           |
-| [calendar-view.md](./calendar-view.md)                                                                                         | Custom WeekCalendar component — time-grid layout, lane assignment, and schedule animation          |
-| [webpush-notifications.md](./webpush-notifications.md)                                                                         | Web Push notification system — Worker, frontend toggle, and term-detection GitHub Action           |
-| [explore-search.md](./explore-search.md)                                                                                       | Explore search — `/search/` page, card components, and grade data aggregation                      |
-| [grades-pipeline.md](./grades-pipeline.md)                                                                                     | Registrar grade xlsx → CSV → `grades.json` → `.pb`; adding new terms                               |
-| [scraper-resilience.md](./scraper-resilience.md)                                                                               | WAF bot-challenge handling for the catalogue scrape; per-term important-dates scraper              |
-| [analytics.md](./analytics.md)                                                                                                 | Anonymous PostHog analytics: env vars, proxy, and setup                                            |
-| [cli.md](./cli.md)                                                                                                             | `@uoplan/cli` — command-line course cart and enrollment tool                                       |
-| [enrol-cli-modal.md](./enrol-cli-modal.md)                                                                                     | "Enrol via CLI" button and modal — encodes schedule as base64url protobuf for the CLI              |
-| [uenroll-import.md](./uenroll-import.md)                                                                                       | Import from uEnroll — parses uenroll.ca schedule URLs and loads them into the calendar             |
-| [uozone-schedule-import.md](./uozone-schedule-import.md)                                                                       | Official uoZone saved-page import — exact sections, meeting locations, and ICS export              |
-| [week-preview-panel.md](./week-preview-panel.md)                                                                               | Visual week-group navigation panel — mini calendar cards for schedules with multiple week patterns |
-| [share-og-image.md](./share-og-image.md)                                                                                       | Share URL & OG image — `/api/share/:state` HTML redirect and `/api/og-image/:state` PNG preview    |
-| [deployment.md](./deployment.md)                                                                                               | Cloudflare Workers Builds deploy — caching the Rust→WASM engine build via `.pnpm-store`            |
-| [native-deploy.md](./native-deploy.md)                                                                                         | Expo/EAS native app deploy — manual GitHub Actions build and TestFlight / Play internal submit     |
-| [superpowers/specs/2026-04-29-webpush-notifications-design.md](./superpowers/specs/2026-04-29-webpush-notifications-design.md) | WebPush notification system — Cloudflare Worker, frontend toggle (Step 1), and GitHub Action       |
+| Page                                    | What it covers                                                     |
+| --------------------------------------- | ------------------------------------------------------------------ |
+| [Architecture](./architecture.md)       | What the parts are, and how a course becomes a timetable           |
+| [Data](./data.md)                       | Where the course data comes from, and the files the site downloads |
+| [Web app](./web.md)                     | Pages, texts in two languages, saved plans, share links, analytics |
+| [Timetables](./timetables.md)           | How the engine finds and ranks timetables                          |
+| [Deployment](./deployment.md)           | Cloudflare, donations and secrets                                  |
+| [Notifications](./notifications.md)     | Telling people that a new term is out                              |
+| [Mobile app](./mobile.md)               | Building the app and sending it to the stores                      |
+| [Enrolment tool](../apps/cli/README.md) | `uoplan`, the command that enrols you from a terminal              |

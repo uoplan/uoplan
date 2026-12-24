@@ -151,10 +151,9 @@ mod tests {
     use super::decode_payload;
 
     // Shared cross-language wire contract for cli.proto's SchedulePayload.
-    // The TS encoder (packages/schedule/src/tests/cliPayloadContract.test.ts)
-    // pins the same fixture; both sides must agree on the bytes.
+    // The website writes these bytes; packages/exchange/src/enrol.test.ts reads the same file.
     const FIXTURE: &str =
-        include_str!("../../../../../packages/proto/fixtures/cli-schedule-payload.json");
+        include_str!("../../../fixtures/schedule-payload.json");
 
     #[test]
     fn decodes_shared_fixture_payload() {

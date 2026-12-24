@@ -1,5 +1,6 @@
 .courses {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 6px;
 }
 
@@ -115,6 +116,7 @@
 
 .suggestions {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 6px;
 }
 

@@ -53,7 +53,11 @@ export function Start() {
           : Array.from({ length: 4 }, (_, i) => <Skeleton key={i} width={122} height={44} />)}
       </div>
       {!degree && (
-        <button type="button" className={css.degree} onClick={() => openOverlay({ show: "degree" })}>
+        <button
+          type="button"
+          className={css.degree}
+          onClick={() => openOverlay({ show: "degree" })}
+        >
           <Icon name="degree" size={22} />
           <span className="grow">
             <b>{t.degree}</b>

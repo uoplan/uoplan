@@ -168,11 +168,11 @@ export const LETTER_POINTS = [10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0] as const;
 
 /**
  * Grades of one section. `counts` follows {@link LETTERS}, trailing zeros left
- * off; `dropped` students withdrew; `other` got a pass, fail or incomplete mark.
+ * off; `dropped` students withdrew; `professor` is -1 when unknown; `other` got a pass, fail or incomplete mark.
  */
 export type GradeRow = [
   term: TermId,
-  professor: ProfessorRef | -1,
+  professor: ProfessorRef,
   counts: number[],
   dropped?: number,
   other?: number,
@@ -202,7 +202,7 @@ export type SurveyTopic = (typeof SURVEY_TOPICS)[number];
 /** Answers out of 5, times 100, in {@link SURVEY_TOPICS} order; 0 when not asked. */
 export type SurveyRow = [
   term: TermId,
-  professor: ProfessorRef | -1,
+  professor: ProfessorRef,
   answered: number,
   invited: number,
   scores: number[],

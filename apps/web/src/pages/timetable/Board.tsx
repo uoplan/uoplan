@@ -4,9 +4,8 @@ import { useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import { openOverlay } from "../../app/overlay.ts";
 import { planner, usePlan, usePlanner, useTerm } from "../../app/planner.ts";
-import { defineText, useText } from "../../app/text.ts";
+import { defineText, useLanguage, useText } from "../../app/text.ts";
 import { listOf } from "../../app/patterns.ts";
-import { useLanguage } from "../../app/text.ts";
 import { Button, IconButton } from "../../ui/Button.tsx";
 import css from "./Board.module.css";
 import { NoFit } from "./NoFit.tsx";
@@ -16,7 +15,7 @@ import { Week } from "./Week.tsx";
 import type { Spot } from "./Week.tsx";
 import { Weeks } from "./Weeks.tsx";
 
-export const text = defineText({
+const text = defineText({
   en: {
     after10: "Start after 10",
     fridays: "Fridays off",
@@ -83,7 +82,8 @@ export function Board() {
       if (same) {
         // Several sections at the same time make one spot.
         const count = Number(same[0].section) + 1;
-        for (const spot of same) Object.assign(spot, { section: String(count), title: t.sections(count) });
+        for (const spot of same)
+          Object.assign(spot, { section: String(count), title: t.sections(count) });
         continue;
       }
       const note = swap.moves.length > 0 ? t.moves(listOf(language, swap.moves)) : t.stays;
@@ -100,7 +100,9 @@ export function Board() {
         })),
       );
     }
-    return [...byTimes].flatMap(([times, list]) => list.map((spot) => ({ ...spot, section: times })));
+    return [...byTimes].flatMap(([times, list]) =>
+      list.map((spot) => ({ ...spot, section: times })),
+    );
   };
 
   const untimed = courses.filter(

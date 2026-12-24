@@ -1,11 +1,11 @@
 import { readFileSync } from "node:fs";
-import { SchoolData } from "@uoplan/data";
+import type { SchoolData } from "@uoplan/data";
 import type { IndexFile, Meeting, Section, SectionCourse, Term } from "@uoplan/data/schema";
 import { createEngine } from "@uoplan/engine";
 import fc from "fast-check";
 import { beforeEach, describe, expect, it } from "vitest";
 import { Arranger } from "./engine.ts";
-import { Planner, defaultTerm } from "./planner.ts";
+import { defaultTerm, Planner } from "./planner.ts";
 
 const wasm = new WebAssembly.Module(
   readFileSync(new URL("../../engine/engine.wasm", import.meta.url)),

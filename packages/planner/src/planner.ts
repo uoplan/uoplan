@@ -325,7 +325,7 @@ export class Planner {
       const at = timetables.findIndex((t) => same(t, current));
       if (at >= 0) return { timetables, at };
       const complete = before.courses.every((c) => current[c]);
-      const real = complete && !changedCourses(before, current, snapshots).length;
+      const real = complete && changedCourses(before, current, snapshots).length === 0;
       if (real && arranger.arrange({ ...this.wishes(), pins: current }).total > 0) {
         return { timetables: [current, ...timetables], at: 0 };
       }
@@ -394,7 +394,8 @@ export function swapTo(
     Object.entries(swap.sections).filter(([t, id]) => t !== type && now[t] !== id).length;
   return swaps
     .filter((swap) => swap.sections[type] === section)
-    .reduce<Swap | undefined>((a, b) => (a && changes(a) <= changes(b) ? a : b), undefined);
+    .sort((a, b) => changes(a) - changes(b))
+    .at(0);
 }
 
 export const planOf = (state: Pick<Saved, "term" | "plans">): Plan =>

@@ -1,6 +1,6 @@
 /** A chosen course: its sections, and what can be done with it. */
 
-import { swapTo } from "@uoplan/planner";
+import { patternOf, swapTo } from "@uoplan/planner";
 import type { Swap } from "@uoplan/planner";
 import type { People, Section } from "@uoplan/data/schema";
 import { slugify } from "@uoplan/data/words";
@@ -13,7 +13,6 @@ import { sectionTimes } from "../../app/sections.ts";
 import { defineText, useLanguage, useText } from "../../app/text.ts";
 import { Button, LinkButton } from "../../ui/Button.tsx";
 import { Dialog } from "../../ui/Dialog.tsx";
-import { patternOf } from "@uoplan/planner";
 import css from "./CourseDialog.module.css";
 import { openSide } from "./side.ts";
 
@@ -84,9 +83,7 @@ export default function CourseDialog({ code, onClose }: { code: string; onClose:
       )}
       {types.map((type) => (
         <section key={type}>
-          <h3>
-            {types.length > 1 ? classType(language, type) : t.choose}
-          </h3>
+          <h3>{types.length > 1 ? classType(language, type) : t.choose}</h3>
           <div className={css.sections}>
             {inOrder(sections, type, chosen[type]).map((section) => (
               <Option
@@ -189,4 +186,3 @@ function Option({ code, section, people, mine, swap }: OptionProps) {
     </button>
   );
 }
-

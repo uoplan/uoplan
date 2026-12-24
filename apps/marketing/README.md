@@ -7,16 +7,15 @@ product-photography poses, each showing a light-mode app screen beside a flip-wo
 headline, cut together with quick cross-dissolves over an original synthesized
 soundtrack.
 
-> **This package is intentionally NOT part of the pnpm workspace.** It pulls heavy,
-> frequently-/freshly-published Remotion + three deps that would trip the monorepo's
-> 1-week `minimumReleaseAge` gate on every root `pnpm install`. It manages its own
-> `node_modules` + lockfile and is installed/run standalone (see below).
+> **Not part of the pnpm workspace.** It needs many large packages that nothing
+> else does, so it has its own `pnpm-workspace.yaml`, lockfile and `node_modules`.
+> The videos and screenshots here still show the design before the 2026 rewrite.
 
 ## One-time setup
 
 ```bash
 cd apps/marketing
-pnpm install --ignore-workspace          # standalone install (bypasses the repo age gate)
+pnpm install
 ```
 
 Then download the iPhone model (git-ignored, ~24 MB) — see

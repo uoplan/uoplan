@@ -21,26 +21,7 @@ on:
       submit:
         description: "Submit latest completed production build to TestFlight / Play internal track"
         type: boolean
-        default: true
-  # Reusable entry point so release automation (release-please) can trigger a
-  # production build + store submission on every new app release.
-  workflow_call:
-    inputs:
-      platform:
-        description: "Platform to build (ios | android | all)"
-        type: string
-        default: all
-      profile:
-        description: "EAS build profile"
-        type: string
-        default: production
-      submit:
-        description: "Submit the build to TestFlight / Play internal track"
-        type: boolean
-        default: true
-    secrets:
-      EXPO_TOKEN:
-        required: true
+        default: false
 
 permissions:
   contents: read
@@ -84,6 +65,8 @@ jobs:
       # The app uses custom native modules (e.g. the JNI schedule engine) and is
       # never run via Expo Go, so silence EAS's "you use Expo Go" heuristic warning.
       EAS_BUILD_NO_EXPO_GO_WARNING: "true"
+      # The newest eas-cli that is at least two weeks old, in minutes.
+      npm_config_minimum_release_age: "20160"
       PLATFORM: ${{ matrix.platform }}
       PROFILE: ${{ inputs.profile }}
       SHOULD_SUBMIT: ${{ inputs.submit }}
@@ -92,7 +75,7 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Setup Node + pnpm
-        uses: ./.github/actions/setup-node-pnpm
+        uses: ./.github/actions/setup
 
       - name: Setup Java (Android)
         if: matrix.platform == 'android'
@@ -114,20 +97,6 @@ jobs:
 
       - name: Setup Rust toolchain
         uses: dtolnay/rust-toolchain@stable
-
-      - name: Install protoc
-        shell: bash
-        run: |
-          set -euo pipefail
-          # `pnpm generate` (run by the EAS postinstall) compiles the protobufs.
-          # The protoc npm package usually provides the binary, but install a
-          # system protoc as a guaranteed fallback.
-          if [[ "$RUNNER_OS" == "Linux" ]]; then
-            sudo apt-get update
-            sudo apt-get install -y --no-install-recommends protobuf-compiler
-          else
-            brew list protobuf >/dev/null 2>&1 || brew install protobuf
-          fi
 
       - name: Setup EAS CLI
         uses: expo/expo-github-action@v8

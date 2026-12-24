@@ -27,9 +27,6 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Verify cli.proto matches the canonical @uoplan/proto schema
-        run: diff -u packages/proto/proto/cli.proto apps/cli/proto/cli.proto
-
       - name: Install Rust
         uses: dtolnay/rust-toolchain@stable
         with:

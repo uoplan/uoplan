@@ -1,0 +1,33 @@
+# Nothing younger than two weeks, as `minimumReleaseAge` in pnpm-workspace.yaml asks too:
+# a hijacked release is usually found and withdrawn within days.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: monthly
+    cooldown:
+      default-days: 14
+    groups:
+      minor-and-patch:
+        update-types: [minor, patch]
+
+  - package-ecosystem: cargo
+    directories: [/packages/engine, /apps/cli]
+    schedule:
+      interval: monthly
+    cooldown:
+      default-days: 14
+    groups:
+      cargo:
+        patterns: ["*"]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    cooldown:
+      default-days: 14
+    groups:
+      actions:
+        patterns: ["*"]

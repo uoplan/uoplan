@@ -1,24 +1,21 @@
+# Quick checks of what is about to be committed. CI runs everything.
 pre-commit:
+  parallel: true
   commands:
-    oxfmt:
-      glob: "**/*.{cjs,cts,html,js,json,jsx,md,mjs,mts,ts,tsx,yml,yaml}"
+    format:
+      glob: "*.{css,html,js,json,jsx,md,mjs,mts,ts,tsx,yml,yaml}"
       run: pnpm exec oxfmt --no-error-on-unmatched-pattern --check {staged_files}
-    oxlint:
-      glob: "**/*.{js,jsx,ts,tsx,mjs,cjs}"
+    lint:
+      glob: "*.{js,mjs,mts,ts,tsx}"
       run: pnpm exec oxlint --no-error-on-unmatched-pattern {staged_files}
     typecheck:
-      glob: "**/*.{ts,tsx,mts,cts}"
+      glob: "*.{mts,ts,tsx}"
       run: pnpm typecheck
-    check-i18n:
-      glob: "{**/locales/**/*.po,apps/web/src/**/*.{ts,tsx},apps/native/src/**/*.{ts,tsx}}"
-      run: pnpm check:i18n
-    fallow:
-      glob: "**/*.{js,jsx,ts,tsx,mjs,cjs,mts,cts}"
-      # health (complexity/CRAP) analysis is temporarily disabled — see CLAUDE.md.
-      run: pnpm check:fallow
-    check-bulk-files:
-      glob: "**/*"
-      run: pnpm check:bulk-files
-    cargo-clippy:
-      glob: "apps/cli/**"
-      run: cargo clippy --manifest-path apps/cli/Cargo.toml -- -D warnings
+    architecture:
+      glob: "{apps,packages}/**/*.{ts,tsx}"
+      run: pnpm check:arch
+    clippy:
+      glob: "{apps/cli,packages/engine}/**/*.rs"
+      run: |
+        cargo clippy --manifest-path packages/engine/Cargo.toml -- -D warnings
+        cargo clippy --manifest-path apps/cli/Cargo.toml -- -D warnings

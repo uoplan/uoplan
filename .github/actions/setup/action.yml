@@ -1,0 +1,32 @@
+name: Set up the project
+description: Installs Node, pnpm and the dependencies; with `app`, also what the site is built from.
+
+inputs:
+  app:
+    description: Build the engine and pack the course data too
+    default: "false"
+
+runs:
+  using: composite
+  steps:
+    - uses: pnpm/action-setup@v4
+    - uses: actions/setup-node@v4
+      with:
+        node-version: 24.x
+        cache: pnpm
+    - run: pnpm install --frozen-lockfile
+      shell: bash
+
+    - if: inputs.app == 'true'
+      id: engine
+      uses: actions/cache@v4
+      with:
+        path: packages/engine/engine.wasm
+        key: engine-${{ hashFiles('packages/engine/src/**', 'packages/engine/Cargo.*', 'packages/engine/rust-toolchain.toml') }}
+    - if: inputs.app == 'true' && steps.engine.outputs.cache-hit == 'true'
+      # The checkout is newer than the cached file, which would build it again.
+      run: touch packages/engine/engine.wasm
+      shell: bash
+    - if: inputs.app == 'true'
+      run: pnpm prepare:app
+      shell: bash

@@ -1,3 +1,4 @@
+import fixture from "../../../apps/cli/fixtures/schedule-payload.json" with { type: "json" };
 import { expect, test } from "vitest";
 import { enrolCommand, enrolText } from "./enrol.ts";
 
@@ -17,8 +18,6 @@ test("text to enrol from", () => {
 });
 
 test("the command holds the bytes the tool's own test reads", () => {
-  // From packages/proto/fixtures/cli-schedule-payload.json, which `apps/cli` decodes in its tests.
-  const payload =
-    "CMkREiEKB0NTSTIxMTASCgoDTEVDEgNBMDASCgoDTEFCEgNMMDESFQoHTUFUMTMyMBIKCgNMRUMSA0IwMA";
+  const payload = fixture.base64Std.replace(/=+$/, "");
   expect(enrolCommand("2249", courses)).toBe(`uoplan run ${payload}`);
 });

@@ -9,7 +9,7 @@
     "./engine.wasm": "./engine.wasm"
   },
   "scripts": {
-    "build": "cargo build --release --target wasm32-unknown-unknown && node -e \"fs.copyFileSync('target/wasm32-unknown-unknown/release/uoplan_engine.wasm', 'engine.wasm')\"",
+    "build": "./build.sh",
     "test:rust": "cargo test --release",
     "test": "vitest run",
     "typecheck": "tsgo --noEmit -p tsconfig.json"

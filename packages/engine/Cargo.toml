@@ -21,7 +21,8 @@ jni = { version = "0.21", default-features = false }
 proptest = "1"
 
 [profile.release]
-opt-level = 3
+# Half the speed of 3, still under a millisecond, and a fifth less to download.
+opt-level = "s"
 lto = true
 codegen-units = 1
 panic = "abort"

@@ -69,6 +69,8 @@ interface Props {
 
 interface Drag {
   key: string;
+  /** Pixels per hour when it began, so that nothing else moves when the week grows. */
+  hour: number;
   x: number;
   y: number;
   spots: Spot[];
@@ -87,8 +89,10 @@ export function Week({ slots, colors, blocked = [], actions, faded }: Props) {
   /** The click that ends a drag must not open the class. */
   const dragged = useRef(false);
 
-  const days = daysShown([...slots, ...blocked]);
-  const [from, to] = hoursShown([...slots, ...blocked]);
+  // A class can also move past the last hour, so the week grows while it is dragged.
+  const shown = [...slots, ...blocked, ...(drag?.spots ?? [])];
+  const days = daysShown(shown);
+  const [from, to] = hoursShown(shown);
   const place = ({ day, start, end }: Block, lane = 0, lanes = 1): CSSProperties => ({
     left: `${((day + lane / lanes) / days.length) * 100}%`,
     width: `${100 / days.length / lanes}%`,
@@ -112,19 +116,23 @@ export function Week({ slots, colors, blocked = [], actions, faded }: Props) {
     dragged.current = false;
     let spots: Spot[] = [];
     let over: Spot | undefined;
+    const find = async () => {
+      spots = await actions.spots(slot);
+      if (spots.length === 0) say(t.alone);
+      setDrag((now) => now && { ...now, spots });
+    };
     startDrag(event, {
-      start: async () => {
+      start: () => {
         dragged.current = true;
-        setDrag({ key: slot.key, x: 0, y: 0, spots });
-        spots = await actions.spots(slot);
-        if (spots.length === 0) say(t.alone);
-        setDrag((now) => now && { ...now, spots });
+        const hour = (grid.current!.clientHeight * 60) / (to - from);
+        setDrag({ key: slot.key, hour, x: 0, y: 0, spots });
+        void find();
       },
       move: (at, x, y) => {
         const { day, minute } = spotAt(at);
         const hit = spots.find((s) => s.day === day && minute >= s.start && minute < s.end);
         over = hit;
-        setDrag({ key: slot.key, x, y, spots, over: hit?.section });
+        setDrag((now) => now && { ...now, x, y, over: hit?.section });
       },
       end: (dropped) => {
         setDrag(null);
@@ -184,7 +192,16 @@ export function Week({ slots, colors, blocked = [], actions, faded }: Props) {
   const dragging = drag && slots.find((s) => s.key === drag.key);
 
   return (
-    <div className={css.week} style={{ "--days": days.length, "--hours": hours.length - 1 } as CSSProperties}>
+    <div
+      className={css.week}
+      style={
+        {
+          "--days": days.length,
+          "--hours": hours.length - 1,
+          ...(drag && { "--hour": `${drag.hour}px` }),
+        } as CSSProperties
+      }
+    >
       <div className={css.days} aria-hidden="true">
         {days.map((day) => (
           <span key={day}>{dayName(language, day, "short")}</span>
@@ -194,7 +211,11 @@ export function Week({ slots, colors, blocked = [], actions, faded }: Props) {
         {hours.map(
           (hour, i) =>
             i % 2 === 0 && (
-              <span key={hour} data-last={i === hours.length - 1 || undefined} style={{ top: `${(i / (hours.length - 1)) * 100}%` }}>
+              <span
+                key={hour}
+                data-last={i === hours.length - 1 || undefined}
+                style={{ top: `${(i / (hours.length - 1)) * 100}%` }}
+              >
                 {time(hour)}
               </span>
             ),
@@ -202,6 +223,7 @@ export function Week({ slots, colors, blocked = [], actions, faded }: Props) {
       </div>
       <div
         ref={grid}
+        data-testid="week"
         className={`${css.grid} ${faded ? css.faded : ""} ${drag ? css.dragging : ""}`}
         onPointerDown={paint}
         onContextMenu={(event) => {
@@ -212,7 +234,11 @@ export function Week({ slots, colors, blocked = [], actions, faded }: Props) {
         {hours.map(
           (hour, i) =>
             i % 2 === 0 && (
-              <i key={hour} className={css.line} style={{ top: `${(i / (hours.length - 1)) * 100}%` }} />
+              <i
+                key={hour}
+                className={css.line}
+                style={{ top: `${(i / (hours.length - 1)) * 100}%` }}
+              />
             ),
         )}
         {blocked.map((block, i) => {
@@ -294,7 +320,11 @@ export function Week({ slots, colors, blocked = [], actions, faded }: Props) {
                 disabled={!actions}
                 aria-label={t.label([slot.course, type, note].filter(Boolean).join(", "), when)}
                 title={`${when}${slot.online ? `, ${t.online}` : ""}`}
-                className={slot.held ? `${css.class} color-${colors[slot.course] ?? 0}` : `${css.class} ${css.away}`}
+                className={
+                  slot.held
+                    ? `${css.class} color-${colors[slot.course] ?? 0}`
+                    : `${css.class} ${css.away}`
+                }
                 onPointerDown={dragClass(slot)}
                 onClick={() => {
                   if (!dragged.current) actions?.open(slot.course);

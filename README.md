@@ -13,9 +13,23 @@ What you can do with it:
 - Share a timetable with a link, add it to your calendar app, or bring in a schedule from uoZone or uEnroll.
 - Use it in English or French, on the web or in the iOS and Android apps.
 
+### Working on it
+
+You need [Node 24](https://nodejs.org), [pnpm](https://pnpm.io) and [Rust](https://rustup.rs).
+
+```bash
+pnpm install
+```
+
+```bash
+pnpm dev
+```
+
+The [documentation](docs/README.md) starts with how the parts fit together.
+
 ### Privacy
 
-uoplan uses anonymous analytics without cookies. There is no session replay. Developer setup is in [docs/analytics.md](docs/analytics.md).
+Your courses, transcript and timetable stay on your device. uoplan counts page views and a few actions anonymously, without cookies or recordings, and you can turn that off.
 
 ### Acknowledgements
 

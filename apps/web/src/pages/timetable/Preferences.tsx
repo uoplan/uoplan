@@ -1,4 +1,4 @@
-import type { Preferences as Values, Priority } from "@uoplan/planner";
+import type { Priority, Preferences as Values } from "@uoplan/planner";
 import { useState } from "react";
 import { school } from "../../app/data.ts";
 import { dayName, time } from "../../app/format.ts";
@@ -196,7 +196,7 @@ function BlockedTimes() {
   const [adding, setAdding] = useState(false);
   const add = (form: FormData) => {
     const minutes = (name: string) => {
-      const [hours, rest] = String(form.get(name)).split(":").map(Number);
+      const [hours, rest] = (form.get(name) as string).split(":").map(Number);
       return hours * 60 + rest;
     };
     const block = { day: Number(form.get("day")), start: minutes("from"), end: minutes("to") };

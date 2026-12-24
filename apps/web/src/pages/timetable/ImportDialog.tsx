@@ -95,10 +95,7 @@ export default function ImportDialog({ onClose }: { onClose: () => void }) {
         </FileButton>
         <p className="mute small">{t.private}</p>
       </section>
-      <form
-        className="stack"
-        action={(form) => open(readUEnroll(String(form.get("link") ?? "")))}
-      >
+      <form className="stack" action={(form) => open(readUEnroll(form.get("link") as string))}>
         <h3>{t.enroll}</h3>
         <div className={css.link}>
           <input name="link" required aria-label={t.link} placeholder="https://uenroll.ca/…" />
