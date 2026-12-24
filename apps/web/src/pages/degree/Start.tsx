@@ -1,4 +1,4 @@
-/** The page before a program is chosen: one question, and what the answer is good for. */
+/** The page before a program is chosen: one question. */
 
 import type { Degree } from "@uoplan/planner";
 import { useState } from "react";
@@ -15,11 +15,9 @@ import { Transcript, withTranscript } from "./Transcript.tsx";
 const text = defineText({
   en: {
     title: "Add your degree",
-    why: "See what you still need, and which courses to take next.",
   },
   fr: {
     title: "Ajoutez votre programme",
-    why: "Voyez ce qu’il vous reste, et quels cours suivre ensuite.",
   },
 });
 
@@ -55,9 +53,6 @@ export function Start({ onSet }: Props) {
       <div className={css.ask}>
         <Ring />
         <h1 data-leaves>{t.title}</h1>
-        <p data-leaves className="mute">
-          {t.why}
-        </p>
         <ProgramPicker
           year={draft.year}
           except={[]}
@@ -66,6 +61,7 @@ export function Start({ onSet }: Props) {
         />
         {school.has.transcripts && (
           <Transcript
+            drop
             onRead={(found) => {
               const degree = withTranscript(draft, found);
               if (degree.programs.length > 0) set(degree);

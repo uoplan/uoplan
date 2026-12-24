@@ -11,6 +11,7 @@ import { Button } from "../../ui/Button.tsx";
 import { CourseSearch } from "../../ui/CourseSearch.tsx";
 import { Icon } from "../../ui/Icon.tsx";
 import { Skeleton } from "../../ui/Skeleton.tsx";
+import { SmallWeek } from "../../ui/SmallWeek.tsx";
 import css from "./Home.module.css";
 import { TermSelect } from "../timetable/TermSelect.tsx";
 
@@ -22,8 +23,7 @@ const text = defineText({
     title: (term: string) => `What are you taking in ${term}?`,
     noTerm: "What are you taking next term?",
     yours: (term: string) => `Your ${term} timetable`,
-    degree: "Not sure yet? Set your degree",
-    degreeSub: "We’ll suggest courses you still need",
+    degree: "For my degree",
     import: "Already have a timetable?",
     from: "Import it from uoZone or uEnroll",
     other: "Planning another term?",
@@ -32,8 +32,7 @@ const text = defineText({
     title: (term) => `Quels cours suivrez-vous à la session ${term.toLowerCase()} ?`,
     noTerm: "Quels cours suivrez-vous à la prochaine session ?",
     yours: (term) => `Votre horaire, session ${term.toLowerCase()}`,
-    degree: "Pas encore sûr ? Choisissez votre programme",
-    degreeSub: "Nous suggérerons les cours qu’il vous reste",
+    degree: "Pour mon programme",
     import: "Vous avez déjà un horaire ?",
     from: "Importez-le d’uoZone ou d’uEnroll",
     other: "Une autre session ?",
@@ -61,7 +60,7 @@ export function Home() {
       <CourseSearch autoFocus={hasMouse} except={courses} onPick={add} />
       <div className={css.chips}>
         {list
-          ? list.slice(0, 4).map((course) => (
+          ? list.slice(0, degree ? 4 : 3).map((course) => (
               <Button
                 key={course.code}
                 icon="plus"
@@ -71,11 +70,18 @@ export function Home() {
                 {course.code}
               </Button>
             ))
-          : Array.from({ length: 4 }, (_, i) => <Skeleton key={i} width={122} height={44} />)}
+          : Array.from({ length: degree ? 4 : 3 }, (_, i) => (
+              <Skeleton key={i} width={122} height={44} />
+            ))}
+        {!degree && (
+          <Link to="/degree" className={css.degree}>
+            <Icon name="degree" size={18} />
+            {t.degree}
+          </Link>
+        )}
       </div>
       {courses.length > 0 && term && (
-        <Link to="/schedule" className={css.card}>
-          <Icon name="calendar" size={22} />
+        <Link to="/schedule" className={css.yours}>
           <span className="grow">
             <b>{t.yours(termName(language, term))}</b>
             <span className={css.codes}>
@@ -86,17 +92,7 @@ export function Home() {
               ))}
             </span>
           </span>
-          <Icon name="right" size={16} />
-        </Link>
-      )}
-      {!degree && (
-        <Link to="/degree" className={css.card}>
-          <Icon name="degree" size={22} />
-          <span className="grow">
-            <b>{t.degree}</b>
-            <span>{t.degreeSub}</span>
-          </span>
-          <Icon name="right" size={16} />
+          <SmallWeek className={css.week} />
         </Link>
       )}
       <p>

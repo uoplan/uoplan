@@ -20,13 +20,9 @@
   padding: 4px 4px 0;
 }
 
-.week {
-  position: relative;
-  flex: none;
+.week,
+.empty {
   height: 190px;
-  overflow: hidden;
-  border-radius: 12px;
-  background: var(--bg);
 }
 
 /* The columns of the days, still open. */
@@ -34,6 +30,8 @@
   display: grid;
   place-items: center;
   padding: 24px;
+  overflow: hidden;
+  border-radius: 12px;
   background: repeating-linear-gradient(
     to right,
     var(--bg) 0 calc(20% - 4px),
@@ -47,21 +45,6 @@
   padding: 6px 10px;
   border-radius: 10px;
   background: var(--bg);
-}
-
-.week span {
-  position: absolute;
-  padding: 1px;
-  transition:
-    top 0.28s var(--ease),
-    left 0.28s var(--ease),
-    height 0.28s var(--ease);
-}
-
-.week i {
-  display: block;
-  height: 100%;
-  border-radius: 4px;
 }
 
 @media (max-width: 960px) {

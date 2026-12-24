@@ -2,3 +2,7 @@
   color: var(--mute);
   line-height: 1.4;
 }
+
+.transcript > label + p {
+  margin-top: 8px;
+}

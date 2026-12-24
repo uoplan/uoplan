@@ -1,0 +1,22 @@
+.week {
+  position: relative;
+  flex: none;
+  overflow: hidden;
+  border-radius: 12px;
+  background: var(--bg);
+}
+
+.week span {
+  position: absolute;
+  padding: 1px;
+  transition:
+    top 0.28s var(--ease),
+    left 0.28s var(--ease),
+    height 0.28s var(--ease);
+}
+
+.week i {
+  display: block;
+  height: 100%;
+  border-radius: 4px;
+}

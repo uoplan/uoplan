@@ -27,35 +27,45 @@
   gap: 8px;
 }
 
-.card {
+/* A question among the answers, so not another course to add. */
+.degree {
   display: flex;
   align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px dashed var(--field);
+  border-radius: 12px;
+  color: var(--accent);
+  font-weight: 600;
+}
+
+/* The week itself, at the size of a stamp. */
+.yours {
+  display: flex;
+  align-items: stretch;
   gap: 16px;
-  padding: 16px 20px;
-  border: 0;
-  border-radius: 14px;
+  padding: 10px 10px 10px 20px;
+  border-radius: 18px;
   background: var(--panel);
   color: var(--ink);
-  font-weight: 400;
-  line-height: 1.35;
-  text-align: left;
   transition: background-color 0.15s;
 }
 
-.card svg:first-child {
-  color: var(--accent);
+.yours > span {
+  align-self: center;
 }
 
-.card span span {
-  display: block;
-  color: var(--mute);
+.yours .week {
+  width: 210px;
+  height: 116px;
 }
 
-.card .codes {
+.codes {
   display: flex;
   flex-wrap: wrap;
   gap: 5px;
-  margin-top: 6px;
+  margin-top: 8px;
 }
 
 .codes i {
@@ -75,12 +85,23 @@
 }
 
 @media (hover: hover) {
-  .card:hover {
+  .degree:hover,
+  .yours:hover {
     text-decoration: none;
     background: var(--hover);
   }
   .link:hover {
     text-decoration: underline;
     text-underline-offset: 3px;
+  }
+}
+
+@media (max-width: 760px) {
+  .yours {
+    padding-left: 16px;
+  }
+  .yours .week {
+    width: 118px;
+    height: auto;
   }
 }

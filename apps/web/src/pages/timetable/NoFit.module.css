@@ -8,24 +8,27 @@
   pointer-events: none;
 }
 
-.card {
-  max-width: 400px;
+.note {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
   margin: 12px;
-  padding: 24px;
+  padding: 8px 8px 8px 18px;
   border: 1px solid var(--line);
   border-radius: 18px;
   background: var(--panel);
-  box-shadow: 0 12px 36px rgb(0 0 0 / 16%);
+  box-shadow: 0 6px 20px rgb(0 0 0 / 10%);
   pointer-events: auto;
 }
 
-.card p {
-  margin: 8px 0 16px;
-  color: var(--mute);
+.note b {
+  margin-right: 8px;
+  padding: 8px 0;
 }
 
-.actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
+.note button {
+  background: var(--soft);
+  border-color: transparent;
+  color: var(--accent);
 }
