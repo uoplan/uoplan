@@ -1,6 +1,6 @@
 import { defineText, useText } from "../../app/text.ts";
 import { Icon } from "../../ui/Icon.tsx";
-import css from "./DegreeDialog.module.css";
+import css from "./CourseTags.module.css";
 
 const text = defineText({
   en: { remove: (code: string) => `Remove ${code}` },

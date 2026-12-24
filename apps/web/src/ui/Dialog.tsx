@@ -13,12 +13,10 @@ interface Props {
   onClose: () => void;
   children: ReactNode;
   wide?: boolean;
-  /** The number of the course colour its top is in. */
-  color?: number;
 }
 
 /** Shown for as long as it is rendered. On a phone it comes up from the bottom. */
-export function Dialog({ title, sub, onClose, children, wide, color }: Props) {
+export function Dialog({ title, sub, onClose, children, wide }: Props) {
   const t = useText(text);
   const ref = useRef<HTMLDialogElement>(null);
   const heading = useId();
@@ -43,12 +41,10 @@ export function Dialog({ title, sub, onClose, children, wide, color }: Props) {
       }}
     >
       <div className={css.body}>
-        <header
-          className={`${css.head} ${color === undefined ? "" : `${css.tinted} color-${color}`}`}
-        >
+        <header className={css.head}>
           <div className="grow">
             <h2 id={heading}>{title}</h2>
-            {sub && <div className={color === undefined ? "mute" : ""}>{sub}</div>}
+            {sub && <div className="mute">{sub}</div>}
           </div>
           <IconButton icon="close" label={t.close} onClick={onClose} />
         </header>

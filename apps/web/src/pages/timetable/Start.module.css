@@ -35,6 +35,8 @@
   border: 0;
   border-radius: 14px;
   background: var(--panel);
+  color: var(--ink);
+  font-weight: 400;
   line-height: 1.35;
   text-align: left;
   transition: background-color 0.15s;
@@ -59,6 +61,7 @@
 
 @media (hover: hover) {
   .degree:hover {
+    text-decoration: none;
     background: var(--soft);
   }
   .link:hover {

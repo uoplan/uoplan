@@ -2,7 +2,7 @@ import type { Course } from "@uoplan/data";
 import { useState } from "react";
 import { courseCredits } from "../../app/credits.ts";
 import { number } from "../../app/format.ts";
-import { openOverlay, say } from "../../app/overlay.ts";
+import { say } from "../../app/overlay.ts";
 import { planner, usePlan, usePlanner } from "../../app/planner.ts";
 import { courseTimes } from "../../app/sections.ts";
 import { pickElective, useSuggestions } from "../../app/suggestions.ts";
@@ -103,7 +103,7 @@ export function ChosenCourses({ swap = true }: { swap?: boolean }) {
             type="button"
             className={css.open}
             aria-label={t.open(code)}
-            onClick={() => openOverlay({ show: "course", code })}
+            onClick={() => openSide({ show: "course", code })}
           >
             <b>{code}</b>
             <span>{courseTimes(language, plan, code) || plan.snapshots[code]?.title}</span>

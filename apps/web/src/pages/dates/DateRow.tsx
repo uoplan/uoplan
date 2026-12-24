@@ -38,13 +38,15 @@ interface Props {
   entry: Entry;
   /** Today. */
   day: IsoDate;
-  /** The next one to come. */
+  /** Of the next day on which something happens. */
   next?: boolean;
+  /** Says how long that is from now. */
+  wait?: boolean;
   /** Absent when it cannot go in a calendar any more. */
   onSave?: () => void;
 }
 
-export function DateRow({ entry, day, next, onSave }: Props) {
+export function DateRow({ entry, day, next, wait, onSave }: Props) {
   const t = useText(text);
   const language = useLanguage();
   const { from, to, title, detail } = entry;
@@ -52,10 +54,12 @@ export function DateRow({ entry, day, next, onSave }: Props) {
   const over = from !== undefined && isOver(entry, day);
   const running = !over && from !== undefined && from < day;
   const days = from ? daysUntil(day, from) : 0;
-  const wait = days === 0 ? t.today : days === 1 ? t.tomorrow : t.inDays(days);
+  const left = days === 0 ? t.today : days === 1 ? t.tomorrow : t.inDays(days);
   const weekday = from && date(language, from, { weekday: "long" });
   return (
-    <li className={`${css.row} ${next ? css.next : ""} ${over ? css.over : ""}`}>
+    <li
+      className={`${css.row} ${next ? css.next : running ? css.running : ""} ${over ? css.over : ""}`}
+    >
       {from && <Day iso={from} language={language} />}
       <div className={css.what}>
         <b className={css.title}>{title}</b>
@@ -66,7 +70,7 @@ export function DateRow({ entry, day, next, onSave }: Props) {
         </p>
         {detail.length > LONG && <LongDetail text={detail} />}
       </div>
-      {next ? <b className={css.wait}>{wait}</b> : running && <b className={css.wait}>{t.now}</b>}
+      {wait ? <b className={css.wait}>{left}</b> : running && <b className={css.wait}>{t.now}</b>}
       {onSave && (
         <IconButton
           icon="calendar"

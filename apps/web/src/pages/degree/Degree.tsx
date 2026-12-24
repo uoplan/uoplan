@@ -5,7 +5,6 @@ import { useState } from "react";
 import { knowsPast } from "../../app/degree.ts";
 import { Failed } from "../../app/Failed.tsx";
 import { number } from "../../app/format.ts";
-import { openOverlay } from "../../app/overlay.ts";
 import { Page } from "../../app/Page.tsx";
 import { usePlanner } from "../../app/planner.ts";
 import { programTitle } from "../../app/programs.ts";
@@ -20,16 +19,14 @@ import { Immersion } from "./Immersion.tsx";
 import { MoveDialog } from "./MoveDialog.tsx";
 import { NextCourses } from "./NextCourses.tsx";
 import { Requirements } from "./Requirements.tsx";
+import { Settings } from "./Settings.tsx";
+import { Start } from "./Start.tsx";
 import { Terms } from "./Terms.tsx";
 import { useDegreeProgress } from "./useDegree.ts";
 
 const text = defineText({
   en: {
     page: "Degree",
-    start: "See what your degree still needs",
-    startSub:
-      "Choose your program and the year you started. You will see your requirements, and which courses you can take next.",
-    set: "Set your degree",
     doneOf: (done: string, total: string) => `${done} of ${total} credits done`,
     done: (done: string) => `${done} credits done`,
     started: (program: string, year: number) => `${program}, started ${year}`,
@@ -52,10 +49,6 @@ const text = defineText({
   },
   fr: {
     page: "Diplôme",
-    start: "Voyez ce qu’il vous reste à faire",
-    startSub:
-      "Choisissez votre programme et l’année où vous avez commencé. Vous verrez vos exigences et les cours que vous pouvez suivre ensuite.",
-    set: "Choisir votre programme",
     doneOf: (done, total) => `${done} crédits réussis sur ${total}`,
     done: (done) => `${done} crédits réussis`,
     started: (program, year) => `${program}, depuis ${year}`,
@@ -80,28 +73,29 @@ const text = defineText({
   },
 });
 
-const change = () => openOverlay({ show: "degree" });
-
 export function Degree() {
   const t = useText(text);
   const degree = usePlanner((s) => s.degree);
-  return <Page title={t.page}>{degree ? <Overview degree={degree} /> : <Invitation />}</Page>;
-}
-
-function Invitation() {
-  const t = useText(text);
+  const [editing, setEditing] = useState(false);
   return (
-    <section className={css.start}>
-      <h1>{t.start}</h1>
-      <p className="mute">{t.startSub}</p>
-      <Button look="primary" icon="degree" onClick={change}>
-        {t.set}
-      </Button>
-    </section>
+    <Page title={t.page}>
+      {degree ? (
+        <Overview degree={degree} editing={editing} onEdit={setEditing} />
+      ) : (
+        <Start onSet={() => setEditing(true)} />
+      )}
+    </Page>
   );
 }
 
-function Overview({ degree }: { degree: SavedDegree }) {
+interface EditingProps {
+  degree: SavedDegree;
+  /** Whether the settings are open. */
+  editing: boolean;
+  onEdit: (editing: boolean) => void;
+}
+
+function Overview({ degree, editing, onEdit }: EditingProps) {
   const t = useText(text);
   const terms = usePlanner((s) => s.terms);
   const upNext = terms.find((term) => term.id === defaultTerm(terms));
@@ -118,20 +112,21 @@ function Overview({ degree }: { degree: SavedDegree }) {
       : [{ id: "", title: t.needs, children: progress.requirements }];
   return (
     <>
-      <Head degree={degree} value={value} />
+      <Head {...{ degree, editing, onEdit, value }} />
+      {editing && <Settings degree={degree} onClose={() => onEdit(false)} />}
       {summaries.length < degree.programs.length && (
         <p role="status" className={css.warning}>
           <Icon name="warning" />
           {t.gone}
         </p>
       )}
-      {!knowsPast(degree) && (
+      {!editing && !knowsPast(degree) && (
         <section className={`card row ${css.past}`}>
           <div className="grow">
             <h2>{t.past}</h2>
             <p className="mute">{t.pastSub}</p>
           </div>
-          <Button look="primary" onClick={change}>
+          <Button look="primary" onClick={() => onEdit(true)}>
             {t.addPast}
           </Button>
         </section>
@@ -191,7 +186,7 @@ function Overview({ degree }: { degree: SavedDegree }) {
 
 type Value = NonNullable<ReturnType<typeof useDegreeProgress>["value"]>;
 
-function Head({ degree, value }: { degree: SavedDegree; value: Value }) {
+function Head({ degree, editing, onEdit, value }: EditingProps & { value: Value }) {
   const t = useText(text);
   const language = useLanguage();
   const { progress, summaries, hasTotal, taken } = value;
@@ -218,7 +213,8 @@ function Head({ degree, value }: { degree: SavedDegree; value: Value }) {
             type="button"
             className={`${css.program} phone-only`}
             aria-label={`${program}. ${t.change}`}
-            onClick={change}
+            aria-expanded={editing}
+            onClick={() => onEdit(!editing)}
           >
             {program.slice(0, program.lastIndexOf(" ") + 1)}
             {/* The pencil never stands alone on a line. */}
@@ -228,9 +224,11 @@ function Head({ degree, value }: { degree: SavedDegree; value: Value }) {
             </span>
           </button>
         </div>
-        <Button className="wide-only" onClick={change}>
-          {t.change}
-        </Button>
+        {!editing && (
+          <Button className="wide-only" onClick={() => onEdit(true)}>
+            {t.change}
+          </Button>
+        )}
       </div>
       {hasTotal && (
         <Bar thick done={done} planned={planned} total={progress.total} label={legend.join(", ")} />

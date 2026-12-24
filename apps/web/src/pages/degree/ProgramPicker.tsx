@@ -1,104 +1,56 @@
-import type { ProgramSummary } from "@uoplan/data/schema";
 import { useState } from "react";
+import { useLoaded } from "../../app/data.ts";
+import { Failed } from "../../app/Failed.tsx";
 import { findPrograms, programTitle } from "../../app/programs.ts";
 import { defineText, useText } from "../../app/text.ts";
-import { IconButton } from "../../ui/Button.tsx";
-import { Icon } from "../../ui/Icon.tsx";
-import css from "./DegreeDialog.module.css";
+import { Combobox } from "../../ui/Combobox.tsx";
 
 const text = defineText({
   en: {
+    search: "Search programs, like “computer science”",
     none: (query: string) => `No program matches “${query}”`,
-    remove: (title: string) => `Remove ${title}`,
-    gone: "Not in the catalogue of this year",
+    loading: "Loading programs",
   },
   fr: {
+    search: "Chercher un programme, comme « informatique »",
     none: (query) => `Aucun programme pour « ${query} »`,
-    remove: (title) => `Retirer ${title}`,
-    gone: "Pas dans l’annuaire de cette année",
+    loading: "Chargement des programmes",
   },
 });
 
 interface Props {
-  label: string;
-  placeholder: string;
-  /** Of the catalogue year; `undefined` while loading. */
-  programs: readonly ProgramSummary[] | undefined;
-  minors: boolean;
+  /** Of the catalogue to choose from. */
+  year: number;
+  /** Already chosen, so not offered again. */
+  except: readonly string[];
+  /** Whether minors are what is most likely looked for. */
+  minors?: boolean;
   autoFocus?: boolean;
-  onPick: (program: ProgramSummary) => void;
+  onPick: (slug: string) => void;
 }
 
 /** Finds a program by typing part of its name. */
-export function ProgramPicker({ label, placeholder, programs, minors, autoFocus, onPick }: Props) {
+export function ProgramPicker({ year, except, minors = false, autoFocus, onPick }: Props) {
   const t = useText(text);
   const [query, setQuery] = useState("");
-  const found = findPrograms(programs ?? [], query, { minors });
-  const pick = (program: ProgramSummary) => {
-    onPick(program);
-    setQuery("");
-  };
+  const { value, failed, retry } = usePrograms(year);
+  if (failed) return <Failed small retry={retry} />;
+  const others = value?.filter((p) => !except.includes(p.slug)) ?? [];
   return (
-    <form
-      className={css.picker}
-      onSubmit={(event) => {
-        event.preventDefault();
-        if (found[0]) pick(found[0]);
-      }}
-    >
-      <Icon name="search" />
-      <input
-        type="search"
-        aria-label={label}
-        placeholder={placeholder}
-        autoComplete="off"
-        spellCheck={false}
-        // oxlint-disable-next-line jsx-a11y/no-autofocus -- opened by asking for it
-        autoFocus={autoFocus}
-        value={query}
-        onChange={(event) => setQuery(event.target.value)}
-      />
-      {found.length > 0 && (
-        <ul className={css.found}>
-          {found.map((program) => (
-            <li key={program.slug}>
-              <button type="button" onClick={() => pick(program)}>
-                {programTitle(program.title)}
-              </button>
-            </li>
-          ))}
-        </ul>
-      )}
-      {programs && query.trim() && found.length === 0 && (
-        <p role="status" className="mute">
-          {t.none(query.trim())}
-        </p>
-      )}
-    </form>
+    <Combobox
+      placeholder={t.search}
+      query={query}
+      onQuery={setQuery}
+      options={findPrograms(others, query, { minors }).map(({ slug, title }) => ({
+        key: slug,
+        title: programTitle(title),
+      }))}
+      empty={value ? t.none(query.trim()) : t.loading}
+      autoFocus={autoFocus}
+      onPick={onPick}
+    />
   );
 }
 
-interface ChosenProps {
-  /** Absent when the catalogue year does not have it. */
-  program: ProgramSummary | undefined;
-  slug: string;
-  isLoading: boolean;
-  onRemove: () => void;
-}
-
-export function ChosenProgram({ program, slug, isLoading, onRemove }: ChosenProps) {
-  const t = useText(text);
-  // Slugs are readable enough to recognise a program by.
-  const title = program
-    ? programTitle(program.title)
-    : (slug.split(/[/#]/).at(-1) ?? "").replaceAll(/[-_]+/g, " ");
-  return (
-    <div className={css.chosen}>
-      <span className="grow">
-        <b>{title}</b>
-        {!program && !isLoading && <span className={css.gone}>{t.gone}</span>}
-      </span>
-      <IconButton icon="close" size={16} look="quiet" label={t.remove(title)} onClick={onRemove} />
-    </div>
-  );
-}
+export const usePrograms = (year: number) =>
+  useLoaded(`programs ${year}`, (data) => data.programs(year));

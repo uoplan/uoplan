@@ -38,8 +38,6 @@ const text = defineText({
 
 const SaveDialog = lazy(() => import("../pages/timetable/SaveDialog.tsx"));
 const ImportDialog = lazy(() => import("../pages/timetable/ImportDialog.tsx"));
-const CourseDialog = lazy(() => import("../pages/timetable/CourseDialog.tsx"));
-const DegreeDialog = lazy(() => import("../pages/degree/DegreeDialog.tsx"));
 
 type Tab = "timetable" | "courses" | "degree";
 
@@ -116,12 +114,8 @@ function Overlays() {
   if (!overlay) return null;
   return (
     <Suspense>
-      {overlay.show === "degree" && <DegreeDialog onClose={closeOverlay} />}
       {overlay.show === "save" && <SaveDialog onClose={closeOverlay} />}
       {overlay.show === "import" && <ImportDialog onClose={closeOverlay} />}
-      {overlay.show === "course" && (
-        <CourseDialog key={overlay.code} code={overlay.code} onClose={closeOverlay} />
-      )}
     </Suspense>
   );
 }

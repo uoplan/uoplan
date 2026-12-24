@@ -1,0 +1,32 @@
+.start {
+  position: relative;
+  /* Its list of programs lies over the preview. */
+  z-index: 1;
+  display: grid;
+  gap: 16px;
+  width: 100%;
+  max-width: 620px;
+  padding: 18px 0 14px;
+}
+
+.start h1 {
+  font-size: clamp(2rem, 1.5rem + 2.2vw, 2.75rem);
+}
+
+.start input {
+  height: 56px;
+}
+
+.start [role="listbox"] {
+  top: 62px;
+}
+
+.start svg:first-child {
+  margin-top: 3px;
+}
+
+@media (max-width: 760px) {
+  .start {
+    padding: 8px 0 6px;
+  }
+}

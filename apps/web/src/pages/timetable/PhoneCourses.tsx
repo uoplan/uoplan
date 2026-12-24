@@ -1,9 +1,9 @@
-import { openOverlay } from "../../app/overlay.ts";
 import { planner, usePlan } from "../../app/planner.ts";
 import { defineText, useText } from "../../app/text.ts";
 import { CourseSearch } from "../../ui/CourseSearch.tsx";
 import { QuickToggles } from "./Board.tsx";
 import css from "./PhoneCourses.module.css";
+import { openSide } from "./side.ts";
 import { Suggestions } from "./Sidebar.tsx";
 
 const text = defineText({ en: { add: "Add a course" }, fr: { add: "Ajouter un cours" } });
@@ -23,7 +23,7 @@ export function PhoneCourses() {
             key={code}
             type="button"
             className={`color-${colors[code]}`}
-            onClick={() => openOverlay({ show: "course", code })}
+            onClick={() => openSide({ show: "course", code })}
           >
             {code}
           </button>

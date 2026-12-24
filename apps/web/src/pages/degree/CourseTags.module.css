@@ -1,0 +1,27 @@
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.tags button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--bg);
+  font-weight: 600;
+}
+
+.tags svg {
+  color: var(--mute);
+}
+
+@media (hover: hover) {
+  .tags button:hover {
+    background: var(--soft);
+  }
+}

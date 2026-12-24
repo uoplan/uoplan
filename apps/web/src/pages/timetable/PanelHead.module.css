@@ -1,0 +1,19 @@
+.head {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.head h2 {
+  outline: 0;
+}
+
+/* Reaches the edges of the panel. */
+.tinted {
+  margin: calc(-1 * var(--pad-top)) calc(-1 * var(--pad)) 0;
+  padding: var(--pad-top) var(--pad) var(--pad);
+}
+
+.tinted button {
+  border: 0;
+}

@@ -34,14 +34,11 @@ test("a field never makes the page zoom in", async ({ page }) => {
     await expect(page.getByRole("heading").first()).toBeVisible();
     expect(await small()).toEqual([]);
   }
-  await page.getByRole("main").getByRole("button", { name: "Set your degree" }).click();
-  await expect(page.getByRole("dialog").getByRole("searchbox")).toBeVisible();
-  expect(await small()).toEqual([]);
 });
 
 test("the keyboard leaves a dialog in view and the page as it was", async ({ page }) => {
-  await page.goto("/degree");
-  await page.getByRole("main").getByRole("button", { name: "Set your degree" }).click();
+  await page.goto("/");
+  await page.getByRole("button", { name: /Import it from/ }).click();
   const dialog = page.getByRole("dialog");
   const before = await page.locator("#root").boundingBox();
   // What a browser reports once the keyboard is open.

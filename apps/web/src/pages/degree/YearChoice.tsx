@@ -3,7 +3,7 @@ import { useData } from "../../app/data.ts";
 import { defineText, useText } from "../../app/text.ts";
 import { Button } from "../../ui/Button.tsx";
 import { Choice } from "../../ui/Choice.tsx";
-import css from "./DegreeDialog.module.css";
+import css from "./YearChoice.module.css";
 
 const text = defineText({
   en: { earlier: "Earlier years" },

@@ -1,5 +1,6 @@
 /** A chosen course: its sections, and what can be done with it. */
 
+import { Link } from "@tanstack/react-router";
 import { patternOf, swapTo } from "@uoplan/planner";
 import type { Swap } from "@uoplan/planner";
 import type { People, Section } from "@uoplan/data/schema";
@@ -12,11 +13,11 @@ import { listOf, patternText } from "../../app/patterns.ts";
 import { planner, usePlan, useTerm } from "../../app/planner.ts";
 import { sectionTimes } from "../../app/sections.ts";
 import { defineText, useLanguage, useText } from "../../app/text.ts";
-import { Button, LinkButton } from "../../ui/Button.tsx";
-import { Dialog } from "../../ui/Dialog.tsx";
+import { Button } from "../../ui/Button.tsx";
 import { Icon } from "../../ui/Icon.tsx";
-import css from "./CourseDialog.module.css";
-import { openSide } from "./side.ts";
+import css from "./CoursePanel.module.css";
+import { PanelHead } from "./PanelHead.tsx";
+import { closeSide, openSide } from "./side.ts";
 
 const text = defineText({
   en: {
@@ -57,7 +58,7 @@ const text = defineText({
   },
 });
 
-export default function CourseDialog({ code, onClose }: { code: string; onClose: () => void }) {
+export function CoursePanel({ code }: { code: string }) {
   const t = useText(text);
   const plan = usePlan();
   const course = useData()?.course(code);
@@ -71,22 +72,31 @@ export default function CourseDialog({ code, onClose }: { code: string; onClose:
   const types = [...new Set(sections.map((s) => s.type))];
   const act = (action: () => void) => () => {
     action();
-    onClose();
+    closeSide();
   };
   const average =
     course && course.average > 0 && school.has.grades && `${letter(course.average)} ${t.average}`;
   return (
-    <Dialog
-      title={code}
-      color={plan.colors[code]}
-      sub={
-        <>
-          {snapshot.title}
-          {average && <div className={css.average}>{average}</div>}
-        </>
-      }
-      onClose={onClose}
-    >
+    <>
+      <PanelHead
+        title={code}
+        color={plan.colors[code]}
+        sub={
+          <>
+            {snapshot.title}
+            <span className={css.facts}>
+              {average && <b>{average}</b>}
+              <Link
+                to="/explore/course/$course"
+                params={{ course: courseSlug(code) }}
+                onClick={closeSide}
+              >
+                {t.page}
+              </Link>
+            </span>
+          </>
+        }
+      />
       <ul className={css.classes}>
         {types.map((type) => (
           <Class
@@ -106,22 +116,15 @@ export default function CourseDialog({ code, onClose }: { code: string; onClose:
         </Button>
       )}
       <div className={css.actions}>
-        <Button icon="swap" onClick={act(() => openSide({ show: "swap", code }))}>
+        <Button icon="swap" onClick={() => openSide({ show: "swap", code })}>
           {t.swap}
         </Button>
         <Button onClick={act(() => void planner.remove(code))}>{t.remove}</Button>
-        <LinkButton
-          to="/explore/course/$course"
-          params={{ course: courseSlug(code) }}
-          onClick={onClose}
-        >
-          {t.page}
-        </LinkButton>
       </div>
       <button type="button" className={css.never} onClick={act(() => void planner.never(code))}>
         {t.never}
       </button>
-    </Dialog>
+    </>
   );
 }
 

@@ -166,7 +166,8 @@ function List({ entries, day, onSave }: ListProps) {
           key={entry.id}
           entry={entry}
           day={day}
-          next={entry === next}
+          next={next !== undefined && entry.from === next.from}
+          wait={entry === next}
           onSave={onSave ? () => onSave([entry]) : undefined}
         />
       ))}

@@ -73,22 +73,62 @@
   inset: -12px;
 }
 
+/* What comes next stands out from the list, with its day like a page of a calendar. */
 .next {
-  padding-block: 22px;
+  background: var(--soft);
+  border-radius: 16px;
+}
+
+.next:has(+ .next) {
+  border-end-start-radius: 0;
+  border-end-end-radius: 0;
+}
+
+.next + .next {
+  border-color: color-mix(in srgb, var(--accent) 18%, transparent);
+  border-start-start-radius: 0;
+  border-start-end-radius: 0;
+}
+
+.row:not(.next) + .next,
+.next + .row:not(.next) {
+  border-color: transparent;
 }
 
 .next .title {
-  font-size: 1.5rem;
+  font-size: 1.25rem;
   font-weight: 700;
 }
 
-.next .day b {
-  font-size: 2.125rem;
+.next .day,
+.running .day {
+  padding: 9px 0 8px;
+  border-radius: 14px;
+}
+
+.next .day {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.next .day span {
+  color: inherit;
+}
+
+.running .day {
+  background: var(--soft);
+  color: var(--accent);
 }
 
 .wait {
   flex: none;
   color: var(--accent);
+}
+
+.next .wait {
+  padding: 6px 12px;
+  border-radius: 12px;
+  background: var(--panel);
 }
 
 .save {
@@ -106,19 +146,23 @@
     gap: 6px 12px;
     padding: 14px 6px 14px 12px;
   }
-  .day {
-    width: 44px;
-  }
   .what {
     /* All but the day, the button and the gaps, so that only the wait wraps. */
-    flex-basis: calc(100% - 112px);
+    flex-basis: calc(100% - 116px);
+  }
+  .day {
+    width: 48px;
   }
   .next .title {
-    font-size: 1.25rem;
+    font-size: 1.125rem;
   }
   .wait {
     order: 1;
     width: 100%;
-    padding-left: 56px;
+    padding-left: 60px;
+  }
+  .next .wait {
+    width: auto;
+    margin-left: 60px;
   }
 }

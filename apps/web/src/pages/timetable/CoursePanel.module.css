@@ -1,11 +1,21 @@
-.average {
-  width: fit-content;
+.facts {
+  display: flex;
+  align-items: center;
+  gap: 14px;
   margin-top: 10px;
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+.facts b {
   padding: 4px 12px;
   border-radius: 20px;
   background: var(--panel);
-  font-size: 0.9375rem;
-  font-weight: 600;
+}
+
+.facts a {
+  padding-block: 4px;
+  color: inherit;
 }
 
 .classes {
@@ -148,15 +158,14 @@
 }
 
 .actions {
-  display: grid;
-  grid-template-columns: 1fr 1fr 1.3fr;
+  display: flex;
+  flex-wrap: wrap;
   gap: 8px;
 }
 
 .actions > * {
-  min-width: 0;
-  padding: 0 4px;
-  white-space: nowrap;
+  flex: 1 0 auto;
+  padding: 0 12px;
 }
 
 .never {

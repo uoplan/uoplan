@@ -1,0 +1,257 @@
+.preview {
+  display: grid;
+  gap: 22px;
+  color: var(--mute);
+  user-select: none;
+  /* It has no end, and is not the page itself. */
+  mask-image: linear-gradient(#000 45%, transparent 96%);
+}
+
+.bar {
+  overflow: hidden;
+  height: 8px;
+  border-radius: 7px;
+  background: var(--bg);
+}
+
+.preview > .bar {
+  height: 14px;
+  background: var(--line);
+}
+
+.bar span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: color-mix(in srgb, var(--series-1) 55%, var(--panel));
+  transform: translateX(-100%);
+}
+
+.preview > .bar span {
+  animation: fill 12s var(--ease) infinite;
+}
+
+.terms {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.term {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-height: 246px;
+  padding: 14px;
+  border-radius: 16px;
+  background: var(--panel);
+  line-height: 1.6;
+}
+
+.term[data-state="done"] {
+  background: color-mix(in srgb, var(--panel) 60%, var(--bg));
+}
+
+.chip {
+  width: 100%;
+  height: 40px;
+  border-radius: 10px;
+}
+
+.fill {
+  opacity: 0.35;
+}
+
+.code {
+  fill: var(--mute);
+  opacity: 0.28;
+}
+
+.tick {
+  overflow: visible;
+}
+
+.tick path {
+  fill: none;
+  stroke: var(--mute);
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+}
+
+[data-state="done"] .fill {
+  fill: var(--bg);
+  opacity: 1;
+}
+
+[data-state="later"] .tick {
+  display: none;
+}
+
+[data-state="later"] .fill {
+  fill: var(--bg);
+  opacity: 1;
+}
+
+[data-state="now"] .fill {
+  opacity: 1;
+}
+
+[data-state="now"] .tick path {
+  stroke: var(--ink);
+  animation: tick 12s ease-out infinite both;
+}
+
+[data-state="now"] .chip:nth-of-type(2) path {
+  animation-delay: 1.2s;
+}
+[data-state="now"] .chip:nth-of-type(3) path {
+  animation-delay: 2.4s;
+}
+[data-state="now"] .chip:nth-of-type(4) path {
+  animation-delay: 3.6s;
+}
+
+.columns {
+  display: grid;
+  grid-template-columns: 3fr 2fr;
+  gap: 20px;
+}
+
+.panel {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  padding: 22px 24px;
+  border-radius: 20px;
+  background: var(--panel);
+}
+
+.panel b {
+  margin-bottom: 6px;
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.need {
+  display: grid;
+  gap: 14px;
+  padding: 14px 0 18px;
+}
+
+.need + .need {
+  border-top: 1px solid var(--line);
+}
+
+.need:nth-of-type(1) .bar span {
+  animation: fill 12s var(--ease) infinite;
+}
+
+.need:nth-of-type(3) .bar span {
+  animation: fill 12s var(--ease) 1.2s infinite both;
+}
+
+.word {
+  display: block;
+  height: 10px;
+  border-radius: 5px;
+  background: color-mix(in srgb, var(--mute) 24%, transparent);
+}
+
+.course {
+  display: grid;
+  align-content: center;
+  gap: 9px;
+  height: 58px;
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+
+@keyframes tick {
+  0%,
+  8% {
+    stroke-dashoffset: 1;
+    opacity: 0;
+  }
+  8.5% {
+    opacity: 1;
+  }
+  12%,
+  58% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+  64%,
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 0;
+  }
+}
+
+/* A step for each course that is ticked off. */
+@keyframes fill {
+  0%,
+  8% {
+    transform: translateX(-74%);
+  }
+  13%,
+  18% {
+    transform: translateX(-69%);
+  }
+  23%,
+  28% {
+    transform: translateX(-64%);
+  }
+  33%,
+  38% {
+    transform: translateX(-59%);
+  }
+  43%,
+  88% {
+    transform: translateX(-54%);
+  }
+  96%,
+  100% {
+    transform: translateX(-74%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .preview * {
+    animation: none !important;
+  }
+  .preview > .bar span,
+  .need:nth-of-type(odd) .bar span {
+    transform: translateX(-64%);
+  }
+}
+
+@media (max-width: 1000px) {
+  .terms {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .term:nth-child(1),
+  .term:nth-child(5) {
+    display: none;
+  }
+}
+
+@media (max-width: 760px) {
+  .preview {
+    gap: 16px;
+  }
+  .terms {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .term:nth-child(4) {
+    display: none;
+  }
+  .columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .panel {
+    padding: 18px;
+  }
+}

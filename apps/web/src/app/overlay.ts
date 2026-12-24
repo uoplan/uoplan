@@ -1,13 +1,8 @@
 /** Dialogs that any page can open, and short messages. */
 
-import type { CourseCode } from "@uoplan/data/schema";
 import { create } from "zustand";
 
-export type Overlay =
-  | { show: "degree" }
-  | { show: "save" }
-  | { show: "import" }
-  | { show: "course"; code: CourseCode };
+export type Overlay = { show: "save" } | { show: "import" };
 
 export const useOverlay = create<{ overlay: Overlay | null; message: string | null }>(() => ({
   overlay: null,

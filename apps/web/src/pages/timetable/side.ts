@@ -2,7 +2,7 @@
 
 import { create } from "zustand";
 
-export type Side = { show: "preferences" } | { show: "swap"; code: string };
+export type Side = { show: "preferences" } | { show: "course" | "swap"; code: string };
 
 export const useSide = create<{ side: Side | null }>(() => ({ side: null }));
 

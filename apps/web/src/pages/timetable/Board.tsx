@@ -128,7 +128,7 @@ export function Board() {
           blocked={blocked}
           faded={problem !== null}
           actions={{
-            open: (code) => openOverlay({ show: "course", code }),
+            open: (code) => openSide({ show: "course", code }),
             spots,
             block: (blocks) => void planner.block(blocks),
           }}
@@ -149,7 +149,7 @@ function Untimed({ codes, plan, label }: { codes: string[]; plan: Plan; label: s
           key={code}
           type="button"
           className={`color-${plan.colors[code]}`}
-          onClick={() => openOverlay({ show: "course", code })}
+          onClick={() => openSide({ show: "course", code })}
         >
           {code}
         </button>

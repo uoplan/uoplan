@@ -1,3 +1,4 @@
+import { Link } from "@tanstack/react-router";
 import { Failed } from "../../app/Failed.tsx";
 import { termName } from "../../app/format.ts";
 import { openOverlay } from "../../app/overlay.ts";
@@ -45,11 +46,7 @@ export function Start() {
   const { list } = useSuggestions();
   const failed = usePlanner((s) => s.status === "failed");
   if (failed && !term) {
-    return (
-      <main className={css.start}>
-        <Failed />
-      </main>
-    );
+    return <Failed isPage />;
   }
   return (
     <main className={css.start}>
@@ -65,18 +62,14 @@ export function Start() {
           : Array.from({ length: 4 }, (_, i) => <Skeleton key={i} width={122} height={44} />)}
       </div>
       {!degree && (
-        <button
-          type="button"
-          className={css.degree}
-          onClick={() => openOverlay({ show: "degree" })}
-        >
+        <Link to="/degree" className={css.degree}>
           <Icon name="degree" size={22} />
           <span className="grow">
             <b>{t.degree}</b>
             <span>{t.degreeSub}</span>
           </span>
           <Icon name="right" size={16} />
-        </button>
+        </Link>
       )}
       <p>
         {term && (

@@ -1,0 +1,74 @@
+.settings {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px 44px;
+  align-items: start;
+  animation: unfold 0.3s var(--ease);
+}
+
+@keyframes unfold {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+}
+
+.head,
+.remove {
+  grid-column: 1 / -1;
+}
+
+.head {
+  display: flex;
+  align-items: center;
+}
+
+.head h2:focus-visible {
+  outline: none;
+}
+
+.part {
+  display: grid;
+  gap: 22px;
+}
+
+.part + .part,
+.programs {
+  gap: 10px;
+}
+
+.programs {
+  display: grid;
+}
+
+.program {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 52px;
+  padding: 4px 4px 4px 14px;
+  border-radius: 14px;
+  background: var(--soft);
+  line-height: 1.3;
+}
+
+.program span span {
+  display: block;
+  font-size: 0.875rem;
+}
+
+.minor {
+  justify-self: start;
+}
+
+.remove {
+  justify-self: start;
+  margin-left: -16px;
+  color: var(--mute);
+}
+
+@media (max-width: 760px) {
+  .settings {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

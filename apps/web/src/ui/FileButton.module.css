@@ -24,6 +24,21 @@
   color: var(--on-accent);
 }
 
+.link,
+.link:hover {
+  display: inline-flex;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+}
+
+.link:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
 .file:focus-within {
   outline: 3px solid var(--accent);
   outline-offset: 2px;

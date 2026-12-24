@@ -58,10 +58,10 @@ test("dragging over free time blocks it", async ({ page }) => {
 test("another time can be chosen for a class", async ({ page }) => {
   await add(page, COURSES[2]);
   await classes(page, COURSES[2]).first().click();
-  const dialog = page.getByRole("dialog");
-  const lecture = dialog.getByRole("listitem").filter({ hasText: "Lecture" }).first();
+  const side = page.getByRole("complementary");
+  const lecture = side.getByRole("listitem").filter({ hasText: "Lecture" }).first();
   const before = await lecture.innerText();
-  await dialog.getByRole("button", { name: "Change the lecture" }).click();
+  await side.getByRole("button", { name: "Change the lecture" }).click();
   await lecture
     .getByRole("button", { name: /\d:\d\d/ })
     .first()

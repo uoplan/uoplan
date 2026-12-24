@@ -3,15 +3,8 @@ import { pdf } from "../../../packages/exchange/fixtures/pdf.ts";
 
 test("a chosen degree shows what is left and suggests courses that fit it", async ({ page }) => {
   await page.goto("/degree");
-  await page.getByRole("main").getByRole("button", { name: "Set your degree" }).click();
-  const dialog = page.getByRole("dialog");
-  await dialog
-    .getByRole("searchbox")
-    .or(dialog.getByRole("textbox"))
-    .first()
-    .fill("Computer Science");
-  await dialog.getByRole("button", { name: "Honours BSc Computer Science", exact: true }).click();
-  await dialog.getByRole("button").last().click();
+  await page.getByRole("combobox", { name: /Search programs/ }).fill("Computer Science");
+  await page.getByRole("option", { name: "Honours BSc Computer Science", exact: true }).click();
 
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("0 of 120 credits done");
   await expect(page.getByText("Required courses")).toBeVisible();
@@ -22,7 +15,7 @@ test("a chosen degree shows what is left and suggests courses that fit it", asyn
   await expect(page.getByRole("button", { name: "MAT 1341, sections and options" })).toBeVisible();
 
   await page.reload();
-  await expect(page.getByRole("button", { name: /Computer Science, 2026/ })).toBeVisible();
+  await expect(page.getByRole("link", { name: /Computer Science, 2026/ })).toBeVisible();
 });
 
 test("a transcript fills in the courses that are done", async ({ page }) => {
@@ -38,12 +31,30 @@ test("a transcript fills in the courses that are done", async ({ page }) => {
   );
 
   await page.goto("/degree");
-  await page.getByRole("main").getByRole("button", { name: "Set your degree" }).click();
-  const dialog = page.getByRole("dialog");
-  await dialog.locator("input[type=file]").setInputFiles({
+  await page.locator("input[type=file]").setInputFiles({
     name: "transcript.pdf",
     mimeType: "application/pdf",
     buffer: Buffer.from(pdf(items)),
   });
-  await expect(dialog.getByText(/2 passed courses/)).toBeVisible();
+  await expect(page.getByText(/2 passed courses/)).toBeVisible();
+  // This one names no program, so its courses wait for one.
+  await page.getByRole("combobox", { name: /Search programs/ }).fill("Computer Science");
+  await page.getByRole("option", { name: "Honours BSc Computer Science", exact: true }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("6 of 120 credits done");
+});
+
+test("a course is planned for a later term on the page itself", async ({ page }) => {
+  await page.goto("/degree");
+  await page.getByRole("combobox", { name: /Search programs/ }).fill("Computer Science");
+  await page.getByRole("option", { name: "Honours BSc Computer Science", exact: true }).click();
+  await page.getByRole("button", { name: "Add course" }).first().click();
+  const search = page.getByRole("combobox", { name: "Code or name" });
+  await expect(search).toBeFocused();
+  await search.fill("CSI 2110");
+  await page.getByRole("option", { name: /CSI 2110/ }).click();
+  await expect(page.getByRole("button", { name: "Remove CSI 2110" })).toBeVisible();
+  await expect(page.getByText(/^Needs .* first$/)).toBeVisible();
+  await search.press("Escape");
+  await expect(search).toBeHidden();
+  await expect(page.getByRole("button", { name: "Add course" }).first()).toBeVisible();
 });

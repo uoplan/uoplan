@@ -27,6 +27,15 @@ interface Props {
   openAtOnce?: boolean;
 }
 
+/** As wide as a list at least is, with some space beside it. */
+const LIST = 360;
+
+const hasMouse = matchMedia("(hover: hover)").matches;
+
+/** Puts a field at the top of the screen, so that its list is not under the keyboard. */
+const makeRoom = (field: HTMLElement | null) =>
+  requestAnimationFrame(() => field?.scrollIntoView({ block: "start", behavior: "smooth" }));
+
 /** A field with a list of matches under it. */
 export function Combobox({
   placeholder,
@@ -44,6 +53,8 @@ export function Combobox({
   const [at, setAt] = useState(0);
   const [open, setOpen] = useState(false);
   const input = useRef<HTMLInputElement>(null);
+  const box = useRef<HTMLDivElement>(null);
+  const [toLeft, setToLeft] = useState(false);
   const shown = open && (openAtOnce || query.trim() !== "");
 
   const pick = (option: ComboboxOption | undefined) => {
@@ -68,7 +79,7 @@ export function Combobox({
     event.preventDefault();
   };
   return (
-    <div className={css.search} onBlur={() => setOpen(false)}>
+    <div ref={box} className={css.search} onBlur={() => setOpen(false)}>
       <Icon name="search" />
       <input
         ref={input}
@@ -94,13 +105,20 @@ export function Combobox({
         }}
         onClick={() => setOpen(true)}
         onFocus={() => {
+          // In a narrow column the list is wider than the field.
+          setToLeft((box.current?.getBoundingClientRect().left ?? 0) + LIST > innerWidth);
+          if (!above && !hasMouse) makeRoom(box.current);
           setOpen(true);
           onFocus?.();
         }}
         onKeyDown={onKeyDown}
       />
       {shown && (
-        <div id={id} role="listbox" className={`${css.list} ${above ? css.above : ""}`}>
+        <div
+          id={id}
+          role="listbox"
+          className={`${css.list} ${above ? css.above : ""} ${toLeft ? css.toLeft : ""}`}
+        >
           {options.map((option, i) => (
             // The field keeps the focus; the keyboard works through it.
             // oxlint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/interactive-supports-focus

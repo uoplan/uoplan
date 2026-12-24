@@ -1,10 +1,9 @@
 import { useLoaded } from "./data.ts";
-import { openOverlay } from "./overlay.ts";
 import { usePlanner } from "./planner.ts";
 import { shortTitle } from "./programs.ts";
 import css from "./DegreeButton.module.css";
 import { defineText, useText } from "./text.ts";
-import { Button } from "../ui/Button.tsx";
+import { LinkButton } from "../ui/Button.tsx";
 
 const text = defineText({
   en: { set: "Set your degree", yours: "Your degree" },
@@ -21,13 +20,8 @@ export function DegreeButton() {
   );
   const label = degree ? `${program ? shortTitle(program.title) : t.yours}, ${degree.year}` : t.set;
   return (
-    <Button
-      icon="degree"
-      className={css.button}
-      title={label}
-      onClick={() => openOverlay({ show: "degree" })}
-    >
+    <LinkButton to="/degree" icon="degree" className={css.button} title={label}>
       <span>{label}</span>
-    </Button>
+    </LinkButton>
   );
 }

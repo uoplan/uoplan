@@ -12,7 +12,7 @@ import { useTitle } from "../../app/Page.tsx";
 import { planner, usePlan } from "../../app/planner.ts";
 import { defineText, useLanguage, useText } from "../../app/text.ts";
 import { Button } from "../../ui/Button.tsx";
-import { Notice } from "../../ui/Notice.tsx";
+import { Lost } from "../../ui/Lost.tsx";
 import { Skeleton } from "../../ui/Skeleton.tsx";
 import css from "./SharedTimetable.module.css";
 import { Week } from "./Week.tsx";
@@ -23,19 +23,18 @@ const text = defineText({
     use: "Use this timetable",
     mine: "Back to mine",
     replaces: "This replaces your courses for the term. You can undo it.",
-    gone: "This link does not work",
-    goneWhy: "It may be incomplete, from an older version of uoplan, or for a term that is over.",
-    start: "Go to your timetable",
+    gone: "This link has no timetable in it.",
+    goneWhy: "It may be incomplete, or for a term that is over. Go to",
+    start: "your own",
   },
   fr: {
     title: "Un horaire partagé",
     use: "Utiliser cet horaire",
     mine: "Revenir au mien",
     replaces: "Vos cours pour cette session seront remplacés. Vous pourrez annuler.",
-    gone: "Ce lien ne fonctionne pas",
-    goneWhy:
-      "Il est peut-être incomplet, d’une ancienne version d’uoplan, ou pour une session terminée.",
-    start: "Aller à votre horaire",
+    gone: "Ce lien ne contient aucun horaire.",
+    goneWhy: "Il est peut-être incomplet, ou pour une session terminée. Aller",
+    start: "au vôtre",
   },
 });
 
@@ -63,7 +62,7 @@ export function SharedTimetable({ code }: { code: string }) {
   });
 
   const leave = () => void navigate({ to: "/", replace: true });
-  if (failed) return <Failed retry={retry} />;
+  if (failed) return <Failed isPage retry={retry} />;
   if (elsewhere || value === undefined) {
     return (
       <main className={css.shared}>
@@ -74,11 +73,13 @@ export function SharedTimetable({ code }: { code: string }) {
   }
   if (!shared || !value) {
     return (
-      <Notice isPage icon="link" title={t.gone} why={t.goneWhy}>
-        <Button look="primary" onClick={leave}>
+      <Lost isPage title={t.gone}>
+        {t.goneWhy}{" "}
+        <button type="button" onClick={leave}>
           {t.start}
-        </Button>
-      </Notice>
+        </button>
+        .
+      </Lost>
     );
   }
 

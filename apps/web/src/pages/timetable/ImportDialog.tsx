@@ -72,7 +72,7 @@ export default function ImportDialog({ onClose }: { onClose: () => void }) {
       <section className="stack">
         <ImportSteps />
         <FileButton
-          primary
+          look="primary"
           accept=".html,.htm"
           onChoose={async (file) => open(readUoZone(await file.text()))}
         >

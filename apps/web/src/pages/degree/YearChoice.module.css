@@ -1,0 +1,10 @@
+.years {
+  display: grid;
+  justify-items: stretch;
+  gap: 2px;
+}
+
+.years > button {
+  justify-self: start;
+  margin-left: -16px;
+}

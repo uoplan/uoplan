@@ -1,5 +1,6 @@
 .search {
   position: relative;
+  scroll-margin-top: 80px;
 }
 
 .search > svg {
@@ -39,7 +40,8 @@
 .list {
   position: absolute;
   z-index: 15;
-  inset: 56px 0 auto;
+  inset: 56px auto auto 0;
+  width: max(100%, min(344px, 100vw - 32px));
   max-height: min(420px, var(--visible, 100dvh) / 2);
   overflow-y: auto;
   overscroll-behavior: contain;
@@ -51,7 +53,12 @@
 }
 
 .above {
-  inset: auto 0 56px;
+  inset: auto auto 56px 0;
+}
+
+.toLeft {
+  right: 0;
+  left: auto;
 }
 
 .option {
@@ -81,6 +88,12 @@
 .option[aria-disabled="true"] {
   opacity: 0.6;
   cursor: default;
+}
+
+@media (max-width: 760px) {
+  .list {
+    width: 100%;
+  }
 }
 
 .none {

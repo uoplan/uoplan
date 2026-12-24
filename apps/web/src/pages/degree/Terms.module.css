@@ -1,6 +1,6 @@
 .terms {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
   gap: 12px;
 }
 
@@ -51,12 +51,18 @@
 
 .chip {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   border-radius: 10px;
 }
 
 .chip:not([class*="color-"]) {
   background: var(--bg);
+}
+
+.chip:has(p):not([class*="color-"]) {
+  background: var(--c4);
+  color: var(--c4-ink);
 }
 
 .chip > svg {
@@ -91,6 +97,10 @@
   color: var(--mute);
 }
 
+.chip:has(p) button {
+  color: inherit;
+}
+
 [data-state="done"] .chip {
   background: color-mix(in srgb, var(--bg) 60%, transparent);
 }
@@ -100,17 +110,13 @@
   font-weight: 500;
 }
 
-.problem {
-  display: flex;
-  gap: 6px;
-  padding: 4px 10px 2px;
-  font-size: 0.875rem;
+/* Part of the course it is about. */
+.chip p {
+  flex-basis: 100%;
+  margin-top: -6px;
+  padding: 0 10px 9px;
+  font-size: 0.8125rem;
   line-height: 1.3;
-}
-
-.problem svg {
-  margin-top: 2px;
-  color: var(--series-2);
 }
 
 .action {
@@ -138,9 +144,6 @@
   }
   .courses {
     flex-flow: row wrap;
-  }
-  .courses li:has(.problem) {
-    flex-basis: 100%;
   }
   .chip {
     width: fit-content;

@@ -20,13 +20,20 @@
 .panel {
   display: flex;
   flex-direction: column;
+  --pad: 18px;
+  --pad-top: 18px;
   gap: 16px;
-  padding: 18px;
+  padding: var(--pad);
   border-radius: 20px;
   background: var(--panel);
+  overflow: hidden;
   transition:
     opacity 0.2s,
     transform 0.28s var(--ease);
+}
+
+.shade {
+  display: none;
 }
 
 @starting-style {
@@ -45,23 +52,37 @@
     padding: 0;
   }
 
-  /* The courses are below the week; preferences and swaps cover it. */
+  /* The courses are below the week; the panels cover it. */
   .side {
     display: none;
   }
 
+  .shade {
+    position: fixed;
+    z-index: 25;
+    inset: 0;
+    display: block;
+    background: var(--shade);
+    transition: opacity 0.2s;
+  }
+
   .panel {
+    --pad: 24px;
+    --pad-top: 28px;
     position: fixed;
     z-index: 25;
     inset: auto 0 var(--keyboard, 0);
     max-height: min(85dvh, var(--visible, 100dvh) - 12px);
-    overflow-y: auto;
-    padding: 28px 24px calc(24px + env(safe-area-inset-bottom));
+    overflow: hidden auto;
+    overscroll-behavior: contain;
+    padding: var(--pad-top) var(--pad) calc(24px + env(safe-area-inset-bottom));
     border-radius: 44px 44px 0 0;
-    box-shadow: 0 0 0 100vmax var(--shade);
   }
 
   @starting-style {
+    .shade {
+      opacity: 0;
+    }
     .panel {
       opacity: 1;
       transform: translateY(60%);

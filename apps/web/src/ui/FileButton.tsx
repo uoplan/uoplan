@@ -7,18 +7,18 @@ interface Props {
   accept: string;
   onChoose: (file: File) => void;
   children: ReactNode;
-  /** The main thing to do here. */
-  primary?: boolean;
+  /** `primary` for the main thing to do here, `link` among other text. */
+  look?: "primary" | "link";
 }
 
 /** Chooses a file, which can also be dropped on it. */
-export function FileButton({ accept, onChoose, children, primary }: Props) {
+export function FileButton({ accept, onChoose, children, look }: Props) {
   const id = useId();
   return (
     // oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- dropping is an extra; the input works by itself
     <label
       htmlFor={id}
-      className={`${css.file} ${primary ? css.primary : ""}`}
+      className={`${css.file} ${look ? css[look] : ""}`}
       onDragOver={(event) => event.preventDefault()}
       onDrop={(event) => {
         event.preventDefault();
@@ -38,7 +38,7 @@ export function FileButton({ accept, onChoose, children, primary }: Props) {
           event.target.value = "";
         }}
       />
-      <Icon name="upload" />
+      {look !== "link" && <Icon name="upload" />}
       {children}
     </label>
   );

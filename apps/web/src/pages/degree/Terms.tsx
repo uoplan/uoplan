@@ -8,11 +8,10 @@ import { planner, usePlanner } from "../../app/planner.ts";
 import { passTerm, planLater, termCards } from "../../app/studied.ts";
 import type { StudiedCourse, TermCard } from "../../app/studied.ts";
 import { keyOf, slotOf } from "../../app/termKeys.ts";
-import type { TermKey } from "../../app/termKeys.ts";
 import { defineText, useLanguage, useText } from "../../app/text.ts";
 import { Button } from "../../ui/Button.tsx";
 import { Icon } from "../../ui/Icon.tsx";
-import { AddDialog } from "./AddDialog.tsx";
+import { AddCourse } from "./AddCourse.tsx";
 import { CourseLink } from "./CourseLine.tsx";
 import { missingText } from "./missingText.ts";
 import css from "./Terms.module.css";
@@ -26,7 +25,6 @@ const text = defineText({
     current: "In progress",
     next: "Up next",
     open: "Open timetable",
-    add: "Add course",
     passed: "I passed these",
     remove: (code: string) => `Remove ${code}`,
     needs: (what: string) => (what ? `Needs ${what} first` : "Prerequisite missing"),
@@ -39,7 +37,6 @@ const text = defineText({
     current: "En cours",
     next: "À venir",
     open: "Ouvrir l’horaire",
-    add: "Ajouter un cours",
     passed: "J’ai réussi ces cours",
     remove: (code) => `Retirer ${code}`,
     needs: (what) => (what ? `Exige d’abord ${what}` : "Préalable manquant"),
@@ -58,24 +55,21 @@ interface Props {
 export function Terms({ data, courses, upNext, missing }: Props) {
   const t = useText(text);
   const [today] = useState(() => new Date());
-  const [adding, setAdding] = useState<TermKey>();
   return (
     <section className={css.terms}>
       <h2 className="hidden">{t.terms}</h2>
       {termCards(courses, keyOf(upNext), today).map((card) => (
-        <Card key={card.key ?? ""} {...{ data, card, missing }} onAdd={setAdding} />
+        <Card key={card.key ?? ""} {...{ data, card, missing }} />
       ))}
-      {adding && <AddDialog term={adding} onClose={() => setAdding(undefined)} />}
     </section>
   );
 }
 
 interface CardProps extends Pick<Props, "data" | "missing"> {
   card: TermCard;
-  onAdd: (key: TermKey) => void;
 }
 
-function Card({ data, card, missing, onAdd }: CardProps) {
+function Card({ data, card, missing }: CardProps) {
   const t = useText(text);
   const language = useLanguage();
   const navigate = useNavigate();
@@ -106,13 +100,7 @@ function Card({ data, card, missing, onAdd }: CardProps) {
           const problem = isAway ? t.away : status && t.needs(missingText(language, status));
           return (
             <li key={`${course.code} ${i}`}>
-              <Chip course={course} isNext={state === "next"} />
-              {problem && (
-                <p className={css.problem}>
-                  <Icon name="warning" size={14} />
-                  {problem}
-                </p>
-              )}
+              <Chip course={course} isNext={state === "next"} problem={problem || undefined} />
             </li>
           );
         })}
@@ -127,9 +115,7 @@ function Card({ data, card, missing, onAdd }: CardProps) {
         </Button>
       )}
       {!isOpen && state === "later" && key && (
-        <Button icon="plus" className={`${css.action} ${css.add}`} onClick={() => onAdd(key)}>
-          {t.add}
-        </Button>
+        <AddCourse term={key} className={`${css.action} ${css.add}`} />
       )}
       {card.isOver && key && (
         <Button
@@ -144,7 +130,14 @@ function Card({ data, card, missing, onAdd }: CardProps) {
   );
 }
 
-function Chip({ course, isNext }: { course: StudiedCourse; isNext: boolean }) {
+interface ChipProps {
+  course: StudiedCourse;
+  isNext: boolean;
+  /** Why it may not be possible to take it then. */
+  problem?: string;
+}
+
+function Chip({ course, isNext, problem }: ChipProps) {
   const t = useText(text);
   const { code, from, term, color } = course;
   const remove = () =>
@@ -164,6 +157,7 @@ function Chip({ course, isNext }: { course: StudiedCourse; isNext: boolean }) {
           <Icon name="close" size={14} />
         </button>
       )}
+      {problem && <p>{problem}</p>}
     </div>
   );
 }
