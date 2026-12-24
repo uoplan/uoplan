@@ -1,7 +1,7 @@
 //! Turns a course's sections into the distinct ways of taking it.
 
-use crate::api::{Block, CourseData, Meeting, Place, Rule, SectionData, Status, Wishes};
-use crate::shape::{Shape, WEEKDAYS};
+use crate::api::{Block, CourseData, Meeting, Place, Priority, Rule, SectionData, Status, Wishes};
+use crate::shape::Shape;
 use std::collections::{BTreeSet, HashMap, HashSet};
 
 /// Ways of taking one course that we keep. The busiest real course has a few
@@ -53,6 +53,23 @@ impl<'a> Rules<'a> {
         self.without != Some(rule)
     }
 
+    /// Which of two ways with the same class times is the better one: what the student
+    /// ranks higher counts first.
+    fn quality(&self, choice: &Choice) -> (u32, u32) {
+        let place = |p| {
+            self.wishes
+                .priorities
+                .iter()
+                .position(|x| *x == p)
+                .unwrap_or(9)
+        };
+        if place(Priority::Grades) < place(Priority::Professors) {
+            (choice.grade, choice.rating)
+        } else {
+            (choice.rating, choice.grade)
+        }
+    }
+
     pub fn meeting_ok(&self, m: &Meeting) -> bool {
         let w = self.wishes;
         let blocked = |b: &Block| b.day == m.day && m.start < b.end && b.start < m.end;
@@ -89,14 +106,14 @@ impl<'a> Rules<'a> {
 }
 
 /// Every way of taking `course` that follows `rules`, one per set of class
-/// times. Where several sections share the same times, the best-rated stands for
-/// all of them.
+/// times. Where several sections share the same times, the best one stands for all
+/// of them.
 pub fn choices<'a>(course: &'a CourseData, rules: &Rules) -> Vec<Choice<'a>> {
     let mut found: Vec<Choice> = Vec::new();
     let mut by_times: HashMap<Vec<Meeting>, usize> = HashMap::new();
     for choice in all_choices(course, rules) {
         if let Some(&i) = by_times.get(&choice.meetings) {
-            if (choice.rating, choice.grade) > (found[i].rating, found[i].grade) {
+            if rules.quality(&choice) > rules.quality(&found[i]) {
                 found[i] = choice;
             }
         } else {
@@ -189,9 +206,4 @@ fn build<'a>(sections: &[&'a SectionData]) -> Choice<'a> {
         rating: best(|s| s.rating),
         grade: best(|s| s.grade),
     }
-}
-
-/// Whether the student's rules leave any weekday free for classes.
-pub fn any_day_left(wishes: &Wishes) -> bool {
-    (0..WEEKDAYS).any(|d| !wishes.days_off.iter().any(|x| usize::from(*x) == d))
 }

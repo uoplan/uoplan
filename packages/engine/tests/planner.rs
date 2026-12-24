@@ -210,3 +210,53 @@ fn online_and_campus_sections_can_be_told_apart() {
     };
     assert_eq!((total("online"), total("campus")), (json!(2), json!(1)));
 }
+
+#[test]
+fn the_first_of_two_lectures_at_one_time_is_the_one_the_student_would_rank_higher() {
+    let at = |id: &str, rating: u32, grade: u32| json!({ "id": id, "type": "LEC", "rating": rating, "grade": grade, "meetings": [[0, 600, 680, TERM]] });
+    let mut p = planner(json!([
+        { "code": "X", "sections": [at("KIND", 30, 380), at("LIKED", 48, 300)] },
+    ]));
+    let mut first = |priorities: Value| {
+        let wishes = json!({ "courses": ["X"], "priorities": priorities });
+        ask(&mut p, "arrange", wishes)["timetables"][0]["X"]["LEC"].clone()
+    };
+    assert_eq!(first(json!(["grades", "professors"])), "KIND");
+    assert_eq!(first(json!(["professors", "grades"])), "LIKED");
+}
+
+#[test]
+fn suggests_nothing_when_a_course_is_not_offered() {
+    let out = ask(&mut small(), "arrange", json!({ "courses": ["NOPE"] }));
+    assert_eq!(out["problem"]["missing"], json!(["NOPE"]));
+    assert_eq!(out["problem"]["drop"], json!([]));
+}
+
+#[test]
+fn a_search_too_large_to_finish_still_gives_good_timetables() {
+    // Ten sections each, ten courses, all at different times: ten billion timetables.
+    let courses: Vec<Value> = (0..10)
+        .map(|c| {
+            let sections: Vec<Value> = (0..10)
+                .map(|s| {
+                    let start = 480 + c / 5 * 400 + s * 40;
+                    section(
+                        &format!("S{s}"),
+                        "LEC",
+                        &[],
+                        json!([[c % 5, start, start + 40, TERM]]),
+                    )
+                })
+                .collect();
+            json!({ "code": format!("C{c}"), "sections": sections })
+        })
+        .collect();
+    let codes: Vec<String> = (0..10).map(|c| format!("C{c}")).collect();
+    let out = ask(
+        &mut planner(json!(courses)),
+        "arrange",
+        json!({ "courses": codes }),
+    );
+    assert_eq!(out["more"], true);
+    assert_eq!(out["timetables"].as_array().unwrap().len(), 20);
+}

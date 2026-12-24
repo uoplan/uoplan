@@ -63,7 +63,7 @@ jobs:
       # Compares random terms with every possible timetable, tried one by one.
       - run: cargo test --release
         env:
-          PROPTEST_CASES: 5000
+          PROPTEST_CASES: 20000
 
   site:
     runs-on: ubuntu-latest

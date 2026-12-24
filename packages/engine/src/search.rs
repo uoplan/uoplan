@@ -1,13 +1,12 @@
 //! Depth-first search over the chosen courses, keeping the best timetables.
 
-use crate::api::Priority;
+use crate::api::{Meeting, Priority};
 use crate::options::Choice;
 use crate::shape::Shape;
 use std::cmp::Reverse;
-use std::collections::BinaryHeap;
+use std::collections::{BTreeMap, BinaryHeap};
 
-/// Complete or partial timetables looked at before we settle for what we have.
-/// About 50 ms of work.
+/// Partial timetables looked at before we settle for what we have.
 const MAX_STEPS: u32 = 1_000_000;
 /// Ranked timetables kept to choose a varied list from.
 const POOL: usize = 400;
@@ -23,34 +22,215 @@ pub struct Found {
     pub stopped: bool,
 }
 
+/// Which options go together, worked out once: for each option, a row of bits with a 1 for
+/// every option of a later course that it does not clash with. Going down the search is then
+/// an AND of two rows, however many classes there are.
+struct Fits {
+    /// Courses in search order.
+    order: Vec<usize>,
+    /// Where each course's bits begin in a row, in words. One longer than `order`.
+    starts: Vec<usize>,
+    /// Where each course's rows begin.
+    first_row: Vec<usize>,
+    rows: Vec<u64>,
+}
+
+impl Fits {
+    fn new(courses: &[Vec<Choice>]) -> Self {
+        // The course with the fewest options first, so dead ends show early.
+        let mut order: Vec<usize> = (0..courses.len()).collect();
+        order.sort_by_key(|&i| courses[i].len());
+        let mut starts = vec![0];
+        let mut first_row = Vec::new();
+        let mut rows = 0;
+        for &c in &order {
+            starts.push(starts[starts.len() - 1] + courses[c].len().div_ceil(64));
+            first_row.push(rows);
+            rows += courses[c].len();
+        }
+        let mut fits = Fits {
+            rows: vec![0; rows * starts[order.len()]],
+            order,
+            starts,
+            first_row,
+        };
+        // Options are made of few different meetings, so those are what gets compared.
+        let held: Vec<_> = fits.order.iter().map(|&c| meetings(&courses[c])).collect();
+        for (at, own) in held.iter().enumerate() {
+            for (later, theirs) in held.iter().enumerate().skip(at + 1) {
+                fits.fill(at, own, later, theirs, courses);
+            }
+        }
+        fits
+    }
+
+    fn fill(
+        &mut self,
+        at: usize,
+        own: &[(Meeting, Vec<u64>)],
+        later: usize,
+        theirs: &[(Meeting, Vec<u64>)],
+        courses: &[Vec<Choice>],
+    ) {
+        let bits = self.starts[later]..self.starts[later + 1];
+        let count = courses[self.order[at]].len();
+        let all = every(courses[self.order[later]].len());
+        for option in 0..count {
+            self.row_mut(at, option)[bits.clone()].copy_from_slice(&all);
+        }
+        for (meeting, options) in own {
+            let mut clashing = vec![0; bits.len()];
+            for (_, with) in theirs.iter().filter(|(m, _)| m.clashes(meeting)) {
+                clashing.iter_mut().zip(with).for_each(|(c, w)| *c |= w);
+            }
+            if clashing.iter().all(|c| *c == 0) {
+                continue;
+            }
+            for option in ones(options) {
+                let row = &mut self.row_mut(at, option)[bits.clone()];
+                row.iter_mut().zip(&clashing).for_each(|(r, c)| *r &= !c);
+            }
+        }
+    }
+
+    fn width(&self) -> usize {
+        self.starts[self.order.len()]
+    }
+
+    fn row(&self, at: usize, option: usize) -> &[u64] {
+        let from = (self.first_row[at] + option) * self.width();
+        &self.rows[from..from + self.width()]
+    }
+
+    fn row_mut(&mut self, at: usize, option: usize) -> &mut [u64] {
+        let width = self.width();
+        let from = (self.first_row[at] + option) * width;
+        &mut self.rows[from..from + width]
+    }
+
+    /// The options still open once `option` is taken, or false when a later course has none.
+    fn narrow(&self, open: &mut [u64], at: usize, option: usize) -> bool {
+        let (now, next) = open.split_at_mut((at + 1) * self.width());
+        let now = &now[at * self.width()..];
+        let row = self.row(at, option);
+        (at + 1..self.order.len()).all(|later| {
+            let mut any = 0;
+            for w in self.starts[later]..self.starts[later + 1] {
+                next[w] = now[w] & row[w];
+                any |= next[w];
+            }
+            any != 0
+        })
+    }
+
+    /// Room for the open options at each depth; at the first, all of them.
+    fn open(&self, courses: &[Vec<Choice>]) -> Vec<u64> {
+        let mut open: Vec<u64> = self
+            .order
+            .iter()
+            .flat_map(|&c| every(courses[c].len()))
+            .collect();
+        open.resize(self.width() * (self.order.len() + 1), 0);
+        open
+    }
+}
+
+/// `count` ones.
+fn every(count: usize) -> Vec<u64> {
+    let mut words = vec![u64::MAX; count.div_ceil(64)];
+    if let Some(last) = words.last_mut().filter(|_| !count.is_multiple_of(64)) {
+        *last = (1 << (count % 64)) - 1;
+    }
+    words
+}
+
+/// Where the ones are.
+fn ones(words: &[u64]) -> impl Iterator<Item = usize> + '_ {
+    words.iter().enumerate().flat_map(|(w, word)| {
+        let mut left = *word;
+        std::iter::from_fn(move || {
+            let bit = (left != 0).then(|| left.trailing_zeros() as usize)?;
+            left &= left - 1;
+            Some(w * 64 + bit)
+        })
+    })
+}
+
+/// Each different meeting of a course, and which options have it.
+fn meetings(options: &[Choice]) -> Vec<(Meeting, Vec<u64>)> {
+    let mut found: BTreeMap<Meeting, Vec<u64>> = BTreeMap::new();
+    for (i, option) in options.iter().enumerate() {
+        for m in &option.meetings {
+            let held = found
+                .entry(*m)
+                .or_insert_with(|| vec![0; options.len().div_ceil(64)]);
+            held[i / 64] |= 1 << (i % 64);
+        }
+    }
+    found.into_iter().collect()
+}
+
+/// Whether there is any clash-free way of combining `courses`.
+pub fn any(courses: &[Vec<Choice>]) -> bool {
+    fn run(fits: &Fits, open: &mut [u64], at: usize, steps: &mut u32) -> bool {
+        if at == fits.order.len() {
+            return true;
+        }
+        for w in fits.starts[at]..fits.starts[at + 1] {
+            let mut left = open[at * fits.width() + w];
+            while left != 0 {
+                let option = (w - fits.starts[at]) * 64 + left.trailing_zeros() as usize;
+                left &= left - 1;
+                *steps += 1;
+                if *steps > MAX_STEPS {
+                    return false;
+                }
+                if fits.narrow(open, at, option) && run(fits, open, at + 1, steps) {
+                    return true;
+                }
+            }
+        }
+        false
+    }
+    let fits = Fits::new(courses);
+    let mut open = fits.open(courses);
+    run(&fits, &mut open, 0, &mut 0)
+}
+
 struct Search<'a, 'b> {
     courses: &'b [Vec<Choice<'a>>],
-    order: Vec<usize>,
+    fits: Fits,
+    open: Vec<u64>,
     priorities: &'b [Priority],
     taken: Vec<u16>,
     /// The worst of the best sits on top.
     pool: BinaryHeap<Rank>,
-    limit: usize,
     total: u32,
     steps: u32,
 }
 
+/// What the courses taken so far add up to.
+#[derive(Clone, Copy, Default)]
+struct Sum {
+    shape: Shape,
+    rating: u32,
+    grade: u32,
+}
+
 /// Ranks every clash-free way of combining `courses`.
 pub fn best(courses: &[Vec<Choice>], priorities: &[Priority], limit: usize) -> Found {
-    // The course with the fewest options first, so dead ends show early.
-    let mut order: Vec<usize> = (0..courses.len()).collect();
-    order.sort_by_key(|&i| courses[i].len());
+    let fits = Fits::new(courses);
     let mut search = Search {
         courses,
-        order,
+        open: fits.open(courses),
+        fits,
         priorities,
         taken: vec![0; courses.len()],
         pool: BinaryHeap::new(),
-        limit: limit.max(1).max(if limit > 1 { POOL } else { 0 }),
         total: 0,
         steps: 0,
     };
-    let done = search.run(0, Shape::default());
+    let done = search.run(0, Sum::default());
     let ranked = search
         .pool
         .into_sorted_vec()
@@ -66,65 +246,76 @@ pub fn best(courses: &[Vec<Choice>], priorities: &[Priority], limit: usize) -> F
 
 impl Search<'_, '_> {
     /// Returns false when out of steps.
-    fn run(&mut self, depth: usize, shape: Shape) -> bool {
-        let Some(&course) = self.order.get(depth) else {
+    fn run(&mut self, at: usize, sum: Sum) -> bool {
+        let Some(&course) = self.fits.order.get(at) else {
             self.total += 1;
-            self.keep(shape);
+            self.keep(&sum);
             return true;
         };
-        for (i, option) in self.courses[course].iter().enumerate() {
-            self.steps += 1;
-            if self.steps > MAX_STEPS {
-                return false;
-            }
-            let clash = self.order[..depth]
-                .iter()
-                .any(|&c| self.courses[c][usize::from(self.taken[c])].clashes(option));
-            if clash {
-                continue;
-            }
-            self.taken[course] = u16::try_from(i).unwrap_or(u16::MAX);
-            if !self.run(depth + 1, shape.join(&option.shape)) {
-                return false;
+        for w in self.fits.starts[at]..self.fits.starts[at + 1] {
+            let mut left = self.open[at * self.fits.width() + w];
+            while left != 0 {
+                let i = (w - self.fits.starts[at]) * 64 + left.trailing_zeros() as usize;
+                left &= left - 1;
+                self.steps += 1;
+                if self.steps > MAX_STEPS {
+                    return false;
+                }
+                if !self.fits.narrow(&mut self.open, at, i) {
+                    continue;
+                }
+                self.taken[course] = u16::try_from(i).unwrap_or(u16::MAX);
+                let option = &self.courses[course][i];
+                let next = Sum {
+                    shape: sum.shape.join(&option.shape),
+                    rating: sum.rating + option.rating,
+                    grade: sum.grade + option.grade,
+                };
+                if !self.run(at + 1, next) {
+                    return false;
+                }
             }
         }
         true
     }
 
-    fn keep(&mut self, shape: Shape) {
-        let score = self.score(shape);
-        if self.pool.len() >= self.limit {
-            let worst = self.pool.peek().expect("the pool is full");
-            if (&score, &self.taken) >= (&worst.0, &worst.1) {
-                return;
-            }
+    fn keep(&mut self, sum: &Sum) {
+        let is_full = self.pool.len() >= POOL;
+        let worst = self.pool.peek().filter(|_| is_full);
+        let Some(score) = self.score(sum, worst.map(|w| &w.0)) else {
+            return;
+        };
+        if worst.is_some_and(|w| (&score, &self.taken) >= (&w.0, &w.1)) {
+            return;
+        }
+        if is_full {
             self.pool.pop();
         }
         self.pool.push((score, self.taken.clone()));
     }
 
-    fn score(&self, shape: Shape) -> [u32; 5] {
-        let sum = |f: fn(&Choice) -> u32| {
-            let total: u32 = self
-                .courses
-                .iter()
-                .zip(&self.taken)
-                .map(|(c, &i)| f(&c[usize::from(i)]))
-                .sum();
-            u32::MAX - total
-        };
+    /// `None` as soon as it is worse than `worst`.
+    fn score(&self, sum: &Sum, worst: Option<&[u32; 5]>) -> Option<[u32; 5]> {
         let mut score = [0; 5];
-        for (slot, p) in score.iter_mut().zip(self.priorities.iter().take(4)) {
-            *slot = match p {
-                Priority::DaysOff => 7 - shape.days_off(),
+        let mut is_tied = worst.is_some();
+        for i in 0..5 {
+            score[i] = match self.priorities.get(i).filter(|_| i < 4) {
+                Some(Priority::DaysOff) => 7 - sum.shape.days_off(),
                 // Half-hour steps, so a few minutes never outweigh the next priority.
-                Priority::GoodBreaks => shape.bad_breaks().div_ceil(30),
-                Priority::Professors => sum(|c| c.rating),
-                Priority::Grades => sum(|c| c.grade),
+                Some(Priority::GoodBreaks) => sum.shape.bad_breaks().div_ceil(30),
+                Some(Priority::Professors) => u32::MAX - sum.rating,
+                Some(Priority::Grades) => u32::MAX - sum.grade,
+                None if i == 4 => sum.shape.idle(),
+                None => 0,
             };
+            if let Some(worst) = worst.filter(|_| is_tied) {
+                if score[i] > worst[i] {
+                    return None;
+                }
+                is_tied = score[i] == worst[i];
+            }
         }
-        score[4] = shape.idle();
-        score
+        Some(score)
     }
 }
 

@@ -20,7 +20,7 @@ mod shape;
 use api::{
     AddQuery, Addition, Arranged, CourseData, Problem, Rule, Swap, SwapQuery, Timetable, Wishes,
 };
-use options::{all_choices, any_day_left, choices, Choice, Rules};
+use options::{all_choices, choices, Choice, Rules};
 use std::collections::{BTreeMap, HashMap};
 
 /// Timetables returned by [`Planner::arrange`].
@@ -110,7 +110,7 @@ impl Planner {
         let helps = |rule: &Rule| {
             let rules = Rules::without(wishes, *rule);
             let options: Vec<Vec<Choice>> = courses.iter().map(|c| choices(c, &rules)).collect();
-            search::best(&options, &[], 1).total > 0
+            search::any(&options)
         };
         let rules = [
             Rule::Earliest,
@@ -121,7 +121,12 @@ impl Planner {
             Rule::IncludeFull,
             Rule::Pins,
         ];
-        let drop = rules.into_iter().filter(|r| used(r) && helps(r)).collect();
+        // When the other courses fit already, a missing one is the only problem.
+        let fits = search::any(options);
+        let drop = rules
+            .into_iter()
+            .filter(|r| !fits && used(r) && helps(r))
+            .collect();
         Problem {
             missing,
             ruled_out,
@@ -158,17 +163,19 @@ impl Planner {
 
     /// The candidates that fit beside the current timetable, in the given order.
     pub fn additions(&self, query: &AddQuery) -> Vec<Addition> {
-        if !any_day_left(&query.wishes) {
-            return Vec::new();
-        }
         let rules = Rules::new(&query.wishes);
         let current = self.placed(&query.wishes, &query.current);
         let fit = |code: &String| {
             let course = self.courses.get(code).filter(|c| !c.sections.is_empty())?;
             let options = choices(course, &rules);
-            let place = |moving: bool| options.iter().find_map(|o| current.add(code, o, moving));
-            let (moves, timetable) =
-                place(false).or_else(|| if query.allow_moves { place(true) } else { None })?;
+            let mut ways = options.iter().filter_map(|o| current.add(code, o, false));
+            let (moves, timetable) = match ways.next() {
+                None if query.allow_moves => options
+                    .iter()
+                    .filter_map(|o| current.add(code, o, true))
+                    .min_by_key(|(moves, _)| moves.len())?,
+                fits => fits?,
+            };
             Some(Addition {
                 course: code.clone(),
                 moves,
