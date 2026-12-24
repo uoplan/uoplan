@@ -71,6 +71,9 @@ interface Props {
     block: (blocked: Block[]) => void;
   };
   faded?: boolean;
+  /** The course whose classes stand out: its panel is open, or the pointer is on it. */
+  lit?: string;
+  onPoint?: (course?: string) => void;
 }
 
 interface Drag {
@@ -98,13 +101,15 @@ function withKeys(slots: ClassSlot[], colors: Record<string, number>) {
   });
 }
 
-export function Week({ slots, colors, blocked = [], actions, faded }: Props) {
+export function Week({ slots, colors, blocked = [], actions, faded, lit, onPoint }: Props) {
   const t = useText(text);
   const language = useLanguage();
   const grid = useRef<HTMLDivElement>(null);
   const [drag, setDrag] = useState<Drag | null>(null);
   const [painting, setPainting] = useState<Block | null>(null);
   const [resizing, setResizing] = useState<{ index: number; end: number } | null>(null);
+  /** The half hour under the mouse, which a drag would start to block. */
+  const [hint, setHint] = useState<Block | null>(null);
   /** The click that ends a drag must not open the class. */
   const dragged = useRef(false);
 
@@ -211,6 +216,21 @@ export function Week({ slots, colors, blocked = [], actions, faded }: Props) {
     });
   };
 
+  const hover = (event: ReactPointerEvent) => {
+    const isFree =
+      actions &&
+      event.pointerType === "mouse" &&
+      event.buttons === 0 &&
+      event.target === grid.current;
+    if (!isFree) {
+      setHint(null);
+      return;
+    }
+    const { day, minute } = spotAt(event);
+    const start = Math.min(to - STEP, Math.floor(minute / STEP) * STEP);
+    if (hint?.day !== day || hint.start !== start) setHint({ day, start, end: start + STEP });
+  };
+
   const hours = Array.from({ length: (to - from) / 60 + 1 }, (_, i) => from + i * 60);
   const classes = useLeaving(
     useMemo(() => withKeys(slots, colors), [slots, colors]),
@@ -253,7 +273,13 @@ export function Week({ slots, colors, blocked = [], actions, faded }: Props) {
         ref={grid}
         data-testid="week"
         className={`${css.grid} ${faded ? css.faded : ""} ${drag ? css.dragging : ""}`}
-        onPointerDown={paint}
+        data-lit={(lit && !drag && slots.some((s) => s.course === lit)) || undefined}
+        onPointerDown={(event) => {
+          setHint(null);
+          paint(event);
+        }}
+        onPointerMove={hover}
+        onPointerLeave={() => setHint(null)}
         onContextMenu={(event) => {
           // A long press would open it on a touch screen.
           if ((event.nativeEvent as PointerEvent).pointerType !== "mouse") event.preventDefault();
@@ -268,6 +294,11 @@ export function Week({ slots, colors, blocked = [], actions, faded }: Props) {
                 style={{ top: `${(i / (hours.length - 1)) * 100}%` }}
               />
             ),
+        )}
+        {hint && (
+          <div className={`${css.place} ${css.hint}`} style={place(hint)}>
+            <i />
+          </div>
         )}
         {blocks.map(({ key, item: block, leaving }) => {
           const i = blocked.indexOf(block);
@@ -352,6 +383,7 @@ export function Week({ slots, colors, blocked = [], actions, faded }: Props) {
               data-leaving={leaving || undefined}
               inert={leaving}
               data-narrow={slot.lanes > 1 || undefined}
+              data-lit={slot.course === lit || undefined}
               data-dragged={isDragged || undefined}
               data-sibling={isSibling || undefined}
               data-moving={(isSibling && dragging.type === slot.type) || undefined}
@@ -363,6 +395,8 @@ export function Week({ slots, colors, blocked = [], actions, faded }: Props) {
                 aria-label={t.label([slot.course, type, note].filter(Boolean).join(", "), when)}
                 title={`${when}${slot.online ? `, ${t.online}` : ""}`}
                 className={slot.held ? `${css.class} color-${color}` : `${css.class} ${css.away}`}
+                onPointerEnter={(event) => event.pointerType === "mouse" && onPoint?.(slot.course)}
+                onPointerLeave={() => onPoint?.()}
                 onPointerDown={dragClass(slot)}
                 onClick={(event) => {
                   event.stopPropagation();

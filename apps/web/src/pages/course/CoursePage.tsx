@@ -2,7 +2,6 @@ import { Link, useParams } from "@tanstack/react-router";
 import { normalizeCode } from "@uoplan/data";
 import type { Course } from "@uoplan/data";
 import { courseSlug, slugify } from "@uoplan/data/words";
-import { CourseText } from "../../app/CourseText.tsx";
 import { school, useData, useLoaded } from "../../app/data.ts";
 import { Failed, NotFound } from "../../app/Failed.tsx";
 import { nameIn, number, termName } from "../../app/format.ts";

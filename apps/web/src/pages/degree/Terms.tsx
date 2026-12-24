@@ -11,7 +11,7 @@ import { keyOf, slotOf } from "../../app/termKeys.ts";
 import { defineText, useLanguage, useText } from "../../app/text.ts";
 import { Icon } from "../../ui/Icon.tsx";
 import { AddCourse } from "./AddCourse.tsx";
-import { CourseLink } from "./CourseLine.tsx";
+import { CourseLink } from "./Courses.tsx";
 import { missingText } from "./missingText.ts";
 import { Slot } from "./Slot.tsx";
 import css from "./Terms.module.css";

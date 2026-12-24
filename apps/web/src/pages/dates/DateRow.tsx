@@ -1,5 +1,6 @@
 import type { IsoDate } from "@uoplan/data/schema";
-import { useSwap } from "../../app/motion.ts";
+import { useRef, useState } from "react";
+import { resize } from "../../app/motion.ts";
 import { date } from "../../app/format.ts";
 import { defineText, useLanguage, useText } from "../../app/text.ts";
 import type { Language } from "../../app/text.ts";
@@ -86,15 +87,18 @@ export function DateRow({ entry, day, next, wait, onSave }: Props) {
 
 function LongDetail({ text: detail }: { text: string }) {
   const t = useText(text);
-  const [open, setOpen] = useSwap(false);
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLParagraphElement>(null);
   return (
     <>
-      <p className={open ? "" : css.folded}>{detail}</p>
+      <p ref={ref} className={open ? "" : css.folded}>
+        {detail}
+      </p>
       <button
         type="button"
         aria-expanded={open}
         className={css.more}
-        onClick={() => setOpen(!open)}
+        onClick={() => resize(ref.current, () => setOpen(!open))}
       >
         {open ? t.less : t.more}
       </button>

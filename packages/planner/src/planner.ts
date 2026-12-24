@@ -156,16 +156,31 @@ export class Planner {
   }
 
   /** Puts one course in another's place. */
-  async exchange(out: CourseCode, into: CourseCode): Promise<void> {
-    this.remember("swapped", into);
-    const { courses } = this.plan;
-    this.change({
-      ...without(this.plan, out),
-      courses: courses
-        .map((c) => (c === out ? into : c))
-        .filter((c, i, all) => all.indexOf(c) === i),
+  /**
+   * `make` runs the change, all of it at once: the page can go from the old
+   * timetable to the new one in one step, without one in between.
+   */
+  async exchange(
+    out: CourseCode,
+    into: CourseCode,
+    make = (change: () => void) => change(),
+  ): Promise<void> {
+    const turn = ++this.turn;
+    const loaded = await this.loaded([...this.plan.courses, into]).catch(() => null);
+    if (turn !== this.turn) return;
+    make(() => {
+      this.remember("swapped", into);
+      const { courses } = this.plan;
+      this.change({
+        ...without(this.plan, out),
+        courses: courses
+          .map((c) => (c === out ? into : c))
+          .filter((c, i, all) => all.indexOf(c) === i),
+      });
+      if (loaded) this.settle(loaded, { near: true });
+      // Tries again, and says so if that fails.
+      else void this.arrange({ near: true });
     });
-    await this.arrange({ near: true });
   }
 
   async clear(): Promise<void> {
@@ -295,8 +310,12 @@ export class Planner {
       if (turn === this.turn) this.store.setState({ status: "failed" });
       return;
     }
-    if (turn !== this.turn) return;
+    if (turn === this.turn) this.settle(loaded, how);
+  }
 
+  /** Puts the best timetables for the current courses in place. */
+  private settle(loaded: LoadedTerm, how: { keep?: boolean; near?: boolean }): void {
+    const before = this.plan;
     const snapshots = pick(loaded.snapshots, before.courses);
     const found = loaded.arranger.arrange(this.wishes());
     const { timetables, at } = this.order(found, before, loaded, how);

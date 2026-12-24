@@ -130,6 +130,21 @@ html {
     background-color: var(--mute);
   }
 
+  /* Thin, and only there while the pointer is. */
+  .quiet-bar::-webkit-scrollbar {
+    width: 6px;
+  }
+
+  .quiet-bar::-webkit-scrollbar-thumb {
+    border: 0;
+    border-radius: 3px;
+    background: transparent;
+  }
+
+  .quiet-bar:hover::-webkit-scrollbar-thumb {
+    background: var(--thumb);
+  }
+
   /* Firefox, which has no other way. */
   @supports not selector(::-webkit-scrollbar) {
     * {

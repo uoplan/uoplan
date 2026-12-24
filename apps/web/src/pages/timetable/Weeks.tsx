@@ -6,17 +6,17 @@ import type { Term } from "@uoplan/data/schema";
 import { useEffect, useMemo, useRef } from "react";
 import { classType } from "../../app/classTypes.ts";
 import { date, dayName, nameIn } from "../../app/format.ts";
+import { say } from "../../app/overlay.ts";
 import { listOf } from "../../app/patterns.ts";
 import { defineText, useLanguage, useText } from "../../app/text.ts";
 import type { Language } from "../../app/text.ts";
+import { Icon } from "../../ui/Icon.tsx";
 import css from "./Weeks.module.css";
 
 const text = defineText({
   en: {
     weeks: "Weeks of the term",
     week: (day: string) => `Week of ${day}`,
-    usual: "Back to usual week",
-    same: "Same as usual",
     no: (what: string) => `No ${what}`,
     extra: (what: string) => `Extra: ${what}`,
     follows: (day: string, other: string) => `${day} follows ${other}’s timetable`,
@@ -24,8 +24,6 @@ const text = defineText({
   fr: {
     weeks: "Semaines de la session",
     week: (day) => `Semaine du ${day}`,
-    usual: "Revenir à la semaine habituelle",
-    same: "Comme d’habitude",
     no: (what) => `Pas de ${what}`,
     extra: (what) => `En plus : ${what}`,
     follows: (day, other) => `${day} suit l’horaire du ${other.toLowerCase()}`,
@@ -85,43 +83,42 @@ export function Weeks({ term, plan, week, onChoose }: Props) {
       inline: "center",
     });
   }, [week]);
-  const chosen = weeks.find((w) => w.facts.week === week);
   const month = (iso: string) => date(language, iso, { month: "short" });
   return (
-    <div className={css.weeks}>
-      <div ref={strip} role="group" aria-label={t.weeks} className={css.strip}>
-        {weeks.map(({ facts, note }, i) => {
-          const { monday } = facts;
-          const name = [t.week(date(language, monday)), note].filter(Boolean).join(". ");
-          const isNewMonth = i === 0 || month(monday) !== month(weeks[i - 1].facts.monday);
-          const off = facts.breaks.some(
-            (b) => b.from <= dateOf(term, facts.week, 1) && b.to >= dateOf(term, facts.week, 4),
-          );
-          return (
-            <button
-              key={facts.week}
-              type="button"
-              aria-label={name}
-              title={name}
-              aria-pressed={facts.week === week}
-              className={off ? css.off : undefined}
-              onClick={() => onChoose(facts.week === week ? null : facts.week)}
-            >
-              {isNewMonth && <small>{month(monday)}</small>}
-              {Number(monday.slice(8))}
-              <i data-differs={note !== "" || undefined} />
-            </button>
-          );
-        })}
-      </div>
-      {chosen && (
-        <div role="status" className={css.note}>
-          <span>{chosen.note || t.same}</span>
-          <button type="button" onClick={() => onChoose(null)}>
-            {t.usual}
+    <div ref={strip} role="group" aria-label={t.weeks} className={css.strip}>
+      {weeks.map(({ facts, note }, i) => {
+        const { monday } = facts;
+        const name = [t.week(date(language, monday)), note].filter(Boolean).join(". ");
+        const isNewMonth = i === 0 || month(monday) !== month(weeks[i - 1].facts.monday);
+        const off = facts.breaks.some(
+          (b) => b.from <= dateOf(term, facts.week, 1) && b.to >= dateOf(term, facts.week, 4),
+        );
+        return (
+          <button
+            key={facts.week}
+            type="button"
+            aria-label={name}
+            title={name}
+            aria-pressed={facts.week === week}
+            className={off ? css.off : undefined}
+            onClick={() => {
+              const isChosen = facts.week === week;
+              onChoose(isChosen ? null : facts.week);
+              if (!isChosen && note) say(note);
+            }}
+          >
+            {isNewMonth && <small>{month(monday)}</small>}
+            {Number(monday.slice(8))}
+            <i data-differs={note !== "" || undefined} />
+            {/* Another click goes back to the usual week. */}
+            {facts.week === week && (
+              <span className={css.close}>
+                <Icon name="close" size={12} />
+              </span>
+            )}
           </button>
-        </div>
-      )}
+        );
+      })}
     </div>
   );
 }

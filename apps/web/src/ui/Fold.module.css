@@ -1,0 +1,52 @@
+.fold {
+  display: grid;
+  grid-template-rows: 0fr;
+  grid-template-columns: minmax(0, 1fr);
+  transition: grid-template-rows 0.28s var(--ease);
+}
+
+.fold > div {
+  min-height: 0;
+  overflow: clip;
+  opacity: 0;
+  transform: translateY(-10px);
+  transition:
+    opacity 0.16s,
+    transform 0.28s var(--ease);
+}
+
+.fold[data-open] {
+  grid-template-rows: 1fr;
+}
+
+/* Once open, a list in it may reach out. */
+.fold[data-open] > div {
+  overflow: visible;
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 0.24s 0.06s,
+    transform 0.28s var(--ease);
+}
+
+.fold[data-moves][data-open] > div {
+  animation: clip 0.28s;
+}
+
+@keyframes clip {
+  from,
+  to {
+    overflow: clip;
+  }
+}
+
+@starting-style {
+  .fold[data-moves][data-open] {
+    grid-template-rows: 0fr;
+  }
+
+  .fold[data-moves][data-open] > div {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+}

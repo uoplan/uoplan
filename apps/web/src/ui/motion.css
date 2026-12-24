@@ -213,6 +213,35 @@ html:active-view-transition-type(close) {
   }
 }
 
+/* --- A row of the list beside the week opens or closes ------------------------- */
+
+html:active-view-transition-type(list) {
+  /* The week moves by itself. */
+  view-transition-name: none;
+  &::view-transition {
+    background: none;
+  }
+  [data-row] {
+    view-transition-name: match-element;
+    view-transition-class: row;
+    /* The transition moves them, so they must not move themselves as well. */
+    transition: none;
+  }
+  [data-leaving] {
+    display: none;
+  }
+  &::view-transition-group(*.row) {
+    overflow: clip;
+    border-radius: 14px;
+    animation-duration: 0.28s;
+  }
+  &::view-transition-old(*.row),
+  &::view-transition-new(*.row) {
+    height: auto;
+    animation-duration: 0.2s;
+  }
+}
+
 /* --- What unfolds ------------------------------------------------------------ */
 
 details::details-content {

@@ -9,7 +9,7 @@ import { CourseSearch } from "../../ui/CourseSearch.tsx";
 import { Icon } from "../../ui/Icon.tsx";
 import { Skeleton } from "../../ui/Skeleton.tsx";
 import { PanelHead } from "./PanelHead.tsx";
-import { closeSide } from "./side.ts";
+import { closeWith } from "./side.ts";
 import css from "./SwapPanel.module.css";
 
 const text = defineText({
@@ -41,8 +41,7 @@ export function SwapPanel({ code }: { code: string }) {
     planner.fitting(codes, { instead: code, allowMoves: true }),
   );
   const take = (course: Course) => {
-    void planner.exchange(code, course.code);
-    closeSide();
+    void planner.exchange(code, course.code, closeWith);
   };
   return (
     <>

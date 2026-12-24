@@ -3,7 +3,7 @@ import type { Degree as SavedDegree } from "@uoplan/planner";
 import { defaultTerm } from "@uoplan/planner";
 import { useCallback, useState } from "react";
 import { knowsPast } from "../../app/degree.ts";
-import { animate, useSwap, wantsLess } from "../../app/motion.ts";
+import { animate, wantsLess } from "../../app/motion.ts";
 import { Failed } from "../../app/Failed.tsx";
 import { number } from "../../app/format.ts";
 import { Page } from "../../app/Page.tsx";
@@ -11,11 +11,12 @@ import { planner, usePlanner } from "../../app/planner.ts";
 import { programTitle } from "../../app/programs.ts";
 import { defineText, useLanguage, useText } from "../../app/text.ts";
 import { Button } from "../../ui/Button.tsx";
+import { Fold } from "../../ui/Fold.tsx";
 import { Icon } from "../../ui/Icon.tsx";
 import { Skeleton } from "../../ui/Skeleton.tsx";
 import { Bar } from "./Bar.tsx";
-import { CourseLine } from "./CourseLine.tsx";
-import type { Mover } from "./CourseLine.tsx";
+import { Taken } from "./Courses.tsx";
+import type { Mover } from "./Courses.tsx";
 import css from "./Degree.module.css";
 import { Immersion } from "./Immersion.tsx";
 import { Making } from "./Making.tsx";
@@ -72,7 +73,7 @@ const text = defineText({
 export function Degree() {
   const t = useText(text);
   const degree = usePlanner((s) => s.degree);
-  const [editing, setEditing] = useSwap(false);
+  const [editing, setEditing] = useState(false);
   // The name of a program that was chosen just now, until its page is ready.
   const [making, setMaking] = useState<string>();
   const [isNew, setIsNew] = useState(false);
@@ -136,7 +137,9 @@ function Overview({ degree, editing, onEdit, making, isNew, onMade }: OverviewPr
   return (
     <>
       <Head {...{ degree, editing, onEdit, value }} />
-      {editing && <Settings degree={degree} onClose={() => onEdit(false)} />}
+      <Fold open={editing}>
+        <Settings degree={degree} onClose={() => onEdit(false)} />
+      </Fold>
       {summaries.length < degree.programs.length && (
         <p role="status" className={css.warning}>
           <Icon name="warning" />
@@ -165,16 +168,13 @@ function Overview({ degree, editing, onEdit, making, isNew, onMade }: OverviewPr
             <section className="card">
               <h2>{t.unused}</h2>
               <p className="mute">{t.unusedSub}</p>
-              <ul>
-                {progress.unused.map((code) => (
-                  <CourseLine
-                    key={code}
-                    codes={[code]}
-                    status={taken.find((c) => c.code === code)?.status}
-                    mover={mover}
-                  />
-                ))}
-              </ul>
+              <Taken
+                courses={progress.unused.map((code) => ({
+                  code,
+                  status: taken.find((c) => c.code === code)?.status,
+                }))}
+                mover={mover}
+              />
             </section>
           )}
         </div>

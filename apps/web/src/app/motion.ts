@@ -8,11 +8,12 @@ import { flushSync } from "react-dom";
  * - `swap`: part of the page is replaced.
  * - `degree` and `unfold`: a program was chosen, and its page is ready.
  * - `theme`: the other colours spread over the page.
+ * - `list`: a row of a list opens or closes, and the others make room.
  * - `open` and `close`: a panel or a dialog comes or goes.
  *
  * `ui/motion.css` has what each looks like; the router adds `page`.
  */
-type Kind = "load" | "swap" | "degree" | "unfold" | "theme" | "open" | "close";
+type Kind = "load" | "swap" | "degree" | "unfold" | "theme" | "list" | "open" | "close";
 
 /** Not in older browsers, and not in unit tests, which have no page. */
 const CAN = globalThis.CSS?.supports("selector(:active-view-transition-type(a))") ?? false;
@@ -74,6 +75,24 @@ export function useSwap<T>(first: T): [T, (value: T) => void] {
   const [value, setValue] = useState<T>(first);
   const swap = useCallback((next: T) => animate("swap", () => setValue(() => next)), []);
   return [value, swap];
+}
+
+/**
+ * Makes a change that gives an element another height, and grows or shrinks it.
+ * Before the page is drawn it is as high as it was, so it need not scroll up at once.
+ */
+export function resize(element: HTMLElement | null, change: () => void): void {
+  if (!element || wantsLess()) {
+    change();
+    return;
+  }
+  const from = element.offsetHeight;
+  const at = scrollY;
+  flushSync(change);
+  const to = element.offsetHeight;
+  const frames = [from, to].map((height) => ({ height: `${height}px`, overflow: "clip" }));
+  element.animate(frames, { duration: 280, easing: "cubic-bezier(0.2, 0.8, 0.2, 1)" });
+  scrollTo({ top: at, behavior: "instant" });
 }
 
 /** Shows something that was loaded, fading over from its skeleton if there is one. */

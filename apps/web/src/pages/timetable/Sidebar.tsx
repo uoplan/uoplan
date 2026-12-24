@@ -13,7 +13,7 @@ import { CourseSearch } from "../../ui/CourseSearch.tsx";
 import { Icon } from "../../ui/Icon.tsx";
 import { Skeleton } from "../../ui/Skeleton.tsx";
 import { CourseCard } from "./CourseCard.tsx";
-import { openSide, toggleCourse } from "./side.ts";
+import { openSide, point, toggleCourse, usePointed } from "./side.ts";
 import type { CourseSide } from "./side.ts";
 import css from "./Sidebar.module.css";
 
@@ -64,18 +64,24 @@ export function Sidebar({ open }: { open: CourseSide | null }) {
   return (
     <>
       <CourseSearch autoFocus={hasMouse && courses.length <= 1} onPick={add} except={courses} />
-      <div className={css.below}>
+      <div className={`${css.below} quiet-bar`}>
         <div>
           <ChosenCourses open={open} />
           {courses.length > 0 && (
-            <p className={css.count}>
-              <CourseCount />
-            </p>
-          )}
-          {status !== "idle" && (
-            <p role="status" className={css.status} data-failed={status === "failed" || undefined}>
-              {status === "loading" ? t.checking : t.offline}
-            </p>
+            <div className={css.foot} data-row>
+              {status !== "idle" && (
+                <p
+                  role="status"
+                  className={css.status}
+                  data-failed={status === "failed" || undefined}
+                >
+                  {status === "loading" ? t.checking : t.offline}
+                </p>
+              )}
+              <p className={css.count}>
+                <CourseCount />
+              </p>
+            </div>
           )}
         </div>
         <Suggestions count={Math.max(2, Math.min(5, 8 - courses.length))} />
@@ -115,12 +121,13 @@ export function ChosenCourses({ swap = true, open }: ChosenProps) {
     () => plan.courses.map((code) => ({ code, color: plan.colors[code] })),
     [plan.courses, plan.colors],
   );
+  const pointed = usePointed((s) => s.course);
   const shown = useLeaving(rows, (row) => row.code);
   return (
     <ul className={css.courses}>
       {shown.map(({ item: { code, color }, leaving }) =>
         open?.code === code && !leaving ? (
-          <li key={code} className={css.card} ref={intoView}>
+          <li key={code} className={css.card} data-row ref={intoView}>
             <CourseCard side={open} />
           </li>
         ) : (
@@ -128,7 +135,11 @@ export function ChosenCourses({ swap = true, open }: ChosenProps) {
             key={code}
             className={`${css.course} color-${color}`}
             data-leaving={leaving || undefined}
+            data-row
+            data-lit={code === pointed || undefined}
             inert={leaving}
+            onPointerEnter={(event) => event.pointerType === "mouse" && point(code)}
+            onPointerLeave={() => point()}
           >
             <button
               type="button"
@@ -177,7 +188,7 @@ export function Suggestions({ count }: { count: number }) {
   const { list, forDegree } = useSuggestions();
   if (list?.length === 0) return null;
   return (
-    <section className={css.suggestions}>
+    <section className={css.suggestions} data-row>
       <h2>{forDegree ? t.needed : t.popular}</h2>
       {list
         ? list.slice(0, count).map((course) => (

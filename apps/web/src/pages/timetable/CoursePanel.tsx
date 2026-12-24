@@ -6,8 +6,9 @@ import type { Swap } from "@uoplan/planner";
 import type { People, Section } from "@uoplan/data/schema";
 import { termOf } from "@uoplan/data/term";
 import { courseSlug } from "@uoplan/data/words";
+import { useState } from "react";
+import type { CSSProperties } from "react";
 import { classType } from "../../app/classTypes.ts";
-import { useSwap } from "../../app/motion.ts";
 import { school, useData, useLoaded } from "../../app/data.ts";
 import { letter, rating } from "../../app/format.ts";
 import { listOf, patternText } from "../../app/patterns.ts";
@@ -15,6 +16,7 @@ import { planner, usePlan, useTerm } from "../../app/planner.ts";
 import { sectionTimes } from "../../app/sections.ts";
 import { defineText, useLanguage, useText } from "../../app/text.ts";
 import { Button } from "../../ui/Button.tsx";
+import { Fold } from "../../ui/Fold.tsx";
 import { Icon } from "../../ui/Icon.tsx";
 import css from "./CoursePanel.module.css";
 import { PanelHead } from "./PanelHead.tsx";
@@ -98,7 +100,10 @@ export function CoursePanel({ code }: { code: string }) {
           </>
         }
       />
-      <ul className={css.classes}>
+      <ul
+        className={css.classes}
+        style={{ "--tint": `var(--c${plan.colors[code]})` } as CSSProperties}
+      >
         {types.map((type) => (
           <Class
             key={type}
@@ -146,8 +151,9 @@ const FEW = 5;
 function Class({ code, type, sections, people, mine, swapFor }: ClassProps) {
   const t = useText(text);
   const language = useLanguage();
-  const [open, setOpen] = useSwap(false);
-  const [count, setCount] = useSwap(FEW);
+  const [open, setOpen] = useState(false);
+  const [showsAll, setShowsAll] = useState(false);
+  const [showsUnfit, setShowsUnfit] = useState<boolean>();
   const name = classType(language, type);
   const current = sections.find((s) => s.type === type && s.id === mine);
   const others = sections
@@ -155,6 +161,26 @@ function Class({ code, type, sections, people, mine, swapFor }: ClassProps) {
     .map((section) => ({ section, swap: swapFor(section.id) }));
   const fitting = others.filter((o) => o.swap);
   const unfit = others.filter((o) => o.swap === null);
+  // With nothing to choose from, the reason is what one came for.
+  const hasUnfitOpen = showsUnfit ?? fitting.length === 0;
+  const option = ({ section, swap }: (typeof others)[number]) => (
+    <button
+      key={section.id}
+      type="button"
+      className={css.option}
+      onClick={() => {
+        if (swap) void planner.take(code, swap);
+        setOpen(false);
+      }}
+    >
+      <Details
+        code={code}
+        section={section}
+        people={people}
+        note={swap && swap.moves.length > 0 ? t.moves(listOf(language, swap.moves)) : ""}
+      />
+    </button>
+  );
   return (
     <li>
       <div className={css.class}>
@@ -176,47 +202,46 @@ function Class({ code, type, sections, people, mine, swapFor }: ClassProps) {
           </button>
         )}
       </div>
-      {open && (
+      <Fold open={open}>
         <div className={css.others}>
-          {fitting.slice(0, count).map(({ section, swap }) => (
-            <button
-              key={section.id}
-              type="button"
-              className={css.option}
-              onClick={() => {
-                if (swap) void planner.take(code, swap);
-                setOpen(false);
-              }}
-            >
-              <Details
-                code={code}
-                section={section}
-                people={people}
-                note={swap && swap.moves.length > 0 ? t.moves(listOf(language, swap.moves)) : ""}
-              />
-            </button>
-          ))}
-          {fitting.length > count && (
-            <button type="button" className={css.more} onClick={() => setCount(fitting.length)}>
-              {t.more(fitting.length - count)}
-            </button>
+          {fitting.slice(0, FEW).map(option)}
+          {fitting.length > FEW && (
+            <>
+              <Fold open={showsAll}>
+                <div className={css.rest}>{fitting.slice(FEW).map(option)}</div>
+              </Fold>
+              {!showsAll && (
+                <button type="button" className={css.more} onClick={() => setShowsAll(true)}>
+                  {t.more(fitting.length - FEW)}
+                </button>
+              )}
+            </>
           )}
           {unfit.length > 0 && (
-            <details className={css.unfit} open={fitting.length === 0}>
-              <summary>
+            <>
+              <button
+                type="button"
+                className={css.more}
+                aria-expanded={hasUnfitOpen}
+                onClick={() => setShowsUnfit(!hasUnfitOpen)}
+              >
                 {t.unfit(unfit.length)}
                 <Icon name="down" size={16} />
-              </summary>
-              <p className="mute small">{t.unfitWhy}</p>
-              {unfit.map(({ section }) => (
-                <div key={section.id} className={css.option}>
-                  <Details code={code} section={section} people={people} />
+              </button>
+              <Fold open={hasUnfitOpen}>
+                <div className={css.rest}>
+                  <p className="mute small">{t.unfitWhy}</p>
+                  {unfit.map(({ section }) => (
+                    <div key={section.id} className={css.unfit}>
+                      <Details code={code} section={section} people={people} />
+                    </div>
+                  ))}
                 </div>
-              ))}
-            </details>
+              </Fold>
+            </>
           )}
         </div>
-      )}
+      </Fold>
     </li>
   );
 }

@@ -44,6 +44,7 @@
   position: absolute;
   inset-inline: 0;
   border-top: 1px solid var(--line);
+  pointer-events: none;
 }
 
 .place {
@@ -114,7 +115,36 @@
   transition:
     background-color 0.2s,
     color 0.2s,
-    box-shadow 0.15s;
+    box-shadow 0.2s,
+    opacity 0.2s,
+    transform 0.2s var(--ease);
+}
+
+/* A click gives in a little. */
+.class:active:not(:disabled) {
+  transform: scale(0.96);
+}
+
+/* One course stands out, in all of its places. */
+.grid[data-lit] .place:not([data-lit]) .class {
+  opacity: 0.55;
+}
+
+.place[data-lit] .class {
+  box-shadow: 0 0 0 1.5px color-mix(in srgb, currentcolor 45%, transparent);
+}
+
+.hint {
+  z-index: 0;
+  pointer-events: none;
+  transition-duration: 0.12s;
+}
+
+.hint i {
+  display: block;
+  height: 100%;
+  border-radius: 6px;
+  background: var(--hover-low);
 }
 
 .class:disabled {
@@ -136,8 +166,23 @@
 }
 
 @media (hover: hover) {
-  .class:hover:not(:disabled) {
-    box-shadow: 0 3px 10px rgb(0 0 0 / 14%);
+  .class:hover:not(:disabled, :active) {
+    box-shadow:
+      0 0 0 1.5px color-mix(in srgb, currentcolor 45%, transparent),
+      0 6px 16px rgb(0 0 0 / 16%);
+    transform: translateY(-2px);
+  }
+
+  .blocked:hover {
+    filter: brightness(0.96);
+  }
+
+  .blocked:hover i::after {
+    width: 44px;
+  }
+
+  .blocked button:hover {
+    background: var(--hover-low);
   }
 }
 
@@ -192,6 +237,7 @@
   font-weight: 600;
   line-height: 1.25;
   cursor: default;
+  transition: filter 0.2s;
 }
 
 .blocked small {
@@ -211,6 +257,7 @@
   border: 0;
   border-radius: 8px;
   background: transparent;
+  transition: background-color 0.15s;
 }
 
 /* The handle at the bottom. */
@@ -231,6 +278,7 @@
   height: 3px;
   border-radius: 2px;
   background: var(--mute);
+  transition: width 0.2s var(--ease);
   transform: translateX(-50%);
 }
 

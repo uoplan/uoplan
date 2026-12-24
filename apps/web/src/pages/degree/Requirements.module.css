@@ -1,136 +1,157 @@
-.row summary {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  /* The grey of a row under the pointer reaches past its words, which stay in line. */
-  margin: 0 -12px;
-  padding: 11px 12px;
-  border-radius: 14px;
-  line-height: 1.35;
-  cursor: pointer;
-  list-style: none;
-  transition: background 0.15s;
-}
-
-.row summary::-webkit-details-marker {
-  display: none;
-}
-
-.row summary > svg:last-child {
-  flex: none;
-  color: var(--mute);
-  transition: transform 0.2s var(--ease);
-}
-
-.row[open] > summary > svg:last-child {
-  transform: rotate(180deg);
-}
-
-.name {
-  display: block;
-  font-weight: 600;
-  overflow-wrap: anywhere;
-}
-
-.row[data-complete] .name {
-  color: var(--mute);
-}
-
-.row summary .amount {
-  font-size: 0.875rem;
-}
-
-@media (hover: hover) {
-  .row summary:hover {
-    background: var(--bg);
-  }
+.rows {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
 }
 
 .head {
   display: flex;
-  align-items: baseline;
-  gap: 10px;
-  font-weight: 600;
+  align-items: center;
+  gap: 14px;
+  /* The grey of a row under the pointer reaches past its words, which stay in line. */
+  width: calc(100% + 24px);
+  margin: 0 -12px;
+  padding: 11px 12px;
+  border: 0;
+  border-radius: 14px;
+  background: transparent;
   line-height: 1.35;
+  text-align: left;
+  transition: background 0.15s;
+}
+
+.head > svg:last-child {
+  color: var(--mute);
+  transition: transform 0.28s var(--ease);
+}
+
+.head[aria-expanded="true"] > svg:last-child {
+  transform: rotate(180deg);
+}
+
+/* As wide as a ring. */
+.sign {
+  box-sizing: content-box;
+  padding: 6px;
+  color: var(--mute);
+}
+
+.name,
+.under {
+  display: block;
   overflow-wrap: anywhere;
 }
 
-.amount {
+.name {
+  font-weight: 600;
+}
+
+.row[data-complete] > .head .name {
   color: var(--mute);
-  font-weight: 400;
-  white-space: nowrap;
 }
 
-.body {
-  display: grid;
-  gap: 10px;
-  padding: 4px 0 18px;
-}
-
-.courses {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr));
-  column-gap: 24px;
-}
-
-.part {
-  display: grid;
-  gap: 6px;
-  padding: 14px 16px;
-  border-radius: 12px;
-  background: var(--bg);
-}
-
-.part .part {
-  background: var(--panel);
-}
-
-h4.head {
-  margin: 0;
-  font-size: 1rem;
-}
-
-.note {
-  display: block;
+.under {
   color: var(--mute);
   font-size: 0.875rem;
-  font-weight: 400;
 }
 
-.all {
+/* In line with the name of its row. */
+.body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  padding: 4px 0 18px 46px;
+}
+
+.body[data-plain] {
+  padding-left: 0;
+}
+
+/* A row in a row is smaller, and set in only when there is a ring before its name. */
+.body .rows {
+  margin-block: -4px;
+}
+
+.body .row .head {
+  gap: 10px;
+  padding-block: 8px;
+}
+
+.body .row .head > svg:first-child {
+  width: 24px;
+  height: 24px;
+}
+
+.body .row .sign {
+  padding: 0;
+}
+
+.body .row .body {
+  padding: 4px 0 12px 34px;
+}
+
+.body .row .body[data-plain] {
+  padding-left: 14px;
+  border-left: 2px solid var(--line);
+}
+
+.list {
+  display: grid;
+  gap: 6px;
+}
+
+.all,
+.links a {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
   justify-self: start;
+  min-height: 36px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--bg);
+  color: var(--ink);
+  font-size: 0.9375rem;
+  transition: background-color 0.15s;
 }
 
 .links {
   display: flex;
   flex-wrap: wrap;
-  gap: 0 18px;
+  gap: 6px;
 }
 
-.links a {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
+.links svg {
+  color: var(--mute);
 }
 
 .checks {
-  padding: 14px 0 4px;
-}
-
-.checks h4 {
-  margin: 0 0 4px;
-  font-size: 1rem;
-  font-weight: 600;
-}
-
-.checks ul {
   display: grid;
-  gap: 4px;
-  padding-left: 20px;
+  gap: 8px;
   color: var(--mute);
-  list-style: disc;
+  overflow-wrap: anywhere;
 }
 
-.checks li {
-  overflow-wrap: anywhere;
+@media (hover: hover) {
+  .head:hover {
+    background: var(--hover);
+  }
+
+  .all:hover,
+  .links a:hover {
+    background: var(--hover-low);
+    text-decoration: none;
+  }
+}
+
+@media (max-width: 760px) {
+  .body,
+  .body .row .body {
+    padding-left: 0;
+  }
+
+  .body .row .body {
+    padding-left: 14px;
+    border-left: 2px solid var(--line);
+  }
 }

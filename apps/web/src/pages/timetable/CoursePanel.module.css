@@ -82,79 +82,67 @@
 }
 
 .change svg,
-.unfit summary svg {
+.more svg {
   transition: transform 0.2s;
 }
 
 .change[aria-expanded="true"] svg,
-.unfit[open] summary svg {
+.more[aria-expanded="true"] svg {
   transform: rotate(180deg);
 }
 
+/* Rows like those of the courses around this card. */
+.others,
+.rest {
+  display: grid;
+  gap: 6px;
+}
+
 .others {
-  margin-bottom: 16px;
-  border-radius: 18px;
-  background: var(--bg);
-  overflow: hidden;
-  transition: opacity 0.2s;
+  padding-bottom: 16px;
 }
 
-@starting-style {
-  .others {
-    opacity: 0;
-  }
-}
-
-.option {
+.option,
+.unfit {
   display: block;
   width: 100%;
-  padding: 11px 16px;
+  padding: 9px 12px;
   border: 0;
-  background: transparent;
+  border-radius: 10px;
+  background: var(--bg);
   text-align: left;
+  transition:
+    background-color 0.15s,
+    transform 0.2s var(--ease);
 }
 
-.option + .option,
-.option + .more,
-.option + .unfit {
-  border-top: 1px solid var(--line);
+.option:active {
+  transform: scale(0.98);
 }
 
-.more {
-  width: 100%;
-  min-height: 48px;
-  border: 0;
+.unfit {
   background: transparent;
-  color: var(--accent);
-  font-weight: 600;
-}
-
-.more + .unfit {
-  border-top: 1px solid var(--line);
-}
-
-.unfit summary {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  min-height: 48px;
-  padding: 0 16px;
-  color: var(--mute);
-  font-size: 0.9375rem;
-  cursor: pointer;
-  list-style: none;
-}
-
-.unfit summary::-webkit-details-marker {
-  display: none;
-}
-
-.unfit p {
-  padding: 0 16px 8px;
+  box-shadow: inset 0 0 0 1px var(--line);
 }
 
 .unfit b {
   color: var(--mute);
+}
+
+.more {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 36px;
+  padding: 0 12px;
+  border: 0;
+  background: transparent;
+  color: var(--mute);
+  font-size: 0.9375rem;
+}
+
+.rest p {
+  padding: 0 12px 4px;
 }
 
 .actions {
@@ -178,10 +166,10 @@
 }
 
 @media (hover: hover) {
-  button.option:hover,
-  .more:hover {
-    background: var(--hover);
+  .option:hover {
+    background: var(--tint);
   }
+  .more:hover,
   .never:hover {
     color: var(--ink);
   }

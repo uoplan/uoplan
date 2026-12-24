@@ -38,7 +38,10 @@ function MyTimetable() {
         // oxlint-disable-next-line jsx-a11y/no-static-element-interactions, jsx-a11y/click-events-have-key-events
         <div className={css.shade} aria-hidden="true" onClick={closeSide} />
       )}
-      <aside id="side" className={side && (isPhone || !course) ? css.panel : css.side}>
+      <aside
+        id="side"
+        className={side && (isPhone || !course) ? `${css.panel} quiet-bar` : css.side}
+      >
         {side?.show === "preferences" && <Preferences />}
         {isPhone && course && <CourseCard side={course} />}
         {!isPhone && side?.show !== "preferences" && <Sidebar open={course} />}

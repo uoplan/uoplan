@@ -9,7 +9,7 @@ import { listOf } from "../../app/patterns.ts";
 import { Button, IconButton } from "../../ui/Button.tsx";
 import css from "./Board.module.css";
 import { NoFit } from "./NoFit.tsx";
-import { closeSide, openSide, toggleCourse, useSide } from "./side.ts";
+import { closeSide, openSide, point, toggleCourse, usePointed, useSide } from "./side.ts";
 import { TermSelect } from "./TermSelect.tsx";
 import { Week } from "./Week.tsx";
 import type { Spot } from "./Week.tsx";
@@ -56,6 +56,8 @@ export function Board() {
   const plan = usePlan();
   const term = useTerm();
   const problem = usePlanner((s) => s.problem);
+  const pointed = usePointed((s) => s.course);
+  const opened = useSide(({ side }) => (side && "code" in side ? side.code : undefined));
   const [week, setWeek] = useState<number | null>(null);
   const { timetable, snapshots, courses, colors, blocked } = plan;
 
@@ -135,6 +137,8 @@ export function Board() {
           colors={colors}
           blocked={blocked}
           faded={problem !== null}
+          lit={pointed ?? opened}
+          onPoint={point}
           actions={{
             open: toggleCourse,
             leave: closeSide,
