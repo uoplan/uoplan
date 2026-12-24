@@ -136,7 +136,7 @@
     color: var(--ink);
   }
   .head button:hover {
-    background: var(--bg);
+    background: var(--hover);
     color: var(--ink);
   }
 }

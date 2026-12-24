@@ -208,7 +208,10 @@
   background: var(--panel);
   line-height: 1.3;
   text-align: left;
-  transition: transform 0.15s;
+  transition:
+    background-color 0.15s,
+    box-shadow 0.15s,
+    transform 0.15s;
 }
 
 .suggestions button:active {
@@ -238,6 +241,7 @@
 
 @media (hover: hover) {
   .suggestions button:hover {
-    background: var(--hover);
+    background: var(--hover-card);
+    box-shadow: inset 0 0 0 1px var(--hover-line);
   }
 }

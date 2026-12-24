@@ -51,12 +51,12 @@
 
 @media (hover: hover) {
   .row:hover .link::after {
-    background: color-mix(in srgb, var(--ink) 5%, transparent);
+    background: color-mix(in srgb, var(--ink) 7%, transparent);
   }
 }
 
 .row:active:not(:has(button:active)) .link::after {
-  background: color-mix(in srgb, var(--ink) 9%, transparent);
+  background: color-mix(in srgb, var(--ink) 12%, transparent);
 }
 
 .link b {

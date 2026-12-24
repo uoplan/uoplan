@@ -149,3 +149,10 @@
     display: none;
   }
 }
+
+@media (hover: hover) {
+  .chart summary:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+}

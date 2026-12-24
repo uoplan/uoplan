@@ -22,6 +22,9 @@
   background: transparent;
   font-size: 0.9375rem;
   font-weight: 600;
+  transition:
+    background-color 0.15s,
+    border-color 0.15s;
 }
 
 .aims button[aria-pressed="true"] {
@@ -69,4 +72,16 @@
 .form > :first-child,
 .form > button {
   grid-column: 1 / -1;
+}
+
+@media (hover: hover) {
+  .aims button:hover:not([aria-pressed="true"]) {
+    border-color: var(--hover-line);
+    background: var(--hover-card);
+  }
+
+  .title button:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
 }

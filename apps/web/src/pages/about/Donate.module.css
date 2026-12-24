@@ -109,7 +109,8 @@
 
 @media (hover: hover) {
   .email:hover {
-    background: var(--hover);
+    border-color: var(--mute);
+    background: var(--hover-card);
   }
 }
 

@@ -21,6 +21,13 @@
   background: var(--panel);
   text-overflow: ellipsis;
   appearance: none;
+  transition: border-color 0.15s;
+}
+
+@media (hover: hover) {
+  .search input:hover {
+    border-color: var(--field);
+  }
 }
 
 .search input::placeholder {

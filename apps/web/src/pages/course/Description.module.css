@@ -49,3 +49,11 @@
     min-height: 44px;
   }
 }
+
+@media (hover: hover) {
+  .line:hover > b,
+  .whole > button:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+}

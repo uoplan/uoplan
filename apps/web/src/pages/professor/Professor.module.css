@@ -48,7 +48,8 @@
 }
 
 .course:hover {
-  background: var(--hover);
+  background: var(--hover-card);
+  box-shadow: inset 0 0 0 1px var(--hover-line);
   text-decoration: none;
 }
 

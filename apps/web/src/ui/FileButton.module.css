@@ -14,7 +14,7 @@
 
 .file:hover {
   border-color: var(--hover-line);
-  background: var(--hover);
+  background: var(--hover-card);
 }
 
 .small {

@@ -35,6 +35,6 @@
 @media (hover: hover) {
   .next button:hover {
     border-color: var(--hover-line);
-    background: var(--hover);
+    background: var(--hover-card);
   }
 }

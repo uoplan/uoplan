@@ -166,3 +166,10 @@
     margin-left: 60px;
   }
 }
+
+@media (hover: hover) {
+  .more:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+}

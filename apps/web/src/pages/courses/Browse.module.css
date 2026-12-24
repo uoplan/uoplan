@@ -39,6 +39,7 @@
 
 .faculties a.subject:hover {
   color: var(--ink);
+  text-decoration: none;
 }
 
 @media (max-width: 760px) {

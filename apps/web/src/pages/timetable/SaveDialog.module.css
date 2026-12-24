@@ -11,6 +11,13 @@
   font-weight: 600;
 }
 
+@media (hover: hover) {
+  .command:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+}
+
 .code {
   display: block;
   max-height: 200px;

@@ -39,8 +39,13 @@
   --c7: #dde2ea;
   --c7-ink: #2c384a;
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
-  /* Under the pointer: a little grayer, on a card and on the page. */
-  --hover: color-mix(in srgb, var(--ink) 4%, var(--panel));
+  /*
+   * Under the pointer: a little grayer. A row of a card, a card or button with `--hover-line`
+   * around it, or something on the page. None may be the gray of the page itself, or a card
+   * would seem to be gone.
+   */
+  --hover: color-mix(in srgb, var(--ink) 7%, var(--panel));
+  --hover-card: color-mix(in srgb, var(--ink) 2%, var(--panel));
   --hover-low: color-mix(in srgb, var(--ink) 9%, var(--bg));
   --hover-line: color-mix(in srgb, var(--ink) 14%, var(--line));
 }
@@ -316,6 +321,12 @@ svg {
   background: var(--panel);
   border-radius: 20px;
   padding: 22px 24px;
+}
+
+a.card {
+  transition:
+    background-color 0.15s,
+    box-shadow 0.15s;
 }
 
 /* Alone in the middle of the page. */

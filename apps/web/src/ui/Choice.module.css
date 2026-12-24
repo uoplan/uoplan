@@ -39,6 +39,6 @@
 @media (hover: hover) {
   .choice button:hover:not([aria-pressed="true"]) {
     border-color: var(--hover-line);
-    background: var(--hover);
+    background: var(--hover-card);
   }
 }

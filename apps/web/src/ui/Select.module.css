@@ -24,6 +24,9 @@
   border-radius: 8px;
   background: transparent;
   text-align: left;
+  transition:
+    background-color 0.15s,
+    box-shadow 0.15s;
 }
 
 .field > button > span,
@@ -85,7 +88,14 @@
 @media (hover: hover) {
   .field > button:hover:not(:disabled) {
     border-color: var(--hover-line);
-    background: var(--hover);
+    background: var(--hover-card);
+  }
+
+  /* These have no box of their own. */
+  .inline > button:hover:not(:disabled),
+  .title > button:hover:not(:disabled) {
+    background: color-mix(in srgb, var(--ink) 6%, transparent);
+    box-shadow: 0 0 0 6px color-mix(in srgb, var(--ink) 6%, transparent);
   }
 }
 
