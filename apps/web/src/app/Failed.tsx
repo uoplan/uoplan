@@ -25,7 +25,7 @@ const text = defineText({
 export function Failed({ retry }: { retry?: () => void }) {
   const t = useText(text);
   return (
-    <div role="alert" className="card stack" style={{ margin: "auto", maxWidth: 420 }}>
+    <div role="alert" className="card stack notice">
       <h2>{t.failed}</h2>
       <p className="mute">{t.why}</p>
       <div>
@@ -48,7 +48,7 @@ export function NotFound() {
     return () => meta.remove();
   }, []);
   return (
-    <main className="card stack" style={{ margin: "auto", maxWidth: 420 }}>
+    <main className="card stack notice">
       <h1>{t.missing}</h1>
       <p className="mute">{t.moved}</p>
       <div>

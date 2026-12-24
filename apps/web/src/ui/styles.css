@@ -234,6 +234,12 @@ svg {
   padding: 22px 24px;
 }
 
+/* Alone in the middle of the page. */
+.notice {
+  width: min(440px, 100% - 32px);
+  margin: auto;
+}
+
 .row {
   display: flex;
   flex-wrap: wrap;

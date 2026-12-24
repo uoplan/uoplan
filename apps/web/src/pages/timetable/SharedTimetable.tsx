@@ -73,7 +73,7 @@ export function SharedTimetable({ code }: { code: string }) {
   }
   if (!shared || !value) {
     return (
-      <main className="card stack" style={{ margin: "auto", maxWidth: 460 }}>
+      <main className="card stack notice">
         <h1>{t.gone}</h1>
         <p className="mute">{t.goneWhy}</p>
         <div>

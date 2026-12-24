@@ -25,6 +25,7 @@ describe("tidyTitle", () => {
       "27 course units of non-computing, non mathematics courses",
       "Non-computing, non mathematics courses",
     ],
+    ["1. 1.0 credit in: Foundations", "Foundations"],
     ["6 crédits de cours au choix", "Cours au choix"],
     ["3 course units from:", ""],
     ["1. 5.0 credits in:", ""],

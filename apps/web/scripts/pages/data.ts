@@ -1,7 +1,7 @@
 /** Reads the packed data files of a school. */
 
 import { readFileSync } from "node:fs";
-import { INDEX_FILES } from "../../../../packages/data/src/generated.ts";
+import { INDEX_FILES } from "@uoplan/data/generated";
 import type { IndexFile } from "@uoplan/data/schema";
 import type { School } from "@uoplan/data/school";
 

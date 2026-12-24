@@ -7,6 +7,7 @@
   "exports": {
     ".": "./src/index.ts",
     "./schema": "./src/schema.ts",
+    "./generated": "./src/generated.ts",
     "./school": "./src/school.ts",
     "./search": "./src/search.ts",
     "./words": "./src/words.ts"

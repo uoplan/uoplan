@@ -6,6 +6,7 @@ import type { Requirement } from "@uoplan/degree";
 const NUMBER = /^(?:\d+\s*[a-z]?|[a-zA-Z])[.)]\s+/;
 const CREDITS =
   /^\d+(?:\.\d+)?\s+(?:[^\d\s]+\s+){0,3}?(?:credits?|units?|crédits?)\b(?:\s+(?:of|in|from|de|en|parmi)\b)?\s*/i;
+const BULLET = /^[\s:&*-]+/;
 const END = /\s*(?:\(\d+(?:\.\d+)?\s+(?:credits?|units?)\))?\s*:?\s*$/i;
 
 /**
@@ -13,7 +14,7 @@ const END = /\s*(?:\(\d+(?:\.\d+)?\s+(?:credits?|units?)\))?\s*:?\s*$/i;
  * the credits are shown beside it. Empty when nothing else is said.
  */
 export function tidyTitle(title: string): string {
-  const rest = title.replace(NUMBER, "").replace(CREDITS, "").replace(END, "");
+  const rest = title.replace(NUMBER, "").replace(CREDITS, "").replace(BULLET, "").replace(END, "");
   return rest.charAt(0).toUpperCase() + rest.slice(1);
 }
 

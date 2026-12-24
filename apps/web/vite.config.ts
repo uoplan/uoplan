@@ -2,7 +2,7 @@ import { cloudflare } from "@cloudflare/vite-plugin";
 import react from "@vitejs/plugin-react";
 import type { Plugin } from "vite";
 import { defineConfig } from "vitest/config";
-import { INDEX_FILES } from "../../packages/data/src/generated.ts";
+import { INDEX_FILES } from "@uoplan/data/generated";
 import wrangler from "../../wrangler.json" with { type: "json" };
 
 // The tests and the plain preview only need the site itself, not the worker.
