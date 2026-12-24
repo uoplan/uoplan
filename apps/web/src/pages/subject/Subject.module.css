@@ -15,6 +15,12 @@
   align-self: flex-start;
 }
 
+.head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
 .rows {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 360px), 1fr));
@@ -26,7 +32,7 @@
   display: flex;
   align-items: center;
   gap: 16px;
-  min-height: 60px;
+  min-height: 48px;
   padding: 8px 10px;
   border-radius: 12px;
   color: var(--ink);

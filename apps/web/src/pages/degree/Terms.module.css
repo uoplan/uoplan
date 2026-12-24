@@ -1,6 +1,6 @@
 .terms {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
   gap: 12px;
 }
 
@@ -9,8 +9,8 @@
   flex-direction: column;
   gap: 6px;
   min-width: 0;
-  padding: 14px;
-  border-radius: 16px;
+  padding: 16px;
+  border-radius: 20px;
   background: var(--panel);
 }
 

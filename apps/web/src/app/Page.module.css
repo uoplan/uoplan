@@ -8,8 +8,10 @@
   padding: 30px 24px 40px;
 }
 
-.narrow {
-  max-width: 720px;
+/* The left edge stays where it is on every other page. */
+.narrow > * {
+  width: 100%;
+  max-width: 760px;
 }
 
 @media (max-width: 760px) {

@@ -1,0 +1,50 @@
+.line {
+  display: flex;
+  gap: 8px;
+  max-width: 64ch;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--mute);
+  text-align: left;
+}
+
+.line > span {
+  overflow: hidden;
+  min-width: 0;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.line > b,
+.whole > button {
+  flex: none;
+  color: var(--accent);
+  font-weight: 500;
+}
+
+.whole {
+  max-width: 64ch;
+  color: var(--mute);
+  animation: whole 0.2s var(--ease);
+}
+
+.whole > button {
+  padding: 4px 0;
+  border: 0;
+  background: transparent;
+}
+
+@keyframes whole {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (max-width: 760px) {
+  .line,
+  .whole > button {
+    align-items: center;
+    min-height: 44px;
+  }
+}

@@ -18,7 +18,6 @@ import css from "./Professor.module.css";
 import { colleagues, loadTaught, subjectsOf } from "./taught.ts";
 import type { Taught } from "./taught.ts";
 import { TaughtCourses } from "./TaughtCourses.tsx";
-import { Teaching } from "./Teaching.tsx";
 
 const text = defineText({
   en: {
@@ -28,7 +27,7 @@ const text = defineText({
     ratings: (count: string, one: boolean) => `RateMyProfessors, ${count} rating${one ? "" : "s"}`,
     average: "average grade",
     compare: "Compare with another professor",
-    colleagues: "Teaches the same courses",
+    colleagues: "Others who teach these courses",
     none: "We have no courses on record for this professor.",
   },
   fr: {
@@ -38,7 +37,7 @@ const text = defineText({
     ratings: (count, one) => `RateMyProfessors, ${count} évaluation${one ? "" : "s"}`,
     average: "note moyenne",
     compare: "Comparer à une autre personne",
-    colleagues: "Donnent les mêmes cours",
+    colleagues: "Autres personnes qui donnent ces cours",
     none: "Aucun cours n’est associé à cette personne dans nos données.",
   },
 });
@@ -77,10 +76,10 @@ export function Professor() {
   if (professorSlug(row) !== slug) {
     return <Navigate to="/explore/professor/$slug" params={{ slug: professorSlug(row) }} replace />;
   }
-  // With this little to show, a full width would be mostly empty.
+  // Their cards go side by side with the rest, as a row of their own would be mostly empty.
   const few = row[5].length <= 2;
   return (
-    <Page title={row[0]} narrow={few}>
+    <Page title={row[0]}>
       <BackLink to="/explore">{t.courses}</BackLink>
       <PageHead
         title={row[0]}
@@ -98,27 +97,26 @@ export function Professor() {
       {row[5].length === 0 && <p className="mute">{t.none}</p>}
       {row[5].length > 0 && !taught.value && <Cards count={Math.min(row[5].length, 3)} />}
       {taught.value && (
-        <div className={css.sections} data-few={few || undefined}>
-          <Teaching terms={taught.value.teaching} />
-          <TaughtCourses courses={taught.value.courses} listed={taught.value.listed} />
+        <div className={few ? css.few : css.sections}>
+          <TaughtCourses taught={taught.value} few={few} />
           <Evaluations surveys={taught.value.surveys} />
+          {value.colleagues.length > 0 && (
+            <section className="card stack">
+              <h2>{t.colleagues}</h2>
+              <div className="row">
+                {value.colleagues.map((other) => (
+                  <LinkButton
+                    key={professorSlug(other)}
+                    to="/explore/professor/$slug"
+                    params={{ slug: professorSlug(other) }}
+                  >
+                    {other[0]}
+                  </LinkButton>
+                ))}
+              </div>
+            </section>
+          )}
         </div>
-      )}
-      {value.colleagues.length > 0 && (
-        <section className="stack">
-          <h2>{t.colleagues}</h2>
-          <div className="row">
-            {value.colleagues.map((other) => (
-              <LinkButton
-                key={professorSlug(other)}
-                to="/explore/professor/$slug"
-                params={{ slug: professorSlug(other) }}
-              >
-                {other[0]}
-              </LinkButton>
-            ))}
-          </div>
-        </section>
       )}
     </Page>
   );

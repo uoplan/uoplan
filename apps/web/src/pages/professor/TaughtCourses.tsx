@@ -1,75 +1,92 @@
-import type { CourseCode } from "@uoplan/data/schema";
-import { letter } from "../../app/format.ts";
+import { letter, termName } from "../../app/format.ts";
 import { averageOf } from "../../app/marks.ts";
-import { defineText, useText } from "../../app/text.ts";
+import { sectionTimes } from "../../app/sections.ts";
+import { defineText, useLanguage, useText } from "../../app/text.ts";
 import { Histogram } from "../../ui/Histogram.tsx";
 import { ShowMore } from "../../ui/ShowMore.tsx";
 import { CourseCard } from "./CourseCard.tsx";
 import css from "./Professor.module.css";
-import type { TaughtCourse } from "./taught.ts";
+import type { Taught, TaughtCourse } from "./taught.ts";
 
 const text = defineText({
-  en: {
-    courses: "Courses taught",
-    grades: "Grades by course",
-    others: "Other courses taught",
-    average: "Average",
-  },
-  fr: {
-    courses: "Cours donnés",
-    grades: "Notes par cours",
-    others: "Autres cours donnés",
-    average: "Moyenne",
-  },
+  en: { title: "Courses taught", average: "Average" },
+  fr: { title: "Cours donnés", average: "Moyenne" },
 });
 
-interface Taught {
-  courses: readonly TaughtCourse[];
-  listed: ReadonlySet<CourseCode>;
+interface Props {
+  taught: Taught;
+  /** Too few courses for a row of their own. */
+  few: boolean;
 }
 
-/** Every course they have taught, except those without grades that are already `listed`. */
-export function TaughtCourses({ courses, listed }: Taught) {
+/** One card for each course, those of the coming terms first. */
+export function TaughtCourses({ taught, few }: Props) {
   const t = useText(text);
-  const graded = courses.filter((c) => c.students > 0);
-  const others = courses.filter((c) => c.students === 0 && !listed.has(c.course.code));
-  const first = graded.length === 0 && listed.size === 0;
+  const { listed } = taught;
+  const courses = taught.courses.toSorted(
+    (a, b) => Number(listed.has(b.course.code)) - Number(listed.has(a.course.code)),
+  );
+  const cards = (shown: readonly TaughtCourse[]) =>
+    shown.map((one) => <Card key={one.course.code} {...one} teaching={taught.teaching} />);
+  if (few) {
+    return (
+      <>
+        <h2 className="hidden">{t.title}</h2>
+        {cards(courses)}
+      </>
+    );
+  }
   return (
-    <>
-      <CourseCards title={t.grades} courses={graded} />
-      <CourseCards title={first ? t.courses : t.others} courses={others} />
-    </>
+    <section className="stack">
+      <h2>{t.title}</h2>
+      <ShowMore total={courses.length} step={9}>
+        {(count) => <div className={css.grid}>{cards(courses.slice(0, count))}</div>}
+      </ShowMore>
+    </section>
   );
 }
 
-function CourseCards({ title, courses }: { title: string; courses: readonly TaughtCourse[] }) {
+type CardProps = TaughtCourse & Pick<Taught, "teaching">;
+
+function Card({ course, counts, students, teaching }: CardProps) {
   const t = useText(text);
-  if (courses.length === 0) return null;
+  const language = useLanguage();
+  const terms = teaching.flatMap(({ term, courses }) => {
+    const sections = courses.find((c) => c.course.code === course.code)?.sections;
+    if (!sections) return [];
+    // Of lectures, labs and so on, only the first kind.
+    const times = sections
+      .filter(({ type }) => type === sections[0].type)
+      .map((section) => sectionTimes(language, section));
+    return [{ name: termName(language, term), times: [...new Set(times)].slice(0, 4) }];
+  });
   return (
-    <section className="stack">
-      <h2>{title}</h2>
-      <ShowMore total={courses.length} step={6}>
-        {(shown) => (
-          <div className={css.grid}>
-            {courses.slice(0, shown).map(({ course, counts, students }) => (
-              <CourseCard
-                key={course.code}
-                course={course}
-                aside={
-                  students > 0 && (
-                    <span className={css.average}>
-                      <b>{letter(averageOf(counts))}</b>
-                      <span className="mute small">{t.average}</span>
-                    </span>
-                  )
-                }
-              >
-                {students > 0 && <Histogram series={[{ counts }]} height={84} brief />}
-              </CourseCard>
-            ))}
-          </div>
-        )}
-      </ShowMore>
-    </section>
+    <CourseCard
+      course={course}
+      aside={
+        students > 0 && (
+          <span className={css.average}>
+            <b>{letter(averageOf(counts))}</b>
+            <span className="mute small">{t.average}</span>
+          </span>
+        )
+      }
+    >
+      {terms.length > 0 && (
+        <span className={css.terms}>
+          {terms.map(({ name, times }) => (
+            <span key={name}>
+              <b>{name}</b>
+              <span>
+                {times.map((time) => (
+                  <span key={time}>{time}</span>
+                ))}
+              </span>
+            </span>
+          ))}
+        </span>
+      )}
+      {students > 0 && <Histogram series={[{ counts }]} height={84} brief />}
+    </CourseCard>
   );
 }

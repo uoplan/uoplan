@@ -1,25 +1,85 @@
-.slot {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 40px;
-  padding: 0 10px;
+.slot,
+.large {
   border: 0;
   border-radius: 10px;
   background: var(--bg);
   color: var(--mute);
-  text-align: left;
   transition: color 0.15s;
 }
 
+.slot {
+  min-height: 44px;
+  padding: 0 10px;
+  text-align: left;
+}
+
+.words {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.large {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  min-height: 190px;
+  padding: 12px;
+}
+
+.large .words {
+  height: 44px;
+  font-weight: 600;
+}
+
+.picture {
+  overflow: visible;
+}
+
+.picture rect {
+  transition: transform 0.3s var(--ease);
+}
+
+/* The same size as the words it replaces, so that nothing around it moves. */
+.search > div {
+  width: 100%;
+}
+
+.search input {
+  height: 44px;
+  padding: 0 10px 0 36px;
+  border-radius: 10px;
+}
+
+.search > div > svg {
+  top: 13px;
+  left: 10px;
+}
+
+.search [role="listbox"] {
+  top: 50px;
+}
+
 @media (hover: hover) {
-  .slot:hover {
+  .slot:hover,
+  .large:hover {
     color: var(--ink);
+  }
+
+  .large:hover .picture rect:nth-child(odd) {
+    transform: translateX(-6px);
+  }
+
+  .large:hover .picture rect:nth-child(2) {
+    transform: translateX(6px);
   }
 }
 
 @media (max-width: 760px) {
-  .slot {
-    min-height: 44px;
+  .large {
+    min-height: 150px;
   }
 }

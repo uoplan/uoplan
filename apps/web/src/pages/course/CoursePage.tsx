@@ -15,6 +15,7 @@ import { Skeleton } from "../../ui/Skeleton.tsx";
 import { Surveys } from "../../ui/Surveys.tsx";
 import { BeforeCard } from "./BeforeCard.tsx";
 import css from "./CoursePage.module.css";
+import { Description } from "./Description.tsx";
 import { GradesCard } from "./GradesCard.tsx";
 import { SectionsCard } from "./SectionsCard.tsx";
 import { TaughtBy } from "./TaughtBy.tsx";
@@ -62,7 +63,7 @@ function Loading({ code }: { code: string }) {
     <Page title={code}>
       <BackLink to="/explore">{t.courses}</BackLink>
       <h1 className={css.title}>{code}</h1>
-      <Skeleton width={480} height={96} />
+      <Skeleton width={480} height={58} />
       <Skeleton height={420} />
     </Page>
   );
@@ -83,12 +84,8 @@ function Loaded({ course }: { course: Course }) {
             <span>{course.title}</span>
           </h1>
           <Facts course={course} />
-          {detail?.description && (
-            <p className={css.description}>
-              <CourseText>{detail.description}</CourseText>
-            </p>
-          )}
-          {!detail && !failed && <Skeleton width={560} height={72} />}
+          {detail?.description && <Description>{detail.description}</Description>}
+          {!detail && !failed && <Skeleton width="min(100%, 560px)" height={24} />}
           <div className={css.links}>
             <Link
               to="/explore/compare/$what"
@@ -124,14 +121,12 @@ function Loaded({ course }: { course: Course }) {
   );
 }
 
-/** "3 credits, Faculty of Engineering, offered in Fall 2026 and Winter 2027" */
+/** "3 credits, Computer Science, offered in Fall 2026 and Winter 2027" */
 function Facts({ course }: { course: Course }) {
   const t = useText(text);
   const language = useLanguage();
   const data = useData();
   const subject = data?.subjects.get(course.subject);
-  const faculty =
-    data && typeof subject?.faculty === "number" && data.index.faculties[subject.faculty];
   const terms = course.terms.flatMap((id) => data?.term(id) ?? []);
   const { credits } = course;
   return (
@@ -142,14 +137,6 @@ function Facts({ course }: { course: Course }) {
         <>
           <Link to="/explore/discipline/$subject" params={{ subject: slugify(subject.code) }}>
             {nameIn(language, subject)}
-          </Link>
-          {", "}
-        </>
-      )}
-      {faculty && (
-        <>
-          <Link to="/explore/faculty/$faculty" params={{ faculty: faculty.slug }}>
-            {nameIn(language, faculty)}
           </Link>
           {", "}
         </>

@@ -158,7 +158,14 @@ function Courses({ courses }: { courses: readonly Course[] }) {
         .map((level) => ({ level, list: shown.filter((c) => levelOf(c) === level) }))
         .map(({ level, list }) => (
           <section key={`${level} ${onlyOffered}`} className="card stack">
-            <h2>{level === 0 ? t.preparatory : t.level(level)}</h2>
+            <div className={css.head}>
+              <h2>{level === 0 ? t.preparatory : t.level(level)}</h2>
+              {list.some((course) => course.average > 0) && (
+                <span className="mute small" aria-hidden="true">
+                  {t.averageShort}
+                </span>
+              )}
+            </div>
             <ShowMore total={list.length} step={12}>
               {(count) => (
                 <ul className={css.rows}>
@@ -188,16 +195,14 @@ function CourseLine({ course }: { course: Course }) {
       >
         <span className="grow">
           <b>{course.code}</b> {course.title}
-          {term && (
-            <span className="mute small">
-              {(offered ? t.offered : t.notOffered)(termName(language, term))}
-            </span>
+          {term && !offered && (
+            <span className="mute small">{t.notOffered(termName(language, term))}</span>
           )}
         </span>
         {course.average > 0 && (
           <span className={css.average}>
+            <span className="hidden">{t.averageShort} </span>
             <b>{letter(course.average)}</b>
-            <span className="mute small">{t.averageShort}</span>
           </span>
         )}
       </Link>

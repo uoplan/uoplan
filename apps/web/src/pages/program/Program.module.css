@@ -1,15 +1,23 @@
-.head {
+.columns {
   display: grid;
-  justify-items: start;
-  gap: 10px;
-}
-
-.head > a,
-.head > button {
-  margin-top: 6px;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  align-items: start;
+  gap: 20px;
 }
 
 .note {
   margin-top: 6px;
   color: var(--mute);
+}
+
+@media (max-width: 960px) {
+  .columns {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+
+  /* Which year it is says what the rest is. */
+  .columns > :last-child {
+    order: -1;
+  }
 }

@@ -10,8 +10,32 @@
   gap: 16px;
 }
 
-[data-few] .grid {
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+/* Every card is a cell of one grid: courses, evaluations and other professors. */
+.few {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 20px;
+}
+
+.few > .pair {
+  display: contents;
+}
+
+/* The tallest: the next card goes beside it. */
+.few > .pair > :last-child {
+  grid-row: span 2;
+}
+
+@media (max-width: 760px) {
+  .few {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+
+  .few > .pair > :last-child {
+    grid-row: auto;
+  }
 }
 
 .course {
@@ -57,9 +81,20 @@
   font-size: 1.5rem;
 }
 
-.times {
+.terms {
   display: grid;
-  gap: 2px;
+  gap: 6px;
+  font-size: 0.9375rem;
+}
+
+.terms > span {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 12px;
+}
+
+.terms > span > span > span {
+  display: block;
 }
 
 .pair {

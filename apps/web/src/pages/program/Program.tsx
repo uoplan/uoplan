@@ -15,7 +15,9 @@ import { programTitle } from "../../app/programs.ts";
 import { schoolYear } from "../../app/termKeys.ts";
 import { defineText, plural, useLanguage, useText } from "../../app/text.ts";
 import { useKept } from "../../app/useKept.ts";
+import { BackLink } from "../../ui/BackLink.tsx";
 import { Button, LinkButton } from "../../ui/Button.tsx";
+import { PageHead } from "../../ui/PageHead.tsx";
 import { Skeleton } from "../../ui/Skeleton.tsx";
 import { Requirements } from "../degree/Requirements.tsx";
 import { YearChoice } from "../degree/YearChoice.tsx";
@@ -30,12 +32,14 @@ const text = defineText({
     make: "Make this my degree",
     add: "Add to my degree",
     yours: "See your progress",
+    courses: "Courses",
     requirements: "Requirements",
     gone: (year: number) => `This program is not in the ${year} catalogue. Choose another year.`,
     empty: "The catalogue lists no courses for this program.",
     official: "Taken from the official catalogue, which has the final word.",
   },
   fr: {
+    courses: "Cours",
     credit: "crédit",
     credits: "crédits",
     graduate: "Études supérieures",
@@ -124,20 +128,27 @@ function Overview({
     ...(summary.level === "graduate" ? [t.graduate] : []),
   ];
   return (
-    <Page title={title} narrow>
-      <header className={css.head}>
-        <h1>{title}</h1>
-        {facts.length > 0 && <p className="mute">{facts.join(" · ")}</p>}
-        {!isGone && <ChooseButton summary={summary} year={year} />}
-      </header>
-      <YearChoice label={t.year} year={year} onChoose={onYear} />
-      <section className="card">
-        <h2>{t.requirements}</h2>
-        {isGone && <p className={css.note}>{t.gone(year)}</p>}
-        {!isGone && progress.requirements.length === 0 && <p className={css.note}>{t.empty}</p>}
-        {!isGone && <Requirements requirements={progress.requirements} plain open />}
-      </section>
-      <p className="mute small">{t.official}</p>
+    <Page title={title}>
+      <BackLink to="/explore">{t.courses}</BackLink>
+      <PageHead
+        title={title}
+        facts={facts.map((fact) => (
+          <li key={fact}>{fact}</li>
+        ))}
+        action={!isGone && <ChooseButton summary={summary} year={year} />}
+      />
+      <div className={css.columns}>
+        <section className="card">
+          <h2>{t.requirements}</h2>
+          {isGone && <p className={css.note}>{t.gone(year)}</p>}
+          {!isGone && progress.requirements.length === 0 && <p className={css.note}>{t.empty}</p>}
+          {!isGone && <Requirements requirements={progress.requirements} plain open />}
+        </section>
+        <div className="card stack">
+          <YearChoice label={t.year} year={year} onChoose={onYear} />
+          <p className="mute small">{t.official}</p>
+        </div>
+      </div>
     </Page>
   );
 }
@@ -173,7 +184,7 @@ function ChooseButton({ summary, year }: { summary: ProgramSummary; year: number
 }
 
 const Loading = () => (
-  <Page title="" narrow>
+  <Page title="">
     <div aria-busy="true" className="stack">
       <Skeleton width="70%" height={40} />
       <Skeleton width={120} height={22} />

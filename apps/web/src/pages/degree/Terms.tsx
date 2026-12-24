@@ -36,7 +36,7 @@ const text = defineText({
     done: "Terminé",
     current: "En cours",
     open: (term) => `Ouvrir l’horaire : ${term}`,
-    choose: "Choisir",
+    choose: "Choisir des cours",
     passed: "J’ai réussi ces cours",
     remove: (code) => `Retirer ${code}`,
     needs: (what) => (what ? `Exige d’abord ${what}` : "Préalable manquant"),
@@ -120,11 +120,13 @@ function Card({ data, card, missing }: CardProps) {
         </ul>
       )}
       {isOpen && state === "next" && courses.length === 0 && (
-        <Slot icon="plus" onClick={() => void open(term)}>
+        <Slot icon="plus" large onClick={() => void open(term)}>
           {t.choose}
         </Slot>
       )}
-      {!isOpen && state === "later" && key && <AddCourse term={key} />}
+      {!isOpen && state === "later" && key && (
+        <AddCourse term={key} isEmpty={courses.length === 0} />
+      )}
       {card.isOver && key && (
         <Slot icon="check" onClick={() => editDegree((degree) => passTerm(degree, key, courses))}>
           {t.passed}
