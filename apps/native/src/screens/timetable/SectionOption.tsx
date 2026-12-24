@@ -81,7 +81,7 @@ export function SectionOption({ code, section, people, mine, swap, onTake }: Pro
         </Words>
         {section.topic && <Words>{section.topic}</Words>}
         {section.note && (
-          <Words size={14} mute>
+          <Words size={14} mute numberOfLines={3}>
             {section.note}
           </Words>
         )}

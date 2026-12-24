@@ -58,14 +58,21 @@ const isEverySecond = ({ crn, sectionCode, note = "" }: SourceSection): boolean 
   crn !== undefined &&
   (/\d[OE]$/.test(sectionCode) || /\balternate weeks|\bevery (second|other) week/i.test(note));
 
-/** The note without what the section says already, such as "Section Type - IN-PERSON". */
+/** What the site says elsewhere, or what helps nobody. */
+const KNOWN = [
+  /section type\s*-[^.(]*(\([^)]*\))?\.?/gi,
+  /\(campus presence[^)]*\)\.?/gi,
+  /\bprecludes additional credit for [^.]*(\.|$)/gi,
+  /^[\s,.]*in-person section\.?/i,
+  /\bupdated \w+ \d+,? \d{4}\.?/gi,
+  /\bunscheduled\b[/.]?/gi,
+];
+
 export function ownNote(note = ""): string | undefined {
-  const own = note
-    .replaceAll(/section type\s*-[^.(]*(\([^)]*\))?\.?/gi, "")
-    .replaceAll(/\(campus presence[^)]*\)\.?/gi, "")
+  const own = KNOWN.reduce((left, known) => left.replace(known, " "), note)
     .replaceAll(/\s+/g, " ")
-    .trim();
-  return own || undefined;
+    .replace(/^[\s,.]+/, "");
+  return /\p{L}/u.test(own) ? own.trim() : undefined;
 }
 
 /** The dates of a section that has no times to show them with. */

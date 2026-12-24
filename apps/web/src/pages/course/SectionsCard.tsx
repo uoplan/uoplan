@@ -139,7 +139,11 @@ function Row({
           {main.status && <span className={rows.status}>{t[main.status]}</span>}
         </p>
         {main.topic && <p>{main.topic}</p>}
-        {main.note && <p lang="en">{main.note}</p>}
+        {main.note && (
+          <p lang="en" className="clamp" title={main.note}>
+            {main.note}
+          </p>
+        )}
       </div>
       <div className={rows.when}>
         <p>{times(main)}</p>

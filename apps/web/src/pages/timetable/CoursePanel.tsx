@@ -261,7 +261,11 @@ function Details({ code, section, people, name, note }: DetailsProps) {
           {professors.join(", ")}
         </span>
       )}
-      {section.note && <span lang="en">{section.note}</span>}
+      {section.note && (
+        <span lang="en" className="clamp" title={section.note}>
+          {section.note}
+        </span>
+      )}
       {note && <span className={css.moves}>{note}</span>}
     </span>
   );

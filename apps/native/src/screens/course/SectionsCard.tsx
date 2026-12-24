@@ -132,7 +132,7 @@ function SectionLine({ row: { main, others }, people, term }: RowProps) {
       </Words>
       {main.topic && <Words>{main.topic}</Words>}
       {main.note && (
-        <Words size={14} mute>
+        <Words size={14} mute numberOfLines={3}>
           {main.note}
         </Words>
       )}

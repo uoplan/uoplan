@@ -262,6 +262,14 @@ svg {
   color: var(--mute);
 }
 
+/* Someone else's text, of any length. */
+.clamp {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+
 .small {
   font-size: 0.875rem;
 }

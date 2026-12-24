@@ -119,6 +119,13 @@ Nobody is joined who has two candidates. The name shown can change, but the addr
 every other spelling, however wrong, is an alias that leads to it. Someone whose old name is in no
 source any more goes in `FORMER` in `registry.ts`.
 
+### Carleton's class schedule
+
+Carleton gives a lab of every second week the dates of the whole term. Only the last letter of its
+section (`A1O`, `A1E`: odd and even weeks) or its note says so; `src/pack/sections.ts` then keeps every
+second week, and skips the reading week. A section's note is shown as the school wrote it, without
+what the site says elsewhere.
+
 ### What the numbers mean
 
 - An incomplete (EIN) and an absence (ABS) count as an F, as in the
