@@ -1,0 +1,98 @@
+.sheet {
+  display: grid;
+  gap: 40px;
+  padding: 44px 48px;
+  border-radius: 20px;
+  background: var(--panel);
+  line-height: 1.5;
+}
+
+.sheet h1 {
+  font-size: clamp(2.125rem, 1.6rem + 2.4vw, 3rem);
+}
+
+/* The month stays beside its entries. */
+.month {
+  display: grid;
+  grid-template-columns: 200px minmax(0, 1fr);
+}
+
+.month h2 {
+  position: sticky;
+  top: 24px;
+  align-self: start;
+  color: var(--mute);
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: 0;
+  line-height: 1.75;
+}
+
+.month ul {
+  display: grid;
+  gap: 30px;
+  padding-left: 32px;
+  border-left: 2px solid var(--line);
+}
+
+.month li {
+  position: relative;
+  display: grid;
+  gap: 6px;
+  max-width: 620px;
+}
+
+.month li::before {
+  content: "";
+  position: absolute;
+  top: 9px;
+  left: -39px;
+  width: 12px;
+  height: 12px;
+  border: 3px solid var(--panel);
+  border-radius: 50%;
+  background: var(--field);
+  box-sizing: content-box;
+  margin-left: -3px;
+}
+
+.month:first-of-type li::before {
+  background: var(--accent);
+}
+
+.month h3 {
+  font-size: 1.25rem;
+}
+
+.month p {
+  color: var(--mute);
+  text-wrap: pretty;
+}
+
+.sheet > a {
+  margin-left: 232px;
+}
+
+@media (max-width: 760px) {
+  .sheet {
+    gap: 28px;
+    padding: 24px 20px;
+  }
+  .month {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+  .month h2 {
+    position: static;
+  }
+  .month ul {
+    margin-left: 6px;
+    padding-left: 22px;
+  }
+  .month li::before {
+    left: -29px;
+  }
+  .sheet > a {
+    margin-left: 0;
+  }
+}

@@ -65,14 +65,11 @@ export function FilterPanel({ data, filters, subject, onSubject }: Props) {
         label={t.subject}
         value={subject ?? ""}
         onChoose={(value) => onSubject(value || undefined)}
-      >
-        <option value="">{t.allSubjects}</option>
-        {subjects.map((s) => (
-          <option key={s.code} value={s.code}>
-            {s.code}, {nameIn(language, s)}
-          </option>
-        ))}
-      </Select>
+        options={[
+          ["", t.allSubjects],
+          ...subjects.map((s) => [s.code, `${s.code}, ${nameIn(language, s)}`] as const),
+        ]}
+      />
       <Choice
         label={t.level}
         columns={3}

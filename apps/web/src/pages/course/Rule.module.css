@@ -12,7 +12,7 @@
 }
 
 .chip:hover {
-  background: var(--soft);
+  background: var(--hover-low);
   text-decoration: none;
 }
 

@@ -12,7 +12,9 @@ import { Button } from "../../ui/Button.tsx";
 import { CourseSearch } from "../../ui/CourseSearch.tsx";
 import { Icon } from "../../ui/Icon.tsx";
 import { Skeleton } from "../../ui/Skeleton.tsx";
-import { openSide } from "./side.ts";
+import { CourseCard } from "./CourseCard.tsx";
+import { openSide, toggleCourse } from "./side.ts";
+import type { CourseSide } from "./side.ts";
 import css from "./Sidebar.module.css";
 
 const text = defineText({
@@ -51,9 +53,11 @@ const text = defineText({
 /** On a phone the keyboard would cover half of the page. */
 const hasMouse = matchMedia("(hover: hover)").matches;
 
+const intoView = (card: HTMLElement | null) => card?.scrollIntoView({ block: "nearest" });
+
 const add = (course: Course) => void planner.add(course.code);
 
-export function Sidebar() {
+export function Sidebar({ open }: { open: CourseSide | null }) {
   const t = useText(text);
   const { courses } = usePlan();
   const status = usePlanner((s) => s.status);
@@ -62,7 +66,7 @@ export function Sidebar() {
       <CourseSearch autoFocus={hasMouse && courses.length <= 1} onPick={add} except={courses} />
       <div className={css.below}>
         <div>
-          <ChosenCourses />
+          <ChosenCourses open={open} />
           {courses.length > 0 && (
             <p className={css.count}>
               <CourseCount />
@@ -96,7 +100,13 @@ export function CourseCount() {
   );
 }
 
-export function ChosenCourses({ swap = true }: { swap?: boolean }) {
+interface ChosenProps {
+  swap?: boolean;
+  /** The course that is unfolded in its place. */
+  open?: CourseSide | null;
+}
+
+export function ChosenCourses({ swap = true, open }: ChosenProps) {
   const t = useText(text);
   const language = useLanguage();
   const plan = usePlan();
@@ -108,50 +118,56 @@ export function ChosenCourses({ swap = true }: { swap?: boolean }) {
   const shown = useLeaving(rows, (row) => row.code);
   return (
     <ul className={css.courses}>
-      {shown.map(({ item: { code, color }, leaving }) => (
-        <li
-          key={code}
-          className={`${css.course} color-${color}`}
-          data-leaving={leaving || undefined}
-          inert={leaving}
-        >
-          <button
-            type="button"
-            className={css.open}
-            aria-label={t.open(code)}
-            onClick={() => openSide({ show: "course", code })}
+      {shown.map(({ item: { code, color }, leaving }) =>
+        open?.code === code && !leaving ? (
+          <li key={code} className={css.card} ref={intoView}>
+            <CourseCard side={open} />
+          </li>
+        ) : (
+          <li
+            key={code}
+            className={`${css.course} color-${color}`}
+            data-leaving={leaving || undefined}
+            inert={leaving}
           >
-            <b>{code}</b>
-            <span>{courseTimes(language, plan, code) || plan.snapshots[code]?.title}</span>
-            {changed.includes(code) && (
-              <span className={css.changed}>
-                <Icon name="warning" size={14} />
-                {t.changed}
-              </span>
+            <button
+              type="button"
+              className={css.open}
+              aria-label={t.open(code)}
+              onClick={() => toggleCourse(code)}
+            >
+              <b>{code}</b>
+              <span>{courseTimes(language, plan, code) || plan.snapshots[code]?.title}</span>
+              {changed.includes(code) && (
+                <span className={css.changed}>
+                  <Icon name="warning" size={14} />
+                  {t.changed}
+                </span>
+              )}
+            </button>
+            {swap && (
+              <button
+                type="button"
+                className={css.action}
+                aria-label={`${t.swap}: ${code}`}
+                title={t.swap}
+                onClick={() => openSide({ show: "swap", code })}
+              >
+                <Icon name="swap" />
+              </button>
             )}
-          </button>
-          {swap && (
             <button
               type="button"
               className={css.action}
-              aria-label={`${t.swap}: ${code}`}
-              title={t.swap}
-              onClick={() => openSide({ show: "swap", code })}
+              aria-label={`${t.remove}: ${code}`}
+              title={t.remove}
+              onClick={() => void planner.remove(code)}
             >
-              <Icon name="swap" />
+              <Icon name="close" size={16} />
             </button>
-          )}
-          <button
-            type="button"
-            className={css.action}
-            aria-label={`${t.remove}: ${code}`}
-            title={t.remove}
-            onClick={() => void planner.remove(code)}
-          >
-            <Icon name="close" size={16} />
-          </button>
-        </li>
-      ))}
+          </li>
+        ),
+      )}
     </ul>
   );
 }

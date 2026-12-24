@@ -1,4 +1,4 @@
-/** Shows how to save the timetable page of uoZone, one drawn step after another. */
+/** How to save the timetable page of uoZone: the steps, each drawn while its number fills up. */
 
 import { useState } from "react";
 import type { ReactNode } from "react";
@@ -19,7 +19,6 @@ const text = defineText({
       isPhone ? `On a computer, save the page with ${keys}` : `Save the page with ${keys}`,
       "Choose the saved page here",
     ],
-    step: (n: number) => `Step ${n}`,
   },
   fr: {
     steps: [
@@ -29,7 +28,6 @@ const text = defineText({
         : `Enregistrez la page avec ${keys}`,
       "Choisissez ici la page enregistrée",
     ],
-    step: (n) => `Étape ${n}`,
   },
 });
 
@@ -46,30 +44,27 @@ export function ImportSteps() {
       <svg key={step} className={css.stage} viewBox="0 0 400 200" aria-hidden="true">
         <Scene />
       </svg>
-      <div className={css.bars}>
-        {SCENES.map((_, i) => (
-          <button
-            key={t.step(i + 1)}
-            type="button"
-            aria-label={t.step(i + 1)}
-            aria-current={i === step ? "step" : undefined}
-            onClick={() => {
-              setPlays(false);
-              setStep(i);
-            }}
-          >
-            <i
-              data-past={i < step || undefined}
-              onAnimationEnd={() => plays && setStep((step + 1) % SCENES.length)}
-            />
-          </button>
-        ))}
-      </div>
-      {/* All captions share one place, so that the dialog keeps its height. */}
-      <ol className={css.captions}>
-        {t.steps.map((caption, i) => (
-          <li key={caption} data-shown={i === step || undefined}>
-            <b>{i + 1}</b> {caption}
+      <ol className={css.list}>
+        {t.steps.map((name, i) => (
+          <li key={name}>
+            <button
+              type="button"
+              aria-current={i === step ? "step" : undefined}
+              onClick={() => {
+                setPlays(false);
+                setStep(i);
+              }}
+            >
+              <span className={css.glass}>
+                <i
+                  onTransitionEnd={() => {
+                    if (plays && i === step) setStep((step + 1) % SCENES.length);
+                  }}
+                />
+                <b>{i + 1}</b>
+              </span>
+              {name}
+            </button>
           </li>
         ))}
       </ol>
@@ -95,7 +90,7 @@ function ListView() {
       <text x="184" y="92">
         Weekly Calendar View
       </text>
-      <g className={css.list}>
+      <g className={css.classes}>
         <Classes />
       </g>
       <circle cx="88" cy="88" r="14" className={css.click} />

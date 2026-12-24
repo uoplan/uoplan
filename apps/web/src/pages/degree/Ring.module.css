@@ -1,0 +1,71 @@
+.ring {
+  --c0-ring: #6f97f5;
+  --c1-ring: #4fbf8b;
+  --c2-ring: #f0935f;
+  --c3-ring: #a47fe8;
+  --c4-ring: #ecc04a;
+  --c5-ring: #ee7fa6;
+  width: 136px;
+  margin: 0 auto 6px;
+}
+
+.open,
+.part {
+  fill: none;
+  stroke-width: 11;
+}
+
+.open {
+  stroke: var(--line);
+}
+
+.part {
+  stroke-linecap: round;
+  transform-origin: center;
+  animation: earn 0.5s var(--ease) both;
+}
+
+.cap {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.cap path:first-child {
+  fill: var(--panel);
+}
+
+.tassel {
+  transform-origin: 87px 54px;
+  animation: swing 3.2s ease-in-out infinite;
+}
+
+@keyframes earn {
+  from {
+    opacity: 0;
+    stroke-dashoffset: 6;
+  }
+}
+
+@keyframes swing {
+  0%,
+  100% {
+    transform: rotate(-9deg);
+  }
+  50% {
+    transform: rotate(9deg);
+  }
+}
+
+.busy {
+  transform-origin: center;
+  animation: turn 1.5s cubic-bezier(0.5, 0.1, 0.5, 0.9) infinite;
+}
+
+@keyframes turn {
+  to {
+    transform: rotate(360deg);
+  }
+}

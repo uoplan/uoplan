@@ -1,3 +1,43 @@
+/* Only there to say that what is in it is new. */
+.all,
+.unfolding {
+  display: contents;
+}
+
+/* A page that was just made is dealt out like cards, one after the other. */
+.unfolding > *,
+.unfolding .columns section,
+.unfolding [data-state] {
+  animation: deal 0.55s cubic-bezier(0.2, 1.25, 0.4, 1) both;
+}
+
+.unfolding > :nth-child(2) {
+  animation-delay: 0.12s;
+}
+
+.unfolding > :nth-child(n + 3) {
+  animation-delay: 0.22s;
+}
+
+.unfolding [data-state] {
+  animation-delay: calc(0.24s + 0.07s * (sibling-index() - 1));
+}
+
+.unfolding .columns section {
+  animation-delay: 0.5s;
+}
+
+.unfolding .side section {
+  animation-delay: 0.62s;
+}
+
+@keyframes deal {
+  from {
+    opacity: 0;
+    transform: translateY(56px) scale(0.92);
+  }
+}
+
 .top {
   display: grid;
   gap: 14px;
@@ -14,6 +54,7 @@
 }
 
 .heading p {
+  width: fit-content;
   margin-top: 6px;
 }
 

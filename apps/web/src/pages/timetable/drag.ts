@@ -3,6 +3,8 @@
 import type { PointerEvent as ReactPointerEvent } from "react";
 
 interface Handlers {
+  /** Pressed and let go without moving. */
+  click?: () => void;
   start: () => void;
   /** `x` and `y` are how far the pointer has come. */
   move: (event: PointerEvent, x: number, y: number) => void;
@@ -14,7 +16,7 @@ interface Handlers {
 const FAR = 6;
 const LONG_PRESS = 280;
 
-export function startDrag(down: ReactPointerEvent, { start, move, end }: Handlers): void {
+export function startDrag(down: ReactPointerEvent, { click, start, move, end }: Handlers): void {
   if (down.button !== 0) return;
   const { clientX, clientY, pointerId, pointerType } = down;
   const touch = pointerType !== "mouse";
@@ -39,7 +41,9 @@ export function startDrag(down: ReactPointerEvent, { start, move, end }: Handler
     move(event, x, y);
   };
   const onUp = (event: PointerEvent) => {
-    if (event.pointerId === pointerId) stop(true);
+    if (event.pointerId !== pointerId) return;
+    if (!active) click?.();
+    stop(true);
   };
   const onCancel = (event: PointerEvent) => {
     if (event.pointerId === pointerId) stop(false);

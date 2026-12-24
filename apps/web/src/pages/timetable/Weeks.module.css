@@ -67,7 +67,7 @@
 
 @media (hover: hover) {
   .strip button:hover:not([aria-pressed="true"]) {
-    background: var(--soft);
+    background: var(--hover-low);
   }
 }
 

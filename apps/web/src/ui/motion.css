@@ -5,7 +5,6 @@
   interpolate-size: allow-keywords;
 }
 
-/* What is under it can be used at once. */
 ::view-transition {
   background: var(--bg);
   pointer-events: none;
@@ -81,9 +80,85 @@ html:active-view-transition-type(page) {
   }
 }
 
+/* --- A program was chosen: it goes to the middle, and then its page unfolds ---- */
+
+@keyframes leave {
+  to {
+    opacity: 0;
+    transform: translateY(-18px) scale(0.97);
+  }
+}
+
+html:active-view-transition-type(degree, unfold) {
+  #bar {
+    view-transition-name: bar;
+  }
+  #tabs {
+    view-transition-name: tabs;
+  }
+  #ring {
+    view-transition-name: ring;
+  }
+  #program,
+  [role="option"][aria-selected="true"] b {
+    view-transition-name: program;
+  }
+  [data-leaves] {
+    view-transition-name: match-element;
+    view-transition-class: leaves;
+  }
+  &::view-transition-old(*.leaves) {
+    animation: leave 0.25s ease-in both;
+  }
+  &::view-transition-group(ring),
+  &::view-transition-group(program) {
+    animation-duration: 0.55s;
+    animation-timing-function: cubic-bezier(0.3, 1.2, 0.4, 1);
+  }
+  /* The same words in two sizes: neither is stretched. */
+  &::view-transition-old(program),
+  &::view-transition-new(program) {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+}
+
+html:active-view-transition-type(unfold) {
+  &::view-transition-old(ring) {
+    animation: leave 0.25s ease-in both;
+  }
+}
+
+/* --- The other theme: it eats up the old one in a growing circle --------------- */
+
+@keyframes splash {
+  from {
+    clip-path: circle(0 at var(--x) var(--y));
+  }
+  to {
+    clip-path: circle(150vmax at var(--x) var(--y));
+  }
+}
+
+html:active-view-transition-type(theme) {
+  &::view-transition-old(root) {
+    animation: none;
+  }
+  &::view-transition-new(root) {
+    animation: splash 0.7s cubic-bezier(0.4, 0, 0.3, 1) both;
+    mix-blend-mode: normal;
+  }
+}
+
 /* --- Panels and dialogs ----------------------------------------------------- */
 
 html:active-view-transition-type(open, close) {
+  /* The rest of the page is no picture meanwhile, so it can be used at once. */
+  view-transition-name: none;
+  &::view-transition {
+    background: none;
+  }
   #side {
     view-transition-name: side;
   }

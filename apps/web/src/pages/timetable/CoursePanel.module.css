@@ -180,7 +180,7 @@
 @media (hover: hover) {
   button.option:hover,
   .more:hover {
-    background: var(--soft);
+    background: var(--hover);
   }
   .never:hover {
     color: var(--ink);

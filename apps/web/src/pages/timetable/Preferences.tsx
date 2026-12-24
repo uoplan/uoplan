@@ -1,3 +1,4 @@
+import { useState } from "react";
 import type { Priority, Preferences as Values } from "@uoplan/planner";
 import { useSwap } from "../../app/motion.ts";
 import { school } from "../../app/data.ts";
@@ -6,6 +7,7 @@ import { planner, usePlan, usePlanner } from "../../app/planner.ts";
 import { defineText, useLanguage, useText } from "../../app/text.ts";
 import { Button, IconButton } from "../../ui/Button.tsx";
 import { Choice } from "../../ui/Choice.tsx";
+import { Select } from "../../ui/Select.tsx";
 import { PanelHead } from "./PanelHead.tsx";
 import css from "./Preferences.module.css";
 
@@ -83,6 +85,9 @@ const text = defineText({
 });
 
 const PRIORITIES: Priority[] = ["daysOff", "goodBreaks", "professors", "grades"];
+
+/** From 8:00 to 22:00. */
+const HALF_HOURS = Array.from({ length: 29 }, (_, i) => 8 * 60 + i * 30);
 
 /** Takes a value out of the list, or adds it at the end. */
 const flip = <T,>(list: readonly T[], value: T): T[] =>
@@ -194,13 +199,9 @@ function BlockedTimes() {
   const language = useLanguage();
   const { blocked } = usePlan();
   const [adding, setAdding] = useSwap(false);
-  const add = (form: FormData) => {
-    const minutes = (name: string) => {
-      const [hours, rest] = (form.get(name) as string).split(":").map(Number);
-      return hours * 60 + rest;
-    };
-    const block = { day: Number(form.get("day")), start: minutes("from"), end: minutes("to") };
-    if (block.start < block.end) void planner.block([...blocked, block]);
+  const [{ day, start, end }, setBlock] = useState({ day: 0, start: 12 * 60, end: 13 * 60 });
+  const add = () => {
+    void planner.block([...blocked, { day, start, end }]);
     setAdding(false);
   };
   return (
@@ -229,24 +230,24 @@ function BlockedTimes() {
       ))}
       {adding ? (
         <form action={add} className={css.form}>
-          <label>
-            {t.day}
-            <select name="day">
-              {[0, 1, 2, 3, 4].map((day) => (
-                <option key={day} value={day}>
-                  {dayName(language, day)}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label>
-            {t.from}
-            <input type="time" name="from" defaultValue="12:00" step={1800} required />
-          </label>
-          <label>
-            {t.to}
-            <input type="time" name="to" defaultValue="13:00" step={1800} required />
-          </label>
+          <Select
+            label={t.day}
+            value={day}
+            options={[0, 1, 2, 3, 4].map((d) => [d, dayName(language, d)])}
+            onChoose={(chosen) => setBlock({ day: chosen, start, end })}
+          />
+          <Select
+            label={t.from}
+            value={start}
+            options={HALF_HOURS.slice(0, -1).map((m) => [m, time(m)])}
+            onChoose={(from) => setBlock({ day, start: from, end: Math.max(end, from + 30) })}
+          />
+          <Select
+            label={t.to}
+            value={end}
+            options={HALF_HOURS.filter((m) => m > start).map((m) => [m, time(m)])}
+            onChoose={(to) => setBlock({ day, start, end: to })}
+          />
           <Button type="submit">{t.add}</Button>
         </form>
       ) : (

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useLoaded } from "../../app/data.ts";
 import { Failed } from "../../app/Failed.tsx";
+import { alongside } from "../../app/motion.ts";
 import { findPrograms, programTitle } from "../../app/programs.ts";
 import { defineText, useText } from "../../app/text.ts";
 import { Combobox } from "../../ui/Combobox.tsx";
@@ -40,7 +41,8 @@ export function ProgramPicker({ year, except, minors = false, autoFocus, onPick 
     <Combobox
       placeholder={t.search}
       query={query}
-      onQuery={setQuery}
+      // What was chosen stays on the page until its transition begins.
+      onQuery={(next) => (next ? setQuery(next) : alongside(() => setQuery("")))}
       options={findPrograms(others, query, { minors }).map(({ slug, title }) => ({
         key: slug,
         title: programTitle(title),

@@ -83,6 +83,7 @@ export function addsUp(
   credits: number,
   usualCredits: number,
 ): boolean {
+  if (credits === 0) return false;
   const stated = statedCredits(title);
   if (stated > 0) return credits <= stated * 1.1;
   return credits <= MOST_COURSES[level === "graduate" ? level : kind] * usualCredits;

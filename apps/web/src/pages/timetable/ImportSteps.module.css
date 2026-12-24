@@ -99,7 +99,7 @@
 .toListView,
 .picked,
 .unpicked,
-.list,
+.classes,
 .click,
 .key,
 .saved,
@@ -127,7 +127,7 @@
   animation-name: unpicked;
 }
 
-.list {
+.classes {
   animation-name: list;
 }
 
@@ -261,77 +261,102 @@
   }
 }
 
-/* --- Which step it is --- */
+/* --- Which step it is: its number fills like a glass, and drains when it is over. --- */
 
-.bars {
-  display: flex;
-  justify-content: center;
-  gap: 6px;
-}
-
-.bars button {
-  width: 44px;
-  padding: 14px 0;
-  border: 0;
-  background: transparent;
-}
-
-.bars i {
-  display: block;
-  height: 4px;
-  border-radius: 2px;
-  background: linear-gradient(var(--accent) 0 0) no-repeat 0 / 0 var(--line);
-}
-
-.bars i[data-past],
-.bars [aria-current] i {
-  background-size: 100%;
-}
-
-.steps[data-plays] [aria-current] i {
-  animation: fill var(--scene) linear;
-}
-
-@keyframes fill {
-  from {
-    background-size: 0;
-  }
-}
-
-.captions {
+.list {
   display: grid;
+  gap: 2px;
+  margin-top: 8px;
+}
+
+.list button {
+  display: flex;
   align-items: center;
-  min-height: 48px;
-  margin-bottom: 4px;
-  padding: 0;
-  list-style: none;
-  text-align: center;
-  text-wrap: balance;
+  gap: 12px;
+  width: 100%;
+  min-height: 52px;
+  padding: 7px 12px;
+  border: 0;
+  border-radius: 14px;
+  background: transparent;
+  color: var(--mute);
+  line-height: 1.3;
+  text-align: left;
+  transition:
+    background-color 0.3s,
+    color 0.3s;
 }
 
-.captions li {
-  grid-area: 1 / 1;
-  visibility: hidden;
-  opacity: 0;
-  transition: opacity 0.25s;
+/* The next one waits until the last one is empty. */
+.list [aria-current] {
+  background: var(--bg);
+  color: var(--ink);
+  transition-delay: 0.3s;
 }
 
-.captions li[data-shown] {
-  visibility: visible;
-  opacity: 1;
-}
-
-.captions b {
-  display: inline-grid;
+.glass {
+  position: relative;
+  display: grid;
+  flex: none;
   place-items: center;
-  width: 22px;
-  height: 22px;
-  margin-right: 4px;
+  width: 30px;
+  height: 30px;
   border-radius: 50%;
   background: var(--soft);
-  color: var(--accent);
-  font-size: 0.8125rem;
+  color: var(--c0-ink);
+  overflow: hidden;
+}
+
+.glass b {
+  position: relative;
+  font-size: 0.875rem;
   line-height: 1;
   /* Digits stand on the line, so the room below it would push them up. */
   text-box: trim-both cap alphabetic;
+}
+
+.glass i {
+  position: absolute;
+  inset: 0;
+  transform: translateY(150%);
+  transition: transform 0.35s ease-in;
+}
+
+/* A turning shape that is not quite round makes the waves. */
+.glass i::before {
+  content: "";
+  position: absolute;
+  top: -6px;
+  left: -55px;
+  width: 140px;
+  height: 140px;
+  border-radius: 45%;
+  background: color-mix(in srgb, var(--accent) 45%, var(--soft));
+  animation: turn 5s linear infinite;
+}
+
+.list [aria-current] i {
+  transform: none;
+}
+
+.steps[data-plays] [aria-current] i {
+  transition: transform calc(var(--scene) - 0.3s) 0.3s linear;
+}
+
+@starting-style {
+  .steps[data-plays] [aria-current] i {
+    transform: translateY(150%);
+  }
+}
+
+@keyframes turn {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+@media (hover: hover) {
+  .list button:hover {
+    color: var(--ink);
+  }
 }

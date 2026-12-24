@@ -23,12 +23,6 @@
   font-size: 1.625rem;
 }
 
-.reading h2 + time {
-  margin-top: -6px;
-  color: var(--mute);
-  font-size: 1rem;
-}
-
 .reading ul {
   display: flex;
   flex-direction: column;

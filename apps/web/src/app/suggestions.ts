@@ -18,6 +18,9 @@ interface Suggestions {
 
 const COUNT = 6;
 
+/** What was worked out last, for a list that comes back with nothing changed. */
+let latest: { key: string; value: Suggestions } | undefined;
+
 /** Only what changes the suggestions, so that they are not worked out more often. */
 const keyOfPlans = ({ plans, degree }: PlannerState): string =>
   JSON.stringify([degree, Object.values(plans).map((plan) => plan.courses)]);
@@ -29,12 +32,16 @@ export function useSuggestions(): Suggestions {
   const reader = useLanguage();
   const plans = usePlanner(keyOfPlans);
   const key = [term, never, language, reader, plans].join("|");
-  const { value, failed } = useLoaded(key, (data) => suggest(data, reader));
-  const shown = useKept(value);
+  const { value, failed } = useLoaded(key, async (data) => {
+    if (latest?.key !== key) latest = { key, value: await suggest(data, reader) };
+    return latest.value;
+  });
+  const shown = useKept(value ?? (latest?.key === key ? latest.value : undefined));
+  const hasDegree = usePlanner((s) => s.degree !== null);
   if (failed && !shown) return { list: [], forDegree: false };
   return {
     list: shown?.list?.filter((c) => isOffered(c, term) && !courses.includes(c.code)),
-    forDegree: shown?.forDegree ?? false,
+    forDegree: shown?.forDegree ?? hasDegree,
   };
 }
 

@@ -51,6 +51,6 @@
 }
 
 .links a:hover {
-  background: var(--bg);
+  background: var(--hover);
   text-decoration: none;
 }

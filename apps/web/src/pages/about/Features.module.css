@@ -1,0 +1,162 @@
+.head {
+  display: grid;
+  gap: 12px;
+  max-width: 640px;
+  margin: 10px 0 14px;
+  font-size: 1.125rem;
+}
+
+.head h1 {
+  font-size: clamp(2.125rem, 1.6rem + 2.4vw, 3rem);
+}
+
+.parts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.parts a {
+  display: flex;
+  flex-direction: column;
+  gap: 26px;
+  padding: 32px;
+  border-radius: 20px;
+  background: var(--panel);
+  color: var(--ink);
+  font-weight: 400;
+  line-height: 1.5;
+  transition: background-color 0.15s;
+}
+
+.parts .wide {
+  grid-column: 1 / -1;
+  flex-direction: row;
+  align-items: center;
+  gap: 48px;
+}
+
+.parts a > * {
+  flex: 1;
+}
+
+.parts svg {
+  width: 100%;
+  flex: none;
+}
+
+.wide svg {
+  flex: 1;
+  min-width: 0;
+}
+
+.parts h2,
+.more h2 {
+  margin-bottom: 8px;
+}
+
+.parts h2 {
+  font-size: 1.625rem;
+}
+
+.parts p,
+.more p {
+  color: var(--mute);
+  text-wrap: pretty;
+}
+
+.more {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  padding: 18px 0;
+  line-height: 1.5;
+}
+
+.more section {
+  padding: 0 32px;
+}
+
+.line {
+  stroke: var(--line);
+}
+
+.bar {
+  fill: var(--series-1);
+}
+
+.rest {
+  fill: var(--bg);
+}
+
+.done {
+  opacity: 0.75;
+}
+
+.class,
+.bar,
+.done {
+  transform-box: fill-box;
+  animation: 0.6s var(--ease) both;
+}
+
+.class {
+  transform-origin: center;
+  animation-name: pop;
+}
+
+.bar {
+  transform-origin: bottom;
+  animation-name: rise;
+}
+
+.done {
+  transform-origin: left;
+  animation-name: extend;
+}
+
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: scale(0.7);
+  }
+}
+
+@keyframes rise {
+  from {
+    transform: scaleY(0);
+  }
+}
+
+@keyframes extend {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@media (hover: hover) {
+  .parts a:hover {
+    background: var(--hover);
+    text-decoration: none;
+  }
+}
+
+@media (max-width: 760px) {
+  .parts,
+  .more {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .parts a,
+  .parts .wide {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 20px;
+    padding: 22px;
+  }
+  .wide svg {
+    order: -1;
+  }
+  .more section {
+    padding: 0 6px;
+  }
+}

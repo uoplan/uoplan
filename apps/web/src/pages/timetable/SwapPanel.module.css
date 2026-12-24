@@ -41,6 +41,7 @@
 
 @media (hover: hover) {
   .list button:hover:not(:disabled) {
-    background: var(--soft);
+    border-color: var(--hover-line);
+    background: var(--hover);
   }
 }

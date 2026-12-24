@@ -1,8 +1,7 @@
 import { termName } from "../../app/format.ts";
 import { planner, usePlanner, useTerm } from "../../app/planner.ts";
 import { defineText, useLanguage, useText } from "../../app/text.ts";
-import { Icon } from "../../ui/Icon.tsx";
-import css from "./TermSelect.module.css";
+import { Select } from "../../ui/Select.tsx";
 
 const text = defineText({ en: { term: "Term" }, fr: { term: "Session" } });
 
@@ -14,19 +13,12 @@ export function TermSelect({ quiet }: { quiet?: boolean }) {
   const term = useTerm();
   if (!term) return null;
   return (
-    <span className={quiet ? css.quiet : css.select}>
-      <select
-        aria-label={t.term}
-        value={term.id}
-        onChange={(event) => void planner.chooseTerm(event.target.value)}
-      >
-        {terms.map((option) => (
-          <option key={option.id} value={option.id}>
-            {termName(language, option)}
-          </option>
-        ))}
-      </select>
-      <Icon name="down" size={16} />
-    </span>
+    <Select
+      look={quiet ? "inline" : "title"}
+      label={t.term}
+      value={term.id}
+      options={terms.map((option) => [option.id, termName(language, option)])}
+      onChoose={(id) => void planner.chooseTerm(id)}
+    />
   );
 }

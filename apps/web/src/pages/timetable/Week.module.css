@@ -87,6 +87,17 @@
   opacity: 0.6;
 }
 
+/* Goes along with the class that is dragged, so its place is free. */
+.place[data-moving] {
+  z-index: 0;
+  opacity: 0.25;
+}
+
+/* Beside each other, they are too narrow for more than which section it is. */
+.place[data-narrow] .spot span {
+  display: none;
+}
+
 .class {
   display: flex;
   flex-direction: column;

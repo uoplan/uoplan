@@ -45,6 +45,7 @@
 }
 
 .link:hover {
+  background: var(--hover);
   color: var(--ink);
   text-decoration: none;
 }

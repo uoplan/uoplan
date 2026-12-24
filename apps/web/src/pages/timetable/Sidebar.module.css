@@ -55,6 +55,26 @@
   }
 }
 
+/* The course that is open, among the others. */
+.card {
+  --pad: 16px;
+  --pad-top: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: var(--pad-top) var(--pad) var(--pad);
+  border-radius: 14px;
+  background: var(--panel);
+  overflow: clip;
+  transition: height 0.24s var(--ease);
+}
+
+@starting-style {
+  .card {
+    height: 56px;
+  }
+}
+
 .open {
   flex: 1;
   min-width: 0;
@@ -203,6 +223,6 @@
 
 @media (hover: hover) {
   .suggestions button:hover {
-    background: var(--soft);
+    background: var(--hover);
   }
 }

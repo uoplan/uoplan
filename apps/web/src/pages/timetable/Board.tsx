@@ -1,4 +1,4 @@
-import { allMeetings, classSlots, swapTo, termWeeks } from "@uoplan/planner";
+import { allMeetings, assignLanes, classSlots, swapTo, termWeeks } from "@uoplan/planner";
 import type { ClassSlot, Plan } from "@uoplan/planner";
 import { useMemo, useState } from "react";
 import { createPortal } from "react-dom";
@@ -9,7 +9,7 @@ import { listOf } from "../../app/patterns.ts";
 import { Button, IconButton } from "../../ui/Button.tsx";
 import css from "./Board.module.css";
 import { NoFit } from "./NoFit.tsx";
-import { closeSide, openSide, useSide } from "./side.ts";
+import { closeSide, openSide, toggleCourse, useSide } from "./side.ts";
 import { TermSelect } from "./TermSelect.tsx";
 import { Week } from "./Week.tsx";
 import type { Spot } from "./Week.tsx";
@@ -99,12 +99,14 @@ export function Board() {
           title: t.section(section.id),
           note,
           section: "1",
+          lane: 0,
+          lanes: 1,
           take: () => void planner.take(course, swap),
         })),
       );
     }
-    return [...byTimes].flatMap(([times, list]) =>
-      list.map((spot) => ({ ...spot, section: times })),
+    return assignLanes(
+      [...byTimes].flatMap(([times, list]) => list.map((spot) => ({ ...spot, section: times }))),
     );
   };
 
@@ -135,7 +137,8 @@ export function Board() {
           blocked={blocked}
           faded={problem !== null}
           actions={{
-            open: (code) => openSide({ show: "course", code }),
+            open: toggleCourse,
+            leave: closeSide,
             spots,
             block: (blocks) => void planner.block(blocks),
           }}
@@ -161,7 +164,7 @@ function Untimed({ codes, plan, label }: { codes: string[]; plan: Plan; label: s
           key={code}
           type="button"
           className={`color-${plan.colors[code]}`}
-          onClick={() => openSide({ show: "course", code })}
+          onClick={() => toggleCourse(code)}
         >
           {code}
         </button>

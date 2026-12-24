@@ -1,4 +1,4 @@
-.select {
+.field {
   display: grid;
   gap: 6px;
   min-width: 0;
@@ -6,15 +6,219 @@
   font-weight: 600;
 }
 
-.select select {
+.inline,
+.title {
+  display: inline-flex;
+  max-width: 100%;
+}
+
+.field > button,
+.inline > button,
+.title > button {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  text-align: left;
+}
+
+.field > button > span,
+.inline > button > span,
+.title > button > span {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.field > button {
   width: 100%;
   height: 46px;
   padding: 0 12px;
-  border: 1px solid var(--field);
+  border: 1px solid var(--line);
   border-radius: 12px;
   background: var(--panel);
   color: var(--ink);
   font-size: 1rem;
   font-weight: 500;
-  text-overflow: ellipsis;
+  transition:
+    background-color 0.15s,
+    border-color 0.15s;
+}
+
+.field > button:disabled {
+  color: var(--mute);
+}
+
+.inline > button {
+  min-height: 32px;
+  margin: -4px 0;
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.title > button {
+  padding: 2px 0;
+}
+
+.field > button svg,
+.title > button svg {
+  color: var(--mute);
+}
+
+.field > button svg,
+.inline > button svg,
+.title > button svg {
+  transition: transform 0.2s var(--ease);
+}
+
+.field > [aria-expanded="true"] svg,
+.inline > [aria-expanded="true"] svg,
+.title > [aria-expanded="true"] svg {
+  transform: rotate(180deg);
+}
+
+@media (hover: hover) {
+  .field > button:hover:not(:disabled) {
+    border-color: var(--hover-line);
+    background: var(--hover);
+  }
+}
+
+.layer {
+  position: fixed;
+  inset: var(--top) auto var(--bottom) clamp(12px, var(--left), 100vw - 12px - var(--wide));
+  --wide: max(var(--width), 190px);
+  width: max-content;
+  min-width: var(--wide);
+  max-width: min(420px, 100vw - 24px);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font-size: 1rem;
+  font-weight: 500;
+  letter-spacing: 0;
+  line-height: 1.3;
+  text-align: left;
+  overflow: visible;
+}
+
+.sheet {
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--panel);
+  box-shadow: 0 14px 40px rgb(0 0 0 / 18%);
+  overflow: clip;
+  transition:
+    opacity 0.15s,
+    transform 0.2s var(--ease);
+}
+
+.list {
+  max-height: min(360px, var(--room));
+  padding: 6px;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+}
+
+.option {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 40px;
+  padding: 6px 12px;
+  border-radius: 10px;
+  scroll-margin: 6px;
+  cursor: pointer;
+}
+
+.option span {
+  flex: 1;
+}
+
+.option svg {
+  color: var(--accent);
+}
+
+.option[aria-selected="true"] {
+  font-weight: 700;
+}
+
+.option[data-at] {
+  background: var(--hover);
+}
+
+.layer[data-leaving] .sheet {
+  opacity: 0;
+  transform: translateY(-4px);
+}
+
+@starting-style {
+  .sheet {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+
+@media (max-width: 760px) {
+  .inline > button {
+    min-height: 44px;
+  }
+
+  .layer {
+    inset: 0;
+    width: auto;
+    max-width: none;
+    height: auto;
+    background: var(--shade);
+    transition: background-color 0.2s;
+  }
+
+  .layer[data-leaving] {
+    background: transparent;
+  }
+
+  .sheet {
+    position: absolute;
+    inset: auto 0 0;
+    border: 0;
+    border-radius: 44px 44px 0 0;
+    transition: transform 0.26s var(--ease);
+  }
+
+  .name {
+    padding: 26px 28px 8px;
+    font-size: 1.25rem;
+    font-weight: 700;
+  }
+
+  .list {
+    max-height: 60dvh;
+    padding: 0 16px calc(20px + env(safe-area-inset-bottom));
+  }
+
+  .option {
+    min-height: 50px;
+  }
+
+  .layer[data-leaving] .sheet {
+    opacity: 1;
+    transform: translateY(100%);
+  }
+
+  @starting-style {
+    .layer {
+      background: transparent;
+    }
+    .sheet {
+      opacity: 1;
+      transform: translateY(100%);
+    }
+  }
 }

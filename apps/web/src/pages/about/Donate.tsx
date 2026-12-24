@@ -1,11 +1,12 @@
 import { useEffect, useState } from "react";
+import type { CSSProperties } from "react";
 import { say } from "../../app/overlay.ts";
 import { Page } from "../../app/Page.tsx";
 import { percent } from "../../app/format.ts";
 import { defineText, useLanguage, useText } from "../../app/text.ts";
 import type { Language } from "../../app/text.ts";
-import { Button } from "../../ui/Button.tsx";
-import { Skeleton } from "../../ui/Skeleton.tsx";
+import { Icon } from "../../ui/Icon.tsx";
+import { Logo } from "../../ui/Logo.tsx";
 import css from "./Donate.module.css";
 
 const EMAIL = "donate@uoplan.party";
@@ -17,9 +18,8 @@ const text = defineText({
     raised: "raised so far",
     goal: (goal: string, share: string) => `${share} of the ${goal} goal`,
     reached: (goal: string) => `The ${goal} goal is reached. Thank you.`,
-    how: "How to donate",
-    transfer:
-      "Send an Interac e-Transfer from your bank to this address. It is deposited automatically, so you do not need a security question.",
+    transfer: "Send an Interac e-Transfer to",
+    automatic: "It is deposited automatically, without a security question.",
     copy: "Copy address",
     copied: "Address copied",
     notCopied: "Your browser did not allow copying. Select the address instead.",
@@ -32,9 +32,8 @@ const text = defineText({
     raised: "recueillis jusqu’à présent",
     goal: (goal, share) => `${share} de l’objectif de ${goal}`,
     reached: (goal) => `L’objectif de ${goal} est atteint. Merci.`,
-    how: "Comment faire un don",
-    transfer:
-      "Envoyez un virement Interac à cette adresse à partir de votre banque. Le dépôt est automatique : aucune question de sécurité n’est nécessaire.",
+    transfer: "Envoyez un virement Interac à",
+    automatic: "Le dépôt est automatique, sans question de sécurité.",
     copy: "Copier l’adresse",
     copied: "Adresse copiée",
     notCopied: "Votre navigateur n’a pas permis la copie. Sélectionnez plutôt l’adresse.",
@@ -46,8 +45,6 @@ interface Donations {
   goalCents: number;
   totalCents: number;
   currency: string;
-  /** What the money is for, in English. */
-  reason?: string;
 }
 
 /** `null` when the total cannot be shown; donating works without it. */
@@ -73,54 +70,56 @@ export function Donate() {
       () => say(t.notCopied),
     );
   };
+  // Without a total to show, the hat is whole.
+  const share = donations ? shareOf(donations) : donations === null ? 1 : 0;
   return (
-    <Page title={t.title} narrow>
-      <h1>{t.title}</h1>
-      <p className={css.intro}>{t.intro}</p>
-      {donations !== null && (
-        <section className={`card ${css.total}`}>
-          {donations ? <Total donations={donations} /> : <Skeleton height="100%" />}
-        </section>
-      )}
-      <section className="card stack">
-        <h2>{t.how}</h2>
-        <p>{t.transfer}</p>
-        <div className="row">
-          <b className={css.email}>{EMAIL}</b>
-          <Button look="primary" onClick={copy}>
-            {t.copy}
-          </Button>
+    <Page title={t.title}>
+      <div className={css.sheet}>
+        <div className={css.hat} style={{ "--share": Math.min(1, share) } as CSSProperties}>
+          <Logo size={260} />
+          <div>
+            <Logo size={260} />
+          </div>
         </div>
-        <p className="mute small">{t.note}</p>
-      </section>
+        <div className={css.words}>
+          <h1>{t.title}</h1>
+          <p>{t.intro}</p>
+          {donations !== null && (
+            <p className={css.total}>{donations && <Total donations={donations} />}</p>
+          )}
+          <p className={css.how}>{t.transfer}</p>
+          <button type="button" className={css.email} title={t.copy} onClick={copy}>
+            <b>{EMAIL}</b>
+            <Icon name="copy" />
+          </button>
+          <p className="mute small">
+            {t.automatic} {t.note}
+          </p>
+        </div>
+      </div>
     </Page>
   );
 }
 
+const shareOf = ({ goalCents, totalCents }: Donations): number =>
+  goalCents > 0 ? totalCents / goalCents : 1;
+
 function Total({ donations }: { donations: Donations }) {
   const t = useText(text);
   const language = useLanguage();
-  const { goalCents, totalCents, currency, reason } = donations;
+  const { goalCents, totalCents, currency } = donations;
   const money = (cents: number) => formatMoney(language, cents, currency);
-  const share = goalCents > 0 ? totalCents / goalCents : 0;
+  const share = shareOf(donations);
   return (
     <>
-      <p>
-        <b className={css.amount}>{money(totalCents)}</b> {t.raised}
-      </p>
+      <b>{money(totalCents)}</b> {t.raised}
       {goalCents > 0 && (
-        <>
-          <div className={css.bar}>
-            <div style={{ width: percent("en", Math.min(1, share)) }} />
-          </div>
-          <p className="mute">
-            {share >= 1
-              ? t.reached(money(goalCents))
-              : t.goal(money(goalCents), percent(language, share))}
-          </p>
-        </>
+        <span>
+          {share >= 1
+            ? t.reached(money(goalCents))
+            : t.goal(money(goalCents), percent(language, share))}
+        </span>
       )}
-      {reason && language === "en" && <p className="mute small">{reason}</p>}
     </>
   );
 }

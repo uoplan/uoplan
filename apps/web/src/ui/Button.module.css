@@ -58,12 +58,13 @@
 
 @media (hover: hover) {
   .plain:hover:not(:disabled, [aria-pressed="true"]) {
-    border-color: var(--field);
+    border-color: var(--hover-line);
+    background: var(--hover);
   }
   .primary:hover:not(:disabled) {
     background: color-mix(in srgb, var(--accent) 88%, var(--ink));
   }
   .quiet:hover:not(:disabled) {
-    background: var(--soft);
+    background: color-mix(in srgb, var(--ink) 5%, transparent);
   }
 }

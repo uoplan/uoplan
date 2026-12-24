@@ -77,7 +77,7 @@
 @media (hover: hover) {
   .card:hover {
     text-decoration: none;
-    background: var(--soft);
+    background: var(--hover);
   }
   .link:hover {
     text-decoration: underline;

@@ -25,6 +25,7 @@
 
 @media (hover: hover) {
   .row:hover {
-    border-color: var(--field);
+    border-color: var(--hover-line);
+    background: var(--hover);
   }
 }

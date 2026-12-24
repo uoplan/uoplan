@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import type { Page } from "@playwright/test";
+import type { Locator, Page } from "@playwright/test";
 
 /** Well-known courses that are given every term. */
 const COURSES = ["PSY 1101", "PSY 1102", "ENG 1100"];
@@ -37,7 +37,8 @@ test("dragging over free time blocks it", async ({ page }) => {
   await add(page, COURSES[0]);
   await page.getByRole("button", { name: "Preferences" }).click();
   await page.getByRole("button", { name: "Block a time" }).click();
-  await page.getByRole("combobox", { name: "Day" }).selectOption("Friday");
+  await page.getByRole("combobox", { name: "Day" }).click();
+  await page.getByRole("option", { name: "Friday" }).click();
   await page.getByRole("button", { name: "Block", exact: true }).click();
   await expect(page.getByRole("button", { name: "Unblock Friday 12:00" })).toBeVisible();
   await page.getByRole("button", { name: "Clear all" }).click();
@@ -140,4 +141,84 @@ test("a scrollbar moves nothing when it comes", async ({ page }) => {
     expect(await page.evaluate(() => (scrollTo(50, 0), scrollX))).toBe(0);
   }
   expect(places[1]).toEqual(places[0]);
+});
+
+const middle = async (locator: Locator) => {
+  const box = await locator.boundingBox();
+  if (!box) throw new Error("Not on the page");
+  return { x: box.x + box.width / 2, y: box.y + box.height / 2, height: box.height };
+};
+
+test("a class can be dragged to another section and back", async ({ page }) => {
+  const code = COURSES[2];
+  await add(page, code);
+  const names = () =>
+    classes(page, code).evaluateAll((all) => all.map((c) => c.getAttribute("aria-label")));
+  await expect(classes(page, code).first()).toBeVisible();
+  const before = await names();
+  const week = await middle(page.getByTestId("week"));
+
+  await classes(page, code).first().hover();
+  const from = await middle(classes(page, code).first());
+  await page.mouse.down();
+  await page.mouse.move(from.x + 20, from.y, { steps: 3 });
+  const spot = page.locator("[data-spot]").last();
+  await expect(spot).toBeVisible();
+  // The week stays as it is while something moves over it.
+  expect((await middle(page.getByTestId("week"))).height).toBeCloseTo(week.height, 0);
+  const to = await middle(spot);
+  await page.mouse.move(to.x, to.y, { steps: 5 });
+  await page.mouse.up();
+  await expect.poll(names).not.toEqual(before);
+
+  // Waits until it has arrived.
+  await classes(page, code).first().hover();
+  const there = await middle(classes(page, code).first());
+  await page.mouse.down();
+  await page.mouse.move(there.x + 20, there.y, { steps: 3 });
+  await expect(page.locator("[data-spot]").first()).toBeVisible();
+  await page.mouse.move(from.x, from.y, { steps: 5 });
+  await page.mouse.up();
+  await expect.poll(names).toEqual(before);
+});
+
+test("an open course stays among the others until something else is clicked", async ({ page }) => {
+  await add(page, COURSES[0]);
+  await add(page, COURSES[2]);
+  const change = page.getByRole("complementary").getByRole("button", { name: /^Change the/ });
+  const other = page.getByRole("button", { name: `${COURSES[0]}, sections and options` });
+  const own = classes(page, COURSES[2]).first();
+  await own.click();
+  await expect(change.first()).toBeVisible();
+  await expect(other).toBeVisible();
+  await own.click();
+  await expect(change).toHaveCount(0);
+
+  await own.click();
+  await expect(change.first()).toBeVisible();
+  const week = await page.getByTestId("week").boundingBox();
+  if (!week) throw new Error("No week");
+  await page.mouse.click(week.x + week.width * 0.9, week.y + week.height - 8);
+  await expect(change).toHaveCount(0);
+});
+
+test("a list of choices works with the keyboard alone", async ({ page }) => {
+  const term = page.getByRole("combobox", { name: "Term" });
+  const before = await term.innerText();
+  await term.press("Enter");
+  await page.keyboard.press("Home");
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("listbox")).toBeHidden();
+  await expect(term).toBeFocused();
+  await expect(term).not.toHaveText(before);
+});
+
+test("the colours change with the button", async ({ page }) => {
+  const paper = () => page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+  const button = page.getByRole("button", { name: "Switch between light and dark" });
+  const icon = await button.innerHTML();
+  const before = await paper();
+  await button.click();
+  await expect.poll(paper).not.toBe(before);
+  expect(await button.innerHTML()).not.toBe(icon);
 });

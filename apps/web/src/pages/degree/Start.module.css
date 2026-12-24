@@ -1,32 +1,76 @@
+/* One sheet over the whole page, so that it is not taken for the home page. */
 .start {
-  position: relative;
-  /* Its list of programs lies over the preview. */
-  z-index: 1;
   display: grid;
-  gap: 16px;
-  width: 100%;
-  max-width: 620px;
-  padding: 18px 0 14px;
+  flex: 1;
+  place-items: center;
+  min-height: 66dvh;
+  padding: 40px 24px 10vh;
+  border-radius: 20px;
+  background: var(--panel);
 }
 
-.start h1 {
+.ask {
+  display: grid;
+  gap: 14px;
+  width: 100%;
+  max-width: 540px;
+  text-align: center;
+}
+
+.ask h1 {
   font-size: clamp(2rem, 1.5rem + 2.2vw, 2.75rem);
 }
 
-.start input {
+.ask > p {
+  margin-bottom: 10px;
+  text-wrap: balance;
+}
+
+.ask input {
   height: 56px;
 }
 
-.start [role="listbox"] {
-  top: 62px;
+.ask svg:has(+ input) {
+  margin-top: 3px;
 }
 
-.start svg:first-child {
-  margin-top: 3px;
+.ask [role="listbox"] {
+  top: 62px;
+  text-align: left;
+}
+
+.making .ask {
+  justify-items: center;
+}
+
+.making h1 {
+  width: fit-content;
+  font-size: clamp(1.625rem, 1.3rem + 1.6vw, 2.125rem);
+  text-wrap: balance;
+}
+
+/* Each step takes the place of the one before it. */
+.step {
+  min-height: 1.5em;
+  color: var(--mute);
+  font-size: 1.125rem;
+}
+
+.step span {
+  display: block;
+  animation: step 0.3s var(--ease) both;
+}
+
+@keyframes step {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
 }
 
 @media (max-width: 760px) {
   .start {
-    padding: 8px 0 6px;
+    place-items: start center;
+    padding: 32px 20px 24px;
   }
 }

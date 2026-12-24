@@ -80,9 +80,18 @@ export function classSlots(
   return assignLanes(slots);
 }
 
-function assignLanes(slots: ClassSlot[]): ClassSlot[] {
+interface Laned {
+  day: number;
+  start: number;
+  end: number;
+  lane: number;
+  lanes: number;
+}
+
+/** Puts what overlaps side by side. */
+export function assignLanes<T extends Laned>(slots: T[]): T[] {
   slots.sort((a, b) => a.day - b.day || a.start - b.start || b.end - a.end);
-  let group: ClassSlot[] = [];
+  let group: T[] = [];
   let groupEnd = 0;
   const close = () => {
     const lanes = Math.max(0, ...group.map((s) => s.lane + 1));

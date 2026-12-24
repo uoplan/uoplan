@@ -23,7 +23,7 @@ const text = defineText({
     addAll: "Add all to calendar",
     newTerms: "Notifications about new terms",
     undated: "Other dates",
-    past: "Already past",
+    past: "Already passed",
     file: "Important dates",
     none: "No dates are published yet.",
     check: "Always check with the university",

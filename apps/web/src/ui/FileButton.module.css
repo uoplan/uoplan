@@ -13,7 +13,8 @@
 }
 
 .file:hover {
-  background: var(--soft);
+  border-color: var(--hover-line);
+  background: var(--hover);
 }
 
 .primary,

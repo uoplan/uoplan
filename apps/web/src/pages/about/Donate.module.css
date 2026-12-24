@@ -1,42 +1,132 @@
-.intro {
+.sheet {
+  display: grid;
+  grid-template-columns: 5fr 6fr;
+  align-items: center;
+  gap: 32px;
+  min-height: 62dvh;
+  padding: 48px;
+  border-radius: 20px;
+  background: var(--panel);
+}
+
+/* It fills with colour as the goal comes closer. */
+.hat {
+  position: relative;
+  justify-self: center;
+  animation: sway 5s ease-in-out infinite;
+  transform-origin: 50% 95%;
+}
+
+.hat > svg {
+  filter: grayscale(1);
+  opacity: 0.16;
+}
+
+.hat > div {
+  position: absolute;
+  inset: 0;
+  clip-path: inset(calc(97% - var(--share) * 97%) 0 0);
+  transition: clip-path 1.4s var(--ease);
+}
+
+@starting-style {
+  .hat > div {
+    clip-path: inset(97% 0 0);
+  }
+}
+
+@keyframes sway {
+  0%,
+  100% {
+    transform: rotate(-2.5deg);
+  }
+  50% {
+    transform: rotate(2.5deg);
+  }
+}
+
+.words {
+  display: grid;
+  gap: 14px;
+  max-width: 520px;
+}
+
+.words h1 {
+  font-size: clamp(2.125rem, 1.6rem + 2.4vw, 3rem);
+}
+
+.words > p:not(:global(.small)) {
   font-size: 1.125rem;
   text-wrap: pretty;
 }
 
 .total {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  min-height: 172px;
+  min-height: 76px;
 }
 
-.total > span {
-  flex: 1;
-}
-
-.amount {
+.total b {
   margin-right: 4px;
-  font-size: 2.25rem;
-  font-weight: 700;
+  font-size: 2rem;
   letter-spacing: -0.02em;
 }
 
-.bar {
-  height: 12px;
-  overflow: hidden;
-  border-radius: 6px;
-  background: var(--soft);
+.total span {
+  display: block;
+  color: var(--mute);
+  font-size: 1rem;
 }
 
-.bar div {
-  height: 100%;
-  border-radius: 6px;
-  background: var(--accent);
+.how {
+  margin-bottom: -8px;
 }
 
 .email {
-  flex: 1;
-  min-width: min(100%, 220px);
+  display: flex;
+  align-items: center;
+  justify-self: start;
+  gap: 16px;
+  max-width: 100%;
+  min-height: 60px;
+  padding: 8px 22px;
+  border: 2px dashed var(--field);
+  border-radius: 18px;
+  background: transparent;
   font-size: 1.25rem;
   overflow-wrap: anywhere;
+  text-align: left;
+  transition:
+    background-color 0.15s,
+    transform 0.15s;
+}
+
+.email:active {
+  transform: scale(0.98);
+}
+
+.email svg {
+  color: var(--accent);
+}
+
+@media (hover: hover) {
+  .email:hover {
+    background: var(--hover);
+  }
+}
+
+@media (max-width: 760px) {
+  .sheet {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+    padding: 28px 22px;
+  }
+  .hat svg {
+    width: 168px;
+    height: 168px;
+  }
+  .email {
+    justify-self: stretch;
+    justify-content: space-between;
+    padding: 8px 16px;
+    font-size: 1.125rem;
+  }
 }

@@ -28,7 +28,8 @@
 }
 
 @media (hover: hover) {
-  .places button:hover {
-    background: var(--soft);
+  .places button:hover:not([aria-pressed="true"]) {
+    border-color: var(--hover-line);
+    background: var(--hover);
   }
 }

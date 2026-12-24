@@ -35,6 +35,10 @@
   --c5: #ffd9e6;
   --c5-ink: #7c1440;
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  /* Under the pointer: a little grayer, on a card and on the page. */
+  --hover: color-mix(in srgb, var(--ink) 4%, var(--panel));
+  --hover-low: color-mix(in srgb, var(--ink) 9%, var(--bg));
+  --hover-line: color-mix(in srgb, var(--ink) 14%, var(--line));
 }
 
 /* The same block twice: chosen in the menu, or by the device. */
@@ -210,16 +214,14 @@ a:hover {
 }
 
 button,
-input,
-select {
+input {
   font: inherit;
   color: inherit;
   letter-spacing: inherit;
 }
 
 /* An iPhone zooms in on a field with smaller text than this. */
-input,
-select {
+input {
   font-size: max(1rem, 1em);
 }
 
@@ -244,6 +246,13 @@ svg {
 
 ::selection {
   background: var(--soft);
+}
+
+/* While the theme changes, which is all at once. */
+[data-still] *,
+[data-still] ::before,
+[data-still] ::after {
+  transition: none !important;
 }
 
 @media (prefers-reduced-motion: reduce) {

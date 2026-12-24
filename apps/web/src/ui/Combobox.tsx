@@ -50,7 +50,8 @@ export function Combobox({
   openAtOnce,
 }: Props) {
   const id = useId();
-  const [at, setAt] = useState(0);
+  const [chosen, setAt] = useState(0);
+  const at = Math.min(chosen, options.length - 1);
   const [open, setOpen] = useState(false);
   const input = useRef<HTMLInputElement>(null);
   const box = useRef<HTMLDivElement>(null);
@@ -61,7 +62,6 @@ export function Combobox({
     if (!option || option.problem) return;
     onPick(option.key);
     onQuery("");
-    setAt(0);
     if (openAtOnce) setOpen(false);
     input.current?.focus();
   };

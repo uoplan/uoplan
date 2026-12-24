@@ -12,7 +12,7 @@ import { MenuButton } from "./Menu.tsx";
 import { closeOverlay, useOverlay } from "./overlay.ts";
 import css from "./Shell.module.css";
 import { defineText, useText } from "./text.ts";
-import { setTheme } from "./theme.ts";
+import { setTheme, useIsDark } from "./theme.ts";
 import { Toast } from "./Toast.tsx";
 
 const text = defineText({
@@ -101,12 +101,16 @@ export function Shell() {
 }
 
 function ThemeButton({ label }: { label: string }) {
-  const flip = () => {
-    const { theme } = document.documentElement.dataset;
-    const dark = theme ? theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
-    setTheme(dark ? "light" : "dark");
-  };
-  return <IconButton icon="moon" size={20} label={label} onClick={flip} className={css.theme} />;
+  const isDark = useIsDark();
+  return (
+    <IconButton
+      icon={isDark ? "sun" : "moon"}
+      size={20}
+      label={label}
+      onClick={(event) => setTheme(isDark ? "light" : "dark", event.currentTarget)}
+      className={css.theme}
+    />
+  );
 }
 
 function Overlays() {

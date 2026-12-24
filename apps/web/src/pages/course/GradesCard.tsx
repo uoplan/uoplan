@@ -7,7 +7,7 @@ import { addCounts, averageOf, byTerm, studentsIn, surveyAverage } from "../../a
 import { pastTerm } from "../../app/pastTerm.ts";
 import { defineText, useLanguage, useText } from "../../app/text.ts";
 import { Histogram } from "../../ui/Histogram.tsx";
-import { InlineSelect } from "../../ui/InlineSelect.tsx";
+import { Select } from "../../ui/Select.tsx";
 import { Stats } from "../../ui/Stats.tsx";
 import css from "./CoursePage.module.css";
 
@@ -57,14 +57,16 @@ export function GradesCard({ course, rows = [], surveys = [] }: Props) {
     <section className={`card ${css.grades}`}>
       <div className={css.cardHead}>
         <h2>{grade && t.most(grade)}</h2>
-        <InlineSelect label={t.term} value={term} onChoose={setTerm}>
-          <option value="">{t.all}</option>
-          {terms.toReversed().map(([id]) => (
-            <option key={id} value={id}>
-              {termName(language, pastTerm(id))}
-            </option>
-          ))}
-        </InlineSelect>
+        <Select
+          look="inline"
+          label={t.term}
+          value={term}
+          options={[
+            ["", t.all],
+            ...terms.toReversed().map(([id]) => [id, termName(language, pastTerm(id))] as const),
+          ]}
+          onChoose={setTerm}
+        />
       </div>
       <Histogram series={[{ counts }]} />
       <Stats

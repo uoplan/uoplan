@@ -120,7 +120,12 @@
 }
 
 .action {
+  align-self: flex-start;
+  min-height: 34px;
   margin-top: 4px;
+  padding: 0 12px;
+  border-radius: 10px;
+  font-size: 0.875rem;
 }
 
 .add {
@@ -152,5 +157,8 @@
   .chip > span,
   .chip button {
     min-height: 44px;
+  }
+  .action {
+    min-height: 40px;
   }
 }

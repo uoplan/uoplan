@@ -24,6 +24,7 @@
 }
 
 .course:hover {
+  background: var(--hover);
   text-decoration: none;
 }
 

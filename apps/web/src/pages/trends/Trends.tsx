@@ -171,30 +171,30 @@ function Explorer({ data, trends }: { data: SchoolData; trends: TrendsFile }) {
             setSubject(code);
             setLevel("");
           }}
-        >
-          <option value="">{t.allSubjects}</option>
-          {subjects.map((s) => (
-            <option key={s.code} value={s.code}>
-              {nameIn(language, s)} ({s.code})
-            </option>
-          ))}
-        </Select>
-        <Select label={t.season} value={period} onChoose={(chosen) => setPeriod(chosen as Period)}>
-          <option value="regular">{t.regular}</option>
-          {SEASONS.map((season) => (
-            <option key={season} value={season}>
-              {seasonName(language, season)}
-            </option>
-          ))}
-        </Select>
-        <Select label={t.level} value={level} disabled={!subject} onChoose={setLevel}>
-          <option value="">{subject ? t.allLevels : t.subjectFirst}</option>
-          {levels.map((n) => (
-            <option key={n} value={n}>
-              {n * 1000}
-            </option>
-          ))}
-        </Select>
+          options={[
+            ["", t.allSubjects],
+            ...subjects.map((s) => [s.code, `${nameIn(language, s)} (${s.code})`] as const),
+          ]}
+        />
+        <Select<Period>
+          label={t.season}
+          value={period}
+          onChoose={setPeriod}
+          options={[
+            ["regular", t.regular],
+            ...SEASONS.map((season) => [season, seasonName(language, season)] as const),
+          ]}
+        />
+        <Select
+          label={t.level}
+          value={level}
+          disabled={!subject}
+          onChoose={setLevel}
+          options={[
+            ["", subject ? t.allLevels : t.subjectFirst],
+            ...levels.map((n) => [String(n), String(n * 1000)] as const),
+          ]}
+        />
       </div>
       {grades.failed ? (
         <Failed retry={grades.retry} />

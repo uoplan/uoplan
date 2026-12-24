@@ -1,20 +1,26 @@
-/** The page before a program is chosen: the question, above what the answer turns into. */
+/** The page before a program is chosen: one question, and what the answer is good for. */
 
 import type { Degree } from "@uoplan/planner";
 import { useState } from "react";
 import { track } from "../../app/analytics.ts";
 import { school } from "../../app/data.ts";
-import { planner } from "../../app/planner.ts";
+import { programTitle } from "../../app/programs.ts";
 import { schoolYear } from "../../app/termKeys.ts";
 import { defineText, useText } from "../../app/text.ts";
-import { Preview } from "./Preview.tsx";
-import { ProgramPicker } from "./ProgramPicker.tsx";
+import { ProgramPicker, usePrograms } from "./ProgramPicker.tsx";
+import { Ring } from "./Ring.tsx";
 import css from "./Start.module.css";
 import { Transcript, withTranscript } from "./Transcript.tsx";
 
 const text = defineText({
-  en: { title: "What are you studying?" },
-  fr: { title: "Qu’étudiez-vous ?" },
+  en: {
+    title: "Add your degree",
+    why: "See what you still need, and which courses to take next.",
+  },
+  fr: {
+    title: "Ajoutez votre programme",
+    why: "Voyez ce qu’il vous reste, et quels cours suivre ensuite.",
+  },
 });
 
 const newDegree = (): Degree => ({
@@ -29,19 +35,29 @@ const newDegree = (): Degree => ({
 /** On a phone the keyboard would cover half of the page. */
 const hasMouse = matchMedia("(hover: hover)").matches;
 
-export function Start({ onSet }: { onSet: () => void }) {
+interface Props {
+  /** `title` is the name of the program. */
+  onSet: (degree: Degree, title: string) => void;
+}
+
+export function Start({ onSet }: Props) {
   const t = useText(text);
   // Kept here until there is a program, which a transcript does not always name.
   const [draft, setDraft] = useState(newDegree);
+  const programs = usePrograms(draft.year).value;
   const set = (degree: Degree) => {
-    planner.setDegree(degree);
     track("degree_set");
-    onSet();
+    const program = programs?.find(({ slug }) => slug === degree.programs[0]);
+    onSet(degree, program ? programTitle(program.title) : "");
   };
   return (
-    <>
-      <section className={css.start}>
-        <h1>{t.title}</h1>
+    <section className={css.start}>
+      <div className={css.ask}>
+        <Ring />
+        <h1 data-leaves>{t.title}</h1>
+        <p data-leaves className="mute">
+          {t.why}
+        </p>
         <ProgramPicker
           year={draft.year}
           except={[]}
@@ -57,8 +73,7 @@ export function Start({ onSet }: { onSet: () => void }) {
             }}
           />
         )}
-      </section>
-      <Preview />
-    </>
+      </div>
+    </section>
   );
 }

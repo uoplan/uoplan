@@ -13,7 +13,7 @@ import { usePlanner } from "../../app/planner.ts";
 import { personSlug } from "../../app/professors.ts";
 import { sectionTimes } from "../../app/sections.ts";
 import { defineText, useLanguage, useText } from "../../app/text.ts";
-import { InlineSelect } from "../../ui/InlineSelect.tsx";
+import { Select } from "../../ui/Select.tsx";
 import { ShowMore } from "../../ui/ShowMore.tsx";
 import { Skeleton } from "../../ui/Skeleton.tsx";
 import css from "./CoursePage.module.css";
@@ -71,13 +71,13 @@ export function SectionsCard({ course }: { course: Course }) {
       <div className={css.cardHead}>
         <h2>{terms.length === 1 && term ? t.titleOf(termName(language, term)) : t.title}</h2>
         {terms.length > 1 && (
-          <InlineSelect label={t.term} value={id} onChoose={setChosen}>
-            {terms.map((option) => (
-              <option key={option.id} value={option.id}>
-                {termName(language, option)}
-              </option>
-            ))}
-          </InlineSelect>
+          <Select
+            look="inline"
+            label={t.term}
+            value={id}
+            options={terms.map((option) => [option.id, termName(language, option)])}
+            onChoose={setChosen}
+          />
         )}
       </div>
       {value && term ? (

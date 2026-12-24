@@ -52,6 +52,9 @@ export interface Spot extends Block {
   take: () => void;
   /** Spots of the same section, which light up together. */
   section: string;
+  /** Side by side with others at the same time, as in `ClassSlot`. */
+  lane: number;
+  lanes: number;
 }
 
 interface Props {
@@ -61,6 +64,8 @@ interface Props {
   /** Absent: the week can only be looked at. */
   actions?: {
     open: (course: string) => void;
+    /** A click on the empty week. */
+    leave: () => void;
     /** Where else the class could go. */
     spots: (slot: ClassSlot) => Promise<Spot[]>;
     block: (blocked: Block[]) => void;
@@ -70,8 +75,10 @@ interface Props {
 
 interface Drag {
   key: string;
-  /** Pixels per hour when it began, so that nothing else moves when the week grows. */
-  hour: number;
+  /** The height of the week when it began. It stays, even if there are more hours to show. */
+  height: number;
+  /** Where the class was, in pixels, so that it stays under the pointer. */
+  from: CSSProperties;
   x: number;
   y: number;
   spots: Spot[];
@@ -101,7 +108,7 @@ export function Week({ slots, colors, blocked = [], actions, faded }: Props) {
   /** The click that ends a drag must not open the class. */
   const dragged = useRef(false);
 
-  // A class can also move past the last hour, so the week grows while it is dragged.
+  // A class can also move past the last hour, so more hours may show while it is dragged.
   const shown = [...slots, ...blocked, ...(drag?.spots ?? [])];
   const days = daysShown(shown);
   const [from, to] = hoursShown(shown);
@@ -122,10 +129,16 @@ export function Week({ slots, colors, blocked = [], actions, faded }: Props) {
     };
   };
 
-  const dragClass = (slot: ClassSlot) => (event: ReactPointerEvent) => {
+  const dragClass = (slot: ClassSlot) => (event: ReactPointerEvent<HTMLElement>) => {
     if (!actions) return;
     event.stopPropagation();
     dragged.current = false;
+    const {
+      offsetLeft: left,
+      offsetTop: top,
+      offsetWidth,
+      offsetHeight,
+    } = event.currentTarget.parentElement!;
     let spots: Spot[] = [];
     let over: Spot | undefined;
     const find = async () => {
@@ -136,13 +149,17 @@ export function Week({ slots, colors, blocked = [], actions, faded }: Props) {
     startDrag(event, {
       start: () => {
         dragged.current = true;
-        const hour = (grid.current!.clientHeight * 60) / (to - from);
-        setDrag({ key: slot.key, hour, x: 0, y: 0, spots });
+        const height = grid.current!.clientHeight;
+        const from = { left, top, width: offsetWidth, height: offsetHeight };
+        setDrag({ key: slot.key, height, from, x: 0, y: 0, spots });
         void find();
       },
       move: (at, x, y) => {
-        const { day, minute } = spotAt(at);
-        const hit = spots.find((s) => s.day === day && minute >= s.start && minute < s.end);
+        // Asks the page, as the days and hours shown may have changed since the start.
+        const under = document
+          .elementsFromPoint(at.clientX, at.clientY)
+          .find((e): e is HTMLElement => e instanceof HTMLElement && "spot" in e.dataset);
+        const hit = under && spots.find((s) => s.section === under.dataset.spot);
         over = hit;
         setDrag((now) => now && { ...now, x, y, over: hit?.section });
       },
@@ -159,6 +176,7 @@ export function Week({ slots, colors, blocked = [], actions, faded }: Props) {
     const base = Math.floor(first.minute / STEP) * STEP;
     let block: Block = { day: first.day, start: base, end: Math.min(to, base + STEP) };
     startDrag(event, {
+      click: actions.leave,
       start: () => setPainting(block),
       move: (at) => {
         const { minute } = spotAt(at);
@@ -208,7 +226,7 @@ export function Week({ slots, colors, blocked = [], actions, faded }: Props) {
         {
           "--days": days.length,
           "--hours": hours.length - 1,
-          ...(drag && { "--hour": `${drag.hour}px` }),
+          ...(drag && { "--hour": `${drag.height / (hours.length - 1)}px` }),
         } as CSSProperties
       }
     >
@@ -303,7 +321,9 @@ export function Week({ slots, colors, blocked = [], actions, faded }: Props) {
           <div
             key={`${spot.section} ${spot.day} ${spot.start}`}
             className={css.place}
-            style={place(spot)}
+            style={place(spot, spot.lane, spot.lanes)}
+            data-spot={spot.section}
+            data-narrow={spot.lanes > 2 || undefined}
           >
             <div
               className={`${css.spot} color-${dragging ? colors[dragging.course] : 0}`}
@@ -321,8 +341,10 @@ export function Week({ slots, colors, blocked = [], actions, faded }: Props) {
           const note = slot.held ? often : t.away;
           const line = slot.held ? [type, often].filter(Boolean).join(", ") : t.away;
           const when = `${dayName(language, slot.day)} ${time(slot.start)}–${time(slot.end)}`;
-          const style: CSSProperties = place(slot, slot.lane, slot.lanes);
-          if (isDragged) style.transform = `translate(${drag.x}px, ${drag.y}px) rotate(1.5deg)`;
+          const isSibling = dragging?.course === slot.course && !isDragged;
+          const style: CSSProperties = isDragged
+            ? { ...drag.from, transform: `translate(${drag.x}px, ${drag.y}px) rotate(1.5deg)` }
+            : place(slot, slot.lane, slot.lanes);
           return (
             <div
               key={key}
@@ -331,7 +353,8 @@ export function Week({ slots, colors, blocked = [], actions, faded }: Props) {
               inert={leaving}
               data-narrow={slot.lanes > 1 || undefined}
               data-dragged={isDragged || undefined}
-              data-sibling={(dragging?.course === slot.course && !isDragged) || undefined}
+              data-sibling={isSibling || undefined}
+              data-moving={(isSibling && dragging.type === slot.type) || undefined}
               style={style}
             >
               <button
@@ -341,7 +364,8 @@ export function Week({ slots, colors, blocked = [], actions, faded }: Props) {
                 title={`${when}${slot.online ? `, ${t.online}` : ""}`}
                 className={slot.held ? `${css.class} color-${color}` : `${css.class} ${css.away}`}
                 onPointerDown={dragClass(slot)}
-                onClick={() => {
+                onClick={(event) => {
+                  event.stopPropagation();
                   if (!dragged.current) actions?.open(slot.course);
                   dragged.current = false;
                 }}

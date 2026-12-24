@@ -1,13 +1,13 @@
 import type { CourseStatus } from "@uoplan/degree";
 import type { Degree as SavedDegree } from "@uoplan/planner";
 import { defaultTerm } from "@uoplan/planner";
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import { knowsPast } from "../../app/degree.ts";
-import { animate, useSwap } from "../../app/motion.ts";
+import { animate, useSwap, wantsLess } from "../../app/motion.ts";
 import { Failed } from "../../app/Failed.tsx";
 import { number } from "../../app/format.ts";
 import { Page } from "../../app/Page.tsx";
-import { usePlanner } from "../../app/planner.ts";
+import { planner, usePlanner } from "../../app/planner.ts";
 import { programTitle } from "../../app/programs.ts";
 import { defineText, useLanguage, useText } from "../../app/text.ts";
 import { Button } from "../../ui/Button.tsx";
@@ -17,6 +17,7 @@ import { Bar } from "./Bar.tsx";
 import { CourseLine } from "./CourseLine.tsx";
 import css from "./Degree.module.css";
 import { Immersion } from "./Immersion.tsx";
+import { Making } from "./Making.tsx";
 import { MoveDialog } from "./MoveDialog.tsx";
 import { NextCourses } from "./NextCourses.tsx";
 import { Requirements } from "./Requirements.tsx";
@@ -78,12 +79,24 @@ export function Degree() {
   const t = useText(text);
   const degree = usePlanner((s) => s.degree);
   const [editing, setEditing] = useSwap(false);
+  // The name of a program that was chosen just now, until its page is ready.
+  const [making, setMaking] = useState<string>();
+  const [isNew, setIsNew] = useState(false);
+  const start = (chosen: SavedDegree, title: string) =>
+    animate("degree", () => {
+      planner.setDegree(chosen);
+      setIsNew(true);
+      if (!wantsLess()) setMaking(title);
+    });
+  const unfold = useCallback(() => animate("unfold", () => setMaking(undefined)), []);
   return (
     <Page title={t.page}>
       {degree ? (
-        <Overview degree={degree} editing={editing} onEdit={setEditing} />
+        <div className={isNew ? css.unfolding : css.all}>
+          <Overview {...{ degree, editing, making, isNew }} onEdit={setEditing} onMade={unfold} />
+        </div>
       ) : (
-        <Start onSet={() => setEditing(true)} />
+        <Start onSet={start} />
       )}
     </Page>
   );
@@ -96,13 +109,23 @@ interface EditingProps {
   onEdit: (editing: boolean) => void;
 }
 
-function Overview({ degree, editing, onEdit }: EditingProps) {
+interface OverviewProps extends EditingProps {
+  making: string | undefined;
+  /** Set just now, so there may be more to tell. */
+  isNew: boolean;
+  onMade: () => void;
+}
+
+function Overview({ degree, editing, onEdit, making, isNew, onMade }: OverviewProps) {
   const t = useText(text);
   const terms = usePlanner((s) => s.terms);
   const upNext = terms.find((term) => term.id === defaultTerm(terms));
   const { value, missing, failed, retry } = useDegreeProgress(degree, upNext);
   const [moving, setMoving] = useState<string>();
   if (failed) return <Failed retry={retry} />;
+  if (making !== undefined) {
+    return <Making title={making} credits={value?.progress.total} onDone={onMade} />;
+  }
   if (!value || !upNext) return <Loading />;
 
   const { data, summaries, progress, hasTotal, courses, taken } = value;
@@ -121,7 +144,7 @@ function Overview({ degree, editing, onEdit }: EditingProps) {
           {t.gone}
         </p>
       )}
-      {!editing && !knowsPast(degree) && (
+      {!editing && (isNew ? degree.passed.length === 0 : !knowsPast(degree)) && (
         <section className={`card row ${css.past}`}>
           <div className="grow">
             <h2>{t.past}</h2>
@@ -209,7 +232,9 @@ function Head({ degree, editing, onEdit, value }: EditingProps & { value: Value 
       <div className={css.heading}>
         <div className="grow">
           <h1>{hasTotal ? t.doneOf(show(done), show(progress.total)) : t.done(show(done))}</h1>
-          <p className="mute wide-only">{program}</p>
+          <p id="program" className="mute wide-only">
+            {program}
+          </p>
           <button
             type="button"
             className={`${css.program} phone-only`}

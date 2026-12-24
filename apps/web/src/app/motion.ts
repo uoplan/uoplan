@@ -6,15 +6,17 @@ import { flushSync } from "react-dom";
 /**
  * - `load`: what was a skeleton is now there.
  * - `swap`: part of the page is replaced.
+ * - `degree` and `unfold`: a program was chosen, and its page is ready.
+ * - `theme`: the other colours spread over the page.
  * - `open` and `close`: a panel or a dialog comes or goes.
  *
  * `ui/motion.css` has what each looks like; the router adds `page`.
  */
-type Kind = "load" | "swap" | "open" | "close";
+type Kind = "load" | "swap" | "degree" | "unfold" | "theme" | "open" | "close";
 
 /** Not in older browsers, and not in unit tests, which have no page. */
 const CAN = globalThis.CSS?.supports("selector(:active-view-transition-type(a))") ?? false;
-const wantsLess = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+export const wantsLess = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /** Changes that join a transition which has not begun yet. */
 let waiting: (() => void)[] | undefined;
@@ -42,6 +44,29 @@ export function animate(kind: Kind, change: () => void): void {
   const { ready } = document.startViewTransition({ update, types: [kind] });
   // Fails when the page is hidden meanwhile; the change is made all the same.
   ready.catch(() => {});
+}
+
+/**
+ * A page in transition is a picture, and a click on it reaches nothing. The
+ * transition then ends at once, and the click goes to what was under it.
+ */
+globalThis.addEventListener?.("click", ({ target, clientX, clientY }) => {
+  const root = document.documentElement;
+  const { activeViewTransition } = document as { activeViewTransition?: ViewTransition | null };
+  if (target !== root || !activeViewTransition) return;
+  activeViewTransition.skipTransition();
+  void activeViewTransition.finished.then(() => {
+    const under = document.elementFromPoint(clientX, clientY)?.closest("a, button, input");
+    if (!(under instanceof HTMLElement)) return;
+    under.focus();
+    under.click();
+  });
+});
+
+/** Makes a change together with the transition that is about to begin, if there is one. */
+export function alongside(change: () => void): void {
+  if (waiting) waiting.push(change);
+  else change();
 }
 
 /** Like `useState`, for what replaces or unfolds a part of the page. */
