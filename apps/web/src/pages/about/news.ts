@@ -1,6 +1,6 @@
 /**
  * What changed for students, newest first. Add an entry at the top when they
- * would notice the change; `CHANGELOG.md` lists every change to the code.
+ * would notice the change; `CHANGELOG.md` lists every version.
  */
 
 import { SCHOOLS } from "@uoplan/data/school";

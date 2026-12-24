@@ -5,8 +5,8 @@ import { NEWS } from "./news.ts";
 import css from "./News.module.css";
 
 const text = defineText({
-  en: { title: "What’s new", all: "See every change on GitHub" },
-  fr: { title: "Nouveautés", all: "Voir tous les changements sur GitHub" },
+  en: { title: "What’s new", all: "See every version on GitHub" },
+  fr: { title: "Nouveautés", all: "Voir toutes les versions sur GitHub" },
 });
 
 const CHANGELOG = "https://github.com/uoplan/uoplan/blob/main/CHANGELOG.md";
