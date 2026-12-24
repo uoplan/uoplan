@@ -47,16 +47,14 @@ const program = fc.array(
       weight: 1,
       arbitrary: fc
         .array(fc.array(simpleRule, { minLength: 1, maxLength: 2 }), { minLength: 1, maxLength: 3 })
-        .map(
-          (options): ProgramRule => ({
-            type: "options_group",
-            options: options.map((rows, i) => ({
-              type: "and",
-              title: `Option ${i + 1}`,
-              options: rows,
-            })),
-          }),
-        ),
+        .map((options): ProgramRule => ({
+          type: "options_group",
+          options: options.map((rows, i) => ({
+            type: "and",
+            title: `Option ${i + 1}`,
+            options: rows,
+          })),
+        })),
     },
   ),
   { maxLength: 6 },

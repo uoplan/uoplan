@@ -51,18 +51,19 @@ export function MenuButton() {
   const t = useText(text);
   const language = useLanguage();
   const theme = useTheme((s) => s.theme);
-  const [open, setOpen] = useState(false);
+  // Remembers where it was opened, so that going to another page closes it.
+  const [openAt, setOpenAt] = useState<string>();
   const ref = useRef<HTMLDivElement>(null);
   const href = useRouterState({ select: (s) => s.location.href });
-  useEffect(() => setOpen(false), [href]);
+  const open = openAt === href;
   useEffect(() => {
     if (!open) return;
     const onPointer = (event: PointerEvent) => {
-      if (!ref.current?.contains(event.target as Node)) setOpen(false);
+      if (!ref.current?.contains(event.target as Node)) setOpenAt(undefined);
     };
     const onKey = (event: KeyboardEvent) => {
       if (event.key !== "Escape") return;
-      setOpen(false);
+      setOpenAt(undefined);
       ref.current?.querySelector("button")?.focus();
     };
     document.addEventListener("pointerdown", onPointer);
@@ -79,7 +80,7 @@ export function MenuButton() {
         size={20}
         label={t.menu}
         aria-expanded={open}
-        onClick={() => setOpen(!open)}
+        onClick={() => setOpenAt(open ? undefined : href)}
       />
       {open && (
         <div className={css.panel}>

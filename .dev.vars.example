@@ -13,3 +13,6 @@ NOTIFY_SECRET=""
 
 # Cloudflare Turnstile secret key for /api/subscribe and /api/unsubscribe.
 TURNSTILE_SECRET_KEY=""
+
+# Address that emails to the donation address are forwarded to.
+FORWARD_EMAIL=""

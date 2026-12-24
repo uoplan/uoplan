@@ -62,9 +62,10 @@ function useSlug(): string {
 export function Program() {
   const slug = useSlug();
   const own = usePlanner((s) => s.degree?.year);
+  const [currentYear] = useState(() => schoolYear(new Date()));
   // Chosen by the reader; it stays when they go on to another program.
   const [chosen, setChosen] = useState<number>();
-  const wanted = chosen ?? own ?? schoolYear(new Date());
+  const wanted = chosen ?? own ?? currentYear;
 
   const { value, failed, retry } = useLoaded(`${slug} ${wanted}`, async (data) => {
     const found = await requirementsOf(data, slug, wanted);

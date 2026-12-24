@@ -12,11 +12,11 @@
     "./words": "./src/words.ts"
   },
   "scripts": {
-    "typecheck": "tsgo --noEmit -p tsconfig.json",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
     "test": "vitest run"
   },
   "devDependencies": {
-    "fast-check": "^4.3.0",
-    "vitest": "^4.1.7"
+    "fast-check": "^4.11.0",
+    "vitest": "^5.1.2"
   }
 }

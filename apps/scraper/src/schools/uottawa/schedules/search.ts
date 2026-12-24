@@ -1,6 +1,6 @@
 import fs from "node:fs/promises";
 import * as cheerio from "cheerio";
-import { got } from "got";
+import got from "got";
 import type { Got } from "got";
 import type { CourseSchedule } from "../../../schedules/types.ts";
 import { keepPage, pageFile, useCache } from "../../../shared/cache.ts";

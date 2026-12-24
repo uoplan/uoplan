@@ -46,7 +46,7 @@ export interface WeekInfo {
 }
 
 /** Every week of the term with what is special about it. */
-export function describeWeeks(term: Term, plan: Plan, language: Language): WeekInfo[] {
+function describeWeeks(term: Term, plan: Plan, language: Language): WeekInfo[] {
   const t = text[language];
   const { timetable, snapshots } = plan;
   return termWeeks(term, allMeetings(timetable, snapshots)).map((facts) => {

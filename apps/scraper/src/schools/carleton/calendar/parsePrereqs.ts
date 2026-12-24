@@ -15,7 +15,7 @@ const GRADE_PHRASE =
 const CONCURRENCY_BAN = /[^.;]*\bmay not be taken concurrently\b[^.;]*(?:[.;]|$)/gi;
 
 function stripNonRequirements(text: string): string {
-  return text.replace(CONCURRENCY_BAN, "").replace(GRADE_PHRASE, "").trim();
+  return text.replaceAll(CONCURRENCY_BAN, "").replaceAll(GRADE_PHRASE, "").trim();
 }
 
 function cleanNode(node: CoursePrereqNode): CoursePrereqNode {

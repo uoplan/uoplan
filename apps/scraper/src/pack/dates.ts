@@ -22,17 +22,15 @@ export function packDates(source: SourceDates): DatesFile {
       year: t.year,
       dates: t.sections.flatMap((s) =>
         s.groups.flatMap((g) =>
-          g.items.map(
-            (i): ImportantDate => ({
-              id: i.id,
-              topic: i.topic,
-              text: i.dateText,
-              ...(i.interval ? { from: i.interval.startDate, to: i.interval.endDate } : {}),
-              category: s.category,
-              effect: i.effect,
-              ...(g.label ? { group: g.label } : {}),
-            }),
-          ),
+          g.items.map((i): ImportantDate => ({
+            id: i.id,
+            topic: i.topic,
+            text: i.dateText,
+            ...(i.interval ? { from: i.interval.startDate, to: i.interval.endDate } : {}),
+            category: s.category,
+            effect: i.effect,
+            ...(g.label ? { group: g.label } : {}),
+          })),
         ),
       ),
     })),

@@ -10,6 +10,7 @@ const TYPES: Record<string, string> = {
   ".css": "text/css",
   ".html": "text/html; charset=utf-8",
   ".js": "text/javascript",
+  ".mjs": "text/javascript",
   ".json": "application/json",
   ".png": "image/png",
   ".svg": "image/svg+xml",
@@ -17,6 +18,14 @@ const TYPES: Record<string, string> = {
   ".woff2": "font/woff2",
   ".xml": "application/xml",
 };
+
+/** The headers that _headers gives to every page, such as what scripts may run. */
+const [, everywhere = ""] = readFileSync(join(DIST, "_headers"), "utf8").split(/^\/\*$/m);
+const HEADERS: Record<string, string> = {};
+for (const line of everywhere.split(/^\S/m)[0].split("\n")) {
+  const [, name, value] = /^ +([\w-]+): (.+)$/.exec(line) ?? [];
+  if (name) HEADERS[name] = value;
+}
 
 const compressed = new Map<string, Buffer>();
 function compress(file: string): Buffer {
@@ -39,9 +48,9 @@ createServer((request, response) => {
   const file = found ?? join(DIST, "index.html");
   const type = TYPES[extname(file)] ?? "application/octet-stream";
   if (/font|image\/png/.test(type)) {
-    response.writeHead(200, { "content-type": type });
+    response.writeHead(200, { ...HEADERS, "content-type": type });
     return response.end(readFileSync(file));
   }
-  response.writeHead(200, { "content-type": type, "content-encoding": "br" });
+  response.writeHead(200, { ...HEADERS, "content-type": type, "content-encoding": "br" });
   return response.end(compress(file));
 }).listen(Number(process.argv[2]));

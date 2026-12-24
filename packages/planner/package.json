@@ -8,7 +8,7 @@
     ".": "./src/index.ts"
   },
   "scripts": {
-    "typecheck": "tsgo --noEmit -p tsconfig.json",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
     "test": "vitest run"
   },
   "dependencies": {
@@ -17,8 +17,8 @@
     "zustand": "^5.1.0"
   },
   "devDependencies": {
-    "@types/node": "^25.5.0",
-    "fast-check": "^4.3.0",
-    "vitest": "^4.1.7"
+    "@types/node": "^24.0.0",
+    "fast-check": "^4.11.0",
+    "vitest": "^5.1.2"
   }
 }

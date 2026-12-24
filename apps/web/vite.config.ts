@@ -41,6 +41,7 @@ export default defineConfig({
       }),
   ],
   build: { sourcemap: true },
+  test: { include: ["{src,scripts}/**/*.test.{ts,tsx}"] },
   // The worker signs notifications with the other half of this key.
   define: { VAPID_PUBLIC_KEY: JSON.stringify(wrangler.vars.VAPID_PUBLIC_KEY) },
 });

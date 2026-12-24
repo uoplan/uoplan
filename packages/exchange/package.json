@@ -12,17 +12,17 @@
     "./transcript": "./src/transcript.ts"
   },
   "scripts": {
-    "typecheck": "tsgo --noEmit -p tsconfig.json",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
     "test": "vitest run"
   },
   "dependencies": {
     "@uoplan/data": "workspace:*",
-    "pdfjs-dist": "^5.5.207"
+    "pdfjs-dist": "^6.5.438"
   },
   "devDependencies": {
-    "@types/node": "^25.5.0",
-    "fast-check": "^4.3.0",
-    "jsdom": "^28.1.0",
-    "vitest": "^4.1.7"
+    "@types/node": "^24.0.0",
+    "fast-check": "^4.11.0",
+    "jsdom": "^31.0.1",
+    "vitest": "^5.1.2"
   }
 }

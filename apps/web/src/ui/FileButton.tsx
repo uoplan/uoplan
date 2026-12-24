@@ -13,6 +13,7 @@ interface Props {
 export function FileButton({ accept, onChoose, children }: Props) {
   const id = useId();
   return (
+    // oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- dropping is an extra; the input works by itself
     <label
       htmlFor={id}
       className={css.file}

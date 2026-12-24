@@ -4,7 +4,7 @@
  * at it, never for a workflow.
  */
 
-import { got } from "got";
+import got from "got";
 import type { Got } from "got";
 import fs from "node:fs/promises";
 import { chromium } from "playwright";

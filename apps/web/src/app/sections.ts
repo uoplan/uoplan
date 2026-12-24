@@ -7,7 +7,7 @@ import { dayName, time } from "./format.ts";
 import type { Language } from "./text.ts";
 
 /** "Tue, Thu 13:00" or, when the times differ, "Tue 13:00, Thu 14:30" */
-export function timesText(language: Language, meetings: readonly Meeting[]): string {
+function timesText(language: Language, meetings: readonly Meeting[]): string {
   const byTime = new Map<number, number[]>();
   for (const [day, start] of meetings) {
     const days = byTime.get(start) ?? [];

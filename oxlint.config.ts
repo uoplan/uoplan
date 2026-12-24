@@ -79,7 +79,7 @@ export default defineConfig({
       },
     },
     {
-      files: ["apps/web/src/**/*.tsx"],
+      files: ["apps/web/src/**/*.tsx", "apps/native/src/**/*.tsx"],
       rules: {
         "jsx-a11y/prefer-tag-over-role": "off", // the combobox needs roles
         "jsx-a11y/interactive-supports-focus": "error",

@@ -10,12 +10,11 @@
   },
   "scripts": {
     "build": "./build.sh",
-    "test:rust": "cargo test --release",
     "test": "vitest run",
-    "typecheck": "tsgo --noEmit -p tsconfig.json"
+    "typecheck": "tsc --noEmit -p tsconfig.json"
   },
   "devDependencies": {
-    "@types/node": "^25.5.0",
-    "vitest": "^4.1.7"
+    "@types/node": "^24.0.0",
+    "vitest": "^5.1.2"
   }
 }

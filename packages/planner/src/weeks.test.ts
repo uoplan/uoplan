@@ -100,9 +100,12 @@ describe("classSlots", () => {
   it("never lets two classes share a lane at the same time", () => {
     const meeting = fc
       .tuple(fc.nat(1), fc.nat(8), fc.integer({ min: 1, max: 4 }))
-      .map(
-        ([day, from, length]): Meeting => [day, 480 + from * 30, 480 + (from + length) * 30, ALL],
-      );
+      .map(([day, from, length]): Meeting => [
+        day,
+        480 + from * 30,
+        480 + (from + length) * 30,
+        ALL,
+      ]);
     fc.assert(
       fc.property(fc.array(meeting, { maxLength: 10 }), (meetings) => {
         const slots = classSlots(term, { X: { LEC: "A00" } }, { X: snapshot(...meetings) });

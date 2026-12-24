@@ -55,14 +55,14 @@ describe("meetings", () => {
   });
 
   it("holds exactly the classes of the source, whatever the ranges", () => {
-    const time = fc.tuple(fc.nat(6), fc.nat(2), fc.nat(80), fc.nat(40)).map(
-      ([day, slot, from, length]): SourceTime => ({
+    const time = fc
+      .tuple(fc.nat(6), fc.nat(2), fc.nat(80), fc.nat(40))
+      .map(([day, slot, from, length]): SourceTime => ({
         day: DAYS[day],
         startMinutes: 600 + slot * 90,
         endMinutes: 680 + slot * 90,
         meetingDates: [iso(from), iso(from + length)],
-      }),
-    );
+      }));
     fc.assert(
       fc.property(fc.array(time, { maxLength: 8 }), (times) => {
         const expected = new Set<string>();

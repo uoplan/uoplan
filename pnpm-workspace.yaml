@@ -1,73 +1,18 @@
 packages:
   - apps/*
-  # apps/marketing is an ISOLATED Remotion launch-video project — deliberately NOT a
-  # workspace member. It depends on heavy, frequently/freshly-published Remotion +
-  # three + react-three packages that trip the repo-wide 1-week `minimumReleaseAge`
-  # gate (e.g. remotion/react ship a new version most days), which would break every
-  # root `pnpm install`. It keeps its own node_modules + lockfile and is run/installed
-  # standalone via `--ignore-workspace` (see apps/marketing/README.md).
-  - "!apps/marketing"
   - packages/*
+  # Has its own lockfile: it needs many large packages that nothing else does.
+  - "!apps/marketing"
 
-# Two weeks, so that a hijacked release is caught before we install it.
+# Two weeks, so that a hijacked release is caught before we install it. No exceptions.
 minimumReleaseAge: 20160
-
-# Collapse the @lingui peer-resolution fan-out onto a single instance. The
-# build-time @lingui/format-po / vite-plugin pull @lingui/core/react 5.9.4 and a
-# macro@5.9.4(typescript@6.0.3) peer context, while a plain consumer (e.g.
-# @uoplan/i18n) resolves @lingui/core 5.9.3 with macro@5.9.3(typescript@5.9.3).
-# That yields *two* physical @lingui/core copies → two `i18n` singletons (a real
-# runtime bug, not just a type clash). The macro peer is optional and unused
-# (this app uses explicit message ids, not Lingui macros), so we pin every
-# disambiguating dimension to one value.
-overrides:
-  "@lingui/core@5.9.4": "5.9.3"
-  "@lingui/react@5.9.4": "5.9.3"
-  "@lingui/babel-plugin-lingui-macro": "5.9.4"
-  "@lingui/babel-plugin-lingui-macro>typescript": "6.0.3"
-
-# The 1-week release-age gate (supply-chain hardening) is incompatible with the
-# Expo SDK release cadence: a whole SDK ships at once and its packages are tightly
-# version-locked, so there is no week-old version to fall back to. Exclude ONLY the
-# first-party Expo / React Native / React families (trusted, high-visibility
-# publishers) so the native app (apps/native) can install the current SDK. Every
-# third-party dependency is still subject to the age gate.
-minimumReleaseAgeExclude:
-  - expo
-  - "expo-*"
-  - "@expo/*"
-  - react
-  - react-dom
-  - react-is
-  - scheduler
-  - react-native
-  - "react-native-*"
-  - "@react-native/*"
-  - "@react-native-community/*"
-  - "@react-native-async-storage/*"
-  - "@react-navigation/*"
-  - metro
-  - "metro-*"
-  - babel-preset-expo
-  - jest-expo
 
 onlyBuiltDependencies:
   - esbuild
   - lefthook
   - workerd
-# NOTE: `sharp` is intentionally NOT listed here. Modern sharp (0.34, the @img/*
-# era) ships prebuilt platform binaries (@img/sharp-<platform>) that install as
-# plain optional deps with no build step. Its `install` script
-# (`node install/check.js || npm run build`) otherwise falls back to a node-gyp
-# source build that fails ("Please add node-addon-api to your dependencies") on
-# fresh CI/EAS workers, breaking the workspace-wide `pnpm install` that EAS runs
-# for the native app (which doesn't even use sharp — it's an apps/web build tool).
 
-# Patch the EAS local-build plugin's keychain helper to drop the macOS-Tahoe-broken
-# `security find-identity -v` flag (see expo/eas-cli#3678, #3645): on macOS 26 `-v`
-# needs the full Apple trust chain, which the ephemeral build keychain lacks, so it
-# falsely reports 0 identities and aborts `eas build --local`. @expo/build-tools is
-# pulled via the eas-cli-local-build-plugin devDependency in apps/native; the
-# eas:build:local script points EAS_LOCAL_BUILD_PLUGIN_PATH at this patched copy.
+# On macOS 26, `security find-identity -v` finds no signing identity in the keychain that a local
+# EAS build makes, and the build stops (expo/eas-cli#3678). The patch drops "-v".
 patchedDependencies:
   "@expo/build-tools@20.1.0": patches/@expo__build-tools@20.1.0.patch

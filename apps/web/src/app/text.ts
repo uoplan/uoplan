@@ -44,9 +44,6 @@ export const defineText = <T>(text: { en: T; fr: NoInfer<T> }): Text<T> => text;
 
 export const useText = <T>(text: Text<T>): T => text[useLanguage()];
 
-/** For code outside components, which does not follow a change of language. */
-export const textNow = <T>(text: Text<T>): T => text[useLanguage.getState()];
-
 /** "one" in English for 1; in French for 0 and 1. */
 export const plural = (language: Language, n: number, one: string, many: string): string =>
   n === 1 || (language === "fr" && n === 0) ? one : many;

@@ -57,11 +57,12 @@ interface Props {
 
 export function Terms({ data, courses, upNext, missing }: Props) {
   const t = useText(text);
+  const [today] = useState(() => new Date());
   const [adding, setAdding] = useState<TermKey>();
   return (
     <section className={css.terms}>
       <h2 className="hidden">{t.terms}</h2>
-      {termCards(courses, keyOf(upNext), new Date()).map((card) => (
+      {termCards(courses, keyOf(upNext), today).map((card) => (
         <Card key={card.key ?? ""} {...{ data, card, missing }} onAdd={setAdding} />
       ))}
       {adding && <AddDialog term={adding} onClose={() => setAdding(undefined)} />}

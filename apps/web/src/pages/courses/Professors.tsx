@@ -24,7 +24,7 @@ const text = defineText({
 });
 
 /** Whether someone could be typing a name. "CSI 2110" is not one. */
-export const mayBeName = (typed: string): boolean => typed.length >= 3 && !/\d/.test(typed);
+const mayBeName = (typed: string): boolean => typed.length >= 3 && !/\d/.test(typed);
 
 /** `undefined` while loading, and the list stays empty when it cannot load. */
 export function useProfessors(typed: string): ProfessorRow[] | undefined {

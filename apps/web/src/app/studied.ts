@@ -27,18 +27,19 @@ export function studiedCourses({
   terms,
   degree,
 }: Pick<Saved, "plans" | "terms" | "degree">): StudiedCourse[] {
-  const passed = (degree?.passed ?? []).map(
-    ({ code, when, credits }): StudiedCourse => ({ code, term: when, credits, from: "passed" }),
-  );
+  const passed = (degree?.passed ?? []).map(({ code, when, credits }): StudiedCourse => ({
+    code,
+    term: when,
+    credits,
+    from: "passed",
+  }));
   const timetables = terms.flatMap((term) =>
-    (plans[term.id]?.courses ?? []).map(
-      (code): StudiedCourse => ({
-        code,
-        term: keyOf(term),
-        from: "timetable",
-        color: plans[term.id].colors[code],
-      }),
-    ),
+    (plans[term.id]?.courses ?? []).map((code): StudiedCourse => ({
+      code,
+      term: keyOf(term),
+      from: "timetable",
+      color: plans[term.id].colors[code],
+    })),
   );
   const later = Object.entries(degree?.later ?? {}).flatMap(([term, codes]) =>
     codes.map((code): StudiedCourse => ({ code, term, from: "later" })),

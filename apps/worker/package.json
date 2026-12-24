@@ -5,20 +5,15 @@
   "type": "module",
   "scripts": {
     "typecheck": "tsc --noEmit",
-    "test": "vitest run",
-    "test:coverage": "vitest run --coverage",
-    "test:ui": "vitest --ui --coverage"
+    "test": "vitest run"
   },
   "dependencies": {
-    "postal-mime": "^2.7.4"
+    "postal-mime": "^4.2.1"
   },
   "devDependencies": {
-    "@types/node": "^25.5.0",
-    "@vitest/coverage-v8": "4.1.7",
-    "@vitest/ui": "4.1.7",
-    "fast-check": "^4.3.0",
-    "typescript": "^5.8.3",
-    "vitest": "^4.1.0",
-    "wrangler": "^4.166.0"
+    "@types/node": "^24.0.0",
+    "fast-check": "^4.11.0",
+    "vitest": "^5.1.2",
+    "wrangler": "^4.172.1"
   }
 }

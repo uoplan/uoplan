@@ -18,7 +18,7 @@ export async function importTranscript(
   return transcript.courses.length > 0 ? fromTranscript(data, transcript) : null;
 }
 
-export async function fromTranscript(
+async function fromTranscript(
   data: SchoolData,
   { courses, program, startYear }: Transcript,
 ): Promise<FromTranscript> {

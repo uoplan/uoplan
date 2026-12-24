@@ -30,7 +30,7 @@ export function CompareTable({ items, rows, onRemove }: Props) {
       <table data-many={items.length > 2 || undefined}>
         <thead>
           <tr>
-            <td />
+            <td aria-hidden="true" />
             {items.map(({ id, name, title }) => (
               <th key={id} scope="col">
                 <span className={css.item}>
