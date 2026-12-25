@@ -1,5 +1,44 @@
 # Changelog
 
+## [1.0.0-beta.45](https://github.com/uoplan/uoplan/compare/uoplan-monorepo-v1.0.0-beta.44...uoplan-monorepo-v1.0.0-beta.45) (2026-12-24)
+
+uoplan has been rebuilt from the ground up. It is simpler, opens faster, moves smoothly from page to page, and all of it works on a phone.
+
+### Timetable
+
+- Add a course and your week appears right away. There is no Generate button any more.
+- Drag a class to another time, or select it to see its other sections. You can undo it.
+- Drag over empty hours to keep them free.
+- Put what matters to you in order: days off, good breaks, better-rated professors or higher grades.
+- When nothing fits, uoplan says which courses clash and offers the fewest changes that would help.
+- See the school's notes on a section, make-up days, and classes that do not meet every week.
+- Importing from uoZone or uEnroll, and saving to your calendar, take fewer steps.
+
+### Courses
+
+- Courses, professors, subjects and programs have new, simpler pages.
+- Search puts introductory courses first when you type a subject.
+
+### Degree
+
+- Your program, the courses you passed and what you still need are on one page.
+- See your terms together and open the timetable of each. This replaces the graph planner.
+- Choose which requirement a course counts toward, if uoplan's choice is not the one you want.
+- Transcripts in French work too.
+
+### Data
+
+- We checked courses, programs, professors, grades and dates again, at both schools.
+- Prerequisites and program requirements are read much more completely.
+- Carleton's graduate courses are included.
+
+### Before you update your bookmarks
+
+- Plans saved on the old site do not carry over, and old share links open an empty timetable. Most other old addresses still lead to the right page.
+- Shared links no longer show a picture of the timetable. Predicted professors and the Gee-Gees theme are gone.
+
+The phone app has the same new design. It comes out separately, in the app stores.
+
 ## [1.0.0-beta.44](https://github.com/uoplan/uoplan/compare/uoplan-monorepo-v1.0.0-beta.43...uoplan-monorepo-v1.0.0-beta.44) (2026-12-02)
 
 - Fixed which courses you are eligible for, which swaps are offered, and some Explore results.
