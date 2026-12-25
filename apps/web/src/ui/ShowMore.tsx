@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { animate } from "../app/motion.ts";
 import { useHere } from "../app/place.ts";
 import { defineText, useText } from "../app/text.ts";
+import css from "./ShowMore.module.css";
 import { Button } from "./Button.tsx";
 
 const text = defineText({ en: { more: "Show more" }, fr: { more: "Afficher plus" } });
@@ -22,7 +23,9 @@ export function ShowMore({ total, step, children }: Props) {
       {children(shown)}
       {total > shown && (
         <Button
-          style={{ alignSelf: "flex-start" }}
+          className={css.more}
+          look="quiet"
+          icon="down"
           onClick={() => animate("swap", () => setShown(shown + step))}
         >
           {t.more}

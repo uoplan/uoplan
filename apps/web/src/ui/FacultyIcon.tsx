@@ -95,12 +95,18 @@ const drawingOf = (faculty: string): Drawing =>
 export const toneOf = (faculty: string) =>
   ({ "--tone": `var(--c${drawingOf(faculty).color})` }) as CSSProperties;
 
-/** A small hint of which faculty something is of, for the corner of its card. */
-export function FacultyIcon({ faculty }: { faculty: string }) {
+/** A small hint of which faculty something is of, for the corner of its card or page. */
+export function FacultyIcon({ faculty, large }: { faculty: string; large?: boolean }) {
   const id = useId();
   const { color, shapes, lines, cuts } = drawingOf(faculty);
   return (
-    <svg aria-hidden="true" viewBox="0 0 48 48" className={css.icon} data-color={color}>
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 48 48"
+      className={css.icon}
+      data-color={color}
+      data-large={large}
+    >
       {cuts && (
         <mask id={id} maskUnits="userSpaceOnUse" width="48" height="48">
           <path d="M0 0h48v48H0z" fill="#fff" />

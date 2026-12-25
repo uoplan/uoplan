@@ -6,11 +6,13 @@ import { Failed, NotFound } from "../../app/Failed.tsx";
 import { letter, nameIn } from "../../app/format.ts";
 import { weighted } from "../../app/marks.ts";
 import { Page } from "../../app/Page.tsx";
-import { programTitle } from "../../app/programs.ts";
 import { defineText, useLanguage, useText } from "../../app/text.ts";
 import { BackLink } from "../../ui/BackLink.tsx";
+import { FacultyIcon } from "../../ui/FacultyIcon.tsx";
 import { ShowMore } from "../../ui/ShowMore.tsx";
 import { Skeleton } from "../../ui/Skeleton.tsx";
+import type { Way } from "./fields.ts";
+import { fieldsOf } from "./fields.ts";
 import { programsIn } from "./programsIn.ts";
 import css from "./Subject.module.css";
 
@@ -21,9 +23,7 @@ const text = defineText({
     subjects: "Subjects",
     count: (n: number) => `${n} ${n === 1 ? "course" : "courses"}`,
     average: "Average",
-    degree: "Degrees in these subjects",
-    minor: "Minors in these subjects",
-    other: "Certificates and options in these subjects",
+    programs: "Programs",
   },
   fr: {
     title: "Faculté",
@@ -31,13 +31,9 @@ const text = defineText({
     subjects: "Matières",
     count: (n) => `${n} cours`,
     average: "Moyenne",
-    degree: "Diplômes dans ces matières",
-    minor: "Mineures dans ces matières",
-    other: "Certificats et options dans ces matières",
+    programs: "Programmes",
   },
 });
-
-const KINDS = ["degree", "minor", "other"] as const;
 
 export function FacultyPage() {
   const t = useText(text);
@@ -92,7 +88,10 @@ function Details({ faculty, subjects }: Props) {
   return (
     <Page title={nameIn(language, faculty)}>
       <BackLink to="/explore">{t.courses}</BackLink>
-      <h1>{nameIn(language, faculty)}</h1>
+      <h1 className={css.name}>
+        {nameIn(language, faculty)}
+        <FacultyIcon faculty={faculty.slug} large />
+      </h1>
       <section className="stack">
         <h2>{t.subjects}</h2>
         <ul className={css.subjects}>
@@ -104,13 +103,7 @@ function Details({ faculty, subjects }: Props) {
         </ul>
       </section>
       {programs.failed && <Failed retry={programs.retry} />}
-      {KINDS.map((kind) => (
-        <Programs
-          key={kind}
-          title={t[kind]}
-          programs={programs.value?.filter((p) => p.kind === kind) ?? []}
-        />
-      ))}
+      <Programs programs={programs.value ?? []} />
     </Page>
   );
 }
@@ -142,19 +135,27 @@ function SubjectCard({ subject }: { subject: Subject }) {
   );
 }
 
-function Programs({ title, programs }: { title: string; programs: readonly ProgramSummary[] }) {
-  if (programs.length === 0) return null;
+/** One row for each field, with every way to study it. */
+function Programs({ programs }: { programs: readonly ProgramSummary[] }) {
+  const t = useText(text);
+  const language = useLanguage();
+  const fields = fieldsOf(programs, language);
+  if (fields.length === 0) return null;
   return (
     <section className="card stack">
-      <h2>{title}</h2>
-      <ShowMore total={programs.length} step={12}>
+      <h2>{t.programs}</h2>
+      <ShowMore total={fields.length} step={12}>
         {(shown) => (
-          <ul className={css.programs}>
-            {programs.slice(0, shown).map((program) => (
-              <li key={program.slug}>
-                <Link to="/explore/program/$" params={{ _splat: program.slug }}>
-                  {programTitle(program.title)}
-                </Link>
+          <ul className={css.fields}>
+            {fields.slice(0, shown).map(({ name, slug, ways, options }) => (
+              <li key={name}>
+                <h3>{slug ? <ProgramLink slug={slug} label={name} /> : name}</h3>
+                {!slug && (
+                  <div>
+                    {ways.length > 0 && <Ways className={css.ways} ways={ways} />}
+                    {options.length > 0 && <Ways className={css.options} ways={options} />}
+                  </div>
+                )}
               </li>
             ))}
           </ul>
@@ -163,3 +164,19 @@ function Programs({ title, programs }: { title: string; programs: readonly Progr
     </section>
   );
 }
+
+const Ways = ({ className, ways }: { className: string; ways: readonly Way[] }) => (
+  <ul className={className}>
+    {ways.map((way) => (
+      <li key={way.slug}>
+        <ProgramLink {...way} />
+      </li>
+    ))}
+  </ul>
+);
+
+const ProgramLink = ({ slug, label }: Way) => (
+  <Link to="/explore/program/$" params={{ _splat: slug }}>
+    {label}
+  </Link>
+);
