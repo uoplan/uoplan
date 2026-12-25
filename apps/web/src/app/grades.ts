@@ -21,3 +21,10 @@ export function reachedByMost(counts: readonly number[]): Letter | undefined {
   });
   return LETTERS[at];
 }
+
+/** Grades that share a colour. Few enough to tell apart at a glance, also when colour-blind. */
+export function bandOf(letter: Letter): "a" | "b" | "low" | "failed" {
+  if (letter.startsWith("A")) return "a";
+  if (letter.startsWith("B")) return "b";
+  return letter === "E" || letter === "F" ? "failed" : "low";
+}

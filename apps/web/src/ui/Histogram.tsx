@@ -1,6 +1,7 @@
 import { LETTERS } from "@uoplan/data/schema";
 import type { CSSProperties } from "react";
 import { percent } from "../app/format.ts";
+import { bandOf } from "../app/grades.ts";
 import { defineText, useLanguage, useText } from "../app/text.ts";
 import css from "./Histogram.module.css";
 
@@ -60,7 +61,12 @@ export function Histogram({ series, height = 170, brief, fill }: Props) {
       tabIndex={brief ? undefined : 0}
     >
       {columns.map(({ letter, i }) => (
-        <div key={letter} className={css.grade} data-peak={i === peak || undefined}>
+        <div
+          key={letter}
+          className={css.grade}
+          data-peak={i === peak || undefined}
+          data-band={bandOf(letter)}
+        >
           <span className={css.bars}>
             <span
               className={css.value}

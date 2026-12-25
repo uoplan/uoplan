@@ -86,6 +86,23 @@
   background: var(--series-2);
 }
 
+/* Good to bad by colour. With two series, colour says whose bar it is instead. */
+.chart:not([data-pair]) [data-band="a"] i {
+  background: var(--grade-a);
+}
+
+.chart:not([data-pair]) [data-band="b"] i {
+  background: var(--grade-b);
+}
+
+.chart:not([data-pair]) [data-band="low"] i {
+  background: var(--grade-low);
+}
+
+.chart:not([data-pair]) [data-band="failed"] i {
+  background: var(--grade-failed);
+}
+
 .chart:hover .grade:not(:hover) i {
   opacity: 0.55;
 }

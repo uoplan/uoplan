@@ -21,6 +21,10 @@
   --soft: #e8eeff;
   --series-1: #2456e6;
   --series-2: #d9600e;
+  --grade-a: #0f9a6c;
+  --grade-b: #2456e6;
+  --grade-low: #c98500;
+  --grade-failed: #cf3d45;
   --shade: rgb(10 12 16 / 55%);
   --c0: #d9e5ff;
   --c0-ink: #12337f;
@@ -67,6 +71,10 @@
   --soft: #232e4a;
   --series-1: #5b86f5;
   --series-2: #d9702b;
+  --grade-a: #35b07c;
+  --grade-b: #5b86f5;
+  --grade-low: #c98f1f;
+  --grade-failed: #d94652;
   --c0: #23365f;
   --c0-ink: #c9daff;
   --c1: #1c4534;
@@ -100,6 +108,10 @@
     --soft: #232e4a;
     --series-1: #5b86f5;
     --series-2: #d9702b;
+    --grade-a: #35b07c;
+    --grade-b: #5b86f5;
+    --grade-low: #c98f1f;
+    --grade-failed: #d94652;
     --c0: #23365f;
     --c0-ink: #c9daff;
     --c1: #1c4534;
