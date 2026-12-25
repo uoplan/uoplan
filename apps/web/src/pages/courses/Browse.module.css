@@ -28,6 +28,8 @@
 }
 
 .faculties h3 a {
+  align-items: flex-start;
+  padding: 7px 0;
   color: var(--ink);
   font-weight: 700;
 }

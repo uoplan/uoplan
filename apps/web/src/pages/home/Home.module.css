@@ -51,7 +51,7 @@
 
 /* Holds the place of a course while they load. */
 .suggested li {
-  min-height: 128px;
+  min-height: 132px;
 }
 
 .suggested button {
@@ -74,7 +74,7 @@
 .code {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  gap: 8px;
   font-size: 1.125rem;
 }
 

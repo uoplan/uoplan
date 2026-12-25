@@ -5,6 +5,7 @@ import { nameIn } from "../../app/format.ts";
 import { usePhone } from "../../app/media.ts";
 import { useSuggestions } from "../../app/suggestions.ts";
 import { defineText, useLanguage, useText } from "../../app/text.ts";
+import { FacultyIcon } from "../../ui/FacultyIcon.tsx";
 import { Skeleton } from "../../ui/Skeleton.tsx";
 import css from "./Browse.module.css";
 import { CourseList } from "./CourseRow.tsx";
@@ -61,7 +62,8 @@ export function Browse({ data }: { data: SchoolData | undefined }) {
                 <li key={faculty.slug} className="card">
                   <h3>
                     <Link to="/explore/faculty/$faculty" params={{ faculty: faculty.slug }}>
-                      {nameIn(language, faculty)}
+                      <FacultyIcon faculty={faculty.slug} />
+                      <span>{nameIn(language, faculty)}</span>
                     </Link>
                   </h3>
                   <ul>

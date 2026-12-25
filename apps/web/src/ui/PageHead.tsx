@@ -2,6 +2,8 @@ import type { ReactNode } from "react";
 import css from "./PageHead.module.css";
 
 interface Props {
+  /** Before the title. */
+  icon?: ReactNode;
   title: string;
   /** List items, side by side under the title. */
   facts: ReactNode;
@@ -10,10 +12,13 @@ interface Props {
 }
 
 /** The top of a page about one thing. */
-export const PageHead = ({ title, facts, action }: Props) => (
+export const PageHead = ({ icon, title, facts, action }: Props) => (
   <header className={css.head}>
     <div className="grow stack">
-      <h1>{title}</h1>
+      <h1 className={css.title}>
+        {icon}
+        <span>{title}</span>
+      </h1>
       <ul className={css.facts}>{facts}</ul>
     </div>
     {action}

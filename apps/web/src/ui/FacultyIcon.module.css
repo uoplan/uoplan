@@ -1,0 +1,56 @@
+/* As tall as one line of the text beside it. */
+.icon[data-color] {
+  flex: none;
+  width: 1.25em;
+  height: 1.25em;
+  width: 1lh;
+  height: 1lh;
+  padding: 0.14em;
+  border-radius: 28%;
+  background: var(--tile);
+  color: var(--on-tile);
+  fill: currentcolor;
+  stroke: currentcolor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.icon[data-color="0"] {
+  --tile: var(--c0);
+  --on-tile: var(--c0-ink);
+}
+
+.icon[data-color="1"] {
+  --tile: var(--c1);
+  --on-tile: var(--c1-ink);
+}
+
+.icon[data-color="2"] {
+  --tile: var(--c2);
+  --on-tile: var(--c2-ink);
+}
+
+.icon[data-color="3"] {
+  --tile: var(--c3);
+  --on-tile: var(--c3-ink);
+}
+
+.icon[data-color="4"] {
+  --tile: var(--c4);
+  --on-tile: var(--c4-ink);
+}
+
+.icon[data-color="5"] {
+  --tile: var(--c5);
+  --on-tile: var(--c5-ink);
+}
+
+.icon[data-color="6"] {
+  --tile: var(--c6);
+  --on-tile: var(--c6-ink);
+}
+
+.icon[data-color="7"] {
+  --tile: var(--c7);
+  --on-tile: var(--c7-ink);
+}

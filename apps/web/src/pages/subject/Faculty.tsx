@@ -9,6 +9,7 @@ import { Page } from "../../app/Page.tsx";
 import { programTitle } from "../../app/programs.ts";
 import { defineText, useLanguage, useText } from "../../app/text.ts";
 import { BackLink } from "../../ui/BackLink.tsx";
+import { FacultyIcon } from "../../ui/FacultyIcon.tsx";
 import { ShowMore } from "../../ui/ShowMore.tsx";
 import { Skeleton } from "../../ui/Skeleton.tsx";
 import { programsIn } from "./programsIn.ts";
@@ -92,7 +93,10 @@ function Details({ faculty, subjects }: Props) {
   return (
     <Page title={nameIn(language, faculty)}>
       <BackLink to="/explore">{t.courses}</BackLink>
-      <h1>{nameIn(language, faculty)}</h1>
+      <h1 className={css.name}>
+        <FacultyIcon faculty={faculty.slug} />
+        {nameIn(language, faculty)}
+      </h1>
       <section className="stack">
         <h2>{t.subjects}</h2>
         <ul className={css.subjects}>

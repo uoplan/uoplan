@@ -10,6 +10,7 @@ import { listOf } from "../../app/patterns.ts";
 import { defineText, plural, useLanguage, useText } from "../../app/text.ts";
 import { AddCourseLarge } from "../../ui/AddCourse.tsx";
 import { BackLink } from "../../ui/BackLink.tsx";
+import { CourseIcon } from "../../ui/FacultyIcon.tsx";
 import { Skeleton } from "../../ui/Skeleton.tsx";
 import { Surveys } from "../../ui/Surveys.tsx";
 import { BeforeCard } from "./BeforeCard.tsx";
@@ -79,9 +80,12 @@ function Loaded({ course }: { course: Course }) {
       <div className={css.head}>
         <div className={css.about}>
           <h1 className={css.title}>
-            {course.code}
-            <span className="wide-only">: </span>
-            <span>{titleIn(language, course)}</span>
+            <CourseIcon course={course} />
+            <span>
+              {course.code}
+              <span className="wide-only">: </span>
+              <span>{titleIn(language, course)}</span>
+            </span>
           </h1>
           <Facts course={course} />
           {detail?.description && <Description>{detail.description}</Description>}

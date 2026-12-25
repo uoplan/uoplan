@@ -14,6 +14,8 @@
 }
 
 .title {
+  display: flex;
+  gap: 0.3em;
   font-size: 2.5rem;
 }
 
@@ -89,7 +91,7 @@
     font-size: 1.875rem;
   }
 
-  .title span:last-child {
+  .title span span:last-child {
     display: block;
     margin-top: 6px;
     font-size: 1.125rem;

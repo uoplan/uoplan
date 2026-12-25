@@ -10,6 +10,7 @@ import { useSuggestions } from "../../app/suggestions.ts";
 import { defineText, useLanguage, useText } from "../../app/text.ts";
 import { CourseFacts } from "../../ui/CourseFacts.tsx";
 import { CourseSearch } from "../../ui/CourseSearch.tsx";
+import { CourseIcon } from "../../ui/FacultyIcon.tsx";
 import { Icon } from "../../ui/Icon.tsx";
 import { Skeleton } from "../../ui/Skeleton.tsx";
 import { SmallWeek } from "../../ui/SmallWeek.tsx";
@@ -102,7 +103,8 @@ export function Home() {
                   <li key={course.code}>
                     <button type="button" onClick={() => add(course)}>
                       <span className={css.code}>
-                        <b>{course.code}</b>
+                        <CourseIcon course={course} />
+                        <b className="grow">{course.code}</b>
                         <Icon name="plus" />
                       </span>
                       <span className={css.name}>{titleIn(language, course)}</span>
