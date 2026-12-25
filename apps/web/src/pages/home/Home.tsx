@@ -103,12 +103,16 @@ export function Home() {
                   <li key={course.code}>
                     <button type="button" onClick={() => add(course)}>
                       <span className={css.code}>
-                        <CourseIcon course={course} />
                         <b className="grow">{course.code}</b>
                         <Icon name="plus" />
                       </span>
                       <span className={css.name}>{titleIn(language, course)}</span>
-                      <CourseFacts course={course} />
+                      <span className={css.foot}>
+                        <CourseFacts course={course} />
+                        <span className={css.hint}>
+                          <CourseIcon course={course} />
+                        </span>
+                      </span>
                     </button>
                   </li>
                 ))

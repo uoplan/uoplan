@@ -86,6 +86,20 @@
   color: var(--accent);
 }
 
+.foot {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+/* Of which faculty it is: there for who looks, but not what anyone sees first. */
+.hint {
+  margin-left: auto;
+  font-size: 0.75rem;
+  line-height: 20px;
+  opacity: 0.55;
+}
+
 .name {
   display: -webkit-box;
   overflow: hidden;
@@ -167,6 +181,12 @@
   .link:hover {
     text-decoration: underline;
     text-underline-offset: 3px;
+  }
+}
+
+@media (max-width: 860px) {
+  .suggested ul {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
