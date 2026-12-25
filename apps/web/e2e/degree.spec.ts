@@ -22,7 +22,8 @@ test("a chosen degree shows what is left and suggests courses that fit it", asyn
   await expect(page.getByRole("link", { name: /Computer Science, 2026/ })).toBeVisible();
 });
 
-test("a transcript fills in the courses that are done", async ({ page }) => {
+/** What a file input gets: ITI 1120 and MAT 1341, passed in 2024. */
+function transcript() {
   const rows = [
     ["Start of Transcript"],
     ["2024 Fall Term"],
@@ -33,13 +34,16 @@ test("a transcript fills in the courses that are done", async ({ page }) => {
   const items = rows.flatMap((cells, row) =>
     cells.map((text, column) => ({ text, x: 40 + column * 95, y: 40 + row * 20 })),
   );
-
-  await page.goto("/degree");
-  await page.locator("input[type=file]").setInputFiles({
+  return {
     name: "transcript.pdf",
     mimeType: "application/pdf",
     buffer: Buffer.from(pdf(items)),
-  });
+  };
+}
+
+test("a transcript fills in the courses that are done", async ({ page }) => {
+  await page.goto("/degree");
+  await page.locator("input[type=file]").setInputFiles(transcript());
   await expect(page.getByText(/2 passed courses/)).toBeVisible();
   // This one names no program, so its courses wait for one.
   await page.getByRole("combobox", { name: /Search programs/ }).fill("Computer Science");
@@ -70,4 +74,15 @@ test("a course is planned for a later term on the page itself", async ({ page })
   await search.press("Escape");
   await expect(search).toBeHidden();
   await expect(page.getByRole("button", { name: "Add a course" }).first()).toBeVisible();
+});
+
+test("a transcript can be added to a degree that is already set", async ({ page }) => {
+  await page.goto("/degree");
+  await page.getByRole("combobox", { name: /Search programs/ }).fill("Computer Science");
+  await page.getByRole("option", { name: "Honours BSc Computer Science", exact: true }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("0 of 120 credits done");
+  await page.reload();
+  await page.getByLabel("Upload transcript").setInputFiles(transcript());
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("6 of 120 credits done");
+  await expect(page.getByText("Found 2 passed courses.")).toBeVisible();
 });

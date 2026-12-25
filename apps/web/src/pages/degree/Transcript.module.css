@@ -5,6 +5,35 @@
   text-align: left;
 }
 
-.transcript p:empty {
+.transcript p:empty,
+.small p:empty {
   display: none;
+}
+
+/* The button goes among the others of the row, and what it says below them all. */
+.small {
+  display: contents;
+}
+
+.small label {
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: 14px;
+  line-height: 1.2;
+}
+
+.small p {
+  order: 1;
+  flex-basis: 100%;
+  color: var(--mute);
+  text-align: right;
+}
+
+@media (max-width: 760px) {
+  .small label {
+    flex-basis: 100%;
+  }
+  .small p {
+    text-align: left;
+  }
 }

@@ -27,7 +27,8 @@
   align-items: center;
   justify-content: space-between;
   gap: 2px 8px;
-  margin-bottom: 4px;
+  /* With the gap, as far from the courses as from the edge of the card. */
+  margin-bottom: 10px;
 }
 
 .tag {
@@ -52,7 +53,7 @@
 .head button::after {
   content: "";
   position: absolute;
-  inset: -10px -8px -6px;
+  inset: -8px;
   border-radius: 12px;
   transition: background-color 0.15s;
 }

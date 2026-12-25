@@ -3,6 +3,7 @@ import type { CourseStatus } from "@uoplan/degree";
 import type { Degree as SavedDegree } from "@uoplan/planner";
 import { defaultTerm } from "@uoplan/planner";
 import { useCallback, useState } from "react";
+import { school } from "../../app/data.ts";
 import { knowsPast } from "../../app/degree.ts";
 import { animate, wantsLess } from "../../app/motion.ts";
 import { Failed } from "../../app/Failed.tsx";
@@ -28,7 +29,8 @@ import { Requirements } from "./Requirements.tsx";
 import { Settings } from "./Settings.tsx";
 import { Start } from "./Start.tsx";
 import { Terms } from "./Terms.tsx";
-import { useDegreeProgress } from "./useDegree.ts";
+import { Transcript, withTranscript } from "./Transcript.tsx";
+import { editDegree, useDegreeProgress } from "./useDegree.ts";
 
 const text = defineText({
   en: {
@@ -138,12 +140,13 @@ function Overview({ degree, editing, onEdit, making, isNew, onMade }: OverviewPr
   const plain = !hasTotal || progress.total === 0;
   // Only a transcript says when a course was passed, and it lists them all.
   const hasTranscript = degree.passed.some((course) => course.when);
+  const asksPassed = asks && !editing && !hasTranscript;
   const mover: Mover = (code, close) => (
     <MovePlaces code={code} requirements={progress.requirements} onClose={close} />
   );
   return (
     <>
-      <Head {...{ degree, editing, onEdit, value }} />
+      <Head {...{ degree, editing, onEdit, value }} canUpload={!editing && !asksPassed} />
       <Fold open={editing} gap="var(--gap)" className={css.settings}>
         <Settings degree={degree} onClose={() => onEdit(false)} />
       </Fold>
@@ -154,7 +157,7 @@ function Overview({ degree, editing, onEdit, making, isNew, onMade }: OverviewPr
         </p>
       )}
       {asks && (
-        <Fold open={!editing && !hasTranscript} gap="var(--gap)" className={css.settings}>
+        <Fold open={asksPassed} gap="var(--gap)" className={css.settings}>
           <Passed passed={degree.passed} />
         </Fold>
       )}
@@ -211,7 +214,13 @@ function Overview({ degree, editing, onEdit, making, isNew, onMade }: OverviewPr
 
 type Value = NonNullable<ReturnType<typeof useDegreeProgress>["value"]>;
 
-function Head({ degree, editing, onEdit, value }: EditingProps & { value: Value }) {
+interface HeadProps extends EditingProps {
+  value: Value;
+  /** Unless there is a field for it further down. */
+  canUpload: boolean;
+}
+
+function Head({ degree, editing, onEdit, value, canUpload }: HeadProps) {
   const t = useText(text);
   const language = useLanguage();
   const { progress, summaries, hasTotal, taken } = value;
@@ -252,6 +261,9 @@ function Head({ degree, editing, onEdit, value }: EditingProps & { value: Value 
             </span>
           </button>
         </div>
+        {canUpload && school.has.transcripts && (
+          <Transcript small onRead={(found) => editDegree((now) => withTranscript(now, found))} />
+        )}
         {!editing && (
           <Button className="wide-only" onClick={() => onEdit(true)}>
             {t.change}
