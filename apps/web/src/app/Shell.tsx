@@ -17,7 +17,7 @@ import { Toast } from "./Toast.tsx";
 const text = defineText({
   en: {
     main: "Main",
-    home: "uoplan, home",
+    home: "uoPlan, home",
     timetable: "Timetable",
     courses: "Courses",
     degree: "Degree",
@@ -26,7 +26,7 @@ const text = defineText({
   },
   fr: {
     main: "Principal",
-    home: "uoplan, accueil",
+    home: "uoPlan, accueil",
     timetable: "Horaire",
     courses: "Cours",
     degree: "Diplôme",

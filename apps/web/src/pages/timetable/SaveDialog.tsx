@@ -75,8 +75,8 @@ export default function SaveDialog({ onClose }: { onClose: () => void }) {
   const saveCalendar = async () => {
     const { toCalendar } = await import("@uoplan/exchange/ics");
     const courses = chosenCourses(plan);
-    const file = toCalendar({ name: `uoplan ${name}`, term, courses, locale: language });
-    download(`uoplan ${name}.ics`, file, "text/calendar");
+    const file = toCalendar({ name: `uoPlan ${name}`, term, courses, locale: language });
+    download(`uoPlan ${name}.ics`, file, "text/calendar");
     setDone("calendar");
     track("timetable_exported");
   };

@@ -10,8 +10,8 @@ const text = defineText({
     label: "Tell me about new terms",
     on: "This device gets a notification when the classes of a new term are out.",
     off: "No more notifications about new terms.",
-    blocked: "Your browser blocks notifications from uoplan. Allow them in its settings first.",
-    install: "Add uoplan to your home screen first, then open it from there.",
+    blocked: "Your browser blocks notifications from uoPlan. Allow them in its settings first.",
+    install: "Add uoPlan to your home screen first, then open it from there.",
     failed: "That did not work. Try again in a moment.",
   },
   fr: {
@@ -19,8 +19,8 @@ const text = defineText({
     on: "Cet appareil recevra une notification quand les cours d’une nouvelle session seront publiés.",
     off: "Plus de notifications sur les nouvelles sessions.",
     blocked:
-      "Votre navigateur bloque les notifications de uoplan. Autorisez-les d’abord dans ses paramètres.",
-    install: "Ajoutez d’abord uoplan à votre écran d’accueil, puis ouvrez-le à partir de là.",
+      "Votre navigateur bloque les notifications de uoPlan. Autorisez-les d’abord dans ses paramètres.",
+    install: "Ajoutez d’abord uoPlan à votre écran d’accueil, puis ouvrez-le à partir de là.",
     failed: "Cela n’a pas fonctionné. Réessayez dans un instant.",
   },
 });

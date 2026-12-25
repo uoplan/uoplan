@@ -37,10 +37,10 @@ const dates = (file: DatesFile): string =>
     .join("");
 
 const website = (school: School): string =>
-  facts({ "@type": "WebSite", name: "uoplan", url: `${ORIGIN}/` }) +
+  facts({ "@type": "WebSite", name: "uoPlan", url: `${ORIGIN}/` }) +
   facts({
     "@type": "WebApplication",
-    name: "uoplan",
+    name: "uoPlan",
     url: `${ORIGIN}${school.base || "/"}`,
     description: `Free course planner and timetable generator for ${school.name} students.`,
     applicationCategory: "EducationApplication",
@@ -67,11 +67,12 @@ export function mainPages({ school, index, path, read }: SchoolFiles): Page[] {
   const pages: Record<string, Draft> = {
     "/": {
       ...timetable,
+      title: `uoPlan: ${shortName} course planner`,
       body: list([
         link(`${school.base}/explore`, `${shortName} courses`),
         link(`${school.base}/degree`, "Degree planner"),
         link(`${school.base}/important-dates-and-deadlines`, "Important dates"),
-        link(`${school.base}/features`, "What uoplan does"),
+        link(`${school.base}/features`, "What uoPlan does"),
       ]),
     },
     "/schedule": { ...timetable, component: "Timetable" },
@@ -105,30 +106,30 @@ export function mainPages({ school, index, path, read }: SchoolFiles): Page[] {
       data: files.dates ? [path(files.dates.en)] : [],
     },
     "/features": {
-      title: "What uoplan does",
-      description: `What uoplan does for ${name} students: timetables without conflicts, courses and professors, and what is left of your degree.`,
+      title: "What uoPlan does",
+      description: `What uoPlan does for ${name} students: timetables without conflicts, courses and professors, and what is left of your degree.`,
       component: "Features",
     },
     "/changelog": {
-      title: "What’s new in uoplan",
-      description: `The latest changes to uoplan, the free course planner for ${name} students.`,
+      title: "What’s new in uoPlan",
+      description: `The latest changes to uoPlan, the free course planner for ${name} students.`,
       component: "News",
       body: news(),
     },
     "/donate": {
-      title: "Support uoplan",
-      description: `uoplan is a free course planner without ads for ${name} students. Donations help keep it that way.`,
+      title: "Support uoPlan",
+      description: `uoPlan is a free course planner without ads for ${name} students. Donations help keep it that way.`,
       component: "Donate",
     },
     "/privacy": {
       title: "Privacy policy",
-      description: `What uoplan does with your data. Your courses and timetable stay on your device.`,
+      description: `What uoPlan does with your data. Your courses and timetable stay on your device.`,
       component: "Legal",
       body: legal(privacy(school).en),
     },
     "/terms": {
       title: "Terms of service",
-      description: `The terms of uoplan, the free course planner for ${name} students.`,
+      description: `The terms of uoPlan, the free course planner for ${name} students.`,
       component: "Legal",
       body: legal(terms(school).en),
     },

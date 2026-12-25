@@ -14,14 +14,14 @@ const text = defineText({
     title: (code: string) => `What should ${code} count toward?`,
     sub: "Choose another requirement if your faculty agreed to it.",
     best: "The best fit",
-    bestSub: "uoplan decides",
+    bestSub: "uoPlan decides",
     instead: (code: string) => `In place of ${code}`,
   },
   fr: {
     title: (code) => `Pour quoi ${code} doit-il compter ?`,
     sub: "Choisissez une autre exigence si votre faculté l’a acceptée.",
     best: "Le meilleur choix",
-    bestSub: "uoplan décide",
+    bestSub: "uoPlan décide",
     instead: (code) => `À la place de ${code}`,
   },
 });

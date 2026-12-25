@@ -23,7 +23,7 @@ const text = defineText({
     trends: "Grade trends",
     news: "What’s new",
     feedback: "Send feedback",
-    support: "Support uoplan",
+    support: "Support uoPlan",
   },
   fr: {
     menu: "Menu",
@@ -37,7 +37,7 @@ const text = defineText({
     trends: "Évolution des notes",
     news: "Nouveautés",
     feedback: "Donner votre avis",
-    support: "Soutenir uoplan",
+    support: "Soutenir uoPlan",
   },
 });
 

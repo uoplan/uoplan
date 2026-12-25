@@ -1,6 +1,6 @@
 {
-  "name": "uoplan",
-  "short_name": "uoplan",
+  "name": "uoPlan",
+  "short_name": "uoPlan",
   "description": "Timetables, courses and degree requirements for university students",
   "start_url": "/",
   "display": "standalone",

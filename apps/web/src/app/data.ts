@@ -63,4 +63,4 @@ export function useLoaded<T>(key: string, load: (data: SchoolData) => T | Promis
 /** The course list, once it is there. */
 export const useData = (): SchoolData | undefined => useLoaded("data", (data) => data).value;
 
-export const CONTACT = "mailto:admin@uoplan.party?subject=uoplan";
+export const CONTACT = "mailto:admin@uoplan.party?subject=uoPlan";

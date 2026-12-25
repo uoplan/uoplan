@@ -7,12 +7,12 @@ import type { School } from "@uoplan/data/school";
 const privacyEn = (name: Names): LegalText => ({
   title: "Privacy Policy",
   lastUpdated: "Last updated: December 24, 2026",
-  intro: `uoplan is a free, independent course planner for ${name.plain} students. This policy explains what information the service handles and, just as importantly, what it deliberately does not.`,
+  intro: `uoPlan is a free, independent course planner for ${name.plain} students. This policy explains what information the service handles and, just as importantly, what it deliberately does not.`,
   sections: [
     {
       heading: "Who we are",
       paragraphs: [
-        `uoplan is an independent, student-run project. It is not affiliated with, endorsed by, or sponsored by ${name.en}.`,
+        `uoPlan is an independent, student-run project. It is not affiliated with, endorsed by, or sponsored by ${name.en}.`,
         `You can reach us at ${CONTACT_EMAIL}.`,
       ],
     },
@@ -49,7 +49,7 @@ const privacyEn = (name: Names): LegalText => ({
     {
       heading: "Children",
       paragraphs: [
-        "uoplan is intended for university students and a general adult audience. It is not directed to children under 13, and we do not knowingly collect personal information from them.",
+        "uoPlan is intended for university students and a general adult audience. It is not directed to children under 13, and we do not knowingly collect personal information from them.",
       ],
     },
     {
@@ -77,12 +77,12 @@ const privacyEn = (name: Names): LegalText => ({
 const privacyFr = (name: Names): LegalText => ({
   title: "Politique de confidentialité",
   lastUpdated: "Dernière mise à jour : 24 décembre 2026",
-  intro: `uoplan est un planificateur de cours gratuit et indépendant pour les étudiants de ${name.fr}. Cette politique explique quels renseignements le service traite et, tout aussi important, ce qu’il choisit délibérément de ne pas faire.`,
+  intro: `uoPlan est un planificateur de cours gratuit et indépendant pour les étudiants de ${name.fr}. Cette politique explique quels renseignements le service traite et, tout aussi important, ce qu’il choisit délibérément de ne pas faire.`,
   sections: [
     {
       heading: "Qui nous sommes",
       paragraphs: [
-        `uoplan est un projet indépendant géré par des étudiants. Il n’est ni affilié à ${name.fr}, ni approuvé ou commandité par celle-ci.`,
+        `uoPlan est un projet indépendant géré par des étudiants. Il n’est ni affilié à ${name.fr}, ni approuvé ou commandité par celle-ci.`,
         `Vous pouvez nous joindre à ${CONTACT_EMAIL}.`,
       ],
     },
@@ -121,7 +121,7 @@ const privacyFr = (name: Names): LegalText => ({
     {
       heading: "Enfants",
       paragraphs: [
-        "uoplan s’adresse aux étudiants universitaires et à un public adulte général. Il ne vise pas les enfants de moins de 13 ans, et nous ne recueillons pas sciemment de renseignements personnels les concernant.",
+        "uoPlan s’adresse aux étudiants universitaires et à un public adulte général. Il ne vise pas les enfants de moins de 13 ans, et nous ne recueillons pas sciemment de renseignements personnels les concernant.",
       ],
     },
     {

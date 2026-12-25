@@ -41,7 +41,7 @@ const text = defineText({
     remove: "Remove",
     page: "Course page",
     never: "Remove and never suggest again",
-    free: "Let uoplan choose the sections again",
+    free: "Let uoPlan choose the sections again",
   },
   fr: {
     change: "Changer",
@@ -61,7 +61,7 @@ const text = defineText({
     remove: "Retirer",
     page: "Page du cours",
     never: "Retirer et ne plus jamais suggérer",
-    free: "Laisser uoplan choisir les sections",
+    free: "Laisser uoPlan choisir les sections",
   },
 });
 

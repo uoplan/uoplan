@@ -21,14 +21,14 @@ export const NEWS: NewsEntry[] = [
   {
     month: "2026-12-01",
     en: {
-      title: "A new uoplan",
+      title: "A new uoPlan",
       body: [
         "We rebuilt the whole site. It is simpler, it opens faster, and everything works on a phone.",
         "Your timetable, your courses and your degree are now three pages, always one click apart.",
       ],
     },
     fr: {
-      title: "Un nouveau uoplan",
+      title: "Un nouveau uoPlan",
       body: [
         "Nous avons refait tout le site. Il est plus simple, s’ouvre plus vite et fonctionne en entier sur un téléphone.",
         "Votre horaire, vos cours et votre diplôme sont maintenant trois pages, toujours à un clic l’une de l’autre.",
@@ -70,13 +70,13 @@ export const NEWS: NewsEntry[] = [
     en: {
       title: "Bring your timetable from uoZone",
       body: [
-        "Save your schedule page in uoZone and open the file in uoplan to continue from there.",
+        "Save your schedule page in uoZone and open the file in uoPlan to continue from there.",
       ],
     },
     fr: {
       title: "Importez votre horaire de uoZone",
       body: [
-        "Enregistrez votre page d’horaire dans uoZone, puis ouvrez le fichier dans uoplan pour continuer à partir de là.",
+        "Enregistrez votre page d’horaire dans uoZone, puis ouvrez le fichier dans uoPlan pour continuer à partir de là.",
       ],
     },
   },

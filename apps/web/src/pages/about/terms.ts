@@ -7,24 +7,24 @@ import type { School } from "@uoplan/data/school";
 const termsEn = (name: Names): LegalText => ({
   title: "Terms of Service",
   lastUpdated: "Last updated: June 18, 2026",
-  intro: `These terms govern your use of uoplan, a free and independent ${name.plain} course planner. Please read them before using the service.`,
+  intro: `These terms govern your use of uoPlan, a free and independent ${name.plain} course planner. Please read them before using the service.`,
   sections: [
     {
       heading: "Acceptance",
       paragraphs: [
-        "By using uoplan, you agree to these terms. If you do not agree, please do not use the service.",
+        "By using uoPlan, you agree to these terms. If you do not agree, please do not use the service.",
       ],
     },
     {
-      heading: "What uoplan is",
+      heading: "What uoPlan is",
       paragraphs: [
-        `uoplan is a free planning tool that helps you explore ${name.plain} program requirements and build candidate weekly timetables. It is offered as-is to help you plan.`,
+        `uoPlan is a free planning tool that helps you explore ${name.plain} program requirements and build candidate weekly timetables. It is offered as-is to help you plan.`,
       ],
     },
     {
       heading: "Not affiliated and not official advice",
       paragraphs: [
-        `uoplan is an independent, student-run project and is not affiliated with, endorsed by, or sponsored by ${name.en}.`,
+        `uoPlan is an independent, student-run project and is not affiliated with, endorsed by, or sponsored by ${name.en}.`,
         "The information shown may be inaccurate, incomplete, or out of date, and is not official academic advice. Always confirm requirements, course availability, schedules, and enrolment with the University and its official systems before relying on anything here.",
       ],
     },
@@ -39,8 +39,8 @@ const termsEn = (name: Names): LegalText => ({
     {
       heading: "Intellectual property",
       paragraphs: [
-        "The uoplan name, design, and code belong to the project (the source code is available under the licence in its public repository).",
-        `University course information, program names, and related marks remain the property of their respective owners. uoplan claims no ownership of ${name.plain} trademarks or content.`,
+        "The uoPlan name, design, and code belong to the project (the source code is available under the licence in its public repository).",
+        `University course information, program names, and related marks remain the property of their respective owners. uoPlan claims no ownership of ${name.plain} trademarks or content.`,
       ],
     },
     {
@@ -83,24 +83,24 @@ const termsEn = (name: Names): LegalText => ({
 const termsFr = (name: Names): LegalText => ({
   title: "Conditions d’utilisation",
   lastUpdated: "Dernière mise à jour : 18 juin 2026",
-  intro: `Ces conditions régissent votre utilisation de uoplan, un planificateur de cours gratuit et indépendant pour ${name.fr}. Veuillez les lire avant d’utiliser le service.`,
+  intro: `Ces conditions régissent votre utilisation de uoPlan, un planificateur de cours gratuit et indépendant pour ${name.fr}. Veuillez les lire avant d’utiliser le service.`,
   sections: [
     {
       heading: "Acceptation",
       paragraphs: [
-        "En utilisant uoplan, vous acceptez ces conditions. Si vous ne les acceptez pas, veuillez ne pas utiliser le service.",
+        "En utilisant uoPlan, vous acceptez ces conditions. Si vous ne les acceptez pas, veuillez ne pas utiliser le service.",
       ],
     },
     {
-      heading: "Ce qu’est uoplan",
+      heading: "Ce qu’est uoPlan",
       paragraphs: [
-        `uoplan est un outil de planification gratuit qui vous aide à explorer les exigences des programmes de ${name.fr} et à créer des horaires hebdomadaires possibles. Il est offert tel quel pour faciliter votre planification.`,
+        `uoPlan est un outil de planification gratuit qui vous aide à explorer les exigences des programmes de ${name.fr} et à créer des horaires hebdomadaires possibles. Il est offert tel quel pour faciliter votre planification.`,
       ],
     },
     {
       heading: "Aucune affiliation et aucun avis officiel",
       paragraphs: [
-        `uoplan est un projet indépendant géré par des étudiants; il n’est ni affilié à ${name.fr}, ni approuvé ou commandité par celle-ci.`,
+        `uoPlan est un projet indépendant géré par des étudiants; il n’est ni affilié à ${name.fr}, ni approuvé ou commandité par celle-ci.`,
         "Les renseignements affichés peuvent être inexacts, incomplets ou périmés, et ne constituent pas un avis scolaire officiel. Confirmez toujours les exigences, la disponibilité des cours, les horaires et l’inscription auprès de l’Université et de ses systèmes officiels avant de vous y fier.",
       ],
     },
@@ -115,8 +115,8 @@ const termsFr = (name: Names): LegalText => ({
     {
       heading: "Propriété intellectuelle",
       paragraphs: [
-        "Le nom, le design et le code de uoplan appartiennent au projet (le code source est disponible selon la licence figurant dans son dépôt public).",
-        `Les renseignements sur les cours, les noms de programmes et les marques connexes de l’Université demeurent la propriété de leurs titulaires respectifs. uoplan ne revendique aucun droit sur les marques de commerce ou le contenu de ${name.fr}.`,
+        "Le nom, le design et le code de uoPlan appartiennent au projet (le code source est disponible selon la licence figurant dans son dépôt public).",
+        `Les renseignements sur les cours, les noms de programmes et les marques connexes de l’Université demeurent la propriété de leurs titulaires respectifs. uoPlan ne revendique aucun droit sur les marques de commerce ou le contenu de ${name.fr}.`,
       ],
     },
     {

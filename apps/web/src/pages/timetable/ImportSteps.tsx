@@ -99,7 +99,7 @@ function Drawing({ scene }: { scene: number }) {
           uoZone
         </text>
         <text x="66" y="37" className={`${css.site} ${css.ours}`}>
-          uoplan
+          uoPlan
         </text>
         <g className={css.views}>
           <rect x="160" y="22" width="178" height="22" rx="11" className={css.track} />

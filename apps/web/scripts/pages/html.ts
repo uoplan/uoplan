@@ -43,7 +43,7 @@ export const facts = (data: object): string =>
 
 function breadcrumb(page: Page): string {
   if (!page.trail) return "";
-  const steps = [["uoplan", "/"], ...page.trail, [page.title, page.path]];
+  const steps = [["uoPlan", "/"], ...page.trail, [page.title, page.path]];
   return facts({
     "@type": "BreadcrumbList",
     itemListElement: steps.map(([name, path], i) => ({
@@ -70,7 +70,7 @@ export interface Template {
 }
 
 export function render(page: Page, { html, code }: Template): string {
-  const title = escape(`${page.title} | uoplan`);
+  const title = escape(page.title.startsWith("uoPlan") ? page.title : `${page.title} | uoPlan`);
   const description = escape(page.description);
   const address = escape(ORIGIN + page.path);
   const head = [

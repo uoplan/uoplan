@@ -13,8 +13,8 @@ const EMAIL = "donate@uoplan.party";
 
 const text = defineText({
   en: {
-    title: "Support uoplan",
-    intro: "uoplan is free, has no ads, and is run by students. Donations help keep it that way.",
+    title: "Support uoPlan",
+    intro: "uoPlan is free, has no ads, and is run by students. Donations help keep it that way.",
     raised: "raised so far",
     goal: (goal: string, share: string) => `${share} of the ${goal} goal`,
     reached: (goal: string) => `The ${goal} goal is reached. Thank you.`,
@@ -26,9 +26,9 @@ const text = defineText({
     note: "Donations cannot be refunded, give no tax receipt, and do not unlock anything.",
   },
   fr: {
-    title: "Soutenir uoplan",
+    title: "Soutenir uoPlan",
     intro:
-      "uoplan est gratuit, sans publicité, et tenu par des étudiants. Vos dons l’aident à le rester.",
+      "uoPlan est gratuit, sans publicité, et tenu par des étudiants. Vos dons l’aident à le rester.",
     raised: "recueillis jusqu’à présent",
     goal: (goal, share) => `${share} de l’objectif de ${goal}`,
     reached: (goal) => `L’objectif de ${goal} est atteint. Merci.`,

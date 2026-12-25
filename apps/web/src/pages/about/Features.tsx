@@ -6,7 +6,7 @@ import css from "./Features.module.css";
 
 const text = defineText({
   en: {
-    title: "What uoplan does",
+    title: "What uoPlan does",
     intro: (name: string) =>
       `A free tool to plan your courses at ${name}. There is no account, and your plans stay on your device.`,
     timetable: "Builds your timetable",
@@ -27,7 +27,7 @@ const text = defineText({
       "This site does not enrol you, and it is not official. It is made by students, and its data can be late or wrong. Check important things with the university.",
   },
   fr: {
-    title: "Ce que fait uoplan",
+    title: "Ce que fait uoPlan",
     intro: (name) =>
       `Un outil gratuit pour planifier vos cours à ${name}. Il n’y a pas de compte à créer, et vos plans restent sur votre appareil.`,
     timetable: "Il compose votre horaire",
