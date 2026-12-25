@@ -3,43 +3,96 @@
   flex: 1;
   flex-direction: column;
   justify-content: center;
-  gap: 20px;
+  gap: 24px;
   width: 100%;
-  max-width: 648px;
+  max-width: 860px;
   margin: 0 auto;
-  padding: 40px 24px 12vh;
+  padding: 40px 24px 8vh;
 }
 
 .start h1 {
-  font-size: clamp(2.125rem, 1.4rem + 3vw, 3rem);
+  font-size: clamp(2.375rem, 1.4rem + 4vw, 4rem);
   line-height: 1.05;
 }
 
 .start > p {
+  font-size: 1.0625rem;
   color: var(--mute);
-  line-height: 2;
+  line-height: 2.25;
 }
 
-.chips {
+.suggested {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 8px;
+}
+
+.head {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 16px;
 }
 
-/* A question among the answers, so not another course to add. */
 .degree {
-  display: flex;
+  display: inline-flex;
   align-items: center;
   gap: 8px;
-  min-height: 44px;
-  padding: 0 16px;
-  border: 1px dashed var(--field);
-  border-radius: 12px;
-  color: var(--accent);
-  font-weight: 600;
+  min-height: 32px;
+}
+
+.suggested ul {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+/* Holds the place of a course while they load. */
+.suggested li {
+  min-height: 128px;
+}
+
+.suggested button {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 100%;
+  height: 100%;
+  padding: 14px 16px;
+  border: 0;
+  border-radius: 18px;
+  background: var(--panel);
+  line-height: 1.3;
+  text-align: left;
   transition:
     background-color 0.15s,
     box-shadow 0.15s;
+}
+
+.code {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 1.125rem;
+}
+
+.code b {
+  font-weight: 700;
+}
+
+.code svg {
+  color: var(--accent);
+}
+
+.name {
+  display: -webkit-box;
+  overflow: hidden;
+  margin-bottom: auto;
+  padding-bottom: 6px;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
 }
 
 /* The week itself, at the size of a stamp. */
@@ -80,6 +133,11 @@
   font-weight: 600;
 }
 
+/* The highlight of the term reaches 6px past it, and should stay clear of the question. */
+.other {
+  margin-left: 8px;
+}
+
 /* Holds the line of the term, which is not known at once. */
 .term {
   display: inline-flex;
@@ -97,10 +155,9 @@
 }
 
 @media (hover: hover) {
-  .degree:hover {
-    border-color: var(--mute);
-    text-decoration: none;
+  .suggested button:hover {
     background: var(--hover-card);
+    box-shadow: inset 0 0 0 1px var(--hover-line);
   }
   .yours:hover {
     text-decoration: none;
@@ -114,6 +171,19 @@
 }
 
 @media (max-width: 760px) {
+  .suggested ul {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+  .suggested li {
+    min-height: 96px;
+  }
+  .suggested li:nth-child(n + 5) {
+    display: none;
+  }
+  .degree {
+    min-height: 44px;
+  }
   .term {
     min-height: 44px;
   }

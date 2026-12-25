@@ -1,0 +1,40 @@
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 14px;
+  color: var(--mute);
+  font-size: 0.875rem;
+  font-weight: 400;
+}
+
+.facts > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+}
+
+.facts b {
+  color: var(--ink);
+}
+
+/* The colour that this grade has in a chart. */
+.facts [data-band]::before {
+  content: "";
+  width: 9px;
+  height: 9px;
+  border-radius: 3px;
+  background: var(--grade-b);
+}
+
+.facts [data-band="a"]::before {
+  background: var(--grade-a);
+}
+
+.facts [data-band="low"]::before {
+  background: var(--grade-low);
+}
+
+.facts [data-band="failed"]::before {
+  background: var(--grade-failed);
+}

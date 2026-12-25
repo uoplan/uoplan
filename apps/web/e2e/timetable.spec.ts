@@ -103,6 +103,17 @@ for (const old of ["/schedule/step/2", "/schedule/calendar/1", "/schedule"]) {
   });
 }
 
+test("the home page says what it is, and adds a course it suggests", async ({ page }) => {
+  await page.goto("/");
+  await expect(page).toHaveTitle("uoPlan: uOttawa course planner");
+  const course = page.getByRole("main").getByRole("listitem").getByRole("button").first();
+  await expect(course).toContainText(/average.*rated/);
+  const code = (await course.locator("b").first().textContent())!;
+  await course.click();
+  await expect(page).toHaveURL(/\/schedule$/);
+  await expect(page.getByRole("button", { name: `${code}, sections and options` })).toBeVisible();
+});
+
 test("the home page stays the home page, and its search leads to the timetable", async ({
   page,
 }) => {
@@ -111,7 +122,7 @@ test("the home page stays the home page, and its search leads to the timetable",
   await page.getByRole("option", { name: new RegExp(`^${COURSES[0]}`) }).click();
   await expect(page).toHaveURL(/\/schedule$/);
   await expect(classes(page, COURSES[0]).first()).toBeVisible();
-  await page.getByRole("link", { name: "uoplan, home" }).click();
+  await page.getByRole("link", { name: "uoPlan, home" }).click();
   await expect(page).toHaveURL(/\/$/);
   await expect(page.getByRole("heading", { level: 1 })).toContainText("What are you taking");
   await page.reload();

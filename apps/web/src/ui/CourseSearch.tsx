@@ -7,6 +7,7 @@ import { loadEngine, useTerm } from "../app/planner.ts";
 import { defineText, useLanguage, useText } from "../app/text.ts";
 import { useCourseSearch } from "../app/useCourseSearch.ts";
 import { Combobox } from "./Combobox.tsx";
+import { CourseFacts } from "./CourseFacts.tsx";
 
 const text = defineText({
   en: {
@@ -33,6 +34,8 @@ interface Props {
   anyTerm?: boolean;
   /** Opens above the field, where a phone has room. */
   above?: boolean;
+  /** The main thing on its page: larger, with grades and ratings in the list. */
+  large?: boolean;
 }
 
 /** A field that finds courses as you type. */
@@ -43,6 +46,7 @@ export function CourseSearch({
   autoFocus,
   anyTerm,
   above,
+  large,
 }: Props) {
   const t = useText(text);
   const language = useLanguage();
@@ -69,6 +73,7 @@ export function CourseSearch({
         key: course.code,
         title: course.code,
         sub: titleIn(language, course),
+        facts: large && <CourseFacts course={course} />,
         problem: can(course) || !term ? undefined : t.away(termName(language, term)),
       }))}
       empty={data ? t.none(typed) : t.loading}
@@ -81,6 +86,7 @@ export function CourseSearch({
       }}
       autoFocus={autoFocus}
       above={above}
+      large={large}
     />
   );
 }

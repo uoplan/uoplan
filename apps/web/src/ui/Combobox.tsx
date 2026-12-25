@@ -1,4 +1,5 @@
 import { useId, useRef, useState } from "react";
+import type { ReactNode } from "react";
 import { useLeaving } from "../app/motion.ts";
 import { useKept } from "../app/useKept.ts";
 import css from "./Combobox.module.css";
@@ -8,6 +9,8 @@ export interface ComboboxOption {
   key: string;
   title: string;
   sub?: string;
+  /** More to choose by, at the end of the line. */
+  facts?: ReactNode;
   /** Why it cannot be chosen. It is still shown, so that nobody wonders where it went. */
   problem?: string;
 }
@@ -27,6 +30,8 @@ interface Props {
   above?: boolean;
   /** Shows options before anything is typed, for short lists. */
   openAtOnce?: boolean;
+  /** The main thing on its page. */
+  large?: boolean;
 }
 
 /** As wide as a list at least is, with some space beside it. */
@@ -50,6 +55,7 @@ export function Combobox({
   autoFocus,
   above,
   openAtOnce,
+  large,
 }: Props) {
   const id = useId();
   const [chosen, setAt] = useState(0);
@@ -85,8 +91,13 @@ export function Combobox({
     event.preventDefault();
   };
   return (
-    <div ref={box} className={css.search} onBlur={() => setOpen(false)}>
-      <Icon name="search" />
+    <div
+      ref={box}
+      className={css.search}
+      data-large={large || undefined}
+      onBlur={() => setOpen(false)}
+    >
+      <Icon name="search" size={large ? 24 : undefined} />
       <input
         ref={input}
         type="search"
@@ -148,6 +159,7 @@ export function Combobox({
                 {option.sub && <span>{option.sub}</span>}
                 {option.problem && <span>{option.problem}</span>}
               </span>
+              {option.facts}
               {!option.problem && <Icon name="plus" />}
             </div>
           ))}

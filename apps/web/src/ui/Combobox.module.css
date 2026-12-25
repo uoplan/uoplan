@@ -98,7 +98,7 @@
   color: var(--accent);
 }
 
-.option span span {
+.option > :global(.grow) > span {
   display: block;
   color: var(--mute);
   font-size: 0.875rem;
@@ -124,6 +124,62 @@
   }
   .list[data-leaving]:not(.above) {
     display: none;
+  }
+}
+
+.search[data-large] > svg {
+  top: 22px;
+  left: 22px;
+}
+
+.search[data-large] input {
+  height: 68px;
+  padding: 0 20px 0 60px;
+  border-radius: 20px;
+  font-size: 1.25rem;
+}
+
+.search[data-large] .list {
+  top: 76px;
+  max-height: min(520px, var(--visible, 100dvh) / 2);
+  border-radius: 20px;
+}
+
+.search[data-large] .option {
+  gap: 16px;
+  padding: 12px 14px;
+  border-radius: 14px;
+}
+
+.search[data-large] .option > :global(.grow) > b {
+  font-size: 1.0625rem;
+}
+
+@media (max-width: 760px) {
+  .search[data-large] > svg {
+    top: 18px;
+    left: 18px;
+  }
+  .search[data-large] input {
+    height: 60px;
+    padding: 0 14px 0 52px;
+    border-radius: 18px;
+    font-size: 1.125rem;
+  }
+  /* Under the name, which needs the width. */
+  .search[data-large] .option {
+    flex-wrap: wrap;
+    gap: 2px 10px;
+  }
+  .search[data-large] .option > :global(.grow) {
+    flex-basis: calc(100% - 40px);
+  }
+  .search[data-large] .option > svg {
+    order: 1;
+  }
+  .search[data-large] .option > span:not(:global(.grow)) {
+    order: 2;
+    flex-basis: 100%;
   }
 }
 
