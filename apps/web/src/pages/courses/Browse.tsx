@@ -5,7 +5,7 @@ import { nameIn } from "../../app/format.ts";
 import { usePhone } from "../../app/media.ts";
 import { useSuggestions } from "../../app/suggestions.ts";
 import { defineText, useLanguage, useText } from "../../app/text.ts";
-import { FacultyIcon } from "../../ui/FacultyIcon.tsx";
+import { FacultyIcon, toneOf } from "../../ui/FacultyIcon.tsx";
 import { Skeleton } from "../../ui/Skeleton.tsx";
 import css from "./Browse.module.css";
 import { CourseList } from "./CourseRow.tsx";
@@ -32,7 +32,7 @@ export function Browse({ data }: { data: SchoolData | undefined }) {
   const t = useText(text);
   const language = useLanguage();
   const { list, forDegree } = useSuggestions();
-  const rows = usePhone() ? 302 : 216;
+  const rows = usePhone() ? 318 : 232;
   const faculties = data?.index.faculties.map((faculty, i) => ({
     faculty,
     // The largest are what most people look for.
@@ -48,7 +48,7 @@ export function Browse({ data }: { data: SchoolData | undefined }) {
           {list ? (
             <CourseList courses={list.slice(0, 6)} />
           ) : (
-            <Skeleton height={forDegree ? rows : 456} />
+            <Skeleton height={forDegree ? rows : 496} />
           )}
         </section>
       )}
@@ -59,11 +59,11 @@ export function Browse({ data }: { data: SchoolData | undefined }) {
             {faculties
               .filter(({ subjects }) => subjects.length > 0)
               .map(({ faculty, subjects }) => (
-                <li key={faculty.slug} className="card">
+                <li key={faculty.slug} className="card tinted" style={toneOf(faculty.slug)}>
                   <h3>
                     <Link to="/explore/faculty/$faculty" params={{ faculty: faculty.slug }}>
-                      <FacultyIcon faculty={faculty.slug} />
                       <span>{nameIn(language, faculty)}</span>
+                      <FacultyIcon faculty={faculty.slug} />
                     </Link>
                   </h3>
                   <ul>

@@ -1,4 +1,5 @@
 import type { Course } from "@uoplan/data";
+import type { CSSProperties } from "react";
 import { useId } from "react";
 import { useData } from "../app/data.ts";
 import css from "./FacultyIcon.module.css";
@@ -87,11 +88,17 @@ const KINDS: [RegExp, keyof typeof DRAWINGS][] = [
   [/science/, "science"],
 ];
 
-/** Stands before the name of a faculty, or of something it teaches. */
+const drawingOf = (faculty: string): Drawing =>
+  DRAWINGS[KINDS.find(([about]) => about.test(faculty))?.[1] ?? "university"];
+
+/** For an element with the class `tinted`. */
+export const toneOf = (faculty: string) =>
+  ({ "--tone": `var(--c${drawingOf(faculty).color})` }) as CSSProperties;
+
+/** A small hint of which faculty something is of, for the corner of its card. */
 export function FacultyIcon({ faculty }: { faculty: string }) {
   const id = useId();
-  const kind = KINDS.find(([about]) => about.test(faculty))?.[1] ?? "university";
-  const { color, shapes, lines, cuts }: Drawing = DRAWINGS[kind];
+  const { color, shapes, lines, cuts } = drawingOf(faculty);
   return (
     <svg aria-hidden="true" viewBox="0 0 48 48" className={css.icon} data-color={color}>
       {cuts && (
@@ -108,10 +115,13 @@ export function FacultyIcon({ faculty }: { faculty: string }) {
   );
 }
 
-/** The icon of the faculty that teaches a course. Keeps its place while that is not known. */
-export function CourseIcon({ course }: { course: Course }) {
+/** The faculty that teaches a course, or nothing while that is not known. */
+export function useFacultyOf(course: Course): string {
   const data = useData();
   const faculty = data?.subjects.get(course.subject)?.faculty ?? null;
-  const slug = faculty === null ? undefined : data?.index.faculties[faculty]?.slug;
-  return <FacultyIcon faculty={slug ?? ""} />;
+  return (faculty !== null && data?.index.faculties[faculty]?.slug) || "";
 }
+
+export const CourseIcon = ({ course }: { course: Course }) => (
+  <FacultyIcon faculty={useFacultyOf(course)} />
+);

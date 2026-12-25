@@ -345,6 +345,12 @@ svg {
   padding: 22px 24px;
 }
 
+/* A hint of a faculty's colour, which `toneOf` gives. The edge parts it from the page. */
+.tinted {
+  background: color-mix(in srgb, var(--tone) 22%, var(--panel));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tone) 75%, var(--panel));
+}
+
 a.card {
   transition:
     background-color 0.15s,

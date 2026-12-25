@@ -9,11 +9,6 @@
   flex-basis: 420px;
 }
 
-.title {
-  display: flex;
-  gap: 0.3em;
-}
-
 .facts {
   display: flex;
   flex-wrap: wrap;

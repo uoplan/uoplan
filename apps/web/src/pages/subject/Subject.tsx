@@ -13,7 +13,6 @@ import { useHere } from "../../app/place.ts";
 import { defineText, useLanguage, useText } from "../../app/text.ts";
 import { BackLink } from "../../ui/BackLink.tsx";
 import { Button, LinkButton } from "../../ui/Button.tsx";
-import { FacultyIcon } from "../../ui/FacultyIcon.tsx";
 import { PageHead } from "../../ui/PageHead.tsx";
 import { ShowMore } from "../../ui/ShowMore.tsx";
 import { Skeleton } from "../../ui/Skeleton.tsx";
@@ -88,7 +87,6 @@ function Details({ data, subject }: { data: SchoolData; subject: SubjectData }) 
     <Page title={name}>
       <BackLink to="/explore">{t.courses}</BackLink>
       <PageHead
-        icon={faculty && <FacultyIcon faculty={faculty.slug} />}
         title={name}
         facts={
           <>

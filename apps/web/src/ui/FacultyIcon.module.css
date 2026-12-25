@@ -1,11 +1,11 @@
-/* As tall as one line of the text beside it. */
+/* There for who looks, but not what anyone sees first. */
 .icon[data-color] {
   flex: none;
-  width: 1.25em;
-  height: 1.25em;
-  width: 1lh;
-  height: 1lh;
-  padding: 0.14em;
+  width: 20px;
+  height: 20px;
+  margin-left: auto;
+  padding: 2px;
+  opacity: 0.55;
   border-radius: 28%;
   background: var(--tile);
   color: var(--on-tile);

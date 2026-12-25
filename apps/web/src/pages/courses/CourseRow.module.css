@@ -19,6 +19,26 @@
   border-top: 1px solid var(--line);
 }
 
+.cards {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.cards > .row {
+  padding: 14px var(--side);
+  border-radius: 18px;
+}
+
+.cards > .row::before {
+  content: none;
+}
+
+.cards .link::after {
+  inset: 0;
+  border-radius: 18px;
+}
+
 .link {
   color: var(--ink);
   font-weight: 400;

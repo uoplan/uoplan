@@ -117,8 +117,3 @@
     grid-column: 1;
   }
 }
-
-.name {
-  display: flex;
-  gap: 0.3em;
-}

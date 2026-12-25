@@ -109,9 +109,7 @@ export function Home() {
                       <span className={css.name}>{titleIn(language, course)}</span>
                       <span className={css.foot}>
                         <CourseFacts course={course} />
-                        <span className={css.hint}>
-                          <CourseIcon course={course} />
-                        </span>
+                        <CourseIcon course={course} />
                       </span>
                     </button>
                   </li>

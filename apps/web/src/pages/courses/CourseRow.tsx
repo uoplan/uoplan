@@ -7,6 +7,7 @@ import { letter, rating, termName, titleIn } from "../../app/format.ts";
 import { useTerm } from "../../app/planner.ts";
 import { defineText, useLanguage, useText } from "../../app/text.ts";
 import { AddCourse } from "../../ui/AddCourse.tsx";
+import { toneOf, useFacultyOf } from "../../ui/FacultyIcon.tsx";
 import css from "./CourseRow.module.css";
 
 const text = defineText({
@@ -22,9 +23,9 @@ const text = defineText({
   },
 });
 
-/** Courses one under the other, in a card. */
+/** Courses one under the other, each in a card of the colour of its faculty. */
 export const CourseList = ({ courses }: { courses: readonly Course[] }) => (
-  <ul className={`card ${css.list}`}>
+  <ul className={`${css.list} ${css.cards}`}>
     {courses.map((course) => (
       <CourseRow key={course.code} course={course} />
     ))}
@@ -35,9 +36,10 @@ function CourseRow({ course }: { course: Course }) {
   const t = useText(text);
   const language = useLanguage();
   const term = useTerm();
+  const faculty = useFacultyOf(course);
   const { code, average, survey } = course;
   return (
-    <li className={css.row}>
+    <li className={`${css.row} card tinted`} style={toneOf(faculty)}>
       <Link to="/explore/course/$course" params={{ course: courseSlug(code) }} className={css.link}>
         <b>{code}</b>
         <span>{titleIn(language, course)}</span>
