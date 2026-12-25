@@ -12,7 +12,8 @@ test("finding a course and adding it", async ({ page }) => {
     .click();
   await expect(page.getByRole("heading", { level: 1 })).toContainText("PSY 1101");
   await page.getByRole("button", { name: "Add to timetable" }).click();
-  await page.getByRole("link", { name: "Timetable", exact: true }).click();
+  const tabs = page.getByRole("navigation", { name: "Main" });
+  await tabs.getByRole("link", { name: "Timetable", exact: true }).click();
   await expect(
     page
       .getByRole("main")
