@@ -14,15 +14,15 @@
 }
 
 .ring .planned {
-  stroke: color-mix(in srgb, var(--series-1) 45%, var(--panel));
+  stroke: color-mix(in srgb, var(--grade-a) 45%, var(--panel));
 }
 
 .ring .done {
-  stroke: var(--series-1);
+  stroke: var(--grade-a);
 }
 
 .ring path {
-  stroke: var(--series-1);
+  stroke: var(--grade-a);
   stroke-width: 2.5;
   stroke-linecap: round;
   stroke-linejoin: round;

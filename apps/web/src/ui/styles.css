@@ -16,10 +16,10 @@
   --line: #e3e7ed;
   --thumb: #bcc4cf;
   --field: #8791a0;
-  --accent: #2456e6;
+  --accent: #20262f;
   --on-accent: #fff;
-  --soft: #e8eeff;
-  --series-1: #2456e6;
+  --soft: #e6e9ee;
+  --series-1: #4a5566;
   --series-2: #d9600e;
   --grade-a: #0f9a6c;
   --grade-b: #2456e6;
@@ -66,10 +66,10 @@
   --line: #2d333d;
   --thumb: #4a5361;
   --field: #6b7686;
-  --accent: #8fb0ff;
-  --on-accent: #0e1a3a;
-  --soft: #232e4a;
-  --series-1: #5b86f5;
+  --accent: #e4e8ee;
+  --on-accent: #14181f;
+  --soft: #2e353f;
+  --series-1: #a9b3c1;
   --series-2: #d9702b;
   --grade-a: #35b07c;
   --grade-b: #5b86f5;
@@ -103,10 +103,10 @@
     --line: #2d333d;
     --thumb: #4a5361;
     --field: #6b7686;
-    --accent: #8fb0ff;
-    --on-accent: #0e1a3a;
-    --soft: #232e4a;
-    --series-1: #5b86f5;
+    --accent: #e4e8ee;
+    --on-accent: #14181f;
+    --soft: #2e353f;
+    --series-1: #a9b3c1;
     --series-2: #d9702b;
     --grade-a: #35b07c;
     --grade-b: #5b86f5;
@@ -257,6 +257,13 @@ a {
 
 a:hover {
   text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* In a sentence nothing else tells a link from the words around it. */
+p a:not(:hover) {
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, currentcolor 40%, transparent);
   text-underline-offset: 3px;
 }
 

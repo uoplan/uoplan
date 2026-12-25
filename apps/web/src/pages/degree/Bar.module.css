@@ -15,10 +15,10 @@
   position: absolute;
   inset: 0 auto 0 0;
   border-radius: inherit;
-  background: var(--series-1);
+  background: var(--grade-a);
   transition: width 0.4s var(--ease);
 }
 
 .bar > .planned {
-  background: color-mix(in srgb, var(--series-1) 45%, var(--panel));
+  background: color-mix(in srgb, var(--grade-a) 45%, var(--panel));
 }

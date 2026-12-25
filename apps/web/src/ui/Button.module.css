@@ -65,7 +65,7 @@
     background: var(--hover-soft);
   }
   .primary:hover:not(:disabled) {
-    background: color-mix(in srgb, var(--accent) 88%, var(--ink));
+    background: color-mix(in srgb, var(--accent) 86%, var(--panel));
   }
   .quiet:hover:not(:disabled) {
     background: color-mix(in srgb, var(--ink) 5%, transparent);
