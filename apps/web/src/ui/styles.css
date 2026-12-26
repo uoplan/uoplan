@@ -367,8 +367,7 @@ svg {
  */
 .toned {
   --band: 28px;
-  --dim: color-mix(in srgb, var(--tone) var(--tone-part), var(--panel));
-  background: linear-gradient(to right, var(--dim) var(--band), var(--panel) var(--band));
+  background: linear-gradient(to right, var(--tone) var(--band), var(--panel) var(--band));
 }
 
 @media (max-width: 760px) {

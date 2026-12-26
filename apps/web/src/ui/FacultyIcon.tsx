@@ -96,7 +96,7 @@ export const colorOf = (faculty: string) => `color-${drawingOf(faculty).color}`;
 
 /** For an element with the class `toned`. */
 export const toneOf = (faculty: string) =>
-  ({ "--tone": `var(--mark${drawingOf(faculty).color})` }) as CSSProperties;
+  ({ "--tone": `var(--c${drawingOf(faculty).color})` }) as CSSProperties;
 
 /** A small hint of which faculty something is of, for the corner of its card or page. */
 export function FacultyIcon({ faculty, large }: { faculty: string; large?: boolean }) {
