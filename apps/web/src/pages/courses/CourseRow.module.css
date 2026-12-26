@@ -20,6 +20,8 @@
 }
 
 .cards {
+  /* A new row starts behind the others, but not behind the page. */
+  isolation: isolate;
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -96,7 +98,7 @@
 .action {
   position: relative;
   grid-column: 3;
-  width: 48px;
+  width: 44px;
 }
 
 .marks {

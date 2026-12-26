@@ -39,3 +39,19 @@ test("trends show another subject, and one of its levels", async ({ page }) => {
   await choose("Subject", /^All/);
   await expect(page.getByRole("main").getByRole("link", { name: /^PSY \d/ })).toHaveCount(0);
 });
+
+test("a course that is added goes to the timetable beside the list", async ({ page }) => {
+  await page.goto("/explore");
+  const add = page.getByRole("button", { name: /^Add .* to your timetable$/ });
+  for (const n of [1, 2]) {
+    const label = await add.first().getAttribute("aria-label");
+    const code = /^Add (.*) to your/.exec(label ?? "")![1];
+    await add.first().click();
+    await expect(page.locator("#chosen [data-code]")).toHaveCount(n);
+    await expect(page.locator(`#chosen [data-code="${code}"]`)).toBeVisible();
+    await expect(page.getByRole("button", { name: label!, exact: true })).toHaveCount(0);
+  }
+  // Another takes its place, and nothing is left of the pictures that moved.
+  await expect(add).toHaveCount(6);
+  await expect(page.locator("body > [inert]")).toHaveCount(0);
+});

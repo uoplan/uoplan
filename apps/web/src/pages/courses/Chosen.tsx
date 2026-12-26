@@ -19,7 +19,7 @@ export function Chosen() {
   const { courses } = usePlan();
   if (!term) return null;
   return (
-    <aside className={css.chosen}>
+    <aside id="chosen" className={css.chosen}>
       <div className={css.head}>
         <h2>{termName(language, term)}</h2>
         {courses.length > 0 && (
@@ -32,7 +32,9 @@ export function Chosen() {
         <>
           <SmallWeek className={css.week} />
           <ChosenCourses swap={false} />
-          <LinkButton to="/schedule">{t.open}</LinkButton>
+          <LinkButton to="/schedule" look="primary" className={css.open}>
+            {t.open}
+          </LinkButton>
         </>
       ) : (
         <div className={css.empty}>

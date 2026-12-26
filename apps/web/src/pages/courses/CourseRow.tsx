@@ -3,6 +3,7 @@ import type { Course } from "@uoplan/data";
 import { courseSlug } from "@uoplan/data/words";
 import { isOffered } from "../../app/courses.ts";
 import { school } from "../../app/data.ts";
+import { useMovingRows } from "../../app/flight.ts";
 import { letter, rating, termName, titleIn } from "../../app/format.ts";
 import { useTerm } from "../../app/planner.ts";
 import { defineText, useLanguage, useText } from "../../app/text.ts";
@@ -23,14 +24,23 @@ const text = defineText({
   },
 });
 
+interface ListProps {
+  courses: readonly Course[];
+  /** Whether rows move to their new places when one comes or goes. */
+  moves?: boolean;
+}
+
 /** Courses one under the other, each in a card with the colour of its faculty. */
-export const CourseList = ({ courses }: { courses: readonly Course[] }) => (
-  <ul className={`${css.list} ${css.cards}`}>
-    {courses.map((course) => (
-      <CourseRow key={course.code} course={course} />
-    ))}
-  </ul>
-);
+export function CourseList({ courses, moves = false }: ListProps) {
+  const list = useMovingRows(moves);
+  return (
+    <ul ref={list} className={`${css.list} ${css.cards}`}>
+      {courses.map((course) => (
+        <CourseRow key={course.code} course={course} />
+      ))}
+    </ul>
+  );
+}
 
 function CourseRow({ course }: { course: Course }) {
   const t = useText(text);

@@ -153,6 +153,7 @@ export function ChosenCourses({ swap = true, open }: ChosenProps) {
             data-open={isOpen || undefined}
             data-leaving={leaving || undefined}
             data-row
+            data-code={code}
             inert={leaving}
             ref={isOpen ? intoView : undefined}
           >

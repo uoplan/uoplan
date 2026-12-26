@@ -1,5 +1,6 @@
 import type { Course } from "@uoplan/data";
 import { isOffered } from "../app/courses.ts";
+import { flyToTimetable } from "../app/flight.ts";
 import { termName } from "../app/format.ts";
 import { planner, usePlan, useTerm } from "../app/planner.ts";
 import { defineText, useLanguage, useText } from "../app/text.ts";
@@ -50,7 +51,11 @@ export function AddCourse({ course }: { course: Course }) {
       size={24}
       label={t.addName(code)}
       className={css.small}
-      onClick={() => void planner.add(code)}
+      onClick={(event) => {
+        // The row under it moves up, so a double click would also add that one.
+        if (event.detail > 1) return;
+        flyToTimetable(code, event.currentTarget.closest("li"), () => void planner.add(code));
+      }}
     />
   );
 }

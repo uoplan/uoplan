@@ -3,9 +3,9 @@
   top: 20px;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 14px;
   max-height: calc(100dvh - 40px);
-  padding: 12px;
+  padding: 20px;
   overflow-y: auto;
   border-radius: 20px;
   background: var(--panel);
@@ -17,7 +17,6 @@
   align-items: baseline;
   justify-content: space-between;
   gap: 2px 12px;
-  padding: 4px 4px 0;
 }
 
 .week,
@@ -25,25 +24,19 @@
   height: 190px;
 }
 
-/* The columns of the days, still open. */
 .empty {
   display: grid;
   place-items: center;
   padding: 24px;
   overflow: hidden;
   border-radius: 12px;
-  background: repeating-linear-gradient(
-    to right,
-    var(--bg) 0 calc(20% - 4px),
-    var(--panel) calc(20% - 4px) 20%
-  );
+  box-shadow: inset 0 0 0 1px var(--line);
   color: var(--mute);
 }
 
-.empty p {
-  padding: 6px 10px;
-  border-radius: 10px;
-  background: var(--bg);
+.open {
+  flex: none;
+  margin-top: 4px;
 }
 
 @media (max-width: 960px) {
