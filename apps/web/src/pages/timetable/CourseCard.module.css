@@ -1,27 +1,41 @@
-.card {
+.card,
+.inside {
   display: flex;
   flex-direction: column;
   gap: 16px;
-  padding: 14px 12px 10px;
+}
+
+.card {
+  padding: 12px 12px 10px;
+}
+
+.head {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
 }
 
 .title {
+  color: inherit;
   font-weight: 600;
   line-height: 1.35;
 }
 
-.facts {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 18px;
+.average {
+  display: block;
   color: var(--mute);
   font-size: 0.9375rem;
 }
 
-.title + .facts {
-  margin-top: -12px;
+.average b {
+  color: var(--ink);
 }
 
-.facts b {
-  color: var(--ink);
+/* As far from the edge as the buttons of the row above. */
+.card .swap {
+  margin: -4px -8px -4px 0;
+}
+
+.swap:not([aria-pressed="true"]) {
+  border-color: transparent;
 }

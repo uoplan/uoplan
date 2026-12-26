@@ -35,6 +35,14 @@
   overscroll-behavior: contain;
 }
 
+/* The bar takes its room from the padding, or it would move everything when it comes. */
+@media (min-width: 761px) and (hover: hover) and (pointer: fine) {
+  .panel {
+    padding-right: calc(var(--pad) - 6px);
+    overflow-y: scroll;
+  }
+}
+
 .shade {
   display: none;
 }

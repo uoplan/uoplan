@@ -10,7 +10,7 @@ const text = defineText({ en: { close: "Close" }, fr: { close: "Fermer" } });
 
 interface Props {
   title: string;
-  sub: ReactNode;
+  sub?: ReactNode;
   /** The number of the course colour it is in. */
   color?: number;
 }
@@ -29,7 +29,7 @@ export function PanelHead({ title, sub, color }: Props) {
         <h2 ref={ref} tabIndex={-1}>
           {title}
         </h2>
-        <p className={color === undefined ? "mute small" : "small"}>{sub}</p>
+        {sub && <p className={color === undefined ? "mute small" : "small"}>{sub}</p>}
       </div>
       <IconButton icon="close" label={t.close} onClick={closeSide} />
     </header>

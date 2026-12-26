@@ -11,6 +11,7 @@ import { addSuggested, pickElective, useSuggestions } from "../../app/suggestion
 import { defineText, plural, useLanguage, useText } from "../../app/text.ts";
 import { Button } from "../../ui/Button.tsx";
 import { CourseSearch } from "../../ui/CourseSearch.tsx";
+import { Fold } from "../../ui/Fold.tsx";
 import { Icon } from "../../ui/Icon.tsx";
 import { Skeleton } from "../../ui/Skeleton.tsx";
 import { CourseCard } from "./CourseCard.tsx";
@@ -61,8 +62,6 @@ const text = defineText({
   },
 });
 
-const intoView = (card: HTMLElement | null) => card?.scrollIntoView({ block: "nearest" });
-
 const add = (course: Course) => void planner.add(course.code);
 
 export function Sidebar({ open }: { open: CourseSide | null }) {
@@ -76,11 +75,11 @@ export function Sidebar({ open }: { open: CourseSide | null }) {
         onPick={add}
         except={courses}
       />
-      <div className={`${css.below} quiet-bar`} data-rows>
+      <div className={`${css.below} quiet-bar`}>
         <div>
           <ChosenCourses open={open} />
           {courses.length > 0 && (
-            <div className={css.foot} data-row>
+            <div className={css.foot}>
               {status !== "idle" && (
                 <p
                   role="status"
@@ -152,10 +151,8 @@ export function ChosenCourses({ swap = true, open }: ChosenProps) {
             key={code}
             data-open={isOpen || undefined}
             data-leaving={leaving || undefined}
-            data-row
             data-code={code}
             inert={leaving}
-            ref={isOpen ? intoView : undefined}
           >
             <div
               className={`${css.course} color-${color}`}
@@ -220,7 +217,7 @@ export function ChosenCourses({ swap = true, open }: ChosenProps) {
                 <Icon name="close" size={16} />
               </button>
             </div>
-            {isOpen && <CourseCard side={open} />}
+            <Fold open={isOpen}>{isOpen && <CourseCard side={open} />}</Fold>
           </li>
         );
       })}
@@ -241,7 +238,7 @@ export function Suggestions({ count }: { count: number }) {
   const isNew = (code: string) => last.before !== "" && !last.before.split(",").includes(code);
   if (list?.length === 0) return null;
   return (
-    <section className={css.suggestions} data-row>
+    <section className={css.suggestions}>
       <h2>{forDegree ? t.needed : t.popular}</h2>
       {list
         ? shown.map(({ key, item: course, leaving }) => (
@@ -279,7 +276,7 @@ function ElectiveButton() {
     }
   };
   return (
-    <Button icon="plus" data-row disabled={busy} onClick={() => void pick()}>
+    <Button icon="plus" disabled={busy} onClick={() => void pick()}>
       {t.elective}
     </Button>
   );

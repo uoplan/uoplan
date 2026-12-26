@@ -29,8 +29,59 @@ test("a removed course comes back with undo", async ({ page }) => {
   await add(page, COURSES[1]);
   await page.getByRole("button", { name: `Remove: ${COURSES[1]}` }).click();
   await expect(classes(page, COURSES[1])).toHaveCount(0);
-  await page.getByRole("button", { name: "Undo" }).click();
+  await page.getByRole("main").getByRole("button", { name: "Undo" }).click();
   await expect(classes(page, COURSES[1]).first()).toBeVisible();
+  await page.getByRole("main").getByRole("button", { name: "Redo" }).click();
+  await expect(classes(page, COURSES[1])).toHaveCount(0);
+});
+
+test("a blocked time can be moved, and made longer from both ends", async ({ page }) => {
+  await add(page, COURSES[0]);
+  const drag = async (from: [number, number], to: [number, number]) => {
+    await page.mouse.move(...from);
+    await page.mouse.down();
+    await page.mouse.move(...to, { steps: 6 });
+    await page.mouse.up();
+  };
+  const grid = await page.getByTestId("week").boundingBox();
+  if (!grid) throw new Error("No week");
+  // The last hours of a Friday are free, and so is much of the day after a move.
+  const [x, end] = [grid.x + grid.width * 0.9, grid.y + grid.height];
+  await drag([x, end - 100], [x, end - 40]);
+  const close = page.getByRole("button", { name: /^Unblock/ });
+  const block = page.locator("[data-movable]");
+  await expect(close).toHaveCount(1);
+  const boxNow = async () => {
+    await page.waitForFunction(() =>
+      document.getAnimations().every((a) => a.playState !== "running"),
+    );
+    const box = await block.boundingBox();
+    if (!box) throw new Error("No block");
+    return { ...box, middle: box.x + box.width / 2, bottom: box.y + box.height };
+  };
+
+  const first = await boxNow();
+  await drag([first.x + 15, first.y + 20], [first.x + 15, first.y - 60]);
+  await expect.poll(async () => (await boxNow()).y).toBeLessThan(first.y - 40);
+  const moved = await boxNow();
+  expect(moved.height).toBeCloseTo(first.height, 0);
+
+  await drag([moved.middle, moved.y + 3], [moved.middle, moved.y - 40]);
+  await expect.poll(async () => (await boxNow()).y).toBeLessThan(moved.y - 20);
+  const higher = await boxNow();
+  expect(higher.bottom).toBeCloseTo(moved.bottom, 0);
+
+  await drag([higher.middle, higher.bottom - 3], [higher.middle, higher.bottom + 40]);
+  await expect.poll(async () => (await boxNow()).bottom).toBeGreaterThan(higher.bottom + 20);
+  await expect(close).toHaveCount(1);
+
+  for (const { y, bottom } of [higher, moved, first]) {
+    await page.keyboard.press("ControlOrMeta+z");
+    await expect.poll(async () => (await boxNow()).y).toBeCloseTo(y, 0);
+    expect((await boxNow()).bottom).toBeCloseTo(bottom, 0);
+  }
+  await page.keyboard.press("ControlOrMeta+z");
+  await expect(close).toHaveCount(0);
 });
 
 test("dragging over free time blocks it", async ({ page }) => {
@@ -235,9 +286,15 @@ test("a course opens under its row, which does not move", async ({ page }) => {
   expect([await remove.boundingBox(), await row.boundingBox()]).toEqual(before);
 
   await side.getByRole("button", { name: "Swap course" }).click();
-  await expect(side.getByRole("combobox", { name: "Search all courses" })).toBeVisible();
+  const search = side.getByRole("searchbox", { name: "Swap for another course" });
+  await expect(search).toBeVisible();
   await still(page);
   expect([await remove.boundingBox(), await row.boundingBox()]).toEqual(before);
+
+  // What is found takes the place of the suggestions, and nothing else opens.
+  await search.fill(COURSES[1]);
+  await expect(side.getByRole("listitem").filter({ hasText: COURSES[1] }).first()).toBeVisible();
+  await expect(page.getByRole("listbox")).toHaveCount(0);
 
   await side.getByRole("button", { name: `Close: ${COURSES[0]}` }).click();
   await expect(side.getByRole("button", { name: "Swap course" })).toHaveCount(0);

@@ -9,16 +9,18 @@ import { flushSync } from "react-dom";
  * - `swap`: part of the page is replaced.
  * - `degree` and `unfold`: a program was chosen, and its page is ready.
  * - `theme`: the other colours spread over the page.
- * - `list`: a row of a list opens or closes, and the others make room.
  * - `open` and `close`: a panel comes or goes, and `dismiss`: a dialog goes.
  *
  * `ui/motion.css` has what each looks like; the router adds `page`.
  */
-type Kind = "load" | "swap" | "degree" | "unfold" | "theme" | "list" | "open" | "close" | "dismiss";
+type Kind = "load" | "swap" | "degree" | "unfold" | "theme" | "open" | "close" | "dismiss";
 
 /** Not in older browsers, and not in unit tests, which have no page. */
 const CAN = globalThis.CSS?.supports("selector(:active-view-transition-type(a))") ?? false;
 export const wantsLess = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/** Longer than any of them. */
+const TOO_LONG = 1500;
 
 /** Changes that join a transition which has not begun yet. */
 let waiting: (() => void)[] | undefined;
@@ -46,6 +48,9 @@ export function animate(kind: Kind, change: () => void): ViewTransition | undefi
   const transition = document.startViewTransition({ update, types: [kind] });
   // Fails when the page is hidden meanwhile; the change is made all the same.
   transition.ready.catch(() => {});
+  // What is in transition cannot be clicked or scrolled, so it must not get stuck.
+  const guard = setTimeout(() => transition.skipTransition(), TOO_LONG);
+  void transition.finished.catch(() => {}).then(() => clearTimeout(guard));
   return transition;
 }
 

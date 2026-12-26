@@ -16,18 +16,12 @@
   overscroll-behavior: contain;
 }
 
-/* The bar has its own room, in the gap beside the list. */
+/* The bar has its own room, in the gap beside the list, whether there is one or not. */
 @media (hover: hover) and (pointer: fine) {
   .below {
     margin-right: -14px;
-    padding-right: 14px;
-  }
-
-  @supports selector(::-webkit-scrollbar) {
-    .below {
-      padding-right: 8px;
-      scrollbar-gutter: stable;
-    }
+    padding-right: 8px;
+    overflow-y: scroll;
   }
 }
 
@@ -42,6 +36,7 @@
 }
 
 /* The course that is open, among the others. */
+.courses > li:has(> [data-open]),
 .courses > [data-open] {
   background: var(--panel);
 }
@@ -78,6 +73,17 @@
 
 .close svg {
   transform: rotate(180deg);
+}
+
+/* It turns as the course unfolds. */
+@starting-style {
+  .close svg {
+    transform: none;
+  }
+}
+
+.close svg {
+  transition: transform 0.28s var(--ease);
 }
 
 .open {

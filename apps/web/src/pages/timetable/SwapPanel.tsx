@@ -1,25 +1,29 @@
 import { titleIn } from "../../app/format.ts";
 import type { Course } from "@uoplan/data";
-import { useState } from "react";
-import { useLoaded } from "../../app/data.ts";
+import { useDeferredValue, useState } from "react";
+import { isOffered } from "../../app/courses.ts";
+import { useData, useLoaded } from "../../app/data.ts";
 import { listOf } from "../../app/patterns.ts";
-import { planner, usePlan } from "../../app/planner.ts";
+import { planner, usePlan, useTerm } from "../../app/planner.ts";
 import { useSuggestions } from "../../app/suggestions.ts";
 import { defineText, useLanguage, useText } from "../../app/text.ts";
-import { CourseSearch } from "../../ui/CourseSearch.tsx";
 import { Icon } from "../../ui/Icon.tsx";
+import { SearchField } from "../../ui/SearchField.tsx";
 import { Skeleton } from "../../ui/Skeleton.tsx";
+import { useCourseSearch } from "../../app/useCourseSearch.ts";
 import { closeWith } from "./side.ts";
 import css from "./SwapPanel.module.css";
 
 const text = defineText({
   en: {
-    search: "Search all courses",
+    search: "Swap for another course",
+    none: (query: string) => `Nothing matches “${query}”`,
     moves: (courses: string) => `Moves ${courses}`,
     no: "Doesn’t fit",
   },
   fr: {
-    search: "Chercher un cours",
+    search: "Remplacer par un autre cours",
+    none: (query) => `Aucun résultat pour « ${query} »`,
     moves: (courses) => `Déplace ${courses}`,
     no: "N’entre pas",
   },
@@ -33,8 +37,15 @@ export function SwapPanel({ code }: { code: string }) {
   const language = useLanguage();
   const plan = usePlan();
   const { list } = useSuggestions();
-  const [found, setFound] = useState<Course[]>([]);
-  const options = list && [...found, ...list.filter((c) => !found.includes(c))].slice(0, SHOWN);
+  const term = useTerm();
+  const [query, setQuery] = useState("");
+  const typed = useDeferredValue(query.trim());
+  const { direct, mentioned, looking } = useCourseSearch(useData(), typed);
+  // What is typed takes the place of the suggestions.
+  const found = [...direct, ...mentioned].filter(
+    (c) => !plan.courses.includes(c.code) && isOffered(c, term?.id ?? null),
+  );
+  const options = typed ? found.slice(0, SHOWN) : list?.slice(0, SHOWN);
   const codes = options?.map((c) => c.code) ?? [];
   const { value: fits } = useLoaded(`${code} ${codes.join()}`, () =>
     planner.fitting(codes, { instead: code, allowMoves: true }),
@@ -44,11 +55,7 @@ export function SwapPanel({ code }: { code: string }) {
   };
   return (
     <>
-      <CourseSearch
-        placeholder={t.search}
-        except={plan.courses}
-        onPick={(course) => setFound([course, ...found.filter((c) => c !== course)])}
-      />
+      <SearchField label={t.search} value={query} onChange={setQuery} />
       <div className={css.list}>
         {options?.map((course) => {
           const fit = fits?.find((f) => f.course === course.code);
@@ -73,6 +80,7 @@ export function SwapPanel({ code }: { code: string }) {
             </button>
           );
         }) ?? Array.from({ length: SHOWN }, (_, i) => <Skeleton key={i} height={57} />)}
+        {typed && !looking && options?.length === 0 && <p className="mute">{t.none(typed)}</p>}
       </div>
     </>
   );
