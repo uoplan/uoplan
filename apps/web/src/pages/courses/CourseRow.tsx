@@ -23,7 +23,7 @@ const text = defineText({
   },
 });
 
-/** Courses one under the other, each in a card of the colour of its faculty. */
+/** Courses one under the other, each in a card with the colour of its faculty. */
 export const CourseList = ({ courses }: { courses: readonly Course[] }) => (
   <ul className={`${css.list} ${css.cards}`}>
     {courses.map((course) => (
@@ -39,7 +39,7 @@ function CourseRow({ course }: { course: Course }) {
   const faculty = useFacultyOf(course);
   const { code, average, survey } = course;
   return (
-    <li className={`${css.row} card tinted`} style={toneOf(faculty)}>
+    <li className={`${css.row} card toned`} style={toneOf(faculty)}>
       <Link to="/explore/course/$course" params={{ course: courseSlug(code) }} className={css.link}>
         <b>{code}</b>
         <span>{titleIn(language, course)}</span>

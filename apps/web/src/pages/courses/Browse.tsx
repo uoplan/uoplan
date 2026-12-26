@@ -59,7 +59,7 @@ export function Browse({ data }: { data: SchoolData | undefined }) {
             {faculties
               .filter(({ subjects }) => subjects.length > 0)
               .map(({ faculty, subjects }) => (
-                <li key={faculty.slug} className="card tinted" style={toneOf(faculty.slug)}>
+                <li key={faculty.slug} className="card toned" style={toneOf(faculty.slug)}>
                   <h3>
                     <Link to="/explore/faculty/$faculty" params={{ faculty: faculty.slug }}>
                       <span>{nameIn(language, faculty)}</span>

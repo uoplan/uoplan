@@ -26,6 +26,15 @@
   --grade-low: #c98500;
   --grade-failed: #cf3d45;
   --shade: rgb(10 12 16 / 55%);
+  /* Of the same hues, for a mark on a card in light and dark. */
+  --mark0: #5b86f0;
+  --mark1: #35a97a;
+  --mark2: #ea7f45;
+  --mark3: #9a72e6;
+  --mark4: #d6a521;
+  --mark5: #e0628f;
+  --mark6: #2aa3ad;
+  --mark7: #8492a5;
   --c0: #d9e5ff;
   --c0-ink: #12337f;
   --c1: #d5f2e3;
@@ -345,10 +354,18 @@ svg {
   padding: 22px 24px;
 }
 
-/* A hint of a faculty's colour, which `toneOf` gives. The edge parts it from the page. */
-.tinted {
-  background: color-mix(in srgb, var(--tone) 22%, var(--panel));
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tone) 75%, var(--panel));
+/* A strip in the colour of a faculty, which `toneOf` gives, at the start of a card. */
+.toned {
+  position: relative;
+}
+
+.toned::after {
+  content: "";
+  position: absolute;
+  inset: 16px auto 16px 0;
+  width: 4px;
+  border-radius: 0 4px 4px 0;
+  background: var(--tone);
 }
 
 a.card {
