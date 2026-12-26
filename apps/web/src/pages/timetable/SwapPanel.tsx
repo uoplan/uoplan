@@ -15,13 +15,11 @@ import css from "./SwapPanel.module.css";
 const text = defineText({
   en: {
     search: "Search all courses",
-    about: "These fit without moving your other classes, unless it says so.",
     moves: (courses: string) => `Moves ${courses}`,
     no: "Doesn’t fit",
   },
   fr: {
     search: "Chercher un cours",
-    about: "Ces cours entrent sans déplacer les autres, sauf indication.",
     moves: (courses) => `Déplace ${courses}`,
     no: "N’entre pas",
   },
@@ -51,7 +49,6 @@ export function SwapPanel({ code }: { code: string }) {
         except={plan.courses}
         onPick={(course) => setFound([course, ...found.filter((c) => c !== course)])}
       />
-      <p className="mute small">{t.about}</p>
       <div className={css.list}>
         {options?.map((course) => {
           const fit = fits?.find((f) => f.course === course.code);
