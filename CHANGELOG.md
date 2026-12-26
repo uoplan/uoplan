@@ -1,5 +1,55 @@
 # Changelog
 
+## [1.0.0-beta.46](https://github.com/uoplan/uoplan/compare/uoplan-monorepo-v1.0.0-beta.45...uoplan-monorepo-v1.0.0-beta.46) (2026-12-26)
+
+
+### Features
+
+* **planner:** undo and redo, blocks that can be moved, and drags that can be taken back ([6f2506f](https://github.com/uoplan/uoplan/commit/6f2506f6abb77eff40e0b18917af8fd6a0e8667f))
+* **web:** a strip of a faculty's colour along the top of its card ([1005419](https://github.com/uoplan/uoplan/commit/1005419518fa7b23e9983e09f704d61fc3de8ace))
+* **web:** a wide band of the faculty's colour down each course ([f00fa35](https://github.com/uoplan/uoplan/commit/f00fa354d207915700d3d58870ba132fde27cb13))
+* **web:** add courses with an icon ([e126a38](https://github.com/uoplan/uoplan/commit/e126a387e864890c870701d169d709e292ee683c))
+* **web:** an arrow where a faculty's list goes on ([7c2b53b](https://github.com/uoplan/uoplan/commit/7c2b53b3323a3c6adb84af6a0b486ed016c87af7))
+* **web:** colour grade charts by grade ([13d5500](https://github.com/uoplan/uoplan/commit/13d550012621245ae249ebd31aa8279add43c25c))
+* **web:** find a degree by faculty, on a page that is no longer empty ([88983d4](https://github.com/uoplan/uoplan/commit/88983d4c2d9155b1b0aa7903310127ce85529f03))
+* **web:** fuller footer ([9a01d13](https://github.com/uoplan/uoplan/commit/9a01d131e28219982603e1e2e045f7d489f9fae5))
+* **web:** give Add to timetable on a course page its icon ([9c1dcbb](https://github.com/uoplan/uoplan/commit/9c1dcbbfd8edb1331c164cf73bf7f1b81dec67b5))
+* **web:** give the header of a faculty page its colour ([9b4400e](https://github.com/uoplan/uoplan/commit/9b4400ee836e72732c99cd8569884ad68f2a44c0))
+* **web:** larger home page with grades and ratings in its search and suggestions ([12a8dec](https://github.com/uoplan/uoplan/commit/12a8dec81374e86e07b5d53185d020d7711c9372))
+* **web:** list a faculty's programs by field ([ddc9030](https://github.com/uoplan/uoplan/commit/ddc9030685bbe5be40f2ac01036e3c05cb9726ca))
+* **web:** list the classes of each day on the home page ([497e97b](https://github.com/uoplan/uoplan/commit/497e97b75a6829746258cb94883eb149ba60cb11))
+* **web:** list the programs of a faculty in rows that open ([79760ca](https://github.com/uoplan/uoplan/commit/79760ca4895782d6111d39c66051fdf05c2f94b5))
+* **web:** mark cards with a strip of their faculty's colour instead of a tint ([65ca905](https://github.com/uoplan/uoplan/commit/65ca9054ca14cf21481a7d50f887ede1f1b6ec50))
+* **web:** move an added course into the timetable beside the list, and tidy that card ([3731f7a](https://github.com/uoplan/uoplan/commit/3731f7a6f1c1f12803ec04c75b1601b2b8f72beb))
+* **web:** name each faculty in a bar of its colour ([2ce054c](https://github.com/uoplan/uoplan/commit/2ce054c9480603d89bec2c25419e5006455742a6))
+* **web:** neutral colours, so that only what means something has one ([a26ffcb](https://github.com/uoplan/uoplan/commit/a26ffcbcdbc0659256430d4709d088f04b1395ce))
+* **web:** open a course under its row, with sections and swapping in tabs ([1029d13](https://github.com/uoplan/uoplan/commit/1029d13beee00cd2dcda0a38ba5dfd9848a3abd6))
+* **web:** our own icons, with one for every faculty ([132ea0b](https://github.com/uoplan/uoplan/commit/132ea0b1d3301ada9c15f3a1bb5aa97fdad8256b))
+* **web:** show more courses with a chip, and leave out empty prerequisites ([218b859](https://github.com/uoplan/uoplan/commit/218b859c77e6cea24ce91a8881927303bdb2a016))
+* **web:** show the timetable in the sidebar of the explore pages ([4b6b6b3](https://github.com/uoplan/uoplan/commit/4b6b6b359f66562755b1d09cb614e0ff1b531dbd))
+* **web:** show the whole week on the home page ([bc21e5f](https://github.com/uoplan/uoplan/commit/bc21e5fae869fd1ce4e6b3f42f9ea957fff40bd8))
+* **web:** the soft colour of the faculties on their courses ([b372d27](https://github.com/uoplan/uoplan/commit/b372d2781d151d2794be3e0d6a68bbe1ec65bf26))
+* **web:** tighter term cards, with older finished terms folded away ([2774cfa](https://github.com/uoplan/uoplan/commit/2774cfa240b084ce2fcd26ca34c93b43944b7583))
+* **web:** tint faculty and course cards, with the faculty's icon in the corner ([a436da6](https://github.com/uoplan/uoplan/commit/a436da64d6fb152ff22078a2643c462147168183))
+* **web:** write the name as uoPlan and give the home page a title ([5692ed5](https://github.com/uoplan/uoplan/commit/5692ed5694c425ac349c3d549e00deff9304f0eb))
+
+
+### Bug Fixes
+
+* **degree:** count co-op terms and courses without credits only where a program asks for them ([0d16bd5](https://github.com/uoplan/uoplan/commit/0d16bd5627c81cbf778e1643f39bf81960bf8f29))
+* **degree:** try every combination of options, so that the best is not missed ([5f98189](https://github.com/uoplan/uoplan/commit/5f98189343ae97c0bd5321d438b5ac4940406af0))
+* **web:** centre what is in a blocked time on phones ([ed83c24](https://github.com/uoplan/uoplan/commit/ed83c246898bea5288adac8335fe6c1588ec40e1))
+* **web:** drop the note above the courses to swap for ([cbc118f](https://github.com/uoplan/uoplan/commit/cbc118f1c2041df9baf62902d5164b12cf2b297e))
+* **web:** give course rows of a discipline the same rim on every side ([606df26](https://github.com/uoplan/uoplan/commit/606df26c29856fdf81773e4017d06265aafe00ec))
+* **web:** keep cards the same height when a phone hides its address bar ([c900d0e](https://github.com/uoplan/uoplan/commit/c900d0eec4b37a3d0cedf03e66856bc9729dc02f))
+* **web:** keep the RateMyProfessors label inside its card ([0ff8edc](https://github.com/uoplan/uoplan/commit/0ff8edc4a482f63f5b46bfa80797e50964883c21))
+* **web:** let a course unfold in the sidebar without shifting or covering anything ([2b88f6e](https://github.com/uoplan/uoplan/commit/2b88f6ee3afc99c9a37b254e4efad77855fa30f1))
+* **web:** make every Show more button as wide as its words ([622ea7d](https://github.com/uoplan/uoplan/commit/622ea7d9f4f7518198e36cf3290b0bf696932493))
+* **web:** make the transcript button in the degree settings as wide as its words ([1bdbfca](https://github.com/uoplan/uoplan/commit/1bdbfcaaa0b1781fd7aa3487613a841e09a5a150))
+* **web:** offer the transcript upload on the degree page and even out the term hover ([ee18604](https://github.com/uoplan/uoplan/commit/ee18604716415d90d70f74d6b9a26e86bab718e4))
+* **web:** show a course's faculty as a small hint ([7aa240b](https://github.com/uoplan/uoplan/commit/7aa240ba8cb10b054094781faa354bb7d403f96b))
+* **web:** stronger colours in the small preview of the week ([55cef61](https://github.com/uoplan/uoplan/commit/55cef615e00020d05065c5cb74d75f198d4e2083))
+
 ## [1.0.0-beta.45](https://github.com/uoplan/uoplan/compare/uoplan-monorepo-v1.0.0-beta.44...uoplan-monorepo-v1.0.0-beta.45) (2026-12-24)
 
 uoplan has been rebuilt from the ground up. It is simpler, opens faster, moves smoothly from page to page, and all of it works on a phone.
