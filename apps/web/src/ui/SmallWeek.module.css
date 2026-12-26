@@ -1,8 +1,7 @@
 /* A column for each day, on a ground of its own. */
 .week {
-  display: flex;
+  position: relative;
   flex: none;
-  flex-direction: column;
   overflow: hidden;
   border-radius: 12px;
   background:
@@ -12,24 +11,6 @@
       var(--panel) calc(100% / var(--days) - 2px) calc(100% / var(--days))
     ),
     var(--bg);
-}
-
-.days {
-  display: flex;
-  padding: 8px 0 4px;
-  color: var(--mute);
-  font-size: 0.8125rem;
-  text-align: center;
-}
-
-.days b {
-  flex: 1;
-  font-weight: 600;
-}
-
-.hours {
-  position: relative;
-  flex: 1;
 }
 
 .week span {
@@ -43,23 +24,8 @@
 
 /* So small, the usual colours of the courses look washed out. */
 .week i[class] {
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  display: block;
   height: 100%;
-  overflow: hidden;
   border-radius: 5px;
   background: color-mix(in srgb, var(--tone) var(--tone-part), var(--panel));
-  color: var(--on-tone);
-  font-size: 0.75rem;
-  font-style: normal;
-  font-weight: 700;
-  line-height: 1;
-  white-space: nowrap;
-}
-
-@media (max-width: 760px) {
-  .week i[class] {
-    font-size: 0.625rem;
-  }
 }

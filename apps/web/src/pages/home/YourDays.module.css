@@ -1,0 +1,75 @@
+.days {
+  display: grid;
+  grid-template-columns: repeat(var(--days), minmax(0, 1fr));
+  gap: 10px;
+}
+
+.day {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.name,
+.note {
+  color: var(--mute);
+  font-size: 0.875rem;
+}
+
+.name {
+  font-weight: 600;
+}
+
+.note {
+  padding: 4px 0;
+}
+
+.class {
+  padding: 7px 10px;
+  border-radius: 10px;
+  font-size: 0.9375rem;
+  line-height: 1.25;
+}
+
+.class b {
+  display: block;
+}
+
+.class span {
+  font-size: 0.8125rem;
+}
+
+.unplaced {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.unplaced .name {
+  margin-right: 4px;
+}
+
+/* A row for each day. */
+@media (max-width: 760px) {
+  .days {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+
+  .day {
+    flex-flow: row wrap;
+    align-items: center;
+    padding-left: 46px;
+  }
+
+  .day .name {
+    width: 40px;
+    margin-left: -46px;
+  }
+
+  .class {
+    padding: 5px 9px;
+    font-size: 0.875rem;
+  }
+}

@@ -101,7 +101,6 @@
   -webkit-line-clamp: 2;
 }
 
-/* The week itself, as wide as the page. */
 .yours {
   display: flex;
   flex-direction: column;
@@ -118,24 +117,6 @@
 .yours .head {
   flex-wrap: nowrap;
   font-size: 1.1875rem;
-}
-
-.yours .week {
-  height: 260px;
-}
-
-.codes {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 5px;
-}
-
-.codes i {
-  padding: 2px 9px;
-  border-radius: 8px;
-  font-size: 0.875rem;
-  font-style: normal;
-  font-weight: 600;
 }
 
 /* The highlight of the term reaches 6px past it, and should stay clear of the question. */
@@ -200,8 +181,5 @@
   }
   .yours {
     padding: 14px 14px 16px;
-  }
-  .yours .week {
-    height: 220px;
   }
 }

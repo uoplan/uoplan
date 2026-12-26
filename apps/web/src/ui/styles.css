@@ -26,10 +26,8 @@
   --grade-low: #c98500;
   --grade-failed: #cf3d45;
   --shade: rgb(10 12 16 / 55%);
-  /* Of the same hues, for a mark on a card in light and dark. */
-  /* How much of it a band keeps: at night it would glow. */
+  /* Stronger ones of the same hues, and how much of them stays: at night they would glow. */
   --tone-part: 100%;
-  --on-tone: #14181f;
   --mark0: #5b86f0;
   --mark1: #35a97a;
   --mark2: #ea7f45;
@@ -104,7 +102,6 @@
   --c7: #343d4c;
   --c7-ink: #dbe3f0;
   --tone-part: 60%;
-  --on-tone: #fff;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -143,7 +140,6 @@
     --c7: #343d4c;
     --c7-ink: #dbe3f0;
     --tone-part: 60%;
-    --on-tone: #fff;
   }
 }
 

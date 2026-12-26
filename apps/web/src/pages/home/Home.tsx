@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { classSlots } from "@uoplan/planner";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { Failed } from "../../app/Failed.tsx";
 import { termName, titleIn } from "../../app/format.ts";
@@ -14,9 +13,9 @@ import { CourseSearch } from "../../ui/CourseSearch.tsx";
 import { CourseIcon } from "../../ui/FacultyIcon.tsx";
 import { Icon } from "../../ui/Icon.tsx";
 import { Skeleton } from "../../ui/Skeleton.tsx";
-import { SmallWeek } from "../../ui/SmallWeek.tsx";
 import css from "./Home.module.css";
 import { TermSelect } from "../timetable/TermSelect.tsx";
+import { YourDays } from "./YourDays.tsx";
 
 /** On a phone the keyboard would cover half of the page. */
 const hasMouse = matchMedia("(hover: hover)").matches;
@@ -56,17 +55,12 @@ export function Home() {
   const term = useTerm();
   const degree = usePlanner((s) => s.degree);
   const { list: suggested, forDegree } = useSuggestions();
-  const now = { courses: plan.courses, colors: plan.colors, list: suggested, forDegree };
+  const now = { plan, list: suggested, forDegree };
   // The page stays as it is while the timetable opens.
   const [left, setLeft] = useState<typeof now>();
-  const { courses, colors, list, forDegree: isNeeded } = left ?? now;
+  const { plan: shown, list, forDegree: isNeeded } = left ?? now;
+  const { courses } = shown;
   const failed = usePlanner((s) => s.status === "failed");
-  // The week has the others.
-  const placed = new Set(
-    term && classSlots(term, plan.timetable, plan.snapshots).map(({ course }) => course),
-  );
-  const isPlaced = placed.size > 0;
-  const unplaced = courses.filter((code) => !placed.has(code));
   useTitle("");
   if (failed && !term) return <Failed isPage />;
   const add = ({ code }: { code: string }) => {
@@ -84,16 +78,7 @@ export function Home() {
             <b>{t.yours(termName(language, term))}</b>
             <Icon name="right" />
           </span>
-          {isPlaced && <SmallWeek named className={css.week} />}
-          {unplaced.length > 0 && (
-            <span className={css.codes}>
-              {unplaced.map((code) => (
-                <i key={code} className={`color-${colors[code]}`}>
-                  {code}
-                </i>
-              ))}
-            </span>
-          )}
+          <YourDays plan={shown} term={term} />
         </Link>
       )}
       {list?.length !== 0 && (
