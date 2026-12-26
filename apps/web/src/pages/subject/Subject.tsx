@@ -16,6 +16,7 @@ import { Button, LinkButton } from "../../ui/Button.tsx";
 import { PageHead } from "../../ui/PageHead.tsx";
 import { ShowMore } from "../../ui/ShowMore.tsx";
 import { Skeleton } from "../../ui/Skeleton.tsx";
+import { BesideTimetable, SideTimetable } from "../courses/Chosen.tsx";
 import { subjectAverages } from "../trends/averages.ts";
 import { GradeChart } from "../trends/GradeChart.tsx";
 import css from "./Subject.module.css";
@@ -117,18 +118,25 @@ function Details({ data, subject }: { data: SchoolData; subject: SubjectData }) 
           )
         }
       />
-      <div className={css.columns} data-chart={average > 0 || undefined}>
-        {average > 0 && !trends.failed && (
-          <div>
-            <GradeChart
-              averages={
-                trends.value ? subjectAverages(trends.value, subject.code, "regular") : undefined
-              }
-            />
+      {average > 0 ? (
+        <div className={css.columns}>
+          <div className={css.side}>
+            {!trends.failed && (
+              <GradeChart
+                averages={
+                  trends.value ? subjectAverages(trends.value, subject.code, "regular") : undefined
+                }
+              />
+            )}
+            <SideTimetable />
           </div>
-        )}
-        <Courses courses={courses} />
-      </div>
+          <Courses courses={courses} />
+        </div>
+      ) : (
+        <BesideTimetable>
+          <Courses courses={courses} />
+        </BesideTimetable>
+      )}
     </Page>
   );
 }

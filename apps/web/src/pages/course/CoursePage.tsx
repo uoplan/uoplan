@@ -12,6 +12,7 @@ import { AddCourseLarge } from "../../ui/AddCourse.tsx";
 import { BackLink } from "../../ui/BackLink.tsx";
 import { Skeleton } from "../../ui/Skeleton.tsx";
 import { Surveys } from "../../ui/Surveys.tsx";
+import { SideTimetable } from "../courses/Chosen.tsx";
 import { BeforeCard } from "./BeforeCard.tsx";
 import css from "./CoursePage.module.css";
 import { Description } from "./Description.tsx";
@@ -113,6 +114,7 @@ function Loaded({ course }: { course: Course }) {
           {value && <TaughtBy rows={value.detail.grades} people={value.people} />}
         </div>
         <div>
+          <SideTimetable isFirst />
           <BeforeCard course={course} wording={detail?.requires} precludes={detail?.precludes} />
           {detail?.surveys && <Surveys rows={detail.surveys} />}
         </div>

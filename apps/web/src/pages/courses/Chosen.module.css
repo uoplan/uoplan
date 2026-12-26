@@ -1,14 +1,62 @@
 .chosen {
-  position: sticky;
-  top: 20px;
   display: flex;
   flex-direction: column;
   gap: 14px;
-  max-height: calc(100dvh - 40px);
   padding: 20px;
-  overflow-y: auto;
   border-radius: 20px;
   background: var(--panel);
+}
+
+.alone {
+  position: sticky;
+  top: 20px;
+  max-height: calc(100dvh - 40px);
+  overflow-y: auto;
+}
+
+/* As the other cards of the column. */
+.card {
+  padding: 22px 24px 24px;
+}
+
+.last {
+  position: sticky;
+  /* Its gap is above it. */
+  top: 0;
+}
+
+.last .card {
+  max-height: calc(100dvh - 40px);
+  overflow-y: auto;
+}
+
+/* The column comes and goes at its real width, so what is in it is never squeezed. */
+.beside {
+  --side: 300px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 0;
+  transition:
+    grid-template-columns 0.28s var(--ease),
+    column-gap 0.28s var(--ease);
+}
+
+.beside[data-open] {
+  grid-template-columns: minmax(0, 1fr) var(--side);
+  column-gap: 20px;
+}
+
+.beside > :first-child {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap);
+}
+
+.beside > :last-child {
+  overflow-x: clip;
+}
+
+.beside > :last-child > * {
+  width: var(--side);
 }
 
 .head {
@@ -40,7 +88,15 @@
 }
 
 @media (max-width: 960px) {
-  .chosen {
+  .chosen,
+  div.side,
+  .beside > :last-child {
     display: none;
+  }
+
+  .beside,
+  .beside[data-open] {
+    grid-template-columns: minmax(0, 1fr);
+    column-gap: 0;
   }
 }

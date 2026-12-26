@@ -129,19 +129,29 @@
   display: block;
 }
 
-@media (min-width: 960px) {
-  .columns[data-chart] {
+.side {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+@media (min-width: 961px) {
+  .columns {
     grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
   }
 
   /* First on a phone, beside the courses here. */
-  .columns[data-chart] > :first-child {
-    position: sticky;
-    top: 20px;
+  .side {
     grid-column: 2;
+    align-self: stretch;
   }
 
-  .columns[data-chart] > .levels {
+  .side > :only-child {
+    position: sticky;
+    top: 20px;
+  }
+
+  .columns > .levels {
     grid-row: 1;
     grid-column: 1;
   }

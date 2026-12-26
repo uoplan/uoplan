@@ -19,6 +19,7 @@ import { BackLink } from "../../ui/BackLink.tsx";
 import { Button, LinkButton } from "../../ui/Button.tsx";
 import { PageHead } from "../../ui/PageHead.tsx";
 import { Skeleton } from "../../ui/Skeleton.tsx";
+import { SideTimetable } from "../courses/Chosen.tsx";
 import { Requirements } from "../degree/Requirements.tsx";
 import { YearChoice } from "../degree/YearChoice.tsx";
 import css from "./Program.module.css";
@@ -144,9 +145,12 @@ function Overview({
           {!isGone && progress.requirements.length === 0 && <p className={css.note}>{t.empty}</p>}
           {!isGone && <Requirements requirements={progress.requirements} plain open />}
         </section>
-        <div className="card stack">
-          <YearChoice label={t.year} year={year} onChoose={onYear} />
-          <p className="mute small">{t.official}</p>
+        <div className={css.side}>
+          <div className="card stack">
+            <YearChoice label={t.year} year={year} onChoose={onYear} />
+            <p className="mute small">{t.official}</p>
+          </div>
+          <SideTimetable />
         </div>
       </div>
     </Page>

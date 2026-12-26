@@ -55,3 +55,18 @@ test("a course that is added goes to the timetable beside the list", async ({ pa
   await expect(add).toHaveCount(6);
   await expect(page.locator("body > [inert]")).toHaveCount(0);
 });
+
+test("the first course brings the timetable to the side of the explore pages", async ({ page }) => {
+  await page.goto("/explore/course/iti1120");
+  await expect(page.getByRole("button", { name: "Add to timetable" })).toBeVisible();
+  await expect(page.locator("#chosen")).toHaveCount(0);
+  await page.getByRole("button", { name: "Add to timetable" }).click();
+  await expect(page.locator('#chosen [data-code="ITI 1120"]')).toBeVisible();
+
+  await page.goto("/explore/faculty/engineering");
+  const row = page.locator('#chosen [data-code="ITI 1120"]');
+  await expect(row).toBeVisible();
+  // Without its last course it goes again.
+  await row.getByRole("button").last().click();
+  await expect(page.locator("#chosen")).toHaveCount(0);
+});

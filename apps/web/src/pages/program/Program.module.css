@@ -5,6 +5,14 @@
   gap: 20px;
 }
 
+/* As high as the page, so that the last card can stay in view. */
+.side {
+  display: flex;
+  flex-direction: column;
+  align-self: stretch;
+  gap: 20px;
+}
+
 .note {
   margin-top: 6px;
   color: var(--mute);

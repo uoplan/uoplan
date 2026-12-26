@@ -10,6 +10,7 @@ import { defineText, useLanguage, useText } from "../../app/text.ts";
 import { BackLink } from "../../ui/BackLink.tsx";
 import { colorOf, FacultyIcon } from "../../ui/FacultyIcon.tsx";
 import { Skeleton } from "../../ui/Skeleton.tsx";
+import { BesideTimetable } from "../courses/Chosen.tsx";
 import { ProgramFields } from "./ProgramFields.tsx";
 import { programsIn } from "./programsIn.ts";
 import css from "./Subject.module.css";
@@ -90,23 +91,25 @@ function Details({ faculty, subjects }: Props) {
         {nameIn(language, faculty)}
         <FacultyIcon faculty={faculty.slug} large />
       </h1>
-      <section className="stack">
-        <h2>{t.subjects}</h2>
-        <ul className={css.subjects}>
-          {current.map((subject) => (
-            <li key={subject.code}>
-              <SubjectCard subject={subject} />
-            </li>
-          ))}
-        </ul>
-      </section>
-      {programs.failed && <Failed retry={programs.retry} />}
-      {programs.value && programs.value.length > 0 && (
+      <BesideTimetable>
         <section className="stack">
-          <h2>{t.programs}</h2>
-          <ProgramFields programs={programs.value} />
+          <h2>{t.subjects}</h2>
+          <ul className={css.subjects}>
+            {current.map((subject) => (
+              <li key={subject.code}>
+                <SubjectCard subject={subject} />
+              </li>
+            ))}
+          </ul>
         </section>
-      )}
+        {programs.failed && <Failed retry={programs.retry} />}
+        {programs.value && programs.value.length > 0 && (
+          <section className="stack">
+            <h2>{t.programs}</h2>
+            <ProgramFields programs={programs.value} />
+          </section>
+        )}
+      </BesideTimetable>
     </Page>
   );
 }

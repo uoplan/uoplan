@@ -11,11 +11,13 @@ interface Props {
   children: ReactNode;
   /** The gap of the column it is in: closed, it leaves none behind. */
   gap?: string;
+  /** Whether that gap comes after it, for the first of a column. */
+  isFirst?: boolean;
   className?: string;
 }
 
 /** Opens and closes at its real height, so that the page never jumps. */
-export function Fold({ open, children, gap, className = "" }: Props) {
+export function Fold({ open, children, gap, isFirst, className = "" }: Props) {
   const [shown, setShown] = useState(open);
   // What is open from the start is just there.
   const [moves, setMoves] = useState(!open);
@@ -29,15 +31,18 @@ export function Fold({ open, children, gap, className = "" }: Props) {
     return () => clearTimeout(timer);
   }, [open]);
   if (!open && !shown) return null;
+  const [margin, padding] = isFirst
+    ? (["marginBottom", "paddingBottom"] as const)
+    : (["marginTop", "paddingTop"] as const);
   return (
     <div
       className={`${css.fold} ${className}`}
-      style={gap ? { marginTop: `calc(-1 * ${gap})` } : undefined}
+      style={gap ? { [margin]: `calc(-1 * ${gap})` } : undefined}
       data-open={open || undefined}
       data-moves={moves || undefined}
       inert={!open}
     >
-      <div>{gap ? <div style={{ paddingTop: gap }}>{kept}</div> : kept}</div>
+      <div>{gap ? <div style={{ [padding]: gap }}>{kept}</div> : kept}</div>
     </div>
   );
 }

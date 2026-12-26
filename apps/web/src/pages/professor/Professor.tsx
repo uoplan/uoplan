@@ -13,6 +13,7 @@ import { BackLink } from "../../ui/BackLink.tsx";
 import { LinkButton } from "../../ui/Button.tsx";
 import { PageHead } from "../../ui/PageHead.tsx";
 import { Skeleton } from "../../ui/Skeleton.tsx";
+import { BesideTimetable } from "../courses/Chosen.tsx";
 import { Evaluations } from "./Evaluations.tsx";
 import css from "./Professor.module.css";
 import { colleagues, loadTaught, subjectsOf } from "./taught.ts";
@@ -96,35 +97,37 @@ export function Professor() {
           </LinkButton>
         }
       />
-      {row[5].length === 0 && <p className="mute">{t.none}</p>}
-      {row[5].length > 0 && !taught.value && (
-        <section className="stack">
-          {!few && <h2>{t.taught}</h2>}
-          <Cards count={Math.min(row[5].length, 3)} />
-        </section>
-      )}
-      {taught.value && (
-        <div className={few ? css.few : css.sections}>
-          <TaughtCourses taught={taught.value} few={few} />
-          <Evaluations surveys={taught.value.surveys} />
-          {value.colleagues.length > 0 && (
-            <section className="card stack">
-              <h2>{t.colleagues}</h2>
-              <div className="row">
-                {value.colleagues.map((other) => (
-                  <LinkButton
-                    key={professorSlug(other)}
-                    to="/explore/professor/$slug"
-                    params={{ slug: professorSlug(other) }}
-                  >
-                    {other[0]}
-                  </LinkButton>
-                ))}
-              </div>
-            </section>
-          )}
-        </div>
-      )}
+      <BesideTimetable>
+        {row[5].length === 0 && <p className="mute">{t.none}</p>}
+        {row[5].length > 0 && !taught.value && (
+          <section className="stack">
+            {!few && <h2>{t.taught}</h2>}
+            <Cards count={Math.min(row[5].length, 3)} />
+          </section>
+        )}
+        {taught.value && (
+          <div className={few ? css.few : css.sections}>
+            <TaughtCourses taught={taught.value} few={few} />
+            <Evaluations surveys={taught.value.surveys} />
+            {value.colleagues.length > 0 && (
+              <section className="card stack">
+                <h2>{t.colleagues}</h2>
+                <div className="row">
+                  {value.colleagues.map((other) => (
+                    <LinkButton
+                      key={professorSlug(other)}
+                      to="/explore/professor/$slug"
+                      params={{ slug: professorSlug(other) }}
+                    >
+                      {other[0]}
+                    </LinkButton>
+                  ))}
+                </div>
+              </section>
+            )}
+          </div>
+        )}
+      </BesideTimetable>
     </Page>
   );
 }

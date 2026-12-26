@@ -5,6 +5,7 @@ import type { Loaded } from "../../app/data.ts";
 import { Page } from "../../app/Page.tsx";
 import { defineText, useText } from "../../app/text.ts";
 import { Skeleton } from "../../ui/Skeleton.tsx";
+import { BesideTimetable } from "../courses/Chosen.tsx";
 import css from "./Compare.module.css";
 import { CompareTable } from "./CompareTable.tsx";
 import { GradeSpread } from "./GradeSpread.tsx";
@@ -60,31 +61,33 @@ export function Comparison<T extends Item>(props: Props<T>) {
     <Page title={title}>
       <Kinds />
       <h1 className={css.title}>{title}</h1>
-      {failed && <Failed retry={retry} />}
-      {!value && !failed && (
-        <div className={css.cards}>
-          <Skeleton height={320} />
-          <Skeleton height={320} />
+      <BesideTimetable>
+        {failed && <Failed retry={retry} />}
+        {!value && !failed && (
+          <div className={css.cards}>
+            <Skeleton height={320} />
+            <Skeleton height={320} />
+          </div>
+        )}
+        {items.length > 0 && (
+          <div className={css.cards} data-many={items.length > 2 || undefined}>
+            {chart ?? <GradeSpread items={items} />}
+            <CompareTable
+              items={items.map((item) => ({ id: item.id, name: item.name, title: titleOf(item) }))}
+              rows={rows}
+              onRemove={(id) => {
+                onChange(ids.filter((other) => other !== id));
+                // Its button goes, and the focus with it.
+                field.current?.querySelector("input")?.focus({ preventScroll: true });
+              }}
+            />
+          </div>
+        )}
+        <div className={css.add} ref={field}>
+          {value && items.length < 2 && <p className="mute">{t.empty}</p>}
+          {ids.length < MOST ? picker : <p className="mute">{t.full}</p>}
         </div>
-      )}
-      {items.length > 0 && (
-        <div className={css.cards} data-many={items.length > 2 || undefined}>
-          {chart ?? <GradeSpread items={items} />}
-          <CompareTable
-            items={items.map((item) => ({ id: item.id, name: item.name, title: titleOf(item) }))}
-            rows={rows}
-            onRemove={(id) => {
-              onChange(ids.filter((other) => other !== id));
-              // Its button goes, and the focus with it.
-              field.current?.querySelector("input")?.focus({ preventScroll: true });
-            }}
-          />
-        </div>
-      )}
-      <div className={css.add} ref={field}>
-        {value && items.length < 2 && <p className="mute">{t.empty}</p>}
-        {ids.length < MOST ? picker : <p className="mute">{t.full}</p>}
-      </div>
+      </BesideTimetable>
     </Page>
   );
 }
