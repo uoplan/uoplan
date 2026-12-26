@@ -411,36 +411,44 @@ a.card {
   white-space: nowrap;
 }
 
-/* A course's own colours: `color-0` to `color-7`. */
+/* A course's own colours: `color-0` to `color-7`. `--tone` is a stronger one, for no text. */
 .color-0 {
+  --tone: var(--mark0);
   background: var(--c0);
   color: var(--c0-ink);
 }
 .color-1 {
+  --tone: var(--mark1);
   background: var(--c1);
   color: var(--c1-ink);
 }
 .color-2 {
+  --tone: var(--mark2);
   background: var(--c2);
   color: var(--c2-ink);
 }
 .color-3 {
+  --tone: var(--mark3);
   background: var(--c3);
   color: var(--c3-ink);
 }
 .color-4 {
+  --tone: var(--mark4);
   background: var(--c4);
   color: var(--c4-ink);
 }
 .color-5 {
+  --tone: var(--mark5);
   background: var(--c5);
   color: var(--c5-ink);
 }
 .color-6 {
+  --tone: var(--mark6);
   background: var(--c6);
   color: var(--c6-ink);
 }
 .color-7 {
+  --tone: var(--mark7);
   background: var(--c7);
   color: var(--c7-ink);
 }

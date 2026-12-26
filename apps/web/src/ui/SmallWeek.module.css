@@ -3,7 +3,7 @@
   flex: none;
   overflow: hidden;
   border-radius: 12px;
-  background: var(--bg);
+  box-shadow: inset 0 0 0 1px var(--line);
 }
 
 .week span {
@@ -19,4 +19,9 @@
   display: block;
   height: 100%;
   border-radius: 4px;
+}
+
+/* So small and without text, the usual colours of the courses look washed out. */
+.week i[class] {
+  background: color-mix(in srgb, var(--tone) var(--tone-part), var(--panel));
 }
