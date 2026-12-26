@@ -1,0 +1,100 @@
+/* Two columns, each by itself: what opens in one does not move the other. */
+.columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 400px), 1fr));
+  align-items: start;
+  gap: 8px 12px;
+}
+
+.columns > ul {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+}
+
+/* What lights up in an open field keeps the same rim of the card on every side. */
+.field {
+  --rim: 6px;
+  --side: 18px;
+  border-radius: 18px;
+  background: var(--panel);
+}
+
+.head,
+.way {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  line-height: 1.35;
+  text-align: left;
+  transition: background-color 0.15s;
+}
+
+.head {
+  min-height: 64px;
+  padding: 10px var(--side);
+  border-radius: 18px;
+}
+
+.head span span {
+  display: block;
+  color: var(--mute);
+  font-size: 0.875rem;
+  font-weight: 400;
+}
+
+.head b {
+  font-weight: 600;
+}
+
+.head svg,
+.way svg {
+  flex: none;
+  color: var(--mute);
+}
+
+.head svg {
+  transition: transform 0.28s var(--ease);
+}
+
+.head[aria-expanded="true"] svg {
+  transform: rotate(180deg);
+}
+
+.ways {
+  padding: 0 var(--rim) var(--rim);
+}
+
+.way {
+  min-height: 44px;
+  padding: 8px calc(var(--side) - var(--rim));
+  border-radius: 12px;
+  font-weight: 500;
+}
+
+@media (hover: hover) {
+  .head:hover {
+    background: var(--hover-card);
+    box-shadow: inset 0 0 0 1px var(--hover-line);
+    text-decoration: none;
+  }
+
+  /* Open, it is the top of a card and not one by itself. */
+  .head[aria-expanded="true"]:hover {
+    background: transparent;
+    box-shadow: none;
+  }
+
+  .head[aria-expanded="true"]:hover svg {
+    color: var(--ink);
+  }
+
+  .way:hover {
+    background: var(--hover);
+    text-decoration: none;
+  }
+}

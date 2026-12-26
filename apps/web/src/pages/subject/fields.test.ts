@@ -77,3 +77,20 @@ it("leaves out what is in brackets when it looks for the degree", () =>
     ["Mathematics (Combined B.Math./M.Sc.)", ["B.Math."], []],
     ["Physics", ["B.Sc. Honours, Theory Stream"], []],
   ]));
+
+it("puts the options of a degree that is a field itself under it", () =>
+  expect(
+    fields(
+      "Honours Bachelor of Health Sciences",
+      "Honours Bachelor of Health Sciences - Option Integrative Health Biosciences",
+      "Honours Bachelor of Health Sciences - Population and Public Health Option",
+      "Licentiate in Law - Evening",
+    ),
+  ).toEqual([
+    [
+      "Honours Bachelor of Health Sciences",
+      ["Honours Bachelor of Health Sciences"],
+      ["Integrative Health Biosciences Option", "Population and Public Health Option"],
+    ],
+    ["Licentiate in Law - Evening", [], []],
+  ]));

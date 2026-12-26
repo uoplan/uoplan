@@ -44,6 +44,8 @@ const OPTIONS = [
 
 const capital = (text: string): string => text.charAt(0).toUpperCase() + text.slice(1);
 
+const optionName = (option: string): string => option.replace(/^Option (.+)$/, "$1 Option");
+
 function partsOf(title: string): Parts {
   const [, before, afterIt] = BEFORE.exec(title) ?? [];
   const [, beforeIt, after] = before ? [] : (AFTER.exec(title) ?? []);
@@ -56,7 +58,7 @@ function partsOf(title: string): Parts {
       return {
         name: capital(name),
         award,
-        option: i === 0 ? `+ ${option}` : option.replace(/^Option (.+)$/, "$1 Option"),
+        option: i === 0 ? `+ ${option}` : optionName(option),
       };
     }
   }
@@ -99,6 +101,15 @@ export function fieldsOf(programs: readonly ProgramSummary[], language: string):
       program.option = program.name.slice(of.length + 1);
       program.name = of;
     }
+  }
+
+  // "Honours Bachelor of Human Kinetics - Education and Coaching" is an option of the first part.
+  for (const program of all) {
+    if (program.award || program.option) continue;
+    const at = program.name.search(/ [-–] /);
+    if (at < 0 || !names.has(program.name.slice(0, at))) continue;
+    program.option = optionName(program.name.slice(at + 3));
+    program.name = program.name.slice(0, at);
   }
 
   return [...groupBy(all, (p) => p.name)]

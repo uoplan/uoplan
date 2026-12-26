@@ -1,4 +1,4 @@
-import type { Faculty, ProgramSummary, Subject } from "@uoplan/data/schema";
+import type { Faculty, Subject } from "@uoplan/data/schema";
 import { slugify } from "@uoplan/data/words";
 import { Link, useParams } from "@tanstack/react-router";
 import { useLoaded } from "../../app/data.ts";
@@ -9,10 +9,8 @@ import { Page } from "../../app/Page.tsx";
 import { defineText, useLanguage, useText } from "../../app/text.ts";
 import { BackLink } from "../../ui/BackLink.tsx";
 import { colorOf, FacultyIcon } from "../../ui/FacultyIcon.tsx";
-import { ShowMore } from "../../ui/ShowMore.tsx";
 import { Skeleton } from "../../ui/Skeleton.tsx";
-import type { Way } from "./fields.ts";
-import { fieldsOf } from "./fields.ts";
+import { ProgramFields } from "./ProgramFields.tsx";
 import { programsIn } from "./programsIn.ts";
 import css from "./Subject.module.css";
 
@@ -103,7 +101,12 @@ function Details({ faculty, subjects }: Props) {
         </ul>
       </section>
       {programs.failed && <Failed retry={programs.retry} />}
-      <Programs programs={programs.value ?? []} />
+      {programs.value && programs.value.length > 0 && (
+        <section className="stack">
+          <h2>{t.programs}</h2>
+          <ProgramFields programs={programs.value} />
+        </section>
+      )}
     </Page>
   );
 }
@@ -134,49 +137,3 @@ function SubjectCard({ subject }: { subject: Subject }) {
     </Link>
   );
 }
-
-/** One row for each field, with every way to study it. */
-function Programs({ programs }: { programs: readonly ProgramSummary[] }) {
-  const t = useText(text);
-  const language = useLanguage();
-  const fields = fieldsOf(programs, language);
-  if (fields.length === 0) return null;
-  return (
-    <section className="card stack">
-      <h2>{t.programs}</h2>
-      <ShowMore total={fields.length} step={12}>
-        {(shown) => (
-          <ul className={css.fields}>
-            {fields.slice(0, shown).map(({ name, slug, ways, options }) => (
-              <li key={name}>
-                <h3>{slug ? <ProgramLink slug={slug} label={name} /> : name}</h3>
-                {!slug && (
-                  <div>
-                    {ways.length > 0 && <Ways className={css.ways} ways={ways} />}
-                    {options.length > 0 && <Ways className={css.options} ways={options} />}
-                  </div>
-                )}
-              </li>
-            ))}
-          </ul>
-        )}
-      </ShowMore>
-    </section>
-  );
-}
-
-const Ways = ({ className, ways }: { className: string; ways: readonly Way[] }) => (
-  <ul className={className}>
-    {ways.map((way) => (
-      <li key={way.slug}>
-        <ProgramLink {...way} />
-      </li>
-    ))}
-  </ul>
-);
-
-const ProgramLink = ({ slug, label }: Way) => (
-  <Link to="/explore/program/$" params={{ _splat: slug }}>
-    {label}
-  </Link>
-);
