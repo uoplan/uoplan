@@ -6,6 +6,7 @@ import { usePhone } from "../../app/media.ts";
 import { useSuggestions } from "../../app/suggestions.ts";
 import { defineText, useLanguage, useText } from "../../app/text.ts";
 import { colorOf, FacultyIcon } from "../../ui/FacultyIcon.tsx";
+import { Icon } from "../../ui/Icon.tsx";
 import { Skeleton } from "../../ui/Skeleton.tsx";
 import css from "./Browse.module.css";
 import { CourseList } from "./CourseRow.tsx";
@@ -84,6 +85,7 @@ export function Browse({ data }: { data: SchoolData | undefined }) {
                       <li>
                         <Link to="/explore/faculty/$faculty" params={{ faculty: faculty.slug }}>
                           {t.all(subjects.length)}
+                          <Icon name="right" size={16} />
                         </Link>
                       </li>
                     )}
