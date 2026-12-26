@@ -5,7 +5,7 @@ import { nameIn } from "../../app/format.ts";
 import { usePhone } from "../../app/media.ts";
 import { useSuggestions } from "../../app/suggestions.ts";
 import { defineText, useLanguage, useText } from "../../app/text.ts";
-import { FacultyIcon, toneOf } from "../../ui/FacultyIcon.tsx";
+import { FacultyIcon } from "../../ui/FacultyIcon.tsx";
 import { Skeleton } from "../../ui/Skeleton.tsx";
 import css from "./Browse.module.css";
 import { CourseList } from "./CourseRow.tsx";
@@ -59,7 +59,7 @@ export function Browse({ data }: { data: SchoolData | undefined }) {
             {faculties
               .filter(({ subjects }) => subjects.length > 0)
               .map(({ faculty, subjects }) => (
-                <li key={faculty.slug} className="card toned" style={toneOf(faculty.slug)}>
+                <li key={faculty.slug} className="card">
                   <h3>
                     <Link to="/explore/faculty/$faculty" params={{ faculty: faculty.slug }}>
                       <span>{nameIn(language, faculty)}</span>

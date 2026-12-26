@@ -26,7 +26,7 @@
 }
 
 .cards > .row {
-  padding: 14px var(--side);
+  padding: 14px var(--side) 14px calc(var(--band) + 16px);
   border-radius: 18px;
 }
 

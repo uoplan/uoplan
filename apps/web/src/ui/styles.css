@@ -27,6 +27,8 @@
   --grade-failed: #cf3d45;
   --shade: rgb(10 12 16 / 55%);
   /* Of the same hues, for a mark on a card in light and dark. */
+  /* How much of it a band keeps: at night it would glow. */
+  --tone-part: 100%;
   --mark0: #5b86f0;
   --mark1: #35a97a;
   --mark2: #ea7f45;
@@ -100,6 +102,7 @@
   --c6-ink: #b0eef2;
   --c7: #343d4c;
   --c7-ink: #dbe3f0;
+  --tone-part: 60%;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -137,6 +140,7 @@
     --c6-ink: #b0eef2;
     --c7: #343d4c;
     --c7-ink: #dbe3f0;
+    --tone-part: 60%;
   }
 }
 
@@ -354,18 +358,20 @@ svg {
   padding: 22px 24px;
 }
 
-/* A strip in the colour of a faculty, which `toneOf` gives, at the start of a card. */
+/*
+ * A band in the colour of a faculty, which `toneOf` gives, down the start of a course. As part
+ * of the background it follows the round corners. What is in the card starts after it.
+ */
 .toned {
-  position: relative;
+  --band: 28px;
+  --dim: color-mix(in srgb, var(--tone) var(--tone-part), var(--panel));
+  background: linear-gradient(to right, var(--dim) var(--band), var(--panel) var(--band));
 }
 
-.toned::after {
-  content: "";
-  position: absolute;
-  inset: 16px auto 16px 0;
-  width: 4px;
-  border-radius: 0 4px 4px 0;
-  background: var(--tone);
+@media (max-width: 760px) {
+  .toned {
+    --band: 20px;
+  }
 }
 
 a.card {
