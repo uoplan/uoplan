@@ -7,9 +7,9 @@ import type { Course, SchoolData } from "@uoplan/data";
 import type { CourseCode, ProgramSummary } from "@uoplan/data/schema";
 import {
   catalogueOf,
+  counts,
   evaluateDegree,
   languageTwin,
-  matches,
   openNeeds,
   prerequisiteStatus,
   statedCredits,
@@ -220,7 +220,7 @@ export async function electiveTest(
     const rule = requires[code];
     return (
       !codes.has(code) &&
-      open.some((filter) => matches(filter, code, catalogue)) &&
+      open.some((filter) => counts(filter, code, catalogue)) &&
       (!rule || prerequisiteStatus(rule, record).met !== "no")
     );
   };

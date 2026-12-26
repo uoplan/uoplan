@@ -1,5 +1,5 @@
 import type { Course, SchoolData } from "@uoplan/data";
-import { catalogueOf, languageTwin, matches, openNeeds } from "@uoplan/degree";
+import { catalogueOf, counts, languageTwin, openNeeds } from "@uoplan/degree";
 import type { Degree, Saved } from "@uoplan/planner";
 import { degreeProgress } from "../../app/degree.ts";
 
@@ -18,5 +18,5 @@ export async function neededTest(
   const catalogue = catalogueOf(data);
   return ({ code, aliases }) =>
     [code, ...aliases].some((c) => listed.has(c)) ||
-    filters.some((filter) => matches(filter, code, catalogue));
+    filters.some((filter) => counts(filter, code, catalogue));
 }

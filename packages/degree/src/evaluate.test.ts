@@ -21,6 +21,13 @@ describe("kinds of rules", () => {
     expect(needed(progress)).toEqual([[6, "CSI 4900"]]);
   });
 
+  it("counts a co-op work term only where it is asked for", () => {
+    const free = evaluate([elective(6), inSubject(3, "CSI")], take("CSI 2901"));
+    expect(free).toMatchObject({ done: 0, left: 9, unused: ["CSI 2901"] });
+    const asked = evaluate([course("CSI 2901", 3), elective(3)], take("CSI 2901"));
+    expect(asked).toMatchObject({ done: 3, left: 3, unused: [] });
+  });
+
   it("group: takes enough of the listed courses", () => {
     const progress = evaluate([from(6, "CSI 1100,CSI 1200,CSI 1300")], take("CSI 1200,MAT 1100"));
     expect(progress).toMatchObject({ done: 3, left: 3, unused: ["MAT 1100"] });

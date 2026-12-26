@@ -13,6 +13,7 @@ export const catalogue: Catalogue = {
     if (code === "OLD 1000") return { code: "CSI 1100", credits: 3 };
     return SUBJECTS.includes(code.slice(0, 3)) ? { code, credits: CREDITS[code] ?? 3 } : undefined;
   },
+  isExtra: (code) => code === "CSI 2901",
   facultyOf: (subject) => (subject === "HIS" ? 0 : 1),
   faculties: [
     { name: "Faculty of Arts", nameFr: "Faculté des arts" },

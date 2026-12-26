@@ -85,7 +85,7 @@ export interface Subject {
 export type CourseRow = [
   number: string,
   title: string,
-  credits: number,
+  credits?: number,
   terms?: number,
   average?: Centi,
   students?: number,

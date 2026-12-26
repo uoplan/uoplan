@@ -2,7 +2,7 @@ import type { CourseCode, RequiresFile } from "@uoplan/data/schema";
 import { courseKey, languageTwin, levelOf } from "./catalogue.ts";
 import { openNeeds } from "./evaluate.ts";
 import type { Need, Progress } from "./evaluate.ts";
-import { matches } from "./filter.ts";
+import { counts } from "./filter.ts";
 import { coursesIn, prerequisiteStatus } from "./prerequisites.ts";
 import type { Met, StudentRecord } from "./prerequisites.ts";
 
@@ -50,7 +50,7 @@ export function suggestCourses(input: SuggestInput): Suggestion[] {
     need.filters.some(
       (filter) =>
         filter.subjects?.some((s) => code.startsWith(s.subject)) &&
-        matches(filter, code, catalogue) &&
+        counts(filter, code, catalogue) &&
         // "In computer science" does not mean graduate courses, unless it says so.
         (levelOf(code) < 5000 || filter.levels || filter.subjects.some((s) => s.levels)),
     );

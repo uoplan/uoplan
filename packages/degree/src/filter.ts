@@ -25,6 +25,10 @@ export function matches(filter: CourseFilter, code: CourseCode, catalogue: Catal
   );
 }
 
+/** Whether a course the student took can count because of the filter. */
+export const counts = (filter: CourseFilter, code: CourseCode, catalogue: Catalogue): boolean =>
+  !catalogue.isExtra(code) && matches(filter, code, catalogue);
+
 function isWithin(filter: CourseFilter, code: CourseCode, catalogue: Catalogue): boolean {
   const subject = subjectOf(code);
   const level = levelOf(code);

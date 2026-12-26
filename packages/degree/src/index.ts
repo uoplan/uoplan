@@ -34,7 +34,7 @@ export {
   type Requirement,
   type TakenCourse,
 } from "./evaluate.ts";
-export { matches, type CourseFilter } from "./filter.ts";
+export { counts, type CourseFilter } from "./filter.ts";
 export { immersionProgress, type Count, type ImmersionProgress } from "./immersion.ts";
 export {
   opensDoorTo,

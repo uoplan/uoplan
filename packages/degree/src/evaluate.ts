@@ -5,7 +5,7 @@ import { assign } from "./assign.ts";
 import type { Item } from "./assign.ts";
 import { courseKey } from "./catalogue.ts";
 import type { Catalogue } from "./catalogue.ts";
-import { matches } from "./filter.ts";
+import { counts } from "./filter.ts";
 import type { CourseFilter } from "./filter.ts";
 import type { Part, Slot } from "./parts.ts";
 import { readProgram } from "./read.ts";
@@ -292,7 +292,7 @@ const nodesOf = (node: Node): Node[] => [node, ...node.children.flatMap(nodesOf)
 /** How specific a slot is about a course, or null when it does not take it. */
 function rankOf(slot: Slot, code: CourseCode, isListed: boolean, catalogue: Catalogue) {
   if (isListed) return slot.courses.length === 1 ? 6 : 5;
-  const ranks = slot.filters.filter((f) => matches(f, code, catalogue)).map(rankOfFilter);
+  const ranks = slot.filters.filter((f) => counts(f, code, catalogue)).map(rankOfFilter);
   return ranks.length > 0 ? Math.max(...ranks) : null;
 }
 

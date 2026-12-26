@@ -2,7 +2,7 @@ import type { CourseCode, OtherRequirement, Requires, RequiresFile } from "@uopl
 import { courseKey, levelOf, subjectOf } from "./catalogue.ts";
 import type { Catalogue } from "./catalogue.ts";
 import type { TakenCourse } from "./evaluate.ts";
-import { matches } from "./filter.ts";
+import { counts } from "./filter.ts";
 import type { CourseFilter } from "./filter.ts";
 
 /**
@@ -103,10 +103,10 @@ function countedCredits(rule: Requires & { type: "credits" }, record: StudentRec
   };
   const credits = { done: 0, planned: 0 };
   for (const course of record.taken) {
-    const counts = listed
+    const isCounted = listed
       ? listed.has(courseKey(course.code, catalogue))
-      : matches(filter, course.code, catalogue);
-    if (counts) credits[course.status] += course.credits;
+      : counts(filter, course.code, catalogue);
+    if (isCounted) credits[course.status] += course.credits;
   }
   return credits;
 }
