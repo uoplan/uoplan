@@ -4,13 +4,11 @@ import { termName } from "../app/format.ts";
 import { planner, usePlan, useTerm } from "../app/planner.ts";
 import { defineText, useLanguage, useText } from "../app/text.ts";
 import css from "./AddCourse.module.css";
-import { Button } from "./Button.tsx";
+import { Button, IconButton } from "./Button.tsx";
 import { Icon } from "./Icon.tsx";
 
 const text = defineText({
   en: {
-    add: "Add",
-    added: "Added",
     addLong: "Add to timetable",
     addedLong: "In your timetable",
     addName: (code: string) => `Add ${code} to your timetable`,
@@ -18,8 +16,6 @@ const text = defineText({
     away: (term: string) => `Not offered in ${term}`,
   },
   fr: {
-    add: "Ajouter",
-    added: "Ajouté",
     addLong: "Ajouter à l’horaire",
     addedLong: "Dans votre horaire",
     addName: (code) => `Ajouter ${code} à votre horaire`,
@@ -37,25 +33,25 @@ export function AddCourse({ course }: { course: Course }) {
   if (courses.includes(code)) {
     const color = `var(--c${colors[code]})`;
     return (
-      <Button
+      <IconButton
+        icon="calendarCheck"
+        size={24}
+        label={t.removeName(code)}
         className={css.small}
         style={{ background: color, borderColor: color, color: `var(--c${colors[code]}-ink)` }}
-        aria-label={t.removeName(code)}
         onClick={() => void planner.remove(code)}
-      >
-        {t.added}
-      </Button>
+      />
     );
   }
   if (!isOffered(course, term?.id ?? null)) return null;
   return (
-    <Button
+    <IconButton
+      icon="calendarPlus"
+      size={24}
+      label={t.addName(code)}
       className={css.small}
-      aria-label={t.addName(code)}
       onClick={() => void planner.add(code)}
-    >
-      {t.add}
-    </Button>
+    />
   );
 }
 
