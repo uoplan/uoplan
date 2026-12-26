@@ -6,13 +6,28 @@
   gap: 12px;
 }
 
+.earlier {
+  grid-column: 1 / -1;
+  justify-self: start;
+  /* Its words start where the cards do. */
+  margin: 0 0 -4px -10px;
+}
+
+.earlier svg {
+  transition: transform 0.28s var(--ease);
+}
+
+.earlier[aria-expanded="true"] svg {
+  transform: rotate(180deg);
+}
+
 .card {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 4px;
   min-width: 0;
-  padding: 16px;
-  border-radius: 20px;
+  padding: 10px;
+  border-radius: 18px;
   background: var(--panel);
 }
 
@@ -27,8 +42,8 @@
   align-items: center;
   justify-content: space-between;
   gap: 2px 8px;
-  /* With the gap, as far from the courses as from the edge of the card. */
-  margin-bottom: 10px;
+  /* The name starts where those of the courses do. */
+  padding: 2px 6px 4px 8px;
 }
 
 .tag {
@@ -53,7 +68,7 @@
 .head button::after {
   content: "";
   position: absolute;
-  inset: -8px;
+  inset: -4px 0 0;
   border-radius: 12px;
   transition: background-color 0.15s;
 }
@@ -61,7 +76,7 @@
 .courses {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 4px;
 }
 
 .chip {
@@ -89,7 +104,7 @@
   flex: 1;
   display: flex;
   align-items: center;
-  min-height: 40px;
+  min-height: 34px;
   padding: 0 10px;
   color: inherit;
   font-weight: 600;
@@ -103,8 +118,8 @@
 .chip button {
   display: grid;
   place-items: center;
-  width: 40px;
-  height: 40px;
+  width: 34px;
+  height: 34px;
   padding: 0;
   border: 0;
   border-radius: 10px;
@@ -151,6 +166,7 @@
     grid-template-columns: minmax(0, 1fr);
     gap: 16px;
   }
+  .earlier,
   .card[data-state="done"] {
     order: 1;
   }

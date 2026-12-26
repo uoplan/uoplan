@@ -1,7 +1,8 @@
 import type { CourseCode, Term } from "@uoplan/data/schema";
 import type { SchoolData } from "@uoplan/data";
 import type { PrerequisiteStatus } from "@uoplan/degree";
-import { useGrowth } from "../../app/motion.ts";
+import { animate, useGrowth } from "../../app/motion.ts";
+import { useHere } from "../../app/place.ts";
 import { useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { termName } from "../../app/format.ts";
@@ -10,6 +11,7 @@ import { passTerm, planLater, termCards } from "../../app/studied.ts";
 import type { StudiedCourse, TermCard } from "../../app/studied.ts";
 import { keyOf, slotOf } from "../../app/termKeys.ts";
 import { defineText, useLanguage, useText } from "../../app/text.ts";
+import { Button } from "../../ui/Button.tsx";
 import { Icon } from "../../ui/Icon.tsx";
 import { AddCourse } from "./AddCourse.tsx";
 import { CourseLink } from "./Courses.tsx";
@@ -30,6 +32,8 @@ const text = defineText({
     remove: (code: string) => `Remove ${code}`,
     needs: (what: string) => (what ? `Needs ${what} first` : "Prerequisite missing"),
     away: "Not offered this term",
+    more: (n: number) => `${n} earlier ${n === 1 ? "term" : "terms"}`,
+    fewer: "Hide earlier terms",
   },
   fr: {
     terms: "Sessions",
@@ -42,8 +46,13 @@ const text = defineText({
     remove: (code) => `Retirer ${code}`,
     needs: (what) => (what ? `Exige d’abord ${what}` : "Préalable manquant"),
     away: "Pas offert à cette session",
+    more: (n) => (n === 1 ? "1 session antérieure" : `${n} sessions antérieures`),
+    fewer: "Masquer les sessions antérieures",
   },
 });
+
+/** How many finished terms are shown before the others are asked for. */
+const FINISHED = 2;
 
 interface Props {
   data: SchoolData;
@@ -58,13 +67,31 @@ interface Props {
 export function Terms({ data, courses, upNext, missing, withEarlier }: Props) {
   const t = useText(text);
   const [today] = useState(() => new Date());
-  const cards = termCards(courses, keyOf(upNext), today);
+  const [showsAll, setShowsAll] = useHere("all terms", false);
+  const cards = termCards(courses, keyOf(upNext), today).filter((card) => card.key || withEarlier);
+  const finished = cards.filter((card) => card.key && card.state === "done");
+  const earlier = new Set(finished.slice(0, -FINISHED));
+  // What has no term goes with them: it was longer ago still.
+  const isEarlier = (card: TermCard) => earlier.size > 0 && (!card.key || earlier.has(card));
   return (
     <section className={css.terms}>
       <h2 className="hidden">{t.terms}</h2>
+      {earlier.size > 0 && (
+        <Button
+          className={css.earlier}
+          look="quiet"
+          icon="down"
+          aria-expanded={showsAll}
+          onClick={() => animate("swap", () => setShowsAll(!showsAll))}
+        >
+          {showsAll ? t.fewer : t.more(earlier.size)}
+        </Button>
+      )}
       {cards.map(
         (card) =>
-          (card.key || withEarlier) && <Card key={card.key ?? ""} {...{ data, card, missing }} />,
+          (showsAll || !isEarlier(card)) && (
+            <Card key={card.key ?? ""} {...{ data, card, missing }} />
+          ),
       )}
     </section>
   );

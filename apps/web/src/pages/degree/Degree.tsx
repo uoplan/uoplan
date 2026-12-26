@@ -182,7 +182,7 @@ function Overview({ degree, editing, onEdit, making, isNew, onMade }: OverviewPr
           {progress.unused.length > 0 && (
             <section className="card">
               <h2>{t.unused}</h2>
-              <p className="mute">{t.unusedSub}</p>
+              <p className={`mute ${css.unused}`}>{t.unusedSub}</p>
               <Taken
                 courses={progress.unused.map((code) => ({
                   code,
