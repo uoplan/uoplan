@@ -157,7 +157,7 @@ function Courses({ courses }: { courses: readonly Course[] }) {
       {levels
         .map((level) => ({ level, list: shown.filter((c) => levelOf(c) === level) }))
         .map(({ level, list }) => (
-          <section key={`${level} ${onlyOffered}`} className="card stack">
+          <section key={`${level} ${onlyOffered}`} className={`card stack ${css.level}`}>
             <div className={css.head}>
               <h2>{level === 0 ? t.preparatory : t.level(level)}</h2>
               {list.some((course) => course.average > 0) && (

@@ -24,8 +24,21 @@
 .rows {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 360px), 1fr));
-  gap: 2px 24px;
-  margin: 0 -10px;
+  gap: 2px 8px;
+  /* What lights up keeps the same rim of the card on every side. */
+  margin: 0 calc(var(--rim) - var(--side));
+}
+
+.level {
+  --rim: 8px;
+  --side: 24px;
+  padding-bottom: var(--rim);
+}
+
+/* The button that shows more. */
+.level > .rows + button {
+  width: auto;
+  margin: 0 calc(var(--rim) - var(--side));
 }
 
 .course {
@@ -33,7 +46,7 @@
   align-items: center;
   gap: 16px;
   min-height: 48px;
-  padding: 8px 10px;
+  padding: 8px calc(var(--side) - var(--rim));
   border-radius: 12px;
   color: var(--ink);
   font-weight: 400;
@@ -133,6 +146,10 @@
 }
 
 @media (max-width: 760px) {
+  .level {
+    --side: 18px;
+  }
+
   .fields > li {
     grid-template-columns: minmax(0, 1fr);
   }
