@@ -35,10 +35,9 @@
   padding-bottom: var(--rim);
 }
 
-/* The button that shows more. */
+/* The button that shows more is as far from the edge as in other cards. */
 .level > .rows + button {
-  width: auto;
-  margin: 0 calc(var(--rim) - var(--side));
+  margin-bottom: 14px;
 }
 
 .course {

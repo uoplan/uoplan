@@ -24,7 +24,6 @@ export function ShowMore({ total, step, children }: Props) {
       {total > shown && (
         <Button
           className={css.more}
-          look="quiet"
           icon="down"
           onClick={() => animate("swap", () => setShown(shown + step))}
         >

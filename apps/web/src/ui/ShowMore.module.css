@@ -1,11 +1,5 @@
-/* As wide as the list it continues, in a card or on the page. */
+/* Under the middle of the list it continues, no wider than its words need. */
 .more {
-  width: 100%;
-  background: color-mix(in srgb, var(--ink) 4%, transparent);
-}
-
-@media (hover: hover) {
-  .more:hover:not(:disabled) {
-    background: color-mix(in srgb, var(--ink) 9%, transparent);
-  }
+  width: fit-content;
+  margin-inline: auto;
 }
