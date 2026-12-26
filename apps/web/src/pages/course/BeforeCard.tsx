@@ -5,10 +5,12 @@ import { useMemo } from "react";
 import { CourseText } from "../../app/CourseText.tsx";
 import { useLoaded } from "../../app/data.ts";
 import { knowsPast } from "../../app/degree.ts";
+import { animate } from "../../app/motion.ts";
+import { useHere } from "../../app/place.ts";
 import { usePlanner } from "../../app/planner.ts";
 import { recordOf } from "../../app/record.ts";
 import { defineText, useText } from "../../app/text.ts";
-import { ShowMore } from "../../ui/ShowMore.tsx";
+import { Icon } from "../../ui/Icon.tsx";
 import { Skeleton } from "../../ui/Skeleton.tsx";
 import css from "./CoursePage.module.css";
 import { CourseChip, Rule } from "./Rule.tsx";
@@ -17,18 +19,18 @@ import own from "./Rule.module.css";
 
 const text = defineText<{
   title: string;
-  none: string;
   tick: string;
   opens: string;
+  more: (n: number) => string;
   wording: string;
   precludes: string;
   met: Record<Met, string>;
 }>({
   en: {
     title: "Before you take it",
-    none: "No prerequisites are listed.",
     tick: "A tick means you have passed it.",
     opens: "Opens the door to",
+    more: (n) => `${n} more`,
     wording: "In the school’s words:",
     precludes: "No credit together with:",
     met: {
@@ -40,9 +42,9 @@ const text = defineText<{
   },
   fr: {
     title: "Avant de le suivre",
-    none: "Aucun préalable n’est indiqué.",
     tick: "Un crochet indique un cours que vous avez réussi.",
     opens: "Ouvre la porte à",
+    more: (n) => `${n} de plus`,
     wording: "Selon l’établissement :",
     precludes: "Aucun crédit en plus de :",
     met: {
@@ -95,10 +97,13 @@ export function BeforeCard({
       </div>
     );
   }
+  // Many courses ask for nothing first, which needs no words.
+  const asks = Boolean(status || wording || precludes);
+  if (!asks && opened.length === 0) return null;
   const knowsStudent = degree !== null && knowsPast(degree);
   return (
     <section className={`card stack ${css.before}`}>
-      <h2>{t.title}</h2>
+      {asks && <h2>{t.title}</h2>}
       {status && <Rule status={status} />}
       {status && knowsStudent && (
         <p className="mute small">
@@ -110,7 +115,6 @@ export function BeforeCard({
           {status && t.wording} <CourseText>{wording}</CourseText>
         </p>
       )}
-      {!status && !wording && <p className="mute">{t.none}</p>}
       {precludes && (
         <p className="mute small">
           {t.precludes} <CourseText>{precludes}</CourseText>
@@ -118,20 +122,43 @@ export function BeforeCard({
       )}
       {opened.length > 0 && (
         <>
-          <h2 className={own.second}>{t.opens}</h2>
-          <ShowMore total={opened.length} step={8}>
-            {(shown) => (
-              <ul className="row">
-                {opened.slice(0, shown).map((code) => (
-                  <li key={code}>
-                    <CourseChip code={code} />
-                  </li>
-                ))}
-              </ul>
-            )}
-          </ShowMore>
+          <h2 className={asks ? own.second : undefined}>{t.opens}</h2>
+          <Opened codes={opened} />
         </>
       )}
     </section>
+  );
+}
+
+/** At first, with the chip for the others: two lines or so. */
+const SHOWN = 8;
+
+/** The courses in a row of chips, of which the last one shows the rest. */
+function Opened({ codes }: { codes: readonly string[] }) {
+  const t = useText(text);
+  const [all, setAll] = useHere("all opened", false);
+  // The chip would take the place of a single course.
+  const shown = all || codes.length <= SHOWN + 1 ? codes : codes.slice(0, SHOWN);
+  const more = codes.length - shown.length;
+  return (
+    <ul className="row">
+      {shown.map((code) => (
+        <li key={code}>
+          <CourseChip code={code} />
+        </li>
+      ))}
+      {more > 0 && (
+        <li>
+          <button
+            type="button"
+            className={`${own.chip} ${own.more}`}
+            onClick={() => animate("swap", () => setAll(true))}
+          >
+            {t.more(more)}
+            <Icon name="right" size={16} />
+          </button>
+        </li>
+      )}
+    </ul>
   );
 }
