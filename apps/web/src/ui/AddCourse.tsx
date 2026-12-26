@@ -74,7 +74,7 @@ export function AddCourseLarge({ course }: { course: Course }) {
         aria-label={t.removeName(code)}
         onClick={() => void planner.remove(code)}
       >
-        <Icon name="check" />
+        <Icon name="calendarCheck" size={22} />
         {t.addedLong}
       </Button>
     );
@@ -86,6 +86,7 @@ export function AddCourseLarge({ course }: { course: Course }) {
   }
   return (
     <Button look="primary" className={css.large} onClick={() => void planner.add(code)}>
+      <Icon name="calendarPlus" size={22} />
       {t.addLong}
     </Button>
   );
