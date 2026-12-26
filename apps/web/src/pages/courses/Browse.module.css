@@ -7,13 +7,14 @@
 
 .faculties > li {
   margin-bottom: 14px;
-  --band: 24px;
-  --from-edge: to bottom;
-  padding-block: calc(var(--band) + 10px) 14px;
+  padding-block: 0 14px;
+  overflow: clip;
   break-inside: avoid;
 }
 
+/* A bar along the top of the card, all of it a link. */
 .faculties h3 {
+  margin: 0 -24px 8px;
   font-size: 1.0625rem;
 }
 
@@ -30,10 +31,23 @@
 }
 
 .faculties h3 a {
-  align-items: flex-start;
-  padding: 7px 0;
-  color: var(--ink);
+  min-height: 48px;
+  padding: 8px 24px;
+  color: inherit;
   font-weight: 700;
+}
+
+.faculties h3 a:focus-visible {
+  outline-offset: -4px;
+  border-radius: 18px;
+}
+
+/* As high as the line of the name, and without a tile: the bar has its colour. */
+.faculties h3 svg[data-color] {
+  width: 24px;
+  height: 24px;
+  opacity: 1;
+  background: none;
 }
 
 .faculties a.subject {

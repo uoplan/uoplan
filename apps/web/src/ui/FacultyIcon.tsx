@@ -91,6 +91,9 @@ const KINDS: [RegExp, keyof typeof DRAWINGS][] = [
 const drawingOf = (faculty: string): Drawing =>
   DRAWINGS[KINDS.find(([about]) => about.test(faculty))?.[1] ?? "university"];
 
+/** The class with the colours of a faculty, for something with its name. */
+export const colorOf = (faculty: string) => `color-${drawingOf(faculty).color}`;
+
 /** For an element with the class `toned`. */
 export const toneOf = (faculty: string) =>
   ({ "--tone": `var(--mark${drawingOf(faculty).color})` }) as CSSProperties;
