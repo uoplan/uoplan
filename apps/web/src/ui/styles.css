@@ -359,13 +359,15 @@ svg {
 }
 
 /*
- * A band in the colour of a faculty, which `toneOf` gives, down the start of a course. As part
- * of the background it follows the round corners. What is in the card starts after it.
+ * A band in the colour of a faculty, which `toneOf` gives: down the start of a course, along
+ * the top of a faculty. As part of the background it follows the round corners. What is in
+ * the card starts after it.
  */
 .toned {
   --band: 28px;
+  --from-edge: to right;
   --dim: color-mix(in srgb, var(--tone) var(--tone-part), var(--panel));
-  background: linear-gradient(to right, var(--dim) var(--band), var(--panel) var(--band));
+  background: linear-gradient(var(--from-edge), var(--dim) var(--band), var(--panel) var(--band));
 }
 
 @media (max-width: 760px) {

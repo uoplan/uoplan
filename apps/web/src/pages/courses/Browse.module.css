@@ -7,7 +7,9 @@
 
 .faculties > li {
   margin-bottom: 14px;
-  padding-block: 14px;
+  --band: 14px;
+  --from-edge: to bottom;
+  padding-block: calc(var(--band) + 10px) 14px;
   break-inside: avoid;
 }
 
