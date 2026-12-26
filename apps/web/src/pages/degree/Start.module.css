@@ -3,7 +3,8 @@
   display: grid;
   flex: 1;
   place-items: center;
-  min-height: 66dvh;
+  /* Not of the height there is now, which grows when a phone hides its address bar. */
+  min-height: 66svh;
   padding: 40px 24px 10vh;
   border-radius: 20px;
   background: var(--panel);

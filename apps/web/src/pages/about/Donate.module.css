@@ -3,7 +3,7 @@
   grid-template-columns: 5fr 6fr;
   align-items: center;
   gap: 32px;
-  min-height: 62dvh;
+  min-height: 62svh;
   padding: 48px;
   border-radius: 20px;
   background: var(--panel);
