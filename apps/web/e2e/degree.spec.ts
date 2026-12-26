@@ -22,6 +22,18 @@ test("a chosen degree shows what is left and suggests courses that fit it", asyn
   await expect(page.getByRole("link", { name: /Computer Science, 2026/ })).toBeVisible();
 });
 
+test("a degree can be found by its faculty", async ({ page }) => {
+  await page.goto("/degree");
+  await page.getByRole("button", { name: /Faculty of Science/ }).click();
+  await expect(page.getByRole("heading", { name: "Faculty of Science" })).toBeFocused();
+  await page.getByRole("button", { name: "All faculties" }).click();
+  await page.getByRole("button", { name: /Faculty of Science/ }).click();
+  await page.getByRole("button", { name: /^Biology/ }).click();
+  await page.getByRole("button", { name: "Plant Science Option" }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("0 of 120 credits done");
+  await expect(page.getByText(/Biology.*Plant Science/).first()).toBeAttached();
+});
+
 /** What a file input gets: ITI 1120 and MAT 1341, passed in 2024. */
 function transcript() {
   const rows = [

@@ -1,4 +1,47 @@
-/* One sheet over the whole page, so that it is not taken for the home page. */
+/* Above the faculties, which the list of what is found lies over. */
+.search {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  gap: 18px;
+}
+
+.search h1 {
+  font-size: clamp(2rem, 1.5rem + 2.2vw, 2.75rem);
+}
+
+.fields {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 12px;
+}
+
+.fields > div:first-child {
+  flex: 0 1 640px;
+  min-width: 0;
+}
+
+.fields input {
+  height: 56px;
+}
+
+.fields svg:has(+ input) {
+  margin-top: 3px;
+}
+
+.fields [role="listbox"] {
+  top: 62px;
+}
+
+.fields label {
+  min-height: 56px;
+}
+
+.fields [role="status"] {
+  text-align: left;
+}
+
+/* One sheet over the whole page, while a program is being read. */
 .start {
   display: grid;
   flex: 1;
@@ -16,29 +59,6 @@
   width: 100%;
   max-width: 540px;
   text-align: center;
-}
-
-.ask h1 {
-  font-size: clamp(2rem, 1.5rem + 2.2vw, 2.75rem);
-}
-
-.ask input {
-  height: 56px;
-}
-
-.ask svg:has(+ input) {
-  margin-top: 3px;
-}
-
-.ask [role="listbox"] {
-  top: 62px;
-  text-align: left;
-}
-
-/* There from the start, so that nothing moves when it says something. */
-.ask [role="status"]:empty {
-  display: block;
-  min-height: calc(1.375em + 8px);
 }
 
 .making .ask {
@@ -71,6 +91,9 @@
 }
 
 @media (max-width: 760px) {
+  .fields > div:first-child {
+    flex-basis: 100%;
+  }
   .start {
     place-items: start center;
     padding: 32px 20px 24px;

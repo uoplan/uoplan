@@ -1,4 +1,4 @@
-/** The page before a program is chosen: one question. */
+/** The page before a program is chosen: search for it, or look for it by faculty. */
 
 import type { Degree } from "@uoplan/planner";
 import { useState } from "react";
@@ -7,8 +7,8 @@ import { school } from "../../app/data.ts";
 import { programTitle } from "../../app/programs.ts";
 import { schoolYear } from "../../app/termKeys.ts";
 import { defineText, useText } from "../../app/text.ts";
+import { Faculties } from "./Faculties.tsx";
 import { ProgramPicker, usePrograms } from "./ProgramPicker.tsx";
-import { Ring } from "./Ring.tsx";
 import css from "./Start.module.css";
 import { Transcript, withTranscript } from "./Transcript.tsx";
 
@@ -48,28 +48,29 @@ export function Start({ onSet }: Props) {
     const program = programs?.find(({ slug }) => slug === degree.programs[0]);
     onSet(degree, program ? programTitle(program.title) : "");
   };
+  const pick = (slug: string) => set({ ...draft, programs: [slug] });
   return (
-    <section className={css.start}>
-      <div className={css.ask}>
-        <Ring />
+    <>
+      <section className={css.search}>
         <h1 data-leaves>{t.title}</h1>
-        <ProgramPicker
-          year={draft.year}
-          except={[]}
-          autoFocus={hasMouse}
-          onPick={(slug) => set({ ...draft, programs: [slug] })}
-        />
-        {school.has.transcripts && (
-          <Transcript
-            needsProgram
-            onRead={(found) => {
-              const degree = withTranscript(draft, found);
-              if (degree.programs.length > 0) set(degree);
-              else setDraft(degree);
-            }}
-          />
-        )}
-      </div>
-    </section>
+        <div className={css.fields}>
+          <div>
+            <ProgramPicker year={draft.year} except={[]} autoFocus={hasMouse} onPick={pick} />
+          </div>
+          {school.has.transcripts && (
+            <Transcript
+              needsProgram
+              small
+              onRead={(found) => {
+                const degree = withTranscript(draft, found);
+                if (degree.programs.length > 0) set(degree);
+                else setDraft(degree);
+              }}
+            />
+          )}
+        </div>
+      </section>
+      <Faculties year={draft.year} onPick={pick} />
+    </>
   );
 }
