@@ -316,8 +316,11 @@ function activeSlots(node: Node, choice: Choice, active = new Set<string>()): Se
   return active;
 }
 
-/** With more combinations than this, options are tried one group at a time. */
-const MAX_COMBINATIONS = 16;
+/**
+ * With more combinations than this, options are tried one group at a time, which can miss
+ * the best of them. Programs have 90 at most, and all of 1000 take some 10 milliseconds.
+ */
+const MAX_COMBINATIONS = 1000;
 
 /** Picks the options that leave the least to do. */
 function chooseOptions(root: Node, slots: Node[], items: Item[], useful: ReadonlySet<string>) {

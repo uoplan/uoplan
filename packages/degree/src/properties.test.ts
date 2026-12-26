@@ -102,6 +102,29 @@ describe("evaluateDegree", () => {
     );
   });
 
+  // Found by the test above: with three groups of options, one at a time is not enough.
+  it("finds the options that fit best together", () => {
+    const oneOf = (...options: ProgramRule[][]): ProgramRule => ({
+      type: "options_group",
+      options: options.map((rows, i) => ({ type: "and", title: `Option ${i + 1}`, options: rows })),
+    });
+    const csi1000 = inSubject(3, "CSI", [1000]);
+    const rules = [
+      oneOf([csi1000, elective(6)], [from(3, "CSI 1100")], [course("CSI 1100")]),
+      oneOf([course("CSI 1100")], [csi1000]),
+      inSubject(3, "HIS"),
+      elective(3),
+      oneOf([csi1000], [csi1000], [inSubject(3, "CSI")]),
+    ];
+    const courses = ["HIS 3100", "MAT 2141", "CSI 3120", "CSI 1100"].map((c) => ({
+      code: c,
+      status: "done" as const,
+    }));
+    const left = (more: typeof courses) => evaluate(rules, withCredits([...courses, ...more])).left;
+    expect(left([])).toBe(3);
+    expect(left([{ code: "HIS 2100", status: "done" }])).toBe(3);
+  });
+
   it("does not depend on the order of the courses", () => {
     fc.assert(
       fc.property(program, taken, fc.infiniteStream(fc.nat()), (rules, courses, keys) => {
