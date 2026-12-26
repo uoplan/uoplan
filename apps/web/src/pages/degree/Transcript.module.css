@@ -1,3 +1,8 @@
+/* No wider than its words, except on a phone. */
+.transcript label {
+  width: fit-content;
+}
+
 .transcript p {
   padding: 8px 4px 0;
   color: var(--mute);
@@ -30,6 +35,9 @@
 }
 
 @media (max-width: 760px) {
+  .transcript label {
+    width: auto;
+  }
   .small label {
     flex-basis: 100%;
   }
