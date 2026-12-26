@@ -4,6 +4,7 @@ import { defineText, useText } from "../../app/text.ts";
 import { IconButton } from "../../ui/Button.tsx";
 import css from "./PanelHead.module.css";
 import { closeSide } from "./side.ts";
+import { useEscape } from "./useEscape.ts";
 
 const text = defineText({ en: { close: "Close" }, fr: { close: "Fermer" } });
 
@@ -20,12 +21,8 @@ export function PanelHead({ title, sub, color }: Props) {
   const ref = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
     ref.current?.focus({ preventScroll: true });
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape" && !event.defaultPrevented) closeSide();
-    };
-    document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
   }, []);
+  useEscape();
   return (
     <header className={`${css.head} ${color === undefined ? "" : `${css.tinted} color-${color}`}`}>
       <div className="grow">

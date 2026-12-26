@@ -14,7 +14,15 @@ import { CourseSearch } from "../../ui/CourseSearch.tsx";
 import { Icon } from "../../ui/Icon.tsx";
 import { Skeleton } from "../../ui/Skeleton.tsx";
 import { CourseCard } from "./CourseCard.tsx";
-import { openSide, point, takeFocus, toggleCourse, usePointed } from "./side.ts";
+import {
+  closeSide,
+  closeWith,
+  openSide,
+  point,
+  takeFocus,
+  toggleCourse,
+  usePointed,
+} from "./side.ts";
 import type { CourseSide } from "./side.ts";
 import css from "./Sidebar.module.css";
 
@@ -23,6 +31,7 @@ const text = defineText({
     open: (code: string) => `${code}, sections and options`,
     swap: "Swap for another course",
     remove: "Remove",
+    close: "Close",
     needed: "Next for your degree",
     popular: "Popular courses",
     elective: "Pick an elective for me",
@@ -38,6 +47,7 @@ const text = defineText({
     open: (code) => `${code}, sections et options`,
     swap: "Remplacer par un autre cours",
     remove: "Retirer",
+    close: "Fermer",
     needed: "À suivre pour votre diplôme",
     popular: "Cours populaires",
     elective: "Choisir un cours au choix pour moi",
@@ -135,65 +145,84 @@ export function ChosenCourses({ swap = true, open }: ChosenProps) {
   const shown = useLeaving(rows, (row) => row.code);
   return (
     <ul className={css.courses}>
-      {shown.map(({ item: { code, color, sub }, leaving }) =>
-        open?.code === code && !leaving ? (
-          <li key={code} className={css.card} data-row ref={intoView}>
-            <CourseCard side={open} />
-          </li>
-        ) : (
+      {shown.map(({ item: { code, color, sub }, leaving }) => {
+        const isOpen = open?.code === code && !leaving;
+        return (
           <li
             key={code}
-            className={`${css.course} color-${color}`}
+            data-open={isOpen || undefined}
             data-leaving={leaving || undefined}
             data-row
-            data-lit={code === pointed || undefined}
             inert={leaving}
-            onPointerEnter={(event) => event.pointerType === "mouse" && point(code)}
-            onPointerLeave={() => point()}
+            ref={isOpen ? intoView : undefined}
           >
-            <button
-              type="button"
-              className={css.open}
-              ref={(button) => takeFocus(code, button)}
-              aria-label={t.open(code)}
-              onClick={() => toggleCourse(code)}
+            <div
+              className={`${css.course} color-${color}`}
+              data-lit={(code === pointed && !isOpen) || undefined}
+              onPointerEnter={(event) => event.pointerType === "mouse" && point(code)}
+              onPointerLeave={() => point()}
             >
-              <b>{code}</b>
-              <span>{sub}</span>
-              {changed.includes(code) && (
-                <span className={css.changed}>
-                  <Icon name="warning" size={14} />
-                  {t.changed}
-                </span>
+              <button
+                type="button"
+                className={css.open}
+                ref={(button) => takeFocus(code, button)}
+                aria-label={t.open(code)}
+                aria-expanded={open === undefined ? undefined : isOpen}
+                onClick={() => toggleCourse(code)}
+              >
+                <b>{code}</b>
+                <span>{sub}</span>
+                {changed.includes(code) && (
+                  <span className={css.changed}>
+                    <Icon name="warning" size={14} />
+                    {t.changed}
+                  </span>
+                )}
+              </button>
+              {swap && !isOpen && (
+                <button
+                  type="button"
+                  className={css.action}
+                  aria-label={`${t.swap}: ${code}`}
+                  title={t.swap}
+                  onClick={() => openSide({ show: "swap", code })}
+                >
+                  <Icon name="swap" />
+                </button>
               )}
-            </button>
-            {swap && (
+              {isOpen && (
+                <button
+                  type="button"
+                  className={`${css.action} ${css.close}`}
+                  aria-label={`${t.close}: ${code}`}
+                  title={t.close}
+                  onClick={closeSide}
+                >
+                  <Icon name="down" />
+                </button>
+              )}
               <button
                 type="button"
                 className={css.action}
-                aria-label={`${t.swap}: ${code}`}
-                title={t.swap}
-                onClick={() => openSide({ show: "swap", code })}
+                aria-label={`${t.remove}: ${code}`}
+                title={t.remove}
+                onClick={(event) => {
+                  const remove = () => void planner.remove(code);
+                  if (isOpen) closeWith(remove);
+                  else remove();
+                  // With the keyboard, one would otherwise start again at the top of the page.
+                  if (event.detail === 0) {
+                    document.querySelector<HTMLElement>("#side input")?.focus();
+                  }
+                }}
               >
-                <Icon name="swap" />
+                <Icon name="close" size={16} />
               </button>
-            )}
-            <button
-              type="button"
-              className={css.action}
-              aria-label={`${t.remove}: ${code}`}
-              title={t.remove}
-              onClick={(event) => {
-                void planner.remove(code);
-                // With the keyboard, one would otherwise start again at the top of the page.
-                if (event.detail === 0) document.querySelector<HTMLElement>("#side input")?.focus();
-              }}
-            >
-              <Icon name="close" size={16} />
-            </button>
+            </div>
+            {isOpen && <CourseCard side={open} />}
           </li>
-        ),
-      )}
+        );
+      })}
     </ul>
   );
 }

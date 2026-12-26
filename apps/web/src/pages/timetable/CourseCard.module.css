@@ -1,0 +1,27 @@
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 14px 12px 10px;
+}
+
+.title {
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+  color: var(--mute);
+  font-size: 0.9375rem;
+}
+
+.title + .facts {
+  margin-top: -12px;
+}
+
+.facts b {
+  color: var(--ink);
+}

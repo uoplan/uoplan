@@ -1,25 +1,5 @@
-.facts {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  margin-top: 10px;
-  font-size: 0.9375rem;
-  font-weight: 600;
-}
-
-.facts b {
-  padding: 4px 12px;
-  border-radius: 20px;
-  background: var(--panel);
-}
-
-.facts a {
-  padding-block: 4px;
-  color: inherit;
-}
-
 .classes {
-  margin-top: -4px;
+  margin-block: -10px;
 }
 
 .classes > li + li {
@@ -135,7 +115,7 @@
   align-items: center;
   gap: 4px;
   min-height: 36px;
-  padding: 0 12px;
+  padding: 0;
   border: 0;
   background: transparent;
   color: var(--mute);
@@ -143,27 +123,26 @@
 }
 
 .rest p {
-  padding: 0 12px 4px;
+  padding-bottom: 4px;
 }
 
+/* Lesser things, one under the other at the end. */
 .actions {
   display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
+  flex-direction: column;
+  padding-top: 6px;
+  border-top: 1px solid var(--line);
 }
 
-.actions > * {
-  flex: 1 0 auto;
-  padding: 0 12px;
-}
-
-.never {
-  min-height: 36px;
-  margin-block: -4px -8px;
+.actions button {
+  width: 100%;
+  min-height: 40px;
+  padding: 0;
   border: 0;
   background: transparent;
   color: var(--mute);
   font-size: 0.9375rem;
+  text-align: left;
 }
 
 @media (hover: hover) {
@@ -172,11 +151,13 @@
   }
   .change:hover,
   .more:hover,
-  .never:hover {
+  .actions button:hover {
     color: var(--ink);
   }
 }
 
-.free button {
-  width: 100%;
+@media (max-width: 760px) {
+  .actions button {
+    min-height: 44px;
+  }
 }

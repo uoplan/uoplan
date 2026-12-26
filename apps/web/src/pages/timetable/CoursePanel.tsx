@@ -1,26 +1,19 @@
-/** A chosen course: its sections, and what can be done with it. */
-
-import { Link } from "@tanstack/react-router";
 import { patternOf, swapTo } from "@uoplan/planner";
 import type { Swap } from "@uoplan/planner";
 import type { People, Section } from "@uoplan/data/schema";
 import { termOf } from "@uoplan/data/term";
-import { courseSlug } from "@uoplan/data/words";
 import { useState } from "react";
-import type { CSSProperties } from "react";
 import { classType } from "../../app/classTypes.ts";
-import { school, useData, useLoaded } from "../../app/data.ts";
-import { letter, rating, titleIn } from "../../app/format.ts";
+import { useLoaded } from "../../app/data.ts";
+import { rating } from "../../app/format.ts";
 import { listOf, patternText } from "../../app/patterns.ts";
 import { planner, usePlan, useTerm } from "../../app/planner.ts";
 import { sectionTimes } from "../../app/sections.ts";
 import { defineText, useLanguage, useText } from "../../app/text.ts";
-import { Button } from "../../ui/Button.tsx";
 import { Fold } from "../../ui/Fold.tsx";
 import { Icon } from "../../ui/Icon.tsx";
 import css from "./CoursePanel.module.css";
-import { PanelHead } from "./PanelHead.tsx";
-import { closeSide, closeWith, openSide } from "./side.ts";
+import { closeWith } from "./side.ts";
 
 const text = defineText({
   en: {
@@ -35,13 +28,10 @@ const text = defineText({
     full: "Full",
     waitlist: "Waitlist",
     closed: "Closed",
-    average: "average",
     usually: "Often taught by",
-    swap: "Swap",
     remove: "Remove",
-    page: "Course page",
     never: "Remove and never suggest again",
-    free: "Let uoPlan choose the sections again",
+    free: "Let uoPlan choose the sections",
   },
   fr: {
     change: "Changer",
@@ -55,21 +45,23 @@ const text = defineText({
     full: "Complète",
     waitlist: "Liste d’attente",
     closed: "Fermée",
-    average: "moyenne",
     usually: "Souvent donné par",
-    swap: "Remplacer",
     remove: "Retirer",
-    page: "Page du cours",
     never: "Retirer et ne plus jamais suggérer",
     free: "Laisser uoPlan choisir les sections",
   },
 });
 
-export function CoursePanel({ code }: { code: string }) {
+interface Props {
+  code: string;
+  /** Where no row above has a button for it. */
+  canRemove?: boolean;
+}
+
+/** When a course is, and when it could be instead. */
+export function CoursePanel({ code, canRemove }: Props) {
   const t = useText(text);
-  const language = useLanguage();
   const plan = usePlan();
-  const course = useData()?.course(code);
   const snapshot = plan.snapshots[code];
   const chosen = plan.timetable[code] ?? {};
   const { value: swaps } = useLoaded(`${code} ${JSON.stringify(plan.timetable)}`, () =>
@@ -79,33 +71,9 @@ export function CoursePanel({ code }: { code: string }) {
   const { sections, people } = snapshot;
   const types = [...new Set(sections.map((s) => s.type))];
   const act = (action: () => void) => () => closeWith(action);
-  const average =
-    course && course.average > 0 && school.has.grades && `${letter(course.average)} ${t.average}`;
   return (
     <>
-      <PanelHead
-        title={code}
-        color={plan.colors[code]}
-        sub={
-          <>
-            {titleIn(language, snapshot)}
-            <span className={css.facts}>
-              {average && <b>{average}</b>}
-              <Link
-                to="/explore/course/$course"
-                params={{ course: courseSlug(code) }}
-                onClick={closeSide}
-              >
-                {t.page}
-              </Link>
-            </span>
-          </>
-        }
-      />
-      <ul
-        className={css.classes}
-        style={{ "--tint": `var(--c${plan.colors[code]})` } as CSSProperties}
-      >
+      <ul className={css.classes}>
         {types.map((type) => (
           <Class
             key={type}
@@ -118,20 +86,21 @@ export function CoursePanel({ code }: { code: string }) {
           />
         ))}
       </ul>
-      <Fold open={Boolean(plan.pins[code])} gap="14px" className={css.free}>
-        <Button look="quiet" onClick={() => void planner.unpin(code)}>
-          {t.free}
-        </Button>
-      </Fold>
       <div className={css.actions}>
-        <Button icon="swap" onClick={() => openSide({ show: "swap", code })}>
-          {t.swap}
-        </Button>
-        <Button onClick={act(() => void planner.remove(code))}>{t.remove}</Button>
+        <Fold open={Boolean(plan.pins[code])}>
+          <button type="button" onClick={() => void planner.unpin(code)}>
+            {t.free}
+          </button>
+        </Fold>
+        {canRemove && (
+          <button type="button" onClick={act(() => void planner.remove(code))}>
+            {t.remove}
+          </button>
+        )}
+        <button type="button" onClick={act(() => void planner.never(code))}>
+          {t.never}
+        </button>
       </div>
-      <button type="button" className={css.never} onClick={act(() => void planner.never(code))}>
-        {t.never}
-      </button>
     </>
   );
 }

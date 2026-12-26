@@ -34,6 +34,10 @@ export function openSide(side: Side): void {
   }
   animate(kindFor(side, "open"), () => useSide.setState({ side }));
 }
+/** Goes between the two sides of the course that is open, which stays where it is. */
+export function turnTo(side: CourseSide): void {
+  animate(isWide() ? "list" : "swap", () => useSide.setState({ side }));
+}
 /** Opens a course, or closes it when it is the one that is open. */
 export function toggleCourse(code: string): void {
   const { side } = useSide.getState();

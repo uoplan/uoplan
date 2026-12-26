@@ -31,54 +31,53 @@
   }
 }
 
-.course {
-  display: flex;
-  align-items: center;
+.courses > li {
   /* Or it could not start from nothing. */
   min-height: 0;
-  padding: 4px 4px 4px 0;
   border-radius: 10px;
   transition:
     opacity 0.18s,
     height 0.22s var(--ease),
-    padding 0.22s var(--ease),
-    margin 0.22s var(--ease),
-    box-shadow 0.2s;
+    margin 0.22s var(--ease);
+}
+
+/* The course that is open, among the others. */
+.courses > [data-open] {
+  background: var(--panel);
+}
+
+/* The rows under it close the gap, of which 6px are between two rows. */
+.courses > [data-leaving] {
+  height: 0;
+  margin-top: -6px;
+  overflow: hidden;
+  opacity: 0;
+}
+
+@starting-style {
+  .courses > li {
+    height: 0;
+    margin-top: -6px;
+    overflow: hidden;
+    opacity: 0;
+  }
+}
+
+/* Its row is the same when it is open, so that nothing in it moves. */
+.course {
+  display: flex;
+  align-items: center;
+  padding: 4px 4px 4px 0;
+  border-radius: 10px;
+  transition: box-shadow 0.2s;
 }
 
 .course[data-lit] {
   box-shadow: inset 0 0 0 1.5px color-mix(in srgb, currentcolor 45%, transparent);
 }
 
-/* The rows under it close the gap, of which 6px are between two rows. */
-.course[data-leaving] {
-  height: 0;
-  margin-top: -6px;
-  padding-block: 0;
-  overflow: hidden;
-  opacity: 0;
-}
-
-@starting-style {
-  .course {
-    height: 0;
-    margin-top: -6px;
-    padding-block: 0;
-    opacity: 0;
-  }
-}
-
-/* The course that is open, among the others. */
-.card {
-  --pad: 16px;
-  --pad-top: 12px;
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-  padding: var(--pad-top) var(--pad) var(--pad);
-  border-radius: 14px;
-  background: var(--panel);
-  overflow: clip;
+.close svg {
+  transform: rotate(180deg);
 }
 
 .open {

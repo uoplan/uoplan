@@ -6,7 +6,7 @@ import { usePhone } from "../../app/media.ts";
 import { usePlan, useTerm } from "../../app/planner.ts";
 import { defineText, useLanguage, useText } from "../../app/text.ts";
 import { Board } from "./Board.tsx";
-import { CourseCard } from "./CourseCard.tsx";
+import { CourseSheet } from "./CourseCard.tsx";
 import { PhoneCourses } from "./PhoneCourses.tsx";
 import { Preferences } from "./Preferences.tsx";
 import { SharedTimetable } from "./SharedTimetable.tsx";
@@ -45,7 +45,7 @@ function MyTimetable() {
         className={side && (isPhone || !course) ? `${css.panel} quiet-bar` : css.side}
       >
         {side?.show === "preferences" && <Preferences />}
-        {isPhone && course && <CourseCard side={course} />}
+        {isPhone && course && <CourseSheet side={course} />}
         {!isPhone && side?.show !== "preferences" && <Sidebar open={course} />}
       </aside>
       <Board />

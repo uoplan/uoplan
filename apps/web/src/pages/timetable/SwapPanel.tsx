@@ -9,34 +9,34 @@ import { defineText, useLanguage, useText } from "../../app/text.ts";
 import { CourseSearch } from "../../ui/CourseSearch.tsx";
 import { Icon } from "../../ui/Icon.tsx";
 import { Skeleton } from "../../ui/Skeleton.tsx";
-import { PanelHead } from "./PanelHead.tsx";
 import { closeWith } from "./side.ts";
 import css from "./SwapPanel.module.css";
 
 const text = defineText({
   en: {
-    title: (code: string) => `Swap ${code}`,
     search: "Search all courses",
-    stays: "Nothing else moves",
+    about: "These fit without moving your other classes, unless it says so.",
     moves: (courses: string) => `Moves ${courses}`,
     no: "Doesn’t fit",
   },
   fr: {
-    title: (code) => `Remplacer ${code}`,
     search: "Chercher un cours",
-    stays: "Rien d’autre ne bouge",
+    about: "Ces cours entrent sans déplacer les autres, sauf indication.",
     moves: (courses) => `Déplace ${courses}`,
     no: "N’entre pas",
   },
 });
 
+const SHOWN = 6;
+
+/** What could take the place of a course. */
 export function SwapPanel({ code }: { code: string }) {
   const t = useText(text);
   const language = useLanguage();
   const plan = usePlan();
   const { list } = useSuggestions();
   const [found, setFound] = useState<Course[]>([]);
-  const options = list && [...found, ...list.filter((c) => !found.includes(c))].slice(0, 8);
+  const options = list && [...found, ...list.filter((c) => !found.includes(c))].slice(0, SHOWN);
   const codes = options?.map((c) => c.code) ?? [];
   const { value: fits } = useLoaded(`${code} ${codes.join()}`, () =>
     planner.fitting(codes, { instead: code, allowMoves: true }),
@@ -46,15 +46,12 @@ export function SwapPanel({ code }: { code: string }) {
   };
   return (
     <>
-      <PanelHead
-        title={t.title(code)}
-        sub={titleIn(language, plan.snapshots[code] ?? { title: "" })}
-      />
       <CourseSearch
         placeholder={t.search}
         except={plan.courses}
         onPick={(course) => setFound([course, ...found.filter((c) => c !== course)])}
       />
+      <p className="mute small">{t.about}</p>
       <div className={css.list}>
         {options?.map((course) => {
           const fit = fits?.find((f) => f.course === course.code);
@@ -66,24 +63,19 @@ export function SwapPanel({ code }: { code: string }) {
               onClick={() => take(course)}
             >
               <span className="grow">
-                <b>{course.code}</b>
-                <span>{titleIn(language, course)}</span>
-                {fits ? (
-                  <span className={fit?.moves.length === 0 ? css.good : css.note}>
-                    {!fit
-                      ? t.no
-                      : fit.moves.length > 0
-                        ? t.moves(listOf(language, fit.moves))
-                        : t.stays}
-                  </span>
-                ) : (
-                  <Skeleton width={130} height={18} />
-                )}
+                <span className={css.head}>
+                  <b>{course.code}</b>
+                  {/* Beside the code, so that no row grows when it comes. */}
+                  {fits && (!fit || fit.moves.length > 0) && (
+                    <span>{fit ? t.moves(listOf(language, fit.moves)) : t.no}</span>
+                  )}
+                </span>
+                <span className={css.title}>{titleIn(language, course)}</span>
               </span>
               <Icon name="swap" />
             </button>
           );
-        }) ?? Array.from({ length: 4 }, (_, i) => <Skeleton key={i} height={88} />)}
+        }) ?? Array.from({ length: SHOWN }, (_, i) => <Skeleton key={i} height={57} />)}
       </div>
     </>
   );

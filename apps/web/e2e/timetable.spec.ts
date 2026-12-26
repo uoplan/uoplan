@@ -213,6 +213,48 @@ test("an open course stays among the others until something else is clicked", as
   await expect(change).toHaveCount(0);
 });
 
+/** Waits until everything has arrived where it goes. */
+const still = (page: Page) =>
+  expect
+    .poll(() =>
+      page.evaluate(() => document.getAnimations().every((a) => a.playState !== "running")),
+    )
+    .toBe(true);
+
+test("a course opens under its row, which does not move", async ({ page }) => {
+  await add(page, COURSES[0]);
+  await add(page, COURSES[2]);
+  const side = page.getByRole("complementary");
+  const remove = side.getByRole("button", { name: `Remove: ${COURSES[0]}` });
+  const row = side.getByRole("button", { name: `${COURSES[0]}, sections and options` });
+  await still(page);
+  const before = [await remove.boundingBox(), await row.boundingBox()];
+  await row.click();
+  await expect(side.getByRole("button", { name: /^Change the/ }).first()).toBeVisible();
+  await still(page);
+  expect([await remove.boundingBox(), await row.boundingBox()]).toEqual(before);
+
+  await side.getByRole("button", { name: "Swap course" }).click();
+  await expect(side.getByRole("combobox", { name: "Search all courses" })).toBeVisible();
+  await still(page);
+  expect([await remove.boundingBox(), await row.boundingBox()]).toEqual(before);
+
+  await side.getByRole("button", { name: `Close: ${COURSES[0]}` }).click();
+  await expect(side.getByRole("button", { name: "Swap course" })).toHaveCount(0);
+  await expect(row).toBeVisible();
+});
+
+test("a course can be swapped for another", async ({ page }) => {
+  await add(page, COURSES[0]);
+  const side = page.getByRole("complementary");
+  await side.getByRole("button", { name: `Swap for another course: ${COURSES[0]}` }).click();
+  const other = side.getByRole("listitem").getByRole("button", { name: /^PSY 1102/ });
+  await expect(other).toBeEnabled();
+  await other.click();
+  await expect(classes(page, COURSES[1]).first()).toBeVisible();
+  await expect(classes(page, COURSES[0])).toHaveCount(0);
+});
+
 test("a list of choices works with the keyboard alone", async ({ page }) => {
   const term = page.getByRole("combobox", { name: "Term" });
   const before = await term.innerText();
