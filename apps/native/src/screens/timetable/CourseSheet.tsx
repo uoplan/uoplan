@@ -83,7 +83,7 @@ export function CourseSheet({ code }: { code: string }) {
             sections={sections}
             people={snapshot.people}
             mine={chosen[type]}
-            swapFor={(id) => swaps && (swapTo(swaps, chosen, type, id) ?? null)}
+            swapFor={(id) => swaps && (swapTo(swaps, type, id) ?? null)}
           />
         ))}
       </Lines>

@@ -82,7 +82,7 @@ export function CoursePanel({ code, canRemove }: Props) {
             sections={sections}
             people={people}
             mine={chosen[type]}
-            swapFor={(id) => swaps && (swapTo(swaps, chosen, type, id) ?? null)}
+            swapFor={(id) => swaps && (swapTo(swaps, type, id) ?? null)}
           />
         ))}
       </ul>
@@ -140,7 +140,7 @@ function Class({ code, type, sections, people, mine, swapFor }: ClassProps) {
       type="button"
       className={css.option}
       onClick={() => {
-        if (swap) void planner.take(code, swap);
+        if (swap) void planner.take(code, swap, type);
         setOpen(false);
       }}
     >

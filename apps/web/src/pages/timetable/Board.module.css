@@ -47,6 +47,10 @@
   }
 }
 
+.history {
+  display: flex;
+}
+
 .stepper {
   display: flex;
   align-items: center;
@@ -122,5 +126,24 @@
   }
   .first {
     order: -1;
+  }
+  .history {
+    order: -2;
+  }
+  .history button {
+    width: 38px;
+  }
+}
+
+/* Less room beside the other buttons. The message after a change still offers to undo it. */
+@media (max-width: 385px) {
+  .history button:last-child {
+    display: none;
+  }
+}
+
+@media (max-width: 349px) {
+  .history {
+    display: none;
   }
 }

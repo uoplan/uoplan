@@ -1,10 +1,11 @@
-import { allMeetings, assignLanes, classSlots, swapTo, termWeeks } from "@uoplan/planner";
+import { allMeetings, assignLanes, classSlots, termWeeks } from "@uoplan/planner";
 import type { ClassSlot, Plan } from "@uoplan/planner";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { classType } from "../../app/classTypes.ts";
+import { hasMouse, usePhone } from "../../app/media.ts";
 import { useLeaving } from "../../app/motion.ts";
 import { createPortal } from "react-dom";
 import { openOverlay } from "../../app/overlay.ts";
-import { hasMouse } from "../../app/media.ts";
 import { planner, usePlan, usePlanner, useTerm } from "../../app/planner.ts";
 import { defineText, useLanguage, useText } from "../../app/text.ts";
 import { listOf } from "../../app/patterns.ts";
@@ -35,6 +36,8 @@ const text = defineText({
     position: (at: number, of: number) => `${at} of ${of}`,
     none: "No fit",
     save: "Save",
+    undo: "Undo",
+    redo: "Redo",
     section: (id: string) => `Section ${id}`,
     sections: (n: number) => `${n} sections`,
     stays: "Nothing else moves",
@@ -53,6 +56,8 @@ const text = defineText({
     position: (at, of) => `${at} sur ${of}`,
     none: "Aucun",
     save: "Enregistrer",
+    undo: "Annuler",
+    redo: "Rétablir",
     section: (id) => `Section ${id}`,
     sections: (n) => `${n} sections`,
     stays: "Rien d’autre ne bouge",
@@ -93,42 +98,31 @@ export function Board() {
 
   if (!term) return null;
 
-  /** The other sections of the class being dragged, each with what it would move. */
-  const spots = async ({ course, type }: ClassSlot): Promise<Spot[]> => {
-    const swaps = await planner.swaps(course);
+  /** The other times of the class being dragged, each with what else it would move. */
+  const spots = async ({ course, type, day, start, end }: ClassSlot): Promise<Spot[]> => {
+    const places = await planner.places(course, type);
     const now = timetable[course];
-    const byTimes = new Map<string, Spot[]>();
-    for (const section of snapshots[course].sections) {
-      if (section.type !== type || section.id === now[type]) continue;
-      const swap = swapTo(swaps, now, type, section.id);
-      if (!swap) continue;
-      const times = JSON.stringify(section.meetings);
-      const same = byTimes.get(times);
-      if (same) {
-        // Several sections at the same time make one spot.
-        const count = Number(same[0].section) + 1;
-        for (const spot of same)
-          Object.assign(spot, { section: String(count), title: t.sections(count) });
-        continue;
-      }
-      const note = swap.moves.length > 0 ? t.moves(listOf(language, swap.moves)) : t.stays;
-      byTimes.set(
-        times,
-        section.meetings.map(([day, start, end]) => ({
-          day,
-          start,
-          end,
-          title: t.section(section.id),
-          note,
-          section: "1",
+    return assignLanes(
+      places.flatMap(({ sections: [first, ...others], swap }) => {
+        const types = Object.keys(swap.sections)
+          .filter((other) => other !== type && now[other] && now[other] !== swap.sections[other])
+          .map((other) => classType(language, other).toLowerCase());
+        const moves = [...types, ...swap.moves];
+        const spot = {
+          title: others.length > 0 ? t.sections(others.length + 1) : t.section(first.id),
+          note: moves.length > 0 ? t.moves(listOf(language, moves)) : t.stays,
+          section: JSON.stringify(first.meetings),
           lane: 0,
           lanes: 1,
-          take: () => void planner.take(course, swap),
-        })),
-      );
-    }
-    return assignLanes(
-      [...byTimes].flatMap(([times, list]) => list.map((spot) => ({ ...spot, section: times }))),
+          take: () => void planner.take(course, swap, type),
+        };
+        return (
+          first.meetings
+            .map((meeting) => ({ ...spot, day: meeting[0], start: meeting[1], end: meeting[2] }))
+            // A class put back where it was stays as it is.
+            .filter((s) => s.day !== day || s.start !== start || s.end !== end)
+        );
+      }),
     );
   };
 
@@ -141,6 +135,7 @@ export function Board() {
         <h1>
           <TermSelect />
         </h1>
+        <History />
         {courses.length > 0 && (
           <>
             <div className={`${css.toggles} wide-only`}>
@@ -237,6 +232,53 @@ export function QuickToggles() {
       />
     </>
   );
+}
+
+/**
+ * Takes back what was done to the timetable, step by step, or does it again. On a phone it
+ * sits in the bar at the top.
+ */
+function History() {
+  const t = useText(text);
+  const isPhone = usePhone();
+  const canUndo = usePlanner((s) => s.past.length > 0);
+  const canRedo = usePlanner((s) => s.future.length > 0);
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      const { target, metaKey, ctrlKey, altKey, shiftKey } = event;
+      const isTyping = target instanceof HTMLInputElement && target.value !== "";
+      if (altKey || !(metaKey || ctrlKey) || isTyping) return;
+      if (document.querySelector("dialog[open]")) return;
+      const key = event.key.toLowerCase();
+      if (key === "z") void (shiftKey ? planner.redo() : planner.undo());
+      else if (key === "y" && ctrlKey) void planner.redo();
+      else return;
+      event.preventDefault();
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, []);
+  if (!canUndo && !canRedo) return null;
+  const buttons = (
+    <div className={css.history}>
+      <IconButton
+        icon="undo"
+        label={t.undo}
+        look="quiet"
+        disabled={!canUndo}
+        onClick={() => void planner.undo()}
+      />
+      <IconButton
+        icon="redo"
+        label={t.redo}
+        look="quiet"
+        disabled={!canRedo}
+        onClick={() => void planner.redo()}
+      />
+    </div>
+  );
+  const bar = isPhone && document.querySelector("#bar-actions");
+  return bar ? createPortal(buttons, bar) : buttons;
 }
 
 function Stepper() {

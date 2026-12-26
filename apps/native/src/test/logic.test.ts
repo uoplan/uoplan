@@ -1,6 +1,6 @@
 import { fromTranscript } from "@site/app/transcript";
 import { parseTranscript } from "@uoplan/exchange/transcript";
-import type { Plan, Swap } from "@uoplan/planner";
+import type { Place } from "@uoplan/planner";
 import { redirectSystemPath } from "../app/+native-intent";
 import { findProfessors } from "../screens/courses/Professors";
 import { minutesOf } from "../screens/timetable/clock";
@@ -70,19 +70,13 @@ test("reminders come at 9 the day before, soonest first, and not too late", () =
   ]);
 });
 
-test("a class can go to its other sections, together when at the same time", () => {
-  const lecture = (id: string, hour: number) => ({ id, type: "LEC", meetings: [at(0, hour)] });
-  const plan = {
-    timetable: { "CSI 2110": { LEC: "A" } },
-    snapshots: {
-      "CSI 2110": {
-        sections: [lecture("A", 8), lecture("B", 10), lecture("C", 10), lecture("D", 12)],
-      },
-    },
-  } as unknown as Plan;
-  const swaps = ["B", "C"].map((id) => ({ sections: { LEC: id }, moves: {} }) as unknown as Swap);
-  const spots = spotsFor({ course: "CSI 2110", type: "LEC" } as never, plan, swaps);
-  expect(spots.map(({ start, sections }) => [start, sections])).toEqual([[600, ["B", "C"]]]);
+test("a class can go to each time of its other sections, on each of their days", () => {
+  const lecture = (id: string) => ({ id, type: "LEC", meetings: [at(0, 10), at(2, 12)] });
+  const place = { sections: ["B", "C"].map(lecture), swap: {} } as unknown as Place;
+  expect(spotsFor([place]).map(({ day, start, sections }) => [day, start, sections])).toEqual([
+    [0, 600, ["B", "C"]],
+    [2, 720, ["B", "C"]],
+  ]);
 });
 
 test("finds professors by the start of their names, best known first", () => {

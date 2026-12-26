@@ -73,8 +73,8 @@ export function Board() {
           faded={problem !== null}
           actions={{
             open: openCourse,
-            spots: async (slot) => spotsFor(slot, plan, await planner.swaps(slot.course)),
-            take: (course, { swap }) => void planner.take(course, swap),
+            spots: async (slot) => spotsFor(await planner.places(slot.course, slot.type)),
+            take: ({ course, type }, { swap }) => void planner.take(course, swap, type),
             block: (blocks) => void planner.block(blocks),
           }}
         />

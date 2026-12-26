@@ -28,20 +28,20 @@ const text = defineText({
     awayShort: "Not on",
     blocked: "Blocked",
     unblock: (when: string) => `Unblock ${when}`,
-    resize: "Drag to change the end",
+    start: "Drag to change the start",
+    end: "Drag to change the end",
     label: (what: string, when: string) => `${what}, ${when}`,
     online: "online",
-    alone: "No other section fits this timetable",
   },
   fr: {
     away: "Pas cette semaine",
     awayShort: "Absent",
     blocked: "Bloqué",
     unblock: (when) => `Débloquer ${when}`,
-    resize: "Glisser pour changer la fin",
+    start: "Glisser pour changer le début",
+    end: "Glisser pour changer la fin",
     label: (what, when) => `${what}, ${when}`,
     online: "en ligne",
-    alone: "Aucune autre section n’entre dans cet horaire",
   },
 });
 
@@ -126,9 +126,12 @@ export function Week({
   const grid = useRef<HTMLDivElement>(null);
   const [drag, setDrag] = useState<Drag | null>(null);
   const [painting, setPainting] = useState<Block | null>(null);
-  const [resizing, setResizing] = useState<{ index: number; end: number } | null>(null);
+  /** The blocked time that is being dragged, and where it is now. */
+  const [held, setHeld] = useState<{ index: number; block: Block } | null>(null);
   /** The block that was just painted, which is there already. */
   const [painted, setPainted] = useState<string>();
+  /** Where blocks were before they were dragged: they are not there any more, so nothing fades. */
+  const [taken, setTaken] = useState<string[]>([]);
   /** The half hour under the mouse, which a drag would start to block. */
   const [hint, setHint] = useState<Block | null>(null);
   /** The click that ends a drag must not open the class. */
@@ -184,7 +187,6 @@ export function Week({
     let over: Spot | undefined;
     const find = async () => {
       spots = await actions.spots(slot);
-      if (spots.length === 0) say(t.alone);
       setDrag((now) => now && { ...now, spots });
     };
     startDrag(event, {
@@ -213,6 +215,12 @@ export function Week({
     });
   };
 
+  /** What a block is part of is there at once. */
+  const showPainted = (all: Block[], { day, start }: Block) => {
+    const whole = all.find((b) => b.day === day && b.start <= start && start < b.end);
+    setPainted(whole && keyOfBlock(whole));
+  };
+
   const paint = (event: ReactPointerEvent) => {
     if (!actions) return;
     setPainted(undefined);
@@ -235,31 +243,53 @@ export function Week({
         setPainting(null);
         if (!dropped) return;
         const all = merged([...blocked, block]);
-        const whole = all.find(
-          (b) => b.day === block.day && b.start <= block.start && block.start < b.end,
-        );
-        setPainted(whole && keyOfBlock(whole));
+        showPainted(all, block);
         actions.block(all);
       },
     });
   };
 
-  const resize = (index: number) => (event: ReactPointerEvent) => {
-    event.stopPropagation();
-    let { end } = blocked[index];
-    startDrag(event, {
-      start: () => setResizing({ index, end }),
-      move: (at) => {
-        const { minute } = spotAt(at);
-        end = Math.max(blocked[index].start + STEP, Math.round(minute / STEP) * STEP);
-        setResizing({ index, end });
-      },
-      end: (dropped) => {
-        setResizing(null);
-        if (dropped) actions?.block(blocked.map((b, i) => (i === index ? { ...b, end } : b)));
-      },
-    });
-  };
+  /** Drags a blocked time: all of it, or only where it starts or ends. */
+  const dragBlock =
+    (index: number, part: "all" | "start" | "end") => (event: ReactPointerEvent) => {
+      event.stopPropagation();
+      if (!actions) return;
+      const before = blocked[index];
+      const length = before.end - before.start;
+      const first = spotAt(event);
+      let block = before;
+      dragged.current = false;
+      startDrag(event, {
+        start: () => {
+          dragged.current = true;
+          setHint(null);
+          setHeld({ index, block });
+        },
+        move: (at) => {
+          const { day, minute } = spotAt(at);
+          const snap = (to: number) => Math.round(to / STEP) * STEP;
+          if (part === "start") {
+            block = { ...before, start: Math.min(before.end - STEP, snap(minute)) };
+          } else if (part === "end") {
+            block = { ...before, end: Math.max(before.start + STEP, snap(minute)) };
+          } else {
+            const start = snap(before.start + minute - first.minute);
+            const top = Math.max(from, Math.min(to - length, start));
+            block = { day, start: top, end: top + length };
+          }
+          setHeld({ index, block });
+        },
+        end: (dropped) => {
+          setHeld(null);
+          const isSame = keyOfBlock(block) === keyOfBlock(before) && block.end === before.end;
+          if (!dropped || isSame) return;
+          const all = merged(blocked.map((b, i) => (i === index ? block : b)));
+          showPainted(all, block);
+          setTaken((all) => [...all, keyOfBlock(before)]);
+          actions.block(all);
+        },
+      });
+    };
 
   const hover = (event: ReactPointerEvent) => {
     const isFree =
@@ -337,18 +367,25 @@ export function Week({
         )}
         {blocks.map(({ key, item: block, leaving }) => {
           const i = blocked.indexOf(block);
-          const shown = resizing && resizing.index === i ? { ...block, end: resizing.end } : block;
+          if (leaving && taken.includes(key)) return null;
+          const isHeld = held !== null && held.index === i;
+          const shown = isHeld ? held.block : block;
           const when = `${dayName(language, block.day)} ${time(block.start)}`;
           return (
             <div
               key={key}
               className={css.place}
               style={place(shown)}
-              data-still={key === painted || shown !== block || undefined}
+              data-still={key === painted || isHeld || undefined}
+              data-held={isHeld || undefined}
               data-leaving={leaving || undefined}
               inert={leaving}
             >
-              <div className={css.blocked} onPointerDown={(event) => event.stopPropagation()}>
+              <div
+                className={css.blocked}
+                data-movable={actions && true}
+                onPointerDown={dragBlock(i, "all")}
+              >
                 <span>
                   {t.blocked}
                   <small>
@@ -361,11 +398,19 @@ export function Week({
                       type="button"
                       aria-label={t.unblock(when)}
                       title={t.unblock(when)}
-                      onClick={() => actions.block(blocked.filter((_, j) => j !== i))}
+                      onClick={() => {
+                        // The click that ends a drag, where the button is all of it.
+                        if (!dragged.current) {
+                          setTaken([]);
+                          actions.block(blocked.filter((_, j) => j !== i));
+                        }
+                        dragged.current = false;
+                      }}
                     >
                       <Icon name="close" size={14} />
                     </button>
-                    <i title={t.resize} onPointerDown={resize(i)} />
+                    <i data-end="start" title={t.start} onPointerDown={dragBlock(i, "start")} />
+                    <i data-end="end" title={t.end} onPointerDown={dragBlock(i, "end")} />
                   </>
                 )}
               </div>

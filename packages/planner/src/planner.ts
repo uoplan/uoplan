@@ -7,9 +7,10 @@
  */
 
 import type { Course, SchoolData } from "@uoplan/data";
-import type { CourseCode, Term, TermId } from "@uoplan/data/schema";
+import type { CourseCode, Section, Term, TermId } from "@uoplan/data/schema";
 import { createStore } from "zustand/vanilla";
 import type { StoreApi } from "zustand/vanilla";
+import { sectionsOf } from "./calendar.ts";
 import type { CourseSnapshot, Snapshots } from "./calendar.ts";
 import type {
   Addition,
@@ -22,6 +23,8 @@ import type {
   Timetable,
   Wishes,
 } from "./engine.ts";
+import { distance, follow, goHome, homesIn, sameSections, settleIn } from "./homes.ts";
+import type { Homes } from "./homes.ts";
 import { COLORS, emptyPlan, readSaved, writeSaved } from "./state.ts";
 import type { Degree, Plan, Preferences, Saved, Storage } from "./state.ts";
 import type { SchoolId } from "@uoplan/data/school";
@@ -49,15 +52,33 @@ export interface PlannerState extends Saved {
   problem: Problem | null;
   /** Courses whose saved section changed or disappeared since the last visit. */
   changed: CourseCode[];
-  /** What the last change was, for the undo message. */
+  /** What the last change was, for the message that offers to undo it. */
   undo: {
     what: Change;
     /** One, or a list of several. */
     course?: string;
-    plan: Plan;
-    preferences: Preferences;
   } | null;
+  /** Before each change to this term since the page was opened, the last one at the end. */
+  past: Step[];
+  /** What was undone, the next one to do again at the end. */
+  future: Step[];
 }
+
+export interface Step {
+  plan: Plan;
+  preferences: Preferences;
+  homes: Homes | null;
+}
+
+/** Another time for a class. */
+export interface Place {
+  /** Those that meet then, the one that is taken first. */
+  sections: Section[];
+  swap: Swap;
+}
+
+/** Steps kept to undo. */
+const STEPS = 100;
 
 export interface PlannerParts {
   school: SchoolId;
@@ -78,6 +99,11 @@ export class Planner {
   private readonly terms = new Map<TermId, Promise<LoadedTerm>>();
   /** Counts changes, so that an answer to an old question is dropped. */
   private turn = 0;
+  private homes: Homes | null = null;
+  /** The ways each course was taken since the page was opened, the latest last. */
+  private readonly seen = new Map<string, Record<string, string>[]>();
+  /** Looking through the timetables is one step, however many are looked at. */
+  private isLooking = false;
 
   constructor(private readonly parts: PlannerParts) {
     const saved = readSaved(parts.storage, parts.school);
@@ -89,6 +115,8 @@ export class Planner {
       problem: null,
       changed: [],
       undo: null,
+      past: [],
+      future: [],
     }));
     this.store.subscribe((state, before) => {
       const keys = ["term", "terms", "plans", "preferences", "degree"] as const;
@@ -126,7 +154,8 @@ export class Planner {
   }
 
   chooseTerm(term: TermId): Promise<void> {
-    this.store.setState({ term, results: null, problem: null, changed: [], undo: null });
+    this.forget();
+    this.store.setState({ term, results: null, problem: null, changed: [] });
     return this.arrange({ keep: true });
   }
 
@@ -158,8 +187,9 @@ export class Planner {
     await this.arrange({ keep: true });
   }
 
-  /** Puts one course in another's place. */
   /**
+   * Puts one course in another's place.
+   *
    * `make` runs the change, all of it at once: the page can go from the old
    * timetable to the new one in one step, without one in between.
    */
@@ -194,6 +224,7 @@ export class Planner {
 
   /** Opens a timetable made elsewhere: a shared link or an import. */
   async open(term: TermId, timetable: Timetable): Promise<void> {
+    if (term !== this.state.term) this.forget();
     this.store.setState({ term });
     this.remember("cleared");
     this.change({ ...emptyPlan, courses: Object.keys(timetable), timetable, pins: timetable });
@@ -201,13 +232,35 @@ export class Planner {
   }
 
   undo(): Promise<void> {
-    const { undo, term } = this.state;
-    if (!undo || !term) return Promise.resolve();
-    this.change(undo.plan);
-    this.store.setState({ undo: null, preferences: undo.preferences });
+    return this.go("past", "future");
+  }
+
+  redo(): Promise<void> {
+    return this.go("future", "past");
+  }
+
+  private go(from: "past" | "future", to: "past" | "future"): Promise<void> {
+    const { term, [from]: steps, [to]: others } = this.state;
+    const step = steps.at(-1);
+    if (!step || !term) return Promise.resolve();
+    const { plan, preferences, homes } = step;
+    const now = this.step();
+    this.isLooking = false;
+    this.homes = homes;
+    // All at once, so that a change is never saved in part.
+    this.store.setState({
+      plans: { ...this.state.plans, [term]: plan },
+      preferences,
+      undo: null,
+      ...({ [from]: steps.slice(0, -1), [to]: [...others, now] } as Pick<
+        PlannerState,
+        "past" | "future"
+      >),
+    });
     return this.arrange({ keep: true });
   }
 
+  /** Lets the message go. The change can still be undone. */
   forgetUndo(): void {
     this.store.setState({ undo: null });
   }
@@ -219,27 +272,124 @@ export class Planner {
     const { results } = this.state;
     const timetable = results?.timetables[at];
     if (!results || !timetable) return;
+    if (!this.isLooking) this.remember();
+    this.isLooking = true;
     this.change({ timetable });
     this.store.setState({ results: { ...results, at }, changed: [] });
   }
 
-  /** Every other way of taking a course, and what each would move. */
+  /**
+   * Every other way of taking a course, and what each would move. Those that change the
+   * least come first, and then those the student had before.
+   */
   async swaps(code: CourseCode): Promise<Swap[]> {
-    const { arranger } = await this.loaded([code]);
-    return arranger.swaps(this.wishes(), this.plan.timetable, code);
+    const { courses, timetable: now, pins } = this.plan;
+    const loaded = await this.loaded([code, ...courses]);
+    const { arranger, snapshots } = loaded;
+    const wishes = this.wishes();
+    const homes = homesIn(now, this.homes);
+    this.see(now);
+
+    // Another course that the student put somewhere can still make room. A full section
+    // is no choice, except one that the student has or had.
+    const has = (course: string, type: string, id: string) =>
+      this.seen.get(this.keyOf(course))?.some((sections) => sections[type] === id);
+    const isOpen = (timetable: Timetable) =>
+      Object.keys(timetable).every((course) =>
+        sectionsOf(timetable, snapshots, course).every(
+          (s) => s.status !== "full" || has(course, s.type, s.id),
+        ),
+      );
+    const others = Object.keys(pins).some((course) => course !== code);
+    const found = [
+      ...arranger.swaps(wishes, now, code),
+      ...(others ? arranger.swaps({ ...wishes, pins: {} }, now, code) : []),
+      ...(wishes.includeFull
+        ? []
+        : arranger
+            .swaps({ ...wishes, pins: {}, includeFull: true }, now, code)
+            .filter((swap) => isOpen(swap.timetable))),
+    ];
+
+    const isAllowed = this.checker(loaded);
+    const best = new Map<string, Swap>();
+    for (const swap of found) {
+      const timetable = goHome(swap.timetable, homes, snapshots, isAllowed, code);
+      const moves = Object.keys(now).filter(
+        (course) => course !== code && !sameSections(now[course], timetable[course]),
+      );
+      const key = keyOfSections(swap.sections);
+      const other = best.get(key);
+      const next = { ...swap, timetable, moves };
+      if (!other || compare(changes(next, code, homes), changes(other, code, homes)) < 0) {
+        best.set(key, next);
+      }
+    }
+    const had = this.seen.get(this.keyOf(code)) ?? [];
+    const chosen = homes.of[code]?.chosen ?? {};
+    const rank = (swap: Swap) => {
+      const { sections } = swap;
+      const types = Object.entries(sections);
+      return [
+        ...changes(swap, code, homes),
+        types.filter(([type, id]) => chosen[type] !== id).length,
+        types.filter(([type, id]) => now[code]?.[type] !== id).length,
+        -had.findLastIndex((before) => sameSections(before, sections)),
+      ];
+    };
+    return [...best.values()]
+      .map((swap) => ({ swap, rank: rank(swap) }))
+      .toSorted((a, b) => compare(a.rank, b.rank))
+      .map(({ swap }) => swap);
   }
 
-  /** Takes a swap: its sections stay put from now on. */
-  async take(code: CourseCode, swap: Swap): Promise<void> {
+  /** The other times for a class of a course. */
+  async places(code: CourseCode, type: string): Promise<Place[]> {
+    const swaps = await this.swaps(code);
+    const { snapshots, timetable } = this.plan;
+    const all = (snapshots[code]?.sections ?? []).filter((s) => s.type === type);
+    const timesOf = (section: Section | undefined) => JSON.stringify(section?.meetings ?? []);
+    const now = timesOf(all.find((s) => s.id === timetable[code]?.[type]));
+    const had = (this.seen.get(this.keyOf(code)) ?? []).map((sections) => sections[type]);
+    // The one it had before, or else the best one.
+    const homes = homesIn(timetable, this.homes);
+    const rank = ({ section, swap }: { section: Section; swap: Swap }) => [
+      ...changes(swap, code, homes),
+      -had.lastIndexOf(section.id),
+      -(section.rating ?? 0),
+      -(section.grade ?? 0),
+    ];
+    const elsewhere = all.filter((s) => s.meetings.length > 0 && timesOf(s) !== now);
+    return [...new Set(elsewhere.map(timesOf))].flatMap((times): Place[] => {
+      const options = elsewhere
+        .filter((section) => timesOf(section) === times)
+        .flatMap((section) => {
+          const swap = swapTo(swaps, type, section.id);
+          return swap ? [{ section, swap }] : [];
+        })
+        .toSorted((a, b) => compare(rank(a), rank(b)));
+      const [first] = options;
+      return first ? [{ sections: options.map((o) => o.section), swap: first.swap }] : [];
+    });
+  }
+
+  /** Takes a swap: its sections stay put from now on. `type`: the class that was chosen. */
+  async take(code: CourseCode, swap: Swap, type?: string): Promise<void> {
+    this.remember();
+    const { timetable: now, pins } = this.plan;
+    this.homes = settleIn(homesIn(now, this.homes), code, swap.timetable, type);
+    this.see(swap.timetable);
     this.change({
       timetable: swap.timetable,
-      pins: { ...this.plan.pins, [code]: swap.sections },
+      // What had to make room for it is held where it is now.
+      pins: pick(swap.timetable, [...Object.keys(pins), code]),
     });
     await this.arrange({ keep: true });
   }
 
   /** Lets the site choose the sections again. */
   async unpin(code?: CourseCode): Promise<void> {
+    this.remember();
     const pins = { ...this.plan.pins };
     if (code) delete pins[code];
     this.change({ pins: code ? pins : {} });
@@ -247,20 +397,28 @@ export class Planner {
   }
 
   async block(blocked: Block[]): Promise<void> {
+    this.remember();
+    const homes = homesIn(this.plan.timetable, this.homes);
     this.change({ blocked: merged(blocked) });
-    await this.arrange({ near: true });
+    await this.arrange({ near: true, homes });
   }
 
   async prefer(changes: Partial<Preferences>): Promise<void> {
+    this.remember();
+    await this.setPreferences(changes);
+  }
+
+  private async setPreferences(changes: Partial<Preferences>): Promise<void> {
     this.store.setState({ preferences: { ...this.state.preferences, ...changes } });
     await this.arrange();
   }
 
   /** Lets go of what the student asked for, all of it at once. */
   async allow(rules: readonly Rule[]): Promise<void> {
+    this.remember();
     const on = (rule: Rule) => rules.includes(rule);
     this.change({ ...(on("blocked") && { blocked: [] }), ...(on("pins") && { pins: {} }) });
-    await this.prefer({
+    await this.setPreferences({
       ...(on("earliest") && { earliest: undefined }),
       ...(on("latest") && { latest: undefined }),
       ...(on("daysOff") && { daysOff: [] }),
@@ -309,8 +467,9 @@ export class Planner {
    * Finds the timetables for the current plan.
    * - `keep`: the timetable shown stays first as long as it is still possible
    * - `near`: the first is the one that changes the fewest courses
+   * - `homes`: where courses that have to move go back to when they can
    */
-  private async arrange(how: { keep?: boolean; near?: boolean } = {}): Promise<void> {
+  private async arrange(how: How = {}): Promise<void> {
     const turn = ++this.turn;
     const before = this.plan;
     const { term } = this.state;
@@ -330,12 +489,17 @@ export class Planner {
   }
 
   /** Puts the best timetables for the current courses in place. */
-  private settle(loaded: LoadedTerm, how: { keep?: boolean; near?: boolean }): void {
+  private settle(loaded: LoadedTerm, how: How): void {
     const before = this.plan;
+    this.see(before.timetable);
     const snapshots = pick(loaded.snapshots, before.courses);
     const found = loaded.arranger.arrange(this.wishes());
     const { timetables, at } = this.order(found, before, loaded, how);
     const timetable = timetables[at];
+    if (timetable) {
+      this.see(timetable);
+      if (how.homes) this.homes = follow(how.homes, timetable);
+    }
     this.change({ snapshots, ...(timetable ? { timetable } : {}) });
     this.store.setState({
       status: "idle",
@@ -350,28 +514,58 @@ export class Planner {
   private order(
     found: Arranged,
     before: Plan,
-    { arranger, snapshots }: LoadedTerm,
-    how: { keep?: boolean; near?: boolean },
+    loaded: LoadedTerm,
+    how: How,
   ): { timetables: Timetable[]; at: number } {
     const { timetables } = found;
+    const { arranger, snapshots } = loaded;
     const current = pick(before.timetable, before.courses);
     if (timetables.length === 0 || Object.keys(current).length === 0) return { timetables, at: 0 };
-    if (how.keep) {
-      const at = timetables.findIndex((t) => same(t, current));
-      if (at >= 0) return { timetables, at };
-      const complete = before.courses.every((c) => current[c]);
-      const real = complete && changedCourses(before, current, snapshots).length === 0;
-      if (real && arranger.arrange({ ...this.wishes(), pins: current }).total > 0) {
-        return { timetables: [current, ...timetables], at: 0 };
-      }
+    if (!how.keep && !how.near) return { timetables, at: 0 };
+    const at = timetables.findIndex((t) => same(t, current));
+    if (how.keep && at >= 0) return { timetables, at };
+    const canStay =
+      at >= 0 ||
+      (before.courses.every((c) => current[c]) &&
+        changedCourses(before, current, snapshots).length === 0 &&
+        this.isPossible(arranger, current));
+    const moved = (t: Timetable) =>
+      Object.keys(current).filter((c) => !sameSections(t[c], current[c])).length;
+    const near = canStay ? current : timetables.reduce((a, b) => (moved(b) < moved(a) ? b : a));
+    const first = how.homes ? goHome(near, how.homes, snapshots, this.checker(loaded)) : near;
+    return { timetables: [first, ...timetables.filter((t) => !same(t, first))], at: 0 };
+  }
+
+  /** Tells whether a course may be taken that way by itself, as far as the student's rules go. */
+  private checker({ arranger }: LoadedTerm) {
+    const known = new Map<string, boolean>();
+    return (course: CourseCode, sections: Record<string, string>): boolean => {
+      const key = `${course} ${keyOfSections(sections)}`;
+      const answer = known.get(key) ?? this.isPossible(arranger, { [course]: sections });
+      known.set(key, answer);
+      return answer;
+    };
+  }
+
+  /** Whether these courses can be taken just so. */
+  private isPossible(arranger: Arranger, timetable: Timetable): boolean {
+    const courses = Object.keys(timetable);
+    const { timetables } = arranger.arrange({ ...this.wishes(), courses, pins: timetable });
+    // A course may also be possible without the types of class that are pinned.
+    return timetables.some((other) => same(other, timetable));
+  }
+
+  private keyOf(code: CourseCode): string {
+    return `${this.state.term} ${code}`;
+  }
+
+  /** Remembers how the courses are taken. */
+  private see(timetable: Timetable): void {
+    for (const [code, sections] of Object.entries(timetable)) {
+      const key = this.keyOf(code);
+      const before = this.seen.get(key) ?? [];
+      this.seen.set(key, [...before.filter((other) => !sameSections(other, sections)), sections]);
     }
-    if (how.keep || how.near) {
-      const moved = (t: Timetable) =>
-        Object.keys(current).filter((c) => !sameSections(t[c], current[c])).length;
-      const nearest = timetables.reduce((a, b) => (moved(b) < moved(a) ? b : a));
-      return { timetables: [nearest, ...timetables.filter((t) => t !== nearest)], at: 0 };
-    }
-    return { timetables, at: 0 };
   }
 
   /** The current term's engine, with the subjects of `codes` in it. */
@@ -411,11 +605,59 @@ export class Planner {
     this.store.setState({ plans: { ...plans, [term]: plan } });
   }
 
-  private remember(what: Change, course?: string): void {
+  private step(): Step {
     const { preferences } = this.state;
-    this.store.setState({ undo: { what, course, plan: this.plan, preferences }, changed: [] });
+    return { plan: this.plan, preferences, homes: this.homes };
+  }
+
+  /** Before each change. Only one that has to be told about gets a message. */
+  private remember(what?: Change, course?: string): void {
+    this.isLooking = false;
+    this.store.setState({
+      past: [...this.state.past, this.step()].slice(-STEPS),
+      future: [],
+      undo: what ? { what, course } : null,
+      changed: [],
+    });
+  }
+
+  /** The steps are those of one term. */
+  private forget(): void {
+    this.isLooking = false;
+    this.homes = null;
+    this.store.setState({ past: [], future: [], undo: null });
   }
 }
+
+interface How {
+  keep?: boolean;
+  near?: boolean;
+  homes?: Homes;
+}
+
+/**
+ * How far it leaves the other courses from where the student has them, whether it brings
+ * back the last timetable, and how many courses it moves.
+ */
+const changes = ({ timetable, moves }: Swap, code: CourseCode, homes: Homes): number[] => {
+  const last = homes.earlier.at(-1);
+  return [
+    Object.keys(timetable)
+      .filter((course) => course !== code)
+      .reduce((all, course) => all + distance(homes, course, timetable[course]), 0),
+    last && same(last, timetable) ? 0 : 1,
+    moves.length,
+  ];
+};
+
+const keyOfSections = (sections: Record<string, string>): string =>
+  JSON.stringify(Object.entries(sections).toSorted(([a], [b]) => (a < b ? -1 : 1)));
+
+/** Compares lists of numbers by the first that differs. */
+const compare = (a: number[], b: number[]): number => {
+  const i = a.findIndex((n, at) => n !== b[at]);
+  return i < 0 ? 0 : a[i] - b[i];
+};
 
 /** Blocks that overlap become one. */
 export function merged(blocks: readonly Block[]): Block[] {
@@ -430,20 +672,8 @@ export function merged(blocks: readonly Block[]): Block[] {
 }
 
 /** The way of taking a course with this section that changes the least. */
-export function swapTo(
-  swaps: Swap[],
-  now: Record<string, string>,
-  type: string,
-  section: string,
-): Swap | undefined {
-  const changes = (swap: Swap) =>
-    swap.moves.length * 10 +
-    Object.entries(swap.sections).filter(([t, id]) => t !== type && now[t] !== id).length;
-  return swaps
-    .filter((swap) => swap.sections[type] === section)
-    .sort((a, b) => changes(a) - changes(b))
-    .at(0);
-}
+export const swapTo = (swaps: Swap[], type: string, section: string): Swap | undefined =>
+  swaps.find((swap) => swap.sections[type] === section);
 
 export const planOf = (state: Pick<Saved, "term" | "plans">): Plan =>
   (state.term && state.plans[state.term]) || emptyPlan;
@@ -530,14 +760,6 @@ function without(plan: Plan, code: CourseCode): Plan {
 function pick<T>(record: Record<string, T>, keys: string[]): Record<string, T> {
   return Object.fromEntries(keys.flatMap((k) => (k in record ? [[k, record[k]]] : [])));
 }
-
-const sameSections = (
-  a: Record<string, string> | undefined,
-  b: Record<string, string> | undefined,
-): boolean => {
-  const [x, y] = [Object.entries(a ?? {}), b ?? {}];
-  return x.length === Object.keys(y).length && x.every(([type, id]) => y[type] === id);
-};
 
 const same = (a: Timetable, b: Timetable): boolean =>
   Object.keys(a).length === Object.keys(b).length &&

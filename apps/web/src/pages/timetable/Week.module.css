@@ -278,6 +278,11 @@
   transition: filter 0.2s;
 }
 
+/* Clear of the handle. */
+.blocked > span {
+  margin-top: 7px;
+}
+
 .blocked small {
   display: block;
   color: var(--mute);
@@ -291,7 +296,7 @@
   flex: none;
   width: 28px;
   height: 28px;
-  margin: -3px 0;
+  margin: 4px 0 -3px;
   padding: 0;
   border: 0;
   border-radius: 8px;
@@ -299,19 +304,42 @@
   transition: background-color 0.15s;
 }
 
-/* The handle at the bottom. */
+.blocked[data-movable] {
+  cursor: grab;
+}
+
+.place[data-held] {
+  z-index: 4;
+}
+
+.place[data-held] .blocked {
+  box-shadow: 0 12px 28px rgb(0 0 0 / 20%);
+  cursor: grabbing;
+}
+
+/* The handles at the top and at the bottom. */
 .blocked i {
   position: absolute;
   inset: auto 0 0;
-  height: 12px;
+  /* What is between them moves all of it. */
+  height: min(10px, 30%);
   cursor: ns-resize;
   touch-action: none;
+}
+
+.blocked i[data-end="start"] {
+  inset: 0 0 auto;
+}
+
+.blocked i[data-end="start"]::after {
+  top: 3px;
+  bottom: auto;
 }
 
 .blocked i::after {
   content: "";
   position: absolute;
-  bottom: 4px;
+  bottom: 3px;
   left: 50%;
   width: 28px;
   height: 3px;
@@ -319,6 +347,30 @@
   background: var(--mute);
   transition: width 0.2s var(--ease);
   transform: translateX(-50%);
+}
+
+/* The time would be under the handle. */
+@container (max-height: 58px) {
+  .blocked small {
+    display: none;
+  }
+}
+
+/* An hour. */
+@container (max-height: 38px) {
+  .blocked > span {
+    margin-top: 2px;
+  }
+  .blocked button {
+    margin-top: -1px;
+  }
+}
+
+/* Half an hour has no room for the handles, but they are still there. */
+@container (max-height: 30px) {
+  .blocked i::after {
+    opacity: 0;
+  }
 }
 
 /* A phone on its side: rather scroll than read half a line. */

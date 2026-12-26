@@ -15,7 +15,6 @@ import { Platform, StyleSheet, Vibration, View } from "react-native";
 import type { ViewStyle } from "react-native";
 import { Gesture, GestureDetector } from "react-native-gesture-handler";
 import Animated, { LinearTransition } from "react-native-reanimated";
-import { say } from "../../state/overlay";
 import { defineText, useLanguage, useText } from "../../state/text";
 import { useColors, useCourseColors } from "../../state/theme";
 import { Words } from "../../ui/Words";
@@ -28,14 +27,12 @@ const text = defineText({
     away: "Not this week",
     awayShort: "Not on",
     online: "online",
-    alone: "No other section fits this timetable",
     sections: (n: number) => `${n} sections`,
   },
   fr: {
     away: "Pas cette semaine",
     awayShort: "Absent",
     online: "en ligne",
-    alone: "Aucune autre section n’entre dans cet horaire",
     sections: (n) => `${n} sections`,
   },
 });
@@ -49,7 +46,7 @@ interface Props {
     open: (course: string) => void;
     /** Where else the class could go. */
     spots: (slot: ClassSlot) => Promise<Spot[]>;
-    take: (course: string, spot: Spot) => void;
+    take: (slot: ClassSlot, spot: Spot) => void;
     block: (blocked: Block[]) => void;
   };
   faded?: boolean;
@@ -109,7 +106,6 @@ export function Week({ slots, colors, blocked = [], actions, faded }: Props) {
     if (!actions) return;
     try {
       const spots = await actions.spots(slot);
-      if (spots.length === 0) say(t.alone);
       if (held.current?.slot === slot) update({ ...held.current, spots });
     } catch {
       update(null);
@@ -142,7 +138,7 @@ export function Week({ slots, colors, blocked = [], actions, faded }: Props) {
       .onFinalize((_, finished) => {
         const over = held.current?.over;
         update(null);
-        if (finished && over) actions?.take(slot.course, over);
+        if (finished && over) actions?.take(slot, over);
       });
   };
 
