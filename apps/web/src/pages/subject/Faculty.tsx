@@ -8,7 +8,7 @@ import { weighted } from "../../app/marks.ts";
 import { Page } from "../../app/Page.tsx";
 import { defineText, useLanguage, useText } from "../../app/text.ts";
 import { BackLink } from "../../ui/BackLink.tsx";
-import { FacultyIcon } from "../../ui/FacultyIcon.tsx";
+import { colorOf, FacultyIcon } from "../../ui/FacultyIcon.tsx";
 import { ShowMore } from "../../ui/ShowMore.tsx";
 import { Skeleton } from "../../ui/Skeleton.tsx";
 import type { Way } from "./fields.ts";
@@ -88,7 +88,7 @@ function Details({ faculty, subjects }: Props) {
   return (
     <Page title={nameIn(language, faculty)}>
       <BackLink to="/explore">{t.courses}</BackLink>
-      <h1 className={css.name}>
+      <h1 className={`${css.name} ${colorOf(faculty.slug)}`}>
         {nameIn(language, faculty)}
         <FacultyIcon faculty={faculty.slug} large />
       </h1>

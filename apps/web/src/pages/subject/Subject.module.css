@@ -71,10 +71,21 @@
   font-size: 1.125rem;
 }
 
+/* In the colour of the faculty, as its card on the page before. */
 .name {
   display: flex;
   align-items: center;
   gap: 16px;
+  padding: 24px;
+  border-radius: 20px;
+}
+
+/* Without a tile: the header has its colour. */
+.name svg[data-color] {
+  width: 60px;
+  height: 60px;
+  margin-block: -4px;
+  background: none;
 }
 
 .fields > li {
@@ -148,6 +159,15 @@
 @media (max-width: 760px) {
   .level {
     --side: 18px;
+  }
+
+  .name {
+    padding: 18px;
+  }
+
+  .name svg[data-color] {
+    width: 48px;
+    height: 48px;
   }
 
   .fields > li {
