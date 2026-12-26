@@ -1,6 +1,8 @@
 .sheet {
+  --gap: 40px;
+  --line-at: 200px;
   display: grid;
-  gap: 40px;
+  gap: var(--gap);
   padding: 44px 48px;
   border-radius: 20px;
   background: var(--panel);
@@ -13,8 +15,28 @@
 
 /* The month stays beside its entries. */
 .month {
+  position: relative;
   display: grid;
   grid-template-columns: 200px minmax(0, 1fr);
+}
+
+/* The line goes on through the space between months, from the first dot. */
+.month::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: calc(-1 * var(--gap));
+  left: var(--line-at);
+  width: 2px;
+  background: var(--line);
+}
+
+.month:first-of-type::before {
+  top: 14px;
+}
+
+.month:last-of-type::before {
+  bottom: 0;
 }
 
 .month h2 {
@@ -31,8 +53,7 @@
 .month ul {
   display: grid;
   gap: 30px;
-  padding-left: 32px;
-  border-left: 2px solid var(--line);
+  padding-left: 34px;
 }
 
 .month li {
@@ -75,19 +96,23 @@
 
 @media (max-width: 760px) {
   .sheet {
-    gap: 28px;
+    --gap: 28px;
+    --line-at: 6px;
     padding: 24px 20px;
   }
   .month {
     grid-template-columns: minmax(0, 1fr);
     gap: 12px;
   }
+  .month:first-of-type::before {
+    top: 54px;
+  }
   .month h2 {
     position: static;
+    padding-left: 30px;
   }
   .month ul {
-    margin-left: 6px;
-    padding-left: 22px;
+    padding-left: 30px;
   }
   .month li::before {
     left: -29px;
