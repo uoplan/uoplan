@@ -101,13 +101,13 @@
   -webkit-line-clamp: 2;
 }
 
-/* The week itself, at the size of a stamp. */
+/* The week itself, as wide as the page. */
 .yours {
   display: flex;
-  align-items: stretch;
-  gap: 16px;
-  padding: 10px 10px 10px 20px;
-  border-radius: 18px;
+  flex-direction: column;
+  gap: 14px;
+  padding: 18px 20px 20px;
+  border-radius: 20px;
   background: var(--panel);
   color: var(--ink);
   transition:
@@ -115,20 +115,19 @@
     box-shadow 0.15s;
 }
 
-.yours > span {
-  align-self: center;
+.yours .head {
+  flex-wrap: nowrap;
+  font-size: 1.1875rem;
 }
 
 .yours .week {
-  width: 210px;
-  height: 116px;
+  height: 260px;
 }
 
 .codes {
   display: flex;
   flex-wrap: wrap;
   gap: 5px;
-  margin-top: 8px;
 }
 
 .codes i {
@@ -200,10 +199,9 @@
     min-height: 44px;
   }
   .yours {
-    padding-left: 16px;
+    padding: 14px 14px 16px;
   }
   .yours .week {
-    width: 118px;
-    height: auto;
+    height: 220px;
   }
 }

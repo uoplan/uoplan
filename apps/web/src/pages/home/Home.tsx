@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { classSlots } from "@uoplan/planner";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { Failed } from "../../app/Failed.tsx";
 import { termName, titleIn } from "../../app/format.ts";
@@ -60,6 +61,12 @@ export function Home() {
   const [left, setLeft] = useState<typeof now>();
   const { courses, colors, list, forDegree: isNeeded } = left ?? now;
   const failed = usePlanner((s) => s.status === "failed");
+  // The week has the others.
+  const placed = new Set(
+    term && classSlots(term, plan.timetable, plan.snapshots).map(({ course }) => course),
+  );
+  const isPlaced = placed.size > 0;
+  const unplaced = courses.filter((code) => !placed.has(code));
   useTitle("");
   if (failed && !term) return <Failed isPage />;
   const add = ({ code }: { code: string }) => {
@@ -73,17 +80,20 @@ export function Home() {
       <CourseSearch large autoFocus={hasMouse} except={courses} onPick={add} />
       {courses.length > 0 && term && (
         <Link to="/schedule" className={css.yours}>
-          <span className="grow">
+          <span className={css.head}>
             <b>{t.yours(termName(language, term))}</b>
+            <Icon name="right" />
+          </span>
+          {isPlaced && <SmallWeek named className={css.week} />}
+          {unplaced.length > 0 && (
             <span className={css.codes}>
-              {courses.map((code) => (
+              {unplaced.map((code) => (
                 <i key={code} className={`color-${colors[code]}`}>
                   {code}
                 </i>
               ))}
             </span>
-          </span>
-          <SmallWeek className={css.week} />
+          )}
         </Link>
       )}
       {list?.length !== 0 && (

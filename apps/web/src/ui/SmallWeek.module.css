@@ -1,27 +1,65 @@
+/* A column for each day, on a ground of its own. */
 .week {
-  position: relative;
+  display: flex;
   flex: none;
+  flex-direction: column;
   overflow: hidden;
   border-radius: 12px;
-  box-shadow: inset 0 0 0 1px var(--line);
+  background:
+    repeating-linear-gradient(
+      to right,
+      transparent 0 calc(100% / var(--days) - 2px),
+      var(--panel) calc(100% / var(--days) - 2px) calc(100% / var(--days))
+    ),
+    var(--bg);
+}
+
+.days {
+  display: flex;
+  padding: 8px 0 4px;
+  color: var(--mute);
+  font-size: 0.8125rem;
+  text-align: center;
+}
+
+.days b {
+  flex: 1;
+  font-weight: 600;
+}
+
+.hours {
+  position: relative;
+  flex: 1;
 }
 
 .week span {
   position: absolute;
-  padding: 1px;
+  padding: 1px 3px 1px 1px;
   transition:
     top 0.28s var(--ease),
     left 0.28s var(--ease),
     height 0.28s var(--ease);
 }
 
-.week i {
-  display: block;
+/* So small, the usual colours of the courses look washed out. */
+.week i[class] {
+  display: flex;
+  align-items: center;
+  justify-content: center;
   height: 100%;
-  border-radius: 4px;
+  overflow: hidden;
+  border-radius: 5px;
+  background: color-mix(in srgb, var(--tone) var(--tone-part), var(--panel));
+  color: var(--on-tone);
+  font-size: 0.75rem;
+  font-style: normal;
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
 }
 
-/* So small and without text, the usual colours of the courses look washed out. */
-.week i[class] {
-  background: color-mix(in srgb, var(--tone) var(--tone-part), var(--panel));
+@media (max-width: 760px) {
+  .week i[class] {
+    font-size: 0.625rem;
+  }
 }
