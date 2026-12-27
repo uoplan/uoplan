@@ -98,7 +98,10 @@ function spread(transition: ViewTransition): void {
     pseudoElement: "::view-transition-new(root)",
   });
   // Paused, it holds the transition open for as long as there are splashes.
-  new Animation(effect).pause();
+  const hold = new Animation(effect);
+  hold.pause();
+  // It would hold every later transition open too, and no click reaches the page in one.
+  void transition.finished.finally(() => hold.cancel());
   const draw = (now: number) => {
     const last = splashes?.at(-1);
     if (!last) return;

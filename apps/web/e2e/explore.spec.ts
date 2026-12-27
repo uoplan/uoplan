@@ -70,3 +70,17 @@ test("the first course brings the timetable to the side of the explore pages", a
   await row.getByRole("button").last().click();
   await expect(page.locator("#chosen")).toHaveCount(0);
 });
+
+test("the bar can be used after the other theme", async ({ page }) => {
+  await page.goto("/explore");
+  const bar = page.locator("#bar");
+  await bar.getByRole("button", { name: "Switch between light and dark" }).click();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  await page.waitForFunction(() => !document.documentElement.matches(":active-view-transition"));
+  await bar.getByRole("link", { name: "Degree", exact: true }).click();
+  await expect(page).toHaveURL("/degree");
+  // A transition that never ends would lie over the page.
+  await page.waitForFunction(() => !document.documentElement.matches(":active-view-transition"));
+  await bar.getByRole("link", { name: "Courses", exact: true }).click();
+  await expect(page).toHaveURL("/explore");
+});
