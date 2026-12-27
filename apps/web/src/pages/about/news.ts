@@ -98,6 +98,36 @@ export const NEWS: NewsEntry[] = [
     },
   },
   {
+    month: "2026-12-01",
+    en: {
+      title: "Grades and ratings, term by term",
+      body: [
+        "Pick a term on a course or a professor’s page to see how students answered the survey that term.",
+        "Professor pages also show the grades they gave in each term.",
+      ],
+    },
+    fr: {
+      title: "Notes et évaluations, session par session",
+      body: [
+        "Choisissez une session sur la page d’un cours ou d’un professeur pour voir les réponses des étudiants au sondage de cette session.",
+        "Les pages des professeurs montrent aussi les notes données à chaque session.",
+      ],
+    },
+  },
+  {
+    month: "2026-12-01",
+    en: {
+      title: "Find online courses",
+      body: ["A new filter shows only the courses you can take without coming to campus."],
+    },
+    fr: {
+      title: "Trouvez des cours en ligne",
+      body: [
+        "Un nouveau filtre ne montre que les cours que vous pouvez suivre sans venir au campus.",
+      ],
+    },
+  },
+  {
     month: "2026-09-01",
     en: {
       title: "Bring your timetable from uoZone",
