@@ -95,6 +95,10 @@
   line-height: 1.3;
 }
 
+.few .names:has(~ [data-fill]) {
+  margin-bottom: 0;
+}
+
 .names > .average,
 .names > span > span {
   display: block;

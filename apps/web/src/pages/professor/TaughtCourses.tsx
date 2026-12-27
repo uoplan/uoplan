@@ -43,7 +43,9 @@ export function TaughtCourses({ taught, few }: Props) {
     (a, b) => Number(listed.has(b.course.code)) - Number(listed.has(a.course.code)),
   );
   const cards = (shown: readonly TaughtCourse[]) =>
-    shown.map((one) => <Card key={one.course.code} {...one} teaching={taught.teaching} />);
+    shown.map((one) => (
+      <Card key={one.course.code} {...one} teaching={taught.teaching} fill={few} />
+    ));
   if (few) {
     return (
       <>
@@ -62,9 +64,13 @@ export function TaughtCourses({ taught, few }: Props) {
   );
 }
 
-type CardProps = TaughtCourse & Pick<Taught, "teaching">;
+type CardProps = TaughtCourse &
+  Pick<Taught, "teaching"> & {
+    /** The grades take the height that a taller card beside it leaves. */
+    fill: boolean;
+  };
 
-function Card({ course, counts: all, terms: past, teaching }: CardProps) {
+function Card({ course, counts: all, terms: past, teaching, fill }: CardProps) {
   const t = useText(text);
   const language = useLanguage();
   const [chosen, setChosen] = useState<TermId | null>(null);
@@ -120,7 +126,9 @@ function Card({ course, counts: all, terms: past, teaching }: CardProps) {
       {past.length > 0 && (
         <TermStrip terms={past} chosen={chosen} onChoose={setChosen} onPoint={setPointed} />
       )}
-      {students > 0 && <Histogram series={[{ counts }]} within={all} height={84} brief />}
+      {students > 0 && (
+        <Histogram series={[{ counts }]} within={all} height={84} brief fill={fill} />
+      )}
     </CourseCard>
   );
 }

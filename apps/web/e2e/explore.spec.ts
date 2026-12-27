@@ -229,3 +229,11 @@ test("a page opened before two new releases still goes on", async ({ page }) => 
     .click();
   await expect(page.getByRole("heading", { level: 1 })).toContainText(/degree/i);
 });
+
+test("the grades of a professor with one course fill their card", async ({ page }) => {
+  await page.goto("/explore/professor/vida-dujmovic");
+  const card = page.getByRole("article").filter({ hasText: "ITI 1120" });
+  const title = (await card.getByText("Introduction to Computing I").boundingBox())!;
+  const terms = (await card.getByText("All terms").boundingBox())!;
+  expect(terms.y - title.y - title.height).toBeLessThan(40);
+});
