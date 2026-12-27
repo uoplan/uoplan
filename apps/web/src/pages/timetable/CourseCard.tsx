@@ -4,13 +4,13 @@ import { useEffect, useRef } from "react";
 import { school, useData } from "../../app/data.ts";
 import { letter, titleIn } from "../../app/format.ts";
 import { useGrowth } from "../../app/motion.ts";
-import { usePlan } from "../../app/planner.ts";
+import { planner, usePlan } from "../../app/planner.ts";
 import { defineText, useLanguage, useText } from "../../app/text.ts";
-import { IconButton } from "../../ui/Button.tsx";
+import { Button, IconButton } from "../../ui/Button.tsx";
 import css from "./CourseCard.module.css";
 import { CoursePanel } from "./CoursePanel.tsx";
 import { PanelHead } from "./PanelHead.tsx";
-import { closeSide, turnTo } from "./side.ts";
+import { closeSide, closeWith, turnTo } from "./side.ts";
 import type { CourseSide } from "./side.ts";
 import { SwapPanel } from "./SwapPanel.tsx";
 import { useEscape } from "./useEscape.ts";
@@ -19,10 +19,12 @@ const text = defineText({
   en: {
     average: "average",
     swap: "Swap course",
+    remove: "Remove",
   },
   fr: {
     average: "moyenne",
     swap: "Remplacer",
+    remove: "Retirer",
   },
 });
 
@@ -74,6 +76,7 @@ function Inside({ side: { show, code }, isSheet }: { side: CourseSide; isSheet?:
   const course = useData()?.course(code);
   const isSwap = show === "swap";
   const box = useGrowth<HTMLDivElement>(show);
+  const turn = () => turnTo({ show: isSwap ? "course" : "swap", code });
   return (
     <>
       <div className={css.head}>
@@ -92,20 +95,29 @@ function Inside({ side: { show, code }, isSheet }: { side: CourseSide; isSheet?:
             </span>
           )}
         </p>
-        <IconButton
-          icon="swap"
-          label={t.swap}
-          aria-pressed={isSwap}
-          className={css.swap}
-          onClick={() => turnTo({ show: isSwap ? "course" : "swap", code })}
-        />
-      </div>
-      <div ref={box} className={css.inside}>
-        {isSwap ? (
-          <SwapPanel key={code} code={code} />
-        ) : (
-          <CoursePanel key={code} code={code} canRemove={isSheet} />
+        {!isSheet && (
+          <IconButton
+            icon="swap"
+            label={t.swap}
+            aria-pressed={isSwap}
+            className={css.swap}
+            onClick={turn}
+          />
         )}
+      </div>
+      {/* On a computer the row above has a button to remove it. */}
+      {isSheet && (
+        <div className={css.actions}>
+          <Button icon="swap" pressed={isSwap} onClick={turn}>
+            {t.swap}
+          </Button>
+          <Button icon="close" onClick={() => closeWith(() => void planner.remove(code))}>
+            {t.remove}
+          </Button>
+        </div>
+      )}
+      <div ref={box} className={css.inside}>
+        {isSwap ? <SwapPanel key={code} code={code} /> : <CoursePanel key={code} code={code} />}
       </div>
     </>
   );

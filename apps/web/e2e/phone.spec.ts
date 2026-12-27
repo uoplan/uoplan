@@ -92,3 +92,26 @@ test.describe("in Firefox on an iPhone", () => {
     expect(above.y + above.height).toBeLessThan(box.y);
   });
 });
+
+test("a course can be found from any page and removed again", async ({ page }) => {
+  await page.goto("/degree");
+  const tabs = page.getByRole("navigation", { name: "Main" });
+  await tabs.getByRole("button", { name: "Search" }).tap();
+  const sheet = page.getByRole("dialog", { name: "Find a course" });
+  await expect(sheet.getByRole("searchbox")).toBeFocused();
+  await sheet.getByRole("searchbox").fill("psy 1101");
+  await sheet.getByRole("button", { name: "Add PSY 1101 to your timetable" }).tap();
+  await sheet.getByRole("link", { name: /PSY 1101/ }).tap();
+  await expect(page).toHaveURL(/\/explore\/course\/psy-?1101/);
+  await expect(sheet).toBeHidden();
+  await tabs.getByRole("link", { name: "Timetable", exact: true }).tap();
+  await page.getByRole("button", { name: "PSY 1101", exact: true }).tap();
+  await page.getByRole("button", { name: "Remove", exact: true }).tap();
+  await expect(page.getByRole("button", { name: "PSY 1101", exact: true })).toBeHidden();
+  await tabs.getByRole("button", { name: "Search" }).tap();
+  await sheet.getByRole("searchbox").fill("mat 1341");
+  await sheet.getByRole("button", { name: "Add MAT 1341 to your timetable" }).tap();
+  await sheet.getByRole("button", { name: "Close" }).tap();
+  await page.getByRole("button", { name: "Remove: MAT 1341" }).tap();
+  await expect(page.getByRole("button", { name: "MAT 1341", exact: true })).toBeHidden();
+});

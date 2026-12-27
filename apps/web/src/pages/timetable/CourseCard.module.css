@@ -39,3 +39,9 @@
 .swap:not([aria-pressed="true"]) {
   border-color: transparent;
 }
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}

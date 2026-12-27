@@ -1,12 +1,16 @@
 import { planner, usePlan } from "../../app/planner.ts";
 import { defineText, useText } from "../../app/text.ts";
+import { Icon } from "../../ui/Icon.tsx";
 import { CourseSearch } from "../../ui/CourseSearch.tsx";
 import { QuickToggles } from "./Board.tsx";
 import css from "./PhoneCourses.module.css";
 import { openSide } from "./side.ts";
 import { FillButton, Suggestions } from "./Sidebar.tsx";
 
-const text = defineText({ en: { add: "Add a course" }, fr: { add: "Ajouter un cours" } });
+const text = defineText({
+  en: { add: "Add a course", remove: "Remove" },
+  fr: { add: "Ajouter un cours", remove: "Retirer" },
+});
 
 /** On a phone, what the sidebar holds goes below the week. */
 export function PhoneCourses() {
@@ -19,14 +23,18 @@ export function PhoneCourses() {
       </div>
       <div className={css.courses}>
         {courses.map((code) => (
-          <button
-            key={code}
-            type="button"
-            className={`color-${colors[code]}`}
-            onClick={() => openSide({ show: "course", code })}
-          >
-            {code}
-          </button>
+          <div key={code} className={`color-${colors[code]}`}>
+            <button type="button" onClick={() => openSide({ show: "course", code })}>
+              {code}
+            </button>
+            <button
+              type="button"
+              aria-label={`${t.remove}: ${code}`}
+              onClick={() => void planner.remove(code)}
+            >
+              <Icon name="close" size={16} />
+            </button>
+          </div>
         ))}
       </div>
       <CourseSearch

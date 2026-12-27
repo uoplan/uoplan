@@ -24,14 +24,14 @@ export const NEWS: NewsEntry[] = [
       title: "A new uoPlan",
       body: [
         "We rebuilt the whole site. It is simpler, it opens faster, and everything works on a phone.",
-        "Your timetable, your courses and your degree are now three pages, always one click apart.",
+        "Your timetable, your courses and your degree are now three pages, always one click apart. On a phone, Search is there too, at the bottom of every page.",
       ],
     },
     fr: {
       title: "Un nouveau uoPlan",
       body: [
         "Nous avons refait tout le site. Il est plus simple, s’ouvre plus vite et fonctionne en entier sur un téléphone.",
-        "Votre horaire, vos cours et votre diplôme sont maintenant trois pages, toujours à un clic l’une de l’autre.",
+        "Votre horaire, vos cours et votre diplôme sont maintenant trois pages, toujours à un clic l’une de l’autre. Sur un téléphone, la recherche y est aussi, au bas de chaque page.",
       ],
     },
   },

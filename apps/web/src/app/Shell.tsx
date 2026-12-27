@@ -5,6 +5,7 @@ import { IconButton } from "../ui/Button.tsx";
 import { Icon } from "../ui/Icon.tsx";
 import type { IconName } from "../ui/Icon.tsx";
 import { Logo } from "../ui/Logo.tsx";
+import { openSearch } from "../pages/courses/SearchSheet.tsx";
 import { DegreeButton } from "./DegreeButton.tsx";
 import { Footer } from "./Footer.tsx";
 import { MenuButton } from "./Menu.tsx";
@@ -21,6 +22,7 @@ const text = defineText({
     timetable: "Timetable",
     courses: "Courses",
     degree: "Degree",
+    search: "Search",
     theme: "Switch between light and dark",
     skip: "Skip to the page",
   },
@@ -30,6 +32,7 @@ const text = defineText({
     timetable: "Horaire",
     courses: "Cours",
     degree: "Diplôme",
+    search: "Chercher",
     theme: "Passer du clair au sombre",
     skip: "Passer au contenu",
   },
@@ -92,6 +95,10 @@ export function Shell() {
       </div>
       <nav id="tabs" aria-label={t.main} className={`${css.tabs} phone-only`}>
         {links(css.tab, true)}
+        <button type="button" className={css.tab} onClick={openSearch}>
+          <Icon name="search" size={20} />
+          {t.search}
+        </button>
       </nav>
       {overlay}
       <Toast />

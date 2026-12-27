@@ -29,7 +29,6 @@ const text = defineText({
     waitlist: "Waitlist",
     closed: "Closed",
     usually: "Often taught by",
-    remove: "Remove",
     never: "Remove and never suggest again",
     free: "Let uoPlan choose the sections",
   },
@@ -46,7 +45,6 @@ const text = defineText({
     waitlist: "Liste d’attente",
     closed: "Fermée",
     usually: "Souvent donné par",
-    remove: "Retirer",
     never: "Retirer et ne plus jamais suggérer",
     free: "Laisser uoPlan choisir les sections",
   },
@@ -54,12 +52,10 @@ const text = defineText({
 
 interface Props {
   code: string;
-  /** Where no row above has a button for it. */
-  canRemove?: boolean;
 }
 
 /** When a course is, and when it could be instead. */
-export function CoursePanel({ code, canRemove }: Props) {
+export function CoursePanel({ code }: Props) {
   const t = useText(text);
   const plan = usePlan();
   const snapshot = plan.snapshots[code];
@@ -92,11 +88,6 @@ export function CoursePanel({ code, canRemove }: Props) {
             {t.free}
           </button>
         </Fold>
-        {canRemove && (
-          <button type="button" onClick={act(() => void planner.remove(code))}>
-            {t.remove}
-          </button>
-        )}
         <button type="button" onClick={act(() => void planner.never(code))}>
           {t.never}
         </button>
