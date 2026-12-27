@@ -100,3 +100,24 @@ test("a requirement leads to the courses of its levels only", async ({ page }) =
   await expect(links.first()).toBeVisible();
   for (const link of await links.all()) await expect(link).toHaveAttribute("href", /phy[3-9]/);
 });
+
+test("a professor's grades in a course can be seen term by term", async ({ page }) => {
+  await page.goto("/explore/professor/najwa-haddad");
+  const card = page.getByRole("article").filter({ hasText: "PSY 1101" });
+  await expect(card.getByText("All terms")).toBeVisible();
+  const chart = card.getByRole("img");
+  const all = await chart.getAttribute("aria-label");
+  const term = card.getByRole("button", { name: /^Fall 2019, / });
+  await term.click();
+  await expect(term).toHaveAttribute("aria-pressed", "true");
+  await page.mouse.move(0, 0);
+  await expect(card.getByText("Fall 2019")).toBeVisible();
+  await expect(chart).not.toHaveAttribute("aria-label", all!);
+  await term.click();
+  await page.mouse.move(0, 0);
+  await expect(card.getByText("All terms")).toBeVisible();
+  // The rest of the card still opens the course.
+  const { x, y } = (await card.getByText("All terms").boundingBox())!;
+  await page.mouse.click(x + 5, y + 5);
+  await expect(page).toHaveURL(/\/explore\/course\/psy-?1101/);
+});

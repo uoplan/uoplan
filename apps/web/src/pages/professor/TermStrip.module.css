@@ -1,0 +1,118 @@
+.strip {
+  display: flex;
+  /* The outer columns end where the bars below do. The same however wide they are, as the width
+     decides how they look. */
+  margin: 0 -2px;
+}
+
+.strip button {
+  /* The space between columns belongs to them, so the pointer never falls between. */
+  flex: 1;
+  min-width: 0;
+  padding: 0 2px;
+  border: 0;
+  background: transparent;
+  color: var(--mute);
+  transition: color 0.15s;
+}
+
+.column {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  height: 40px;
+  overflow: hidden;
+  border-radius: 6px;
+  transition: opacity 0.15s;
+}
+
+.strip[data-many] .column {
+  border-radius: 4px;
+}
+
+.column i {
+  flex-basis: 0;
+  min-height: 2px;
+}
+
+/* A small chart for each. */
+.strip[data-charts] {
+  gap: 12px;
+}
+
+.strip[data-charts] .column {
+  flex-direction: row;
+  align-items: flex-end;
+  border-radius: 0;
+}
+
+.strip[data-charts] .column i {
+  flex: 1;
+  border-radius: 2px;
+}
+
+.column [data-band="a"] {
+  background: var(--grade-a);
+}
+
+.column [data-band="b"] {
+  background: var(--grade-b);
+}
+
+.column [data-band="low"] {
+  background: var(--grade-low);
+}
+
+.column [data-band="failed"] {
+  background: var(--grade-failed);
+}
+
+.name {
+  display: block;
+  padding-top: 5px;
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 16px;
+}
+
+.strip[data-many] .name {
+  visibility: hidden;
+  white-space: nowrap;
+}
+
+.strip[data-many] button:first-child .name,
+.strip[data-many] button:last-child .name {
+  visibility: visible;
+}
+
+/* Their names are wider than the columns, and grow into the card. */
+.strip[data-many] button:first-child .name {
+  text-align: left;
+}
+
+.strip[data-many] button:last-child .name {
+  display: flex;
+  justify-content: flex-end;
+}
+
+/* The others step back, so that it is plain what the chart shows. */
+.strip:has([aria-pressed="true"]) button:not([aria-pressed="true"]) .column {
+  opacity: 0.35;
+}
+
+.strip button[aria-pressed="true"] {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+@media (hover: hover) {
+  .strip:hover button:not(:hover) .column {
+    opacity: 0.35;
+  }
+  .strip button:hover .column {
+    opacity: 1;
+  }
+  .strip button:hover {
+    color: var(--ink);
+  }
+}

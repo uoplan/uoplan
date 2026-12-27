@@ -18,6 +18,10 @@
   gap: 20px;
 }
 
+.few > .course {
+  align-self: stretch;
+}
+
 .few > .pair {
   display: contents;
 }
@@ -39,6 +43,7 @@
 }
 
 .course {
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: 16px;
@@ -47,14 +52,39 @@
   font-weight: 400;
 }
 
-.course:hover {
-  background: var(--hover-card);
-  box-shadow: inset 0 0 0 1px var(--hover-line);
+.names a {
+  display: block;
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.names a:hover {
   text-decoration: none;
 }
 
+.names a::after {
+  position: absolute;
+  inset: 0;
+  border-radius: 20px;
+  content: "";
+}
+
+.course > :global([role="img"]),
+.course > :global([role="group"]) {
+  position: relative;
+  z-index: 1;
+}
+
+@media (hover: hover) {
+  .course:hover {
+    background: var(--hover-card);
+    box-shadow: inset 0 0 0 1px var(--hover-line);
+  }
+}
+
 .course > :global([role="img"]) {
-  padding-top: 8px;
+  /* For the share of the highest bar. */
+  padding-top: 10px;
 }
 
 /* What follows the names sits at the bottom, in line with the next card. */
@@ -70,7 +100,7 @@
   display: block;
 }
 
-.names > span > b {
+.names a {
   font-size: 1.1875rem;
 }
 
@@ -82,6 +112,14 @@
   font-size: 1.5rem;
 }
 
+.spread {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 0.9375rem;
+}
+
 .terms {
   display: grid;
   gap: 6px;
@@ -91,11 +129,13 @@
 .terms > span {
   display: flex;
   flex-wrap: wrap;
+  align-items: baseline;
   gap: 0 12px;
 }
 
 .terms > span > span > span {
   display: block;
+  font-size: 0.875rem;
 }
 
 .pair {

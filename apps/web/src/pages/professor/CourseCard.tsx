@@ -14,18 +14,17 @@ interface Props {
 }
 
 export const CourseCard = ({ course, aside, children }: Props) => (
-  <Link
-    to="/explore/course/$course"
-    params={{ course: courseSlug(course.code) }}
-    className={`card ${css.course}`}
-  >
+  <article className={`card ${css.course}`}>
     <span className={css.names}>
       <span className="grow">
-        <b>{course.code}</b>
+        {/* Covers the card, but not the buttons in it. */}
+        <Link to="/explore/course/$course" params={{ course: courseSlug(course.code) }}>
+          {course.code}
+        </Link>
         <span className="mute">{titleIn(useLanguage(), course)}</span>
       </span>
       {aside}
     </span>
     {children}
-  </Link>
+  </article>
 );

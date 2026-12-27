@@ -47,6 +47,10 @@ const SEASONS = {
 export const termName = (language: Language, term: { season: Season; year: number }): string =>
   `${SEASONS[language][term.season]} ${term.year}`;
 
+/** "F25", as students write it. */
+export const shortTerm = (language: Language, term: { season: Season; year: number }): string =>
+  `${SEASONS[language][term.season][0]}${String(term.year).slice(2)}`;
+
 export const seasonName = (language: Language, season: Season): string => SEASONS[language][season];
 
 export const number = (language: Language, value: number, digits = 0): string =>

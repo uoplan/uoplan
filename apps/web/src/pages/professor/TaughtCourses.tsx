@@ -1,16 +1,32 @@
-import { letter, termName } from "../../app/format.ts";
-import { averageOf } from "../../app/marks.ts";
+import type { TermId } from "@uoplan/data/schema";
+import { useState } from "react";
+import { letter, number, termName } from "../../app/format.ts";
+import { averageOf, studentsIn } from "../../app/marks.ts";
+import { pastTerm } from "../../app/pastTerm.ts";
 import { sectionTimes } from "../../app/sections.ts";
-import { defineText, useLanguage, useText } from "../../app/text.ts";
+import { defineText, plural, useLanguage, useText } from "../../app/text.ts";
 import { Histogram } from "../../ui/Histogram.tsx";
 import { ShowMore } from "../../ui/ShowMore.tsx";
 import { CourseCard } from "./CourseCard.tsx";
 import css from "./Professor.module.css";
 import type { Taught, TaughtCourse } from "./taught.ts";
+import { TermStrip } from "./TermStrip.tsx";
 
 const text = defineText({
-  en: { title: "Courses taught", average: "Average" },
-  fr: { title: "Cours donnés", average: "Moyenne" },
+  en: {
+    title: "Courses taught",
+    average: "Average",
+    all: "All terms",
+    student: "student",
+    students: "students",
+  },
+  fr: {
+    title: "Cours donnés",
+    average: "Moyenne",
+    all: "Toutes les sessions",
+    student: "étudiant",
+    students: "étudiants",
+  },
 });
 
 interface Props {
@@ -48,9 +64,16 @@ export function TaughtCourses({ taught, few }: Props) {
 
 type CardProps = TaughtCourse & Pick<Taught, "teaching">;
 
-function Card({ course, counts, students, teaching }: CardProps) {
+function Card({ course, counts: all, terms: past, teaching }: CardProps) {
   const t = useText(text);
   const language = useLanguage();
+  const [chosen, setChosen] = useState<TermId | null>(null);
+  const [pointed, setPointed] = useState<TermId | null>(null);
+  const shown = past.find(({ term }) => term === (pointed ?? chosen));
+  const counts = shown?.counts ?? all;
+  const students = studentsIn(counts);
+  // Said also when there is just one, as it may be long ago.
+  const only = past.length === 1 ? past[0] : shown;
   const terms = teaching.flatMap(({ term, courses }) => {
     const sections = courses.find((c) => c.course.code === course.code)?.sections;
     if (!sections) return [];
@@ -86,7 +109,20 @@ function Card({ course, counts, students, teaching }: CardProps) {
           ))}
         </span>
       )}
-      {students > 0 && <Histogram series={[{ counts }]} height={84} brief />}
+      {students > 0 && (
+        <span className={css.spread}>
+          <span>{only ? termName(language, pastTerm(only.term)) : t.all}</span>
+          <span className="mute small">
+            {number(language, students)} {plural(language, students, t.student, t.students)}
+          </span>
+        </span>
+      )}
+      {past.length > 1 && (
+        <TermStrip terms={past} chosen={chosen} onChoose={setChosen} onPoint={setPointed} />
+      )}
+      {students > 0 && (
+        <Histogram series={[{ counts }]} within={all} height={84} brief fill={past.length === 1} />
+      )}
     </CourseCard>
   );
 }
