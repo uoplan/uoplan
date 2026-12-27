@@ -28,11 +28,22 @@ const course = (number: string, more: Partial<Course> = {}): Course => ({
 it("filters by what a course is", () => {
   const { passes } = filters;
   expect(passes(course("2110"), {})).toBe(true);
-  expect(passes(course("2110"), { level: 2, language: "en", term: "2271", credits: 3 })).toBe(true);
+  expect(passes(course("2110"), { levels: [2], language: "en", term: "2271", credits: 3 })).toBe(
+    true,
+  );
   expect(passes(course("2510"), { language: "en" })).toBe(false);
-  expect(passes(course("7110"), { level: 5 })).toBe(true);
+  expect(passes(course("7110"), { levels: [3, 5] })).toBe(true);
+  expect(passes(course("1110"), { levels: [3, 4] })).toBe(false);
   expect(passes(course("2110"), { term: "2269" })).toBe(false);
   expect(passes(course("2110"), { highGrades: true })).toBe(false);
+});
+
+it("keeps levels in the address", () => {
+  expect(filters.levelAddress([4, 3, 6, 8])).toBe("3,4,5");
+  expect(filters.levelAddress([])).toBeUndefined();
+  expect(filters.levelsIn("3,4")).toEqual([3, 4]);
+  expect(filters.levelsIn("x,9")).toBeUndefined();
+  expect(filters.levelsIn("")).toBeUndefined();
 });
 
 it("sorts, with averages of few students last", () => {
@@ -44,8 +55,8 @@ it("sorts, with averages of few students last", () => {
 });
 
 it("knows whether anything is set, and the usual credits", () => {
-  expect(filters.isFiltering({ fits: false, level: undefined })).toBe(false);
-  expect(filters.isFiltering({ level: 1 })).toBe(true);
+  expect(filters.isFiltering({ fits: false, levels: undefined })).toBe(false);
+  expect(filters.isFiltering({ levels: [1] })).toBe(true);
   const list = [6, 3, 3, 1, 6, 3, 0, 0, 0, 0].map((credits) => course("1", { credits }));
   expect(filters.usualCredits(list, 2)).toEqual([3, 6]);
 });

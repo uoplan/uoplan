@@ -83,8 +83,8 @@ export function FilterPanel({ data, filters, subject, onSubject }: Props) {
           ...[1, 2, 3, 4].map((n) => [n, `${n}000`] as const),
           [GRADUATE, `${GRADUATE}000+`],
         ]}
-        value={filters.level}
-        onChoose={(level) => setFilters({ level })}
+        value={filters.levels?.[0]}
+        onChoose={(level) => setFilters({ levels: level === undefined ? undefined : [level] })}
       />
       {school.has.languageTwins && (
         <Choice

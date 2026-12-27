@@ -84,3 +84,19 @@ test("the bar can be used after the other theme", async ({ page }) => {
   await bar.getByRole("link", { name: "Courses", exact: true }).click();
   await expect(page).toHaveURL("/explore");
 });
+
+test("a requirement leads to the courses of its levels only", async ({ page }) => {
+  await page.goto("/degree");
+  await page.getByRole("combobox", { name: /Search programs/ }).fill("Minor in Physics");
+  await page.getByRole("option", { name: "Minor in Physics", exact: true }).click();
+  await page.getByRole("button", { name: /^Optional courses/ }).click();
+  await page
+    .getByRole("button", { name: /PHY.* 3000/ })
+    .first()
+    .click();
+  await page.getByRole("link", { name: "Browse PHY courses" }).first().click();
+  await expect(page.getByRole("button", { name: /^Stop showing only 3000.* level/ })).toBeVisible();
+  const links = page.locator('main a[href*="/course/"]');
+  await expect(links.first()).toBeVisible();
+  for (const link of await links.all()) await expect(link).toHaveAttribute("href", /phy[3-9]/);
+});

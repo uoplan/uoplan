@@ -56,12 +56,15 @@ interface Props {
   filters: Filters;
   subject: string | undefined;
   onSubject: (subject?: string) => void;
+  onLevels: (levels: readonly number[]) => void;
+  onClear: () => void;
 }
 
-export function FilterPanel({ data, filters, subject, onSubject }: Props) {
+export function FilterPanel({ data, filters, subject, onSubject, onLevels, onClear }: Props) {
   const t = useText(text);
   const language = useLanguage();
   const credits = useMemo(() => usualCredits(data.courses.values(), 3), [data]);
+  const { levels = [] } = filters;
   const subjects = data.index.subjects.filter((s) => s.courses.length > 0);
   return (
     <div className={`card ${css.panel}`}>
@@ -83,8 +86,16 @@ export function FilterPanel({ data, filters, subject, onSubject }: Props) {
           ...[1, 2, 3, 4].map((n) => [n, `${n}000`] as const),
           [GRADUATE, `${GRADUATE}000+`],
         ]}
-        value={filters.level}
-        onChoose={(level) => setFilters({ level })}
+        value={levels.length > 0 ? levels : undefined}
+        onChoose={(level) =>
+          onLevels(
+            level === undefined
+              ? []
+              : levels.includes(level)
+                ? levels.filter((other) => other !== level)
+                : [...levels, level],
+          )
+        }
       />
       {school.has.languageTwins && (
         <Choice
@@ -130,7 +141,7 @@ export function FilterPanel({ data, filters, subject, onSubject }: Props) {
         className={css.clear}
         onClick={() => {
           clearFilters();
-          onSubject();
+          onClear();
         }}
       >
         {t.clear}

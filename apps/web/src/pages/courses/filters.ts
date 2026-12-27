@@ -8,8 +8,8 @@ import type { Language } from "../../app/text.ts";
 
 /** The subject is not here: it is in the address, so that other pages can link to it. */
 export interface Filters {
-  /** 1 for the 1000s; {@link GRADUATE} stands for everything above too. */
-  level?: number;
+  /** On the site also from the address. 1 for the 1000s; {@link GRADUATE} stands for everything above too. */
+  levels?: readonly number[];
   language?: Language;
   term?: TermId;
   credits?: number;
@@ -27,6 +27,17 @@ const HIGH = 800;
 /** An average of fewer students says little, so it does not lead the list. Only some answer a survey. */
 const ENOUGH_STUDENTS = { grades: 30, rating: 100 };
 
+/** "3,4" → [3, 4] */
+export function levelsIn(address: string | undefined): number[] | undefined {
+  const levels = (address?.split(",") ?? []).map(Number).filter((n) => n >= 1 && n <= GRADUATE);
+  return levels.length > 0 ? levels : undefined;
+}
+
+/** [4, 3, 6] → "3,4,5" */
+export const levelAddress = (levels: Iterable<number>): string | undefined =>
+  [...new Set([...levels].map((n) => Math.min(GRADUATE, n)))].sort((a, b) => a - b).join() ||
+  undefined;
+
 /** Kept outside the page, so that they are still set after a look at a course. */
 export const useFilters = create<Filters>(() => ({}));
 
@@ -37,13 +48,13 @@ export const isFiltering = (filters: Filters): boolean =>
   Object.values(filters).some((value) => value !== undefined && value !== false);
 
 /** Those that only the panel shows. */
-export const countInPanel = ({ level, language, term, credits, sort }: Filters): number =>
-  [level, language, term, credits, sort].filter((value) => value !== undefined).length;
+export const countInPanel = ({ language, term, credits, sort }: Filters): number =>
+  [language, term, credits, sort].filter((value) => value !== undefined).length;
 
 export function passes(course: Course, filters: Filters): boolean {
-  const { level, language, term, credits, highGrades } = filters;
+  const { levels, language, term, credits, highGrades } = filters;
   return (
-    (level === undefined || Math.min(GRADUATE, levelOf(course)) === level) &&
+    (levels === undefined || levels.includes(Math.min(GRADUATE, levelOf(course)))) &&
     (language === undefined || taughtIn(course) === language) &&
     (term === undefined || isOffered(course, term)) &&
     (credits === undefined || course.credits === credits) &&

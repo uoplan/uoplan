@@ -1,10 +1,11 @@
-import type { Need } from "@uoplan/degree";
+import type { CourseFilter, Need } from "@uoplan/degree";
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { number } from "../../app/format.ts";
 import { defineText, plural, useLanguage, useText } from "../../app/text.ts";
 import { Fold } from "../../ui/Fold.tsx";
 import { Icon } from "../../ui/Icon.tsx";
+import { levelAddress } from "../courses/filters.ts";
 import { ToTake } from "./Courses.tsx";
 import css from "./Requirements.module.css";
 
@@ -42,6 +43,19 @@ function listsIn(needs: readonly Need[]): Pick<Need, "credits" | "courses">[] {
   return [...lists.values()];
 }
 
+/** The levels that all of these ask for, of one subject or of any. Nothing when some take every level. */
+function levelsOf(filters: readonly CourseFilter[], subject?: string): string | undefined {
+  const asked = filters.flatMap(({ subjects, levels }) =>
+    subjects
+      ? subjects.filter((s) => !subject || s.subject === subject).map((s) => s.levels ?? levels)
+      : subject
+        ? []
+        : [levels],
+  );
+  if (asked.some((levels) => !levels)) return undefined;
+  return levelAddress(asked.flatMap((levels) => levels ?? []).map((level) => level / 1000));
+}
+
 /** The courses that could still fill a requirement, and where to look for others. */
 export function CourseNeeds({ needs }: { needs: readonly Need[] }) {
   const t = useText(text);
@@ -59,13 +73,17 @@ export function CourseNeeds({ needs }: { needs: readonly Need[] }) {
         <p className={css.links}>
           {subjects.size > 0 && subjects.size <= 8 ? (
             [...subjects].map((subject) => (
-              <Link key={subject} to="/explore" search={{ subject }}>
+              <Link
+                key={subject}
+                to="/explore"
+                search={{ subject, level: levelsOf(filters, subject) }}
+              >
                 {t.subject(subject)}
                 <Icon name="right" size={14} />
               </Link>
             ))
           ) : (
-            <Link to="/explore">
+            <Link to="/explore" search={{ level: levelsOf(filters) }}>
               {t.browse}
               <Icon name="right" size={14} />
             </Link>

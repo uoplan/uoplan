@@ -41,9 +41,10 @@ const courses = createRoute({
   getParentRoute: () => root,
   path: "/explore",
   component: lazyRouteComponent(() => import("./pages/courses/Courses.tsx"), "Courses"),
-  validateSearch: (search): { q?: string; subject?: string } => ({
+  validateSearch: (search): { q?: string; subject?: string; level?: string } => ({
     q: text(search.q),
     subject: text(search.subject),
+    level: text(search.level),
   }),
 });
 

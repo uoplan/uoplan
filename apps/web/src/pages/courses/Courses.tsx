@@ -1,10 +1,11 @@
 import { useKept } from "../../app/useKept.ts";
 import { Link, useNavigate, useRouter, useSearch } from "@tanstack/react-router";
-import { useDeferredValue, useEffect, useRef, useState } from "react";
+import { useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 import { school, useLoaded } from "../../app/data.ts";
 import { Failed } from "../../app/Failed.tsx";
 import { nameIn, number } from "../../app/format.ts";
 import { Page } from "../../app/Page.tsx";
+import { listOf } from "../../app/patterns.ts";
 import { usePlanner } from "../../app/planner.ts";
 import { defineText, plural, useLanguage, useText } from "../../app/text.ts";
 import { Button } from "../../ui/Button.tsx";
@@ -17,7 +18,15 @@ import { Chosen } from "./Chosen.tsx";
 import { CourseList } from "./CourseRow.tsx";
 import css from "./Courses.module.css";
 import { FilterPanel } from "./FilterPanel.tsx";
-import { countInPanel, isFiltering, setFilters, useFilters } from "./filters.ts";
+import {
+  countInPanel,
+  GRADUATE,
+  isFiltering,
+  levelAddress,
+  levelsIn,
+  setFilters,
+  useFilters,
+} from "./filters.ts";
 import { Professors, useProfessors } from "./Professors.tsx";
 import { useResults } from "./useResults.ts";
 
@@ -30,6 +39,7 @@ const text = defineText({
     needed: "I still need",
     fits: "Fits my timetable",
     highGrades: "Lots of A grades",
+    level: (levels: string) => `${levels} level`,
     more: "More filters",
     course: "course",
     courses: "courses",
@@ -45,6 +55,7 @@ const text = defineText({
     needed: "Il me reste à faire",
     fits: "Entre dans mon horaire",
     highGrades: "Beaucoup de A",
+    level: (levels) => `Niveau ${levels}`,
     more: "Plus de filtres",
     course: "cours",
     courses: "cours",
@@ -112,8 +123,13 @@ function Finder() {
   const navigate = useNavigate({ from: "/explore" });
   const [query, setQuery] = useQuery();
   const typed = useDeferredValue(query.trim());
-  const subject = useSearch({ from: "/explore" }).subject?.toUpperCase();
-  const filters = useFilters();
+  const search = useSearch({ from: "/explore" });
+  const subject = search.subject?.toUpperCase();
+  const kept = useFilters();
+  const filters = useMemo(
+    () => ({ ...kept, levels: levelsIn(search.level) }),
+    [kept, search.level],
+  );
   const hasDegree = usePlanner((s) => (s.degree?.programs.length ?? 0) > 0);
   const hasCourses = usePlanner((s) => (s.term && s.plans[s.term]?.courses.length) || 0) > 0;
   const inPanel = countInPanel(filters);
@@ -129,12 +145,14 @@ function Finder() {
   );
   const chosenSubject = subject && data?.subjects.get(subject);
 
-  const chooseSubject = (chosen?: string) =>
+  const change = (changes: { subject?: string; level?: string }) =>
     void navigate({
-      search: (search) => ({ ...search, subject: chosen }),
+      search: (now) => ({ ...now, ...changes }),
       replace: true,
       resetScroll: false,
     });
+  const levelNames = filters.levels?.map((n) => `${n}000${n === GRADUATE ? "+" : ""}`);
+  const levelText = levelNames && t.level(listOf(language, levelNames, "or"));
   const toggle = (name: "needed" | "fits" | "highGrades") => (
     <Button pressed={filters[name] === true} onClick={() => setFilters({ [name]: !filters[name] })}>
       {t[name]}
@@ -149,9 +167,18 @@ function Finder() {
             <Button
               pressed
               aria-label={t.filterOff(nameIn(language, chosenSubject))}
-              onClick={() => chooseSubject()}
+              onClick={() => change({ subject: undefined })}
             >
               {nameIn(language, chosenSubject)}
+            </Button>
+          )}
+          {levelText && (
+            <Button
+              pressed
+              aria-label={t.filterOff(levelText)}
+              onClick={() => change({ level: undefined })}
+            >
+              {levelText}
             </Button>
           )}
           {hasDegree && toggle("needed")}
@@ -176,7 +203,14 @@ function Finder() {
       </div>
       {data && (
         <Fold open={isOpen} gap="14px">
-          <FilterPanel data={data} filters={filters} subject={subject} onSubject={chooseSubject} />
+          <FilterPanel
+            data={data}
+            filters={filters}
+            subject={subject}
+            onSubject={(chosen) => change({ subject: chosen })}
+            onLevels={(levels) => change({ level: levelAddress(levels) })}
+            onClear={() => change({ subject: undefined, level: undefined })}
+          />
         </Fold>
       )}
       {base.failed ? (
