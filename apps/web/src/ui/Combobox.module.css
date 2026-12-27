@@ -183,6 +183,16 @@
   }
 }
 
+.search[data-before] input {
+  padding-left: 142px;
+}
+
+@media (max-width: 760px) {
+  .search[data-before] input {
+    padding-left: 128px;
+  }
+}
+
 .none {
   padding: 12px;
   color: var(--mute);

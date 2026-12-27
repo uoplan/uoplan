@@ -170,6 +170,8 @@ test("the home page stays the home page, and its search leads to the timetable",
 }) => {
   await page.goto("/");
   await page.getByRole("combobox", { name: /course/i }).fill(COURSES[0]);
+  // It searches at first; the pill keeps what is typed.
+  await page.getByRole("button", { name: /Change to adding/ }).click();
   await page.getByRole("option", { name: new RegExp(`^${COURSES[0]}`) }).click();
   await expect(page).toHaveURL(/\/schedule$/);
   await expect(classes(page, COURSES[0]).first()).toBeVisible();

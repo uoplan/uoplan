@@ -9,16 +9,13 @@ import { planner, usePlan, usePlanner, useTerm } from "../../app/planner.ts";
 import { useSuggestions } from "../../app/suggestions.ts";
 import { defineText, useLanguage, useText } from "../../app/text.ts";
 import { CourseFacts } from "../../ui/CourseFacts.tsx";
-import { CourseSearch } from "../../ui/CourseSearch.tsx";
 import { CourseIcon } from "../../ui/FacultyIcon.tsx";
 import { Icon } from "../../ui/Icon.tsx";
 import { Skeleton } from "../../ui/Skeleton.tsx";
 import css from "./Home.module.css";
+import { HomeSearch } from "./HomeSearch.tsx";
 import { TermSelect } from "../timetable/TermSelect.tsx";
 import { YourDays } from "./YourDays.tsx";
-
-/** On a phone the keyboard would cover half of the page. */
-const hasMouse = matchMedia("(hover: hover)").matches;
 
 const SHOWN = 6;
 
@@ -71,7 +68,7 @@ export function Home() {
   return (
     <main className={css.start}>
       <h1>{term ? t.title(termName(language, term)) : t.noTerm}</h1>
-      <CourseSearch large autoFocus={hasMouse} except={courses} onPick={add} />
+      <HomeSearch onAdd={add} />
       {courses.length > 0 && term && (
         <Link to="/schedule" className={css.yours}>
           <span className={css.head}>

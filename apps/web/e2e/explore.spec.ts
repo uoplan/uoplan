@@ -177,3 +177,16 @@ test("the answers of students can be seen term by term", async ({ page }) => {
     await expect(card.getByText("All terms")).toBeVisible();
   }
 });
+
+test("the main search opens a course", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("combobox", { name: /course/i }).fill("PSY 1101");
+  await page.getByRole("option", { name: /^PSY 1101/ }).click();
+  await expect(page).toHaveURL(/\/explore\/course\/psy-?1101$/);
+  await page
+    .getByRole("navigation")
+    .getByRole("link", { name: "Timetable", exact: true })
+    .first()
+    .click();
+  await expect(page.getByRole("button", { name: /^PSY 1101/ })).toHaveCount(0);
+});

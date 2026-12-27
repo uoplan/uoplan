@@ -1,5 +1,6 @@
 import type { Course } from "@uoplan/data";
 import { useDeferredValue, useState } from "react";
+import type { ReactNode } from "react";
 import { isOffered } from "../app/courses.ts";
 import { useData } from "../app/data.ts";
 import { termName, titleIn } from "../app/format.ts";
@@ -8,6 +9,7 @@ import { defineText, useLanguage, useText } from "../app/text.ts";
 import { useCourseSearch } from "../app/useCourseSearch.ts";
 import { Combobox } from "./Combobox.tsx";
 import { CourseFacts } from "./CourseFacts.tsx";
+import type { IconName } from "./Icon.tsx";
 
 const text = defineText({
   en: {
@@ -36,6 +38,10 @@ interface Props {
   above?: boolean;
   /** The main thing on its page: larger, with grades and ratings in the list. */
   large?: boolean;
+  /** Takes the place of the magnifying glass. */
+  before?: ReactNode;
+  /** What picking a course does. */
+  icon?: IconName;
 }
 
 /** A field that finds courses as you type. */
@@ -47,6 +53,8 @@ export function CourseSearch({
   anyTerm,
   above,
   large,
+  before,
+  icon,
 }: Props) {
   const t = useText(text);
   const language = useLanguage();
@@ -87,6 +95,8 @@ export function CourseSearch({
       autoFocus={autoFocus}
       above={above}
       large={large}
+      before={before}
+      icon={icon}
     />
   );
 }

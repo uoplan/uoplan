@@ -1,0 +1,34 @@
+/* As wide in both modes, so that the text beside it stays where it is. */
+.mode {
+  position: absolute;
+  z-index: 1;
+  top: 10px;
+  left: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 116px;
+  height: 48px;
+  padding: 0;
+  border: 0;
+  border-radius: 13px;
+  font-weight: 600;
+  transition: background-color 0.15s;
+}
+
+@media (hover: hover) {
+  .mode:hover {
+    filter: brightness(0.96);
+  }
+}
+
+@media (max-width: 760px) {
+  .mode {
+    top: 8px;
+    left: 8px;
+    width: 108px;
+    height: 44px;
+    border-radius: 11px;
+  }
+}

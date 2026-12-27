@@ -4,6 +4,7 @@ import { useLeaving } from "../app/motion.ts";
 import { useKept } from "../app/useKept.ts";
 import css from "./Combobox.module.css";
 import { Icon } from "./Icon.tsx";
+import type { IconName } from "./Icon.tsx";
 
 export interface ComboboxOption {
   key: string;
@@ -32,6 +33,10 @@ interface Props {
   openAtOnce?: boolean;
   /** The main thing on its page. */
   large?: boolean;
+  /** Takes the place of the magnifying glass. */
+  before?: ReactNode;
+  /** What picking an option does. */
+  icon?: IconName;
 }
 
 /** As wide as a list at least is, with some space beside it. */
@@ -56,6 +61,8 @@ export function Combobox({
   above,
   openAtOnce,
   large,
+  before,
+  icon = "plus",
 }: Props) {
   const id = useId();
   const [chosen, setAt] = useState(0);
@@ -95,9 +102,10 @@ export function Combobox({
       ref={box}
       className={css.search}
       data-large={large || undefined}
+      data-before={before !== undefined || undefined}
       onBlur={() => setOpen(false)}
     >
-      <Icon name="search" size={large ? 24 : undefined} />
+      {before ?? <Icon name="search" size={large ? 24 : undefined} />}
       <input
         ref={input}
         type="search"
@@ -160,7 +168,7 @@ export function Combobox({
                 {option.problem && <span>{option.problem}</span>}
               </span>
               {option.facts}
-              {!option.problem && <Icon name="plus" />}
+              {!option.problem && <Icon name={icon} />}
             </div>
           ))}
           {listed.length === 0 && <p className={css.none}>{empty}</p>}
