@@ -3,19 +3,29 @@
 import type { Course, SchoolData } from "@uoplan/data";
 import type {
   CourseCode,
+  GradeRow,
   ProfessorRef,
   ProfessorRow,
   Section,
   SurveyRow,
   Term,
+  TermId,
 } from "@uoplan/data/schema";
-import { addCounts, studentsIn } from "../../app/marks.ts";
+import { addCounts, byTerm, studentsIn } from "../../app/marks.ts";
+
+export interface TermGrades {
+  term: TermId;
+  /** In the order of `LETTERS`. */
+  counts: number[];
+}
 
 export interface TaughtCourse {
   course: Course;
   /** Grades given by this professor, in the order of `LETTERS`. */
   counts: number[];
   students: number;
+  /** The same grades term by term, oldest first. */
+  terms: TermGrades[];
 }
 
 export interface TeachingTerm {
@@ -43,11 +53,10 @@ export async function loadTaught(
       const course = await data.anyCourse(code);
       if (!course) return [];
       const { detail } = await data.detail(code);
-      const counts = addCounts(
-        (detail.grades ?? []).filter((row) => row[1].includes(professor)).map((row) => row[2]),
-      );
+      const terms = termGrades((detail.grades ?? []).filter((row) => row[1].includes(professor)));
+      const counts = addCounts(terms.map((one) => one.counts));
       const surveys = (detail.surveys ?? []).filter((row) => row[1] === professor);
-      return [{ course, counts, students: studentsIn(counts), surveys }];
+      return [{ course, counts, students: studentsIn(counts), terms, surveys }];
     }),
   );
   const courses = found.flat();
@@ -68,6 +77,12 @@ export async function loadTaught(
     listed: new Set(teaching.flatMap((t) => t.courses.map(({ course }) => course.code))),
   };
 }
+
+/** One entry for each term with grades, oldest first. */
+export const termGrades = (rows: readonly GradeRow[]): TermGrades[] =>
+  byTerm(rows)
+    .map(([term, list]) => ({ term, counts: addCounts(list.map((row) => row[2])) }))
+    .filter(({ counts }) => studentsIn(counts) > 0);
 
 async function sectionsOf(
   data: SchoolData,

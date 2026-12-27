@@ -24,6 +24,8 @@ interface Props {
   height?: number;
   /** For a small chart: names only the lowest and highest grade. */
   brief?: boolean;
+  /** All the grades `series` is a part of, so that it has the same bars as its other parts. */
+  within?: readonly number[];
   /** Grows with the card around it, but not below `height`. */
   fill?: boolean;
 }
@@ -32,7 +34,7 @@ interface Props {
 const ORDER = LETTERS.map((letter, i) => ({ letter, i })).toReversed();
 
 /** How grades were spread, as shares, so that courses of any size compare. */
-export function Histogram({ series, height = 170, brief, fill }: Props) {
+export function Histogram({ series, height = 170, brief, within, fill }: Props) {
   const t = useText(text);
   const language = useLanguage();
   const shares = series.map(({ counts }) => {
@@ -42,7 +44,9 @@ export function Histogram({ series, height = 170, brief, fill }: Props) {
   const top = Math.max(...shares.flat(), 0.01);
   const peak = shares[0].indexOf(Math.max(...shares[0]));
   // An E is rare enough that most courses never had one.
-  const columns = ORDER.filter(({ letter, i }) => letter !== "E" || shares.some((s) => s[i] > 0));
+  const columns = ORDER.filter(
+    ({ letter, i }) => letter !== "E" || [within, ...shares].some((s) => s && s[i] > 0),
+  );
   const spoken = series.map(({ name }, s) => {
     const all = columns.map(({ letter, i }) => `${letter} ${percent(language, shares[s][i])}`);
     return `${name ? `${name}: ` : ""}${all.join(", ")}`;
