@@ -1,0 +1,99 @@
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 12px;
+}
+
+/* The buttons lie over the questions, one for each term, from the first question to its name. */
+.terms {
+  position: relative;
+  display: grid;
+  gap: 14px;
+  padding-bottom: 24px;
+}
+
+.words {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.words b {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.columns {
+  display: flex;
+  height: 24px;
+  /* The outer columns end where the words do. */
+  margin: 5px -1px 0;
+}
+
+/* What is left up to 5. */
+.columns span {
+  display: flex;
+  flex: 1;
+  align-items: flex-end;
+  min-width: 0;
+  margin: 0 1px;
+  overflow: hidden;
+  border-radius: 3px;
+  background: var(--bg);
+  transition: opacity 0.15s;
+}
+
+.columns i {
+  flex: 1;
+  border-radius: 3px;
+  background: var(--series-1);
+}
+
+.terms[data-picked] .columns span:not([data-shown]) {
+  opacity: 0.35;
+}
+
+.buttons {
+  position: absolute;
+  inset: 0 -1px;
+  display: flex;
+}
+
+.buttons button {
+  display: flex;
+  flex: 1;
+  align-items: flex-end;
+  justify-content: center;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--mute);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 16px;
+  white-space: nowrap;
+}
+
+.buttons button[data-shown] {
+  color: var(--ink);
+}
+
+.buttons button[aria-pressed="true"] {
+  font-weight: 600;
+}
+
+/* Only the first and the last have room for a name, which grows into the card. */
+.terms[data-many] button:not(:first-child, :last-child) span {
+  visibility: hidden;
+}
+
+.terms[data-many] button:first-child {
+  justify-content: flex-start;
+}
+
+.terms[data-many] button:last-child {
+  justify-content: flex-end;
+}
