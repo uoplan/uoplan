@@ -12,6 +12,8 @@ export interface Filters {
   levels?: readonly number[];
   language?: Language;
   term?: TermId;
+  /** Can be taken without coming to campus, in the term if one is chosen. */
+  online?: boolean;
   credits?: number;
   /** Counts toward what the degree still needs. */
   needed?: boolean;
@@ -48,15 +50,16 @@ export const isFiltering = (filters: Filters): boolean =>
   Object.values(filters).some((value) => value !== undefined && value !== false);
 
 /** Those that only the panel shows. */
-export const countInPanel = ({ language, term, credits, sort }: Filters): number =>
-  [language, term, credits, sort].filter((value) => value !== undefined).length;
+export const countInPanel = ({ language, term, online, credits, sort }: Filters): number =>
+  [language, term, online, credits, sort].filter((value) => value !== undefined).length;
 
 export function passes(course: Course, filters: Filters): boolean {
-  const { levels, language, term, credits, highGrades } = filters;
+  const { levels, language, term, online, credits, highGrades } = filters;
   return (
     (levels === undefined || levels.includes(Math.min(GRADUATE, levelOf(course)))) &&
     (language === undefined || taughtIn(course) === language) &&
     (term === undefined || isOffered(course, term)) &&
+    (!online || (term ? course.online.includes(term) : course.online.length > 0)) &&
     (credits === undefined || course.credits === credits) &&
     (!highGrades || course.average >= HIGH)
   );

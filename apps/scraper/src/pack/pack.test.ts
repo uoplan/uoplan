@@ -1,12 +1,12 @@
 import fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import type { SectionsFile, SubjectFile } from "@uoplan/data/schema";
+import type { Meeting, SectionsFile, SubjectFile } from "@uoplan/data/schema";
 import { allCourses, creditsInPrograms, programKind, requires } from "./catalogue.ts";
 import { trimRow } from "./codes.ts";
 import { answerAverage, Average, gradeRow, surveyRow, surveyTopic } from "./marks.ts";
 import { pack } from "./pack.ts";
 import type { Save } from "./pack.ts";
-import { lectureGroups, meetings, ownNote, packSections } from "./sections.ts";
+import { isOnline, lectureGroups, meetings, ownNote, packSections } from "./sections.ts";
 import type { Source, SourceSection, SourceTime } from "./source.ts";
 import { termWeeks, weekMask } from "./weeks.ts";
 
@@ -216,6 +216,18 @@ describe("marks", () => {
 
 it("trims empty values from the end of a row only", () => {
   expect(trimRow(["1", 0, 5, 0, undefined])).toEqual(["1", 0, 5]);
+});
+
+it("calls a course online when every type of class can be taken there", () => {
+  const at = (online: boolean): Meeting => (online ? [0, 600, 680, 1, 1] : [0, 600, 680, 1]);
+  const lecture = { id: "A00", type: "LEC", meetings: [at(true)] };
+  const lab = { id: "A01", type: "LAB", meetings: [at(false)] };
+  expect(isOnline([lecture])).toBe(true);
+  expect(isOnline([lecture, lab])).toBe(false);
+  expect(isOnline([lecture, lab, { ...lab, id: "A02", meetings: [], online: true }])).toBe(true);
+  expect(isOnline([{ ...lecture, meetings: [at(true), at(false)] }])).toBe(false);
+  expect(isOnline([{ ...lecture, status: "closed" }])).toBe(false);
+  expect(isOnline([])).toBe(false);
 });
 
 it("drops prerequisite groups that hold one thing", () => {

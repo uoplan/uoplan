@@ -17,6 +17,7 @@ const course = (number: string, more: Partial<Course> = {}): Course => ({
   title: "",
   credits: 3,
   terms: ["2271"],
+  online: [],
   average: 700,
   students: 100,
   survey: 400,
@@ -36,6 +37,11 @@ it("filters by what a course is", () => {
   expect(passes(course("1110"), { levels: [3, 4] })).toBe(false);
   expect(passes(course("2110"), { term: "2269" })).toBe(false);
   expect(passes(course("2110"), { highGrades: true })).toBe(false);
+  const online = course("2110", { terms: ["2269", "2271"], online: ["2271"] });
+  expect(passes(online, { online: true })).toBe(true);
+  expect(passes(online, { online: true, term: "2271" })).toBe(true);
+  expect(passes(online, { online: true, term: "2269" })).toBe(false);
+  expect(passes(course("2110"), { online: true })).toBe(false);
 });
 
 it("keeps levels in the address", () => {

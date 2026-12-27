@@ -31,6 +31,8 @@ export interface Course {
   credits: number;
   /** Terms with sections, oldest first. */
   terms: TermId[];
+  /** Those of them in which all of it can be taken online. */
+  online: TermId[];
   /** Average grade times 100; 0 when unknown. */
   average: number;
   students: number;
@@ -48,15 +50,15 @@ export type Fetcher = (path: string) => Promise<unknown>;
 export class StaleDataError extends Error {}
 
 export const fetchFromSite: Fetcher = async (path) => {
-  const ask = async (cache: RequestCache) => {
-    const response = await fetch(`/data/${path}`, { cache });
+  const ask = async (options: object) => {
+    const response = await fetch(`/data/${path}`, options);
     if (!response.ok && response.status !== 404) throw new Error(`${path}: ${response.status}`);
     const isJson = response.headers.get("content-type")?.includes("json");
     return response.ok && isJson ? response.json() : undefined;
   };
   // A missing file is answered with the home page, which a browser may have kept from a
   // moment when the file really was missing. So ask the site itself before giving up.
-  const data = (await ask("default")) ?? (await ask("reload"));
+  const data = (await ask({ cache: "default" })) ?? (await ask({ cache: "reload" }));
   if (data === undefined) throw new StaleDataError(path);
   return data;
 };
@@ -97,17 +99,21 @@ export class SchoolData {
 
   private read(subject: string, row: CourseRow, retired: boolean): Course {
     const [number, title, credits = 0, terms = 0, average = 0, students = 0, survey = 0] = row;
+    const [, , , , , , , aliases = [], online = 0] = row;
+    const termsOf = (bits: number) =>
+      this.index.terms.filter((_, i) => (bits >> i) & 1).map((t) => t.id);
     return {
       code: `${subject} ${number}`,
       subject,
       number,
       title,
       credits,
-      terms: this.index.terms.filter((_, i) => (terms >> i) & 1).map((t) => t.id),
+      terms: termsOf(terms),
+      online: termsOf(online),
       average,
       students,
       survey,
-      aliases: row[7] ?? [],
+      aliases,
       retired,
     };
   }

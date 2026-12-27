@@ -208,3 +208,13 @@ function withoutEmpty(section: Section): Section {
   );
   return Object.fromEntries(keep) as unknown as Section;
 }
+
+/** Whether every type of class has a section online, so that nobody has to come to campus. */
+export function isOnline(sections: Section[]): boolean {
+  const open = sections.filter((s) => s.status !== "closed");
+  const online = open.filter((s) =>
+    s.meetings.length > 0 ? s.meetings.every(([, , , , isOn]) => isOn === 1) : s.online === true,
+  );
+  const types = new Set(online.map((s) => s.type));
+  return online.length > 0 && sections.every((s) => types.has(s.type));
+}

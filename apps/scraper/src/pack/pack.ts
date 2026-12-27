@@ -33,7 +33,7 @@ import {
 import { courseCode, splitCode, trimRow } from "./codes.ts";
 import { daysOff, packDates, season } from "./dates.ts";
 import { Average, gradeRow, surveyRow, surveyScore } from "./marks.ts";
-import { packSections, scheduleWeeks } from "./sections.ts";
+import { isOnline, packSections, scheduleWeeks } from "./sections.ts";
 import type { SectionPeople } from "./sections.ts";
 import { instructorsOf } from "./source.ts";
 import type { Source } from "./source.ts";
@@ -117,6 +117,7 @@ export function pack(school: SchoolId, source: Source, today: string, save: Save
     if (professor >= 0) teaches.set(professor, (teaches.get(professor) ?? new Set()).add(code));
   };
   const offered = new Map<string, number>();
+  const online = new Map<string, number>();
   const terms: Term[] = [];
   for (const schedule of source.schedules.filter((s) => open.has(String(s.termId)))) {
     const id = String(schedule.termId);
@@ -152,8 +153,9 @@ export function pack(school: SchoolId, source: Source, today: string, save: Save
       const sections = list.flatMap((c) => c.sections);
       const refs = sections.flatMap((s) => [...(s.professors ?? []), ...(s.likely ?? [])]);
       files.set(subject, { people: about(refs), courses: list });
-      for (const { code } of list) {
+      for (const { code, sections } of list) {
         offered.set(code, (offered.get(code) ?? 0) | (1 << terms.length));
+        if (isOnline(sections)) online.set(code, (online.get(code) ?? 0) | (1 << terms.length));
       }
     }
     const name = source.terms.find((t) => t.termId === id)!.name;
@@ -224,7 +226,8 @@ export function pack(school: SchoolId, source: Source, today: string, save: Save
         students,
         surveyScore(courseSurveys),
       ];
-      if (course.aliases.length > 0) row.push(course.aliases);
+      const isOnlineIn = online.get(full) ?? 0;
+      if (course.aliases.length > 0 || isOnlineIn > 0) row.push(course.aliases, isOnlineIn);
       (course.gone && !offered.has(full) ? (retired[code] ??= []) : rows).push(trimRow(row));
     }
     const subject = named.get(code);

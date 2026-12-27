@@ -121,3 +121,26 @@ test("a professor's grades in a course can be seen term by term", async ({ page 
   await page.mouse.click(x + 5, y + 5);
   await expect(page).toHaveURL(/\/explore\/course\/psy-?1101/);
 });
+
+test("shows only courses that can be taken online", async ({ page }) => {
+  await page.goto("/explore");
+  await page.getByRole("button", { name: /^More filters/ }).click();
+  await page.getByRole("button", { name: "Online" }).click();
+  await expect(page.getByRole("status").filter({ hasText: /\d+\+? courses/ })).toBeVisible();
+});
+
+test("the answers of students can be seen term by term", async ({ page }) => {
+  await page.goto("/explore/course/psy1101");
+  const terms = page.getByRole("group", { name: "Answers by term" });
+  await expect(terms).toBeVisible();
+  const card = page.locator("section").filter({ has: terms });
+  await expect(card.getByText("All terms")).toBeVisible();
+  const first = terms.getByRole("button").first();
+  const [name] = (await first.getAttribute("aria-label"))!.split(",");
+  await first.click();
+  await expect(card.getByText(name, { exact: true })).toBeVisible();
+  await page.mouse.move(0, 0);
+  await first.click();
+  await page.mouse.move(0, 0);
+  await expect(card.getByText("All terms")).toBeVisible();
+});

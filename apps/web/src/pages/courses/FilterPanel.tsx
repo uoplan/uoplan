@@ -23,6 +23,8 @@ const text = defineText({
     english: "English",
     french: "French",
     term: "Offered in",
+    where: "Where",
+    online: "Online",
     credits: "Credits",
     sort: "Show first",
     match: "Best match",
@@ -42,6 +44,8 @@ const text = defineText({
     english: "Anglais",
     french: "Français",
     term: "Offert à la session",
+    where: "Lieu",
+    online: "En ligne",
     credits: "Crédits",
     sort: "Afficher d’abord",
     match: "Les plus pertinents",
@@ -118,6 +122,15 @@ export function FilterPanel({ data, filters, subject, onSubject, onLevels, onCle
         ]}
         value={filters.term}
         onChoose={(term) => setFilters({ term })}
+      />
+      <Choice
+        label={t.where}
+        options={[
+          [undefined, t.any],
+          [true, t.online],
+        ]}
+        value={filters.online}
+        onChoose={(online) => setFilters({ online })}
       />
       <Choice
         label={t.credits}

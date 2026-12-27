@@ -74,13 +74,14 @@ export interface Subject {
 }
 
 /**
- * `[number, title, credits, terms, average, students, survey, aliases]`,
+ * `[number, title, credits, terms, average, students, survey, aliases, online]`,
  * with trailing empty values left off.
  * - `terms`: bit n is set when the course has sections in `IndexFile.terms[n]`
  * - `average`: average grade, {@link Centi}
  * - `students`: how many grades that average covers
  * - `survey`: average student survey answer out of 5, times 100
  * - `aliases`: other codes of the same course
+ * - `online`: like `terms`, for those in which all of it can be taken online
  */
 export type CourseRow = [
   number: string,
@@ -91,6 +92,7 @@ export type CourseRow = [
   students?: number,
   survey?: number,
   aliases?: CourseCode[],
+  online?: number,
 ];
 
 export interface Faculty {
