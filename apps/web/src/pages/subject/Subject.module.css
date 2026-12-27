@@ -137,7 +137,8 @@
 
 @media (min-width: 961px) {
   .columns {
-    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    grid-template-columns: minmax(0, 1fr) var(--aside);
+    column-gap: var(--aside-gap);
   }
 
   /* First on a phone, beside the courses here. */

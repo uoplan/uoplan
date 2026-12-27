@@ -15,9 +15,9 @@
 
 .columns {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(280px, 320px);
+  grid-template-columns: minmax(0, 1fr) var(--aside);
   align-items: start;
-  gap: 24px;
+  gap: var(--aside-gap);
 }
 
 .finder {

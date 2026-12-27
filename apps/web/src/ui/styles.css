@@ -9,6 +9,9 @@
 
 :root {
   color-scheme: light;
+  /* The column beside the main one, on every explore page. */
+  --aside: 320px;
+  --aside-gap: 24px;
   --bg: #f3f5f8;
   --panel: #fff;
   --ink: #14181f;
@@ -246,6 +249,7 @@ h1 {
 
 h2 {
   font-size: 1.25rem;
+  text-wrap: balance;
   line-height: 1.25;
   letter-spacing: -0.01em;
   font-weight: 700;

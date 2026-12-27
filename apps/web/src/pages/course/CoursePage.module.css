@@ -6,6 +6,8 @@
 }
 
 .about {
+  /* Of the description, which is one line at first. */
+  --line-height: 24px;
   display: flex;
   flex: 1 1 520px;
   min-width: 0;
@@ -43,9 +45,9 @@
 
 .columns {
   display: grid;
-  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  grid-template-columns: minmax(0, 1fr) var(--aside);
   align-items: start;
-  gap: 20px;
+  gap: 20px var(--aside-gap);
 }
 
 .columns > div {
@@ -85,6 +87,10 @@
 }
 
 @media (max-width: 760px) {
+  .about {
+    --line-height: 44px;
+  }
+
   .title {
     font-size: 1.875rem;
   }

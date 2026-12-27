@@ -1,4 +1,5 @@
 .chart {
+  container-type: inline-size;
   min-width: 0;
 }
 
@@ -145,7 +146,8 @@
   font-weight: 600;
 }
 
-@media (max-width: 760px) {
+/* In a narrow card every other year has room. */
+@container (max-width: 400px) {
   .year[data-minor] {
     display: none;
   }

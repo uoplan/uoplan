@@ -32,7 +32,6 @@
 
 /* The column comes and goes at its real width, so what is in it is never squeezed. */
 .beside {
-  --side: 300px;
   display: grid;
   grid-template-columns: minmax(0, 1fr) 0;
   transition:
@@ -41,8 +40,8 @@
 }
 
 .beside[data-open] {
-  grid-template-columns: minmax(0, 1fr) var(--side);
-  column-gap: 20px;
+  grid-template-columns: minmax(0, 1fr) var(--aside);
+  column-gap: var(--aside-gap);
 }
 
 .beside > :first-child {
@@ -56,7 +55,7 @@
 }
 
 .beside > :last-child > * {
-  width: var(--side);
+  width: var(--aside);
 }
 
 .head {
