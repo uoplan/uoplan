@@ -1,10 +1,11 @@
 import type { SurveyRow, SurveyTopic, TermId } from "@uoplan/data/schema";
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { number, rating, shortTerm, termName } from "../app/format.ts";
 import { byTerm, topicAverages } from "../app/marks.ts";
 import { pastTerm } from "../app/pastTerm.ts";
 import { surveyTopics } from "../app/surveyTopics.ts";
 import { defineText, useLanguage, useText } from "../app/text.ts";
+import { useClickAway } from "../app/useClickAway.ts";
 import { useWidth } from "../app/useWidth.ts";
 import { Bar } from "./Bar.tsx";
 import css from "./Surveys.module.css";
@@ -127,6 +128,8 @@ function Terms({ topics, terms, shown, chosen, onChoose, onPoint, value }: Terms
   const names = useText(surveyTopics);
   const language = useLanguage();
   const [ref, width] = useWidth<HTMLDivElement>();
+  const buttons = useRef<HTMLDivElement>(null);
+  useClickAway(buttons, chosen !== null, () => onChoose(null));
   return (
     <div
       ref={ref}
@@ -150,7 +153,7 @@ function Terms({ topics, terms, shown, chosen, onChoose, onPoint, value }: Terms
           </div>
         </div>
       ))}
-      <div role="group" aria-label={t.byTerm} className={css.buttons}>
+      <div ref={buttons} role="group" aria-label={t.byTerm} className={css.buttons}>
         {terms.map(({ id }) => (
           <button
             key={id}

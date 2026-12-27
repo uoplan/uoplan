@@ -6,6 +6,7 @@ import { letter, number, shortTerm, termName } from "../../app/format.ts";
 import { bandOf } from "../../app/grades.ts";
 import { averageOf, studentsIn } from "../../app/marks.ts";
 import { pastTerm } from "../../app/pastTerm.ts";
+import { useClickAway } from "../../app/useClickAway.ts";
 import { useWidth } from "../../app/useWidth.ts";
 import { defineText, plural, useLanguage, useText } from "../../app/text.ts";
 import type { TermGrades } from "./taught.ts";
@@ -37,6 +38,7 @@ export function TermStrip({ terms, chosen, onChoose, onPoint }: Props) {
   const t = useText(text);
   const language = useLanguage();
   const [ref, width] = useWidth<HTMLDivElement>();
+  useClickAway(ref, chosen !== null, () => onChoose(null));
   const each = width / terms.length;
   const charts = each >= CHART;
   // One scale for all, so that they compare.

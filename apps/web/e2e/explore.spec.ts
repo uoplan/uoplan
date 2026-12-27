@@ -116,6 +116,11 @@ test("a professor's grades in a course can be seen term by term", async ({ page 
   await term.click();
   await page.mouse.move(0, 0);
   await expect(card.getByText("All terms")).toBeVisible();
+  // So does a click anywhere else.
+  await term.click();
+  await expect(term).toHaveAttribute("aria-pressed", "true");
+  await page.getByRole("heading", { level: 1 }).click();
+  await expect(card.getByText("All terms")).toBeVisible();
   // The rest of the card still opens the course.
   const { x, y } = (await card.getByText("All terms").boundingBox())!;
   await page.mouse.click(x + 5, y + 5);
@@ -143,4 +148,11 @@ test("the answers of students can be seen term by term", async ({ page }) => {
   await first.click();
   await page.mouse.move(0, 0);
   await expect(card.getByText("All terms")).toBeVisible();
+  // So does a click anywhere else, in the card or out of it.
+  for (const name of ["What students say", /Introduction to/]) {
+    await first.click();
+    await expect(first).toHaveAttribute("aria-pressed", "true");
+    await page.getByRole("heading", { name }).first().click();
+    await expect(card.getByText("All terms")).toBeVisible();
+  }
 });
