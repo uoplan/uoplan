@@ -24,3 +24,11 @@ export function storage(): Storage | undefined {
     return undefined;
   }
 }
+
+/** Removes the random identifier that the site used to keep, to count visits. */
+export function forgetVisitor(): void {
+  const name = "ph_phc_BA34aHevue4iKEFtPauesTGycdNmxUJNCr4NhDJHFdYi_posthog";
+  write(name, null);
+  write("uoplan:analytics-opt-out", null);
+  document.cookie = `${name}=; domain=.uoplan.party; path=/; max-age=0`;
+}

@@ -3,11 +3,11 @@ import "./ui/motion.css";
 import { RouterProvider } from "@tanstack/react-router";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
-import { startAnalytics } from "./app/analytics.ts";
 import { reloadOnce } from "./app/data.ts";
 import { watchKeyboard } from "./app/keyboard.ts";
 import { keepPlaces } from "./app/place.ts";
 import { planner } from "./app/planner.ts";
+import { forgetVisitor } from "./app/storage.ts";
 import { router } from "./routes.tsx";
 
 keepPlaces(router);
@@ -31,6 +31,6 @@ watchKeyboard();
 // Once its address bar is small, Firefox on iPhones shows the page below the lowest place where
 // anything can be fixed. The tabs float there, as they cannot reach the edge of the screen.
 if (navigator.userAgent.includes("FxiOS")) document.documentElement.dataset.tabs = "float";
-startAnalytics();
+forgetVisitor();
 // Shows the notifications of people who asked for them.
 if (import.meta.env.PROD) void navigator.serviceWorker?.register("/sw.js");

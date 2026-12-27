@@ -1,6 +1,5 @@
 /** Notifications sent to this browser when a new term is out. */
 
-import { track } from "../../app/analytics.ts";
 import { read, write } from "../../app/storage.ts";
 import { proveHuman } from "./turnstile.ts";
 
@@ -62,7 +61,6 @@ export async function turnOn(box: HTMLElement): Promise<void> {
   await send("/api/subscribe", { ...subscription.toJSON(), "cf-turnstile-response": token });
   const saved: Saved = { status: "subscribed", subscription: subscription.toJSON() };
   write(KEY, JSON.stringify(saved));
-  track("notifications_on");
 }
 
 export async function turnOff(box: HTMLElement): Promise<void> {

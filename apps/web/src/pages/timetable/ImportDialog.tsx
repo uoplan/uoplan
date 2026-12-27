@@ -3,7 +3,6 @@ import type { ImportedTimetable } from "@uoplan/exchange/imports";
 import { loadSnapshots } from "@uoplan/planner";
 import type { Timetable } from "@uoplan/planner";
 import { useState } from "react";
-import { track } from "../../app/analytics.ts";
 import { loadData } from "../../app/data.ts";
 import { planner } from "../../app/planner.ts";
 import { defineText, useText } from "../../app/text.ts";
@@ -62,7 +61,6 @@ export default function ImportDialog({ onClose }: { onClose: () => void }) {
         timetable[code] = { ...timetable[code], ...(found && { [found.type]: found.id }) };
       }
       void planner.open(term, timetable);
-      track("timetable_imported");
       onClose();
     } catch {
       setProblem(t.offline);

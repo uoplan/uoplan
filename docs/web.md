@@ -53,12 +53,6 @@ search. Everything else is fetched when something needs it; the table at the top
 `packages/data/src/schema.ts` lists the files. They have a hash in their name and are cached for
 good. When a new deploy has replaced a file that an open page asks for, the page loads again, once.
 
-## Analytics
-
-`app/analytics.ts` counts page views and a few actions with PostHog (EU), without cookies,
-recordings or automatic capture. It loads only on uoplan.party, and not for visitors who turned
-it off under **Privacy**.
-
 ## Tests
 
 ```bash

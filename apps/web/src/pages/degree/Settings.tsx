@@ -2,7 +2,6 @@
 
 import type { Degree } from "@uoplan/planner";
 import { useEffect, useRef, useState } from "react";
-import { track } from "../../app/analytics.ts";
 import { school } from "../../app/data.ts";
 import { animate } from "../../app/motion.ts";
 import { planner } from "../../app/planner.ts";
@@ -59,7 +58,6 @@ const change = (changes: Partial<Degree>) => editDegree((now) => ({ ...now, ...c
 /** Requirements chosen for courses belong to the program they were chosen in. */
 function setPrograms(programs: string[]): void {
   change({ programs, assigned: {} });
-  track("degree_set");
 }
 
 export function Settings({ degree, onClose }: { degree: Degree; onClose: () => void }) {

@@ -3,7 +3,6 @@ import { encodeShare } from "@uoplan/exchange/share";
 import { sectionsOf } from "@uoplan/planner";
 import type { Plan } from "@uoplan/planner";
 import { useState } from "react";
-import { track } from "../../app/analytics.ts";
 import { school } from "../../app/data.ts";
 import { download } from "../../app/download.ts";
 import { termName } from "../../app/format.ts";
@@ -78,14 +77,12 @@ export default function SaveDialog({ onClose }: { onClose: () => void }) {
     const file = toCalendar({ name: `uoPlan ${name}`, term, courses, locale: language });
     download(`uoPlan ${name}.ics`, file, "text/calendar");
     setDone("calendar");
-    track("timetable_exported");
   };
   const copy = async (what: Copied, value: string) => {
     try {
       await navigator.clipboard.writeText(value);
       setDone(what);
       setRefused("");
-      if (what === "link") track("timetable_shared");
     } catch {
       setRefused(value);
     }

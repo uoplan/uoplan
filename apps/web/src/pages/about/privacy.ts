@@ -6,7 +6,7 @@ import type { School } from "@uoplan/data/school";
 
 const privacyEn = (name: Names): LegalText => ({
   title: "Privacy Policy",
-  lastUpdated: "Last updated: December 24, 2026",
+  lastUpdated: "Last updated: December 27, 2026",
   intro: `uoPlan is a free, independent course planner for ${name.plain} students. This policy explains what information the service handles and, just as importantly, what it deliberately does not.`,
   sections: [
     {
@@ -27,7 +27,7 @@ const privacyEn = (name: Names): LegalText => ({
         "Official schedule import: if you import a saved uoZone schedule page, it is parsed entirely on your device to read your enrolled sections and meeting details. The file and its contents are never uploaded to us.",
         "Notifications (optional): if you turn on notifications about new terms, we store only what is needed to deliver them: on the web, your browser’s push subscription; in the app, a device notification token. You can turn these off at any time.",
         "Technical data: like most websites, our hosting provider (Cloudflare) processes standard request information such as IP address and browser type to operate and secure the service. Cloudflare Turnstile is used to prevent abuse of the notification feature.",
-        "Visit counts: we use PostHog, hosted in the EU and reached through our own address https://t.uoplan.party, to count visits to pages and a few actions, such as sharing a timetable or turning on notifications. It receives the address of the page without any search or shared timetable in it, and standard technical metadata, but not what you planned, typed or clicked. It stores a random identifier in a first-party cookie and your browser’s local storage so that repeat visits from the same device can be recognized. This identifier is not linked to your name or any account, and is never used for advertising or cross-site tracking.",
+        "Usage counts (phone apps only): our phone apps use PostHog, hosted in the EU and reached through our own address https://t.uoplan.party, to count which screens are opened and a few actions, such as sharing a timetable or turning on notifications. It receives the name of the screen and standard technical metadata, but not what you planned or typed. It keeps a random identifier on your device so that repeat visits can be recognized. This identifier is not linked to your name or any account, and is never used for advertising or cross-site tracking. The website does not use PostHog.",
       ],
     },
     {
@@ -57,7 +57,7 @@ const privacyEn = (name: Names): LegalText => ({
       bullets: [
         "Clear your local planning data at any time from your browser or device.",
         "Turn off notifications to remove any stored notification subscription.",
-        "Turn off visit counts at any time with the switch on this page.",
+        "In the phone apps, turn off usage counts at any time.",
         `Contact us at ${CONTACT_EMAIL} with any privacy question or request.`,
       ],
     },
@@ -76,7 +76,7 @@ const privacyEn = (name: Names): LegalText => ({
 
 const privacyFr = (name: Names): LegalText => ({
   title: "Politique de confidentialité",
-  lastUpdated: "Dernière mise à jour : 24 décembre 2026",
+  lastUpdated: "Dernière mise à jour : 27 décembre 2026",
   intro: `uoPlan est un planificateur de cours gratuit et indépendant pour les étudiants de ${name.fr}. Cette politique explique quels renseignements le service traite et, tout aussi important, ce qu’il choisit délibérément de ne pas faire.`,
   sections: [
     {
@@ -99,7 +99,7 @@ const privacyFr = (name: Names): LegalText => ({
         "Importation de l’horaire officiel : si vous importez une page d’horaire uoZone enregistrée, elle est analysée entièrement sur votre appareil afin de lire vos sections inscrites et les détails des séances. Le fichier et son contenu ne nous sont jamais transmis.",
         "Notifications (facultatives) : si vous activez les notifications sur les nouvelles sessions, nous ne stockons que ce qui est nécessaire à leur envoi : sur le Web, l’abonnement push de votre navigateur; dans l’application, un jeton de notification de l’appareil. Vous pouvez les désactiver à tout moment.",
         "Données techniques : comme la plupart des sites Web, notre hébergeur (Cloudflare) traite des renseignements de requête standard tels que l’adresse IP et le type de navigateur pour exploiter et sécuriser le service. Cloudflare Turnstile sert à prévenir l’utilisation abusive de la fonction de notification.",
-        "Décompte des visites : nous utilisons PostHog, hébergé dans l’UE et joint par notre propre adresse https://t.uoplan.party, pour compter les visites des pages et quelques actions, comme le partage d’un horaire ou l’activation des notifications. PostHog reçoit l’adresse de la page, sans recherche ni horaire partagé, et des métadonnées techniques standard, mais pas ce que vous avez planifié, saisi ou cliqué. Il stocke un identifiant aléatoire dans un témoin de première partie et le stockage local de votre navigateur afin de reconnaître les visites répétées depuis le même appareil. Cet identifiant n’est lié ni à votre nom ni à aucun compte, et n’est jamais utilisé à des fins publicitaires ou de pistage intersite.",
+        "Statistiques d’utilisation (applications mobiles seulement) : nos applications mobiles utilisent PostHog, hébergé dans l’UE et joint par notre propre adresse https://t.uoplan.party, pour compter les écrans ouverts et quelques actions, comme le partage d’un horaire ou l’activation des notifications. PostHog reçoit le nom de l’écran et des métadonnées techniques standard, mais pas ce que vous avez planifié ou saisi. Il conserve un identifiant aléatoire sur votre appareil afin de reconnaître les visites répétées. Cet identifiant n’est lié ni à votre nom ni à aucun compte, et n’est jamais utilisé à des fins publicitaires ou de pistage intersite. Le site Web n’utilise pas PostHog.",
       ],
     },
     {
@@ -129,7 +129,7 @@ const privacyFr = (name: Names): LegalText => ({
       bullets: [
         "Effacez vos données de planification locales à tout moment depuis votre navigateur ou votre appareil.",
         "Désactivez les notifications pour supprimer tout abonnement de notification stocké.",
-        "Désactivez le décompte des visites à tout moment avec l’interrupteur de cette page.",
+        "Dans les applications mobiles, désactivez les statistiques d’utilisation à tout moment.",
         `Écrivez-nous à ${CONTACT_EMAIL} pour toute question ou demande relative à la confidentialité.`,
       ],
     },

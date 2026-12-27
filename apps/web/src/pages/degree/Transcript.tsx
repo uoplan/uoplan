@@ -1,6 +1,5 @@
 import type { Degree } from "@uoplan/planner";
 import { useState } from "react";
-import { track } from "../../app/analytics.ts";
 import { loadData } from "../../app/data.ts";
 import { defineText, useText } from "../../app/text.ts";
 import { fromTranscript } from "../../app/transcript.ts";
@@ -59,7 +58,6 @@ export function Transcript({ onRead, needsProgram, small }: Props) {
       const found = await fromTranscript(await loadData(), transcript);
       if (!found) return setStatus(t.unreadable);
       onRead(found);
-      track("transcript_imported");
       const count = t.found(found.passed.length);
       setStatus(!needsProgram || found.programs.length > 0 ? count : `${count} ${t.choose}`);
     } catch {

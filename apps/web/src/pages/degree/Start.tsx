@@ -2,7 +2,6 @@
 
 import type { Degree } from "@uoplan/planner";
 import { useState } from "react";
-import { track } from "../../app/analytics.ts";
 import { school } from "../../app/data.ts";
 import { programTitle } from "../../app/programs.ts";
 import { schoolYear } from "../../app/termKeys.ts";
@@ -44,7 +43,6 @@ export function Start({ onSet }: Props) {
   const [draft, setDraft] = useState(newDegree);
   const programs = usePrograms(draft.year).value;
   const set = (degree: Degree) => {
-    track("degree_set");
     const program = programs?.find(({ slug }) => slug === degree.programs[0]);
     onSet(degree, program ? programTitle(program.title) : "");
   };

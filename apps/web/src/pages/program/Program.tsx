@@ -4,7 +4,6 @@ import type { ProgramSummary } from "@uoplan/data/schema";
 import { catalogueOf, evaluateDegree } from "@uoplan/degree";
 import type { Progress } from "@uoplan/degree";
 import { useState } from "react";
-import { track } from "../../app/analytics.ts";
 import { useLoaded } from "../../app/data.ts";
 import { addsUp, loadPrograms } from "../../app/degree.ts";
 import { Failed, NotFound } from "../../app/Failed.tsx";
@@ -177,7 +176,6 @@ function ChooseButton({ summary, year }: { summary: ProgramSummary; year: number
         ? { ...degree, programs: [...degree.programs, slug] }
         : { ...base, programs: [slug], year, assigned: {} },
     );
-    track("degree_set");
     void navigate({ to: "/degree" });
   };
   return (
