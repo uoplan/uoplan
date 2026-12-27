@@ -17,7 +17,7 @@
   .large {
     position: fixed;
     z-index: 10;
-    bottom: calc(82px + env(safe-area-inset-bottom));
+    bottom: calc(82px + var(--lift, 0px) + env(safe-area-inset-bottom));
     left: 50%;
     border-radius: 25px;
     box-shadow: 0 8px 24px rgb(0 0 0 / 22%);

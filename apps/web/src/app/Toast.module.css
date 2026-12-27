@@ -62,6 +62,6 @@
 
 @media (max-width: 760px) {
   .place {
-    bottom: calc(76px + var(--above, 0px) + env(safe-area-inset-bottom));
+    bottom: calc(76px + var(--above, 0px) + var(--lift, 0px) + env(safe-area-inset-bottom));
   }
 }

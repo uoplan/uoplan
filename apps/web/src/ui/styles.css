@@ -458,6 +458,9 @@ a.card {
 }
 
 @media (max-width: 760px) {
+  :root[data-tabs="float"] {
+    --lift: 8px;
+  }
   .phone-only {
     display: revert !important;
   }

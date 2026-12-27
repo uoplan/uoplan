@@ -32,6 +32,9 @@ addEventListener("vite:preloadError", (event) => {
 
 void planner.start();
 watchKeyboard();
+// Once its address bar is small, Firefox on iPhones shows the page below the lowest place where
+// anything can be fixed. The tabs float there, as they cannot reach the edge of the screen.
+if (navigator.userAgent.includes("FxiOS")) document.documentElement.dataset.tabs = "float";
 startAnalytics();
 // Shows the notifications of people who asked for them.
 if (import.meta.env.PROD) void navigator.serviceWorker?.register("/sw.js");

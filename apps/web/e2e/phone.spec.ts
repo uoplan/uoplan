@@ -73,3 +73,22 @@ test("a long list of matches does not go under the bar at the bottom", async ({ 
     ]);
   await expect.poll(bottoms).toEqual([0, true]);
 });
+
+test.describe("in Firefox on an iPhone", () => {
+  test.use({
+    userAgent:
+      "Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) FxiOS/146.0 Mobile/15E148 Safari/605.1.15",
+  });
+
+  test("the tabs float above the edge of the screen", async ({ page }) => {
+    await page.goto("/explore/course/psy1101");
+    const box = (await page.locator("#tabs").boundingBox())!;
+    const { width, height } = page.viewportSize()!;
+    expect(box.x).toBeGreaterThan(0);
+    expect(box.x + box.width).toBeLessThan(width);
+    expect(box.y + box.height).toBeLessThan(height);
+    const add = page.getByRole("button", { name: "Add to timetable" }).last();
+    const above = (await add.boundingBox())!;
+    expect(above.y + above.height).toBeLessThan(box.y);
+  });
+});
