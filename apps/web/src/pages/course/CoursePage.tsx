@@ -5,6 +5,7 @@ import { courseSlug, slugify } from "@uoplan/data/words";
 import { school, useData, useLoaded } from "../../app/data.ts";
 import { Failed, NotFound } from "../../app/Failed.tsx";
 import { nameIn, number, termName, titleIn } from "../../app/format.ts";
+import { together } from "../../app/motion.ts";
 import { Page } from "../../app/Page.tsx";
 import { listOf } from "../../app/patterns.ts";
 import { defineText, plural, useLanguage, useText } from "../../app/text.ts";
@@ -17,7 +18,7 @@ import { BeforeCard } from "./BeforeCard.tsx";
 import css from "./CoursePage.module.css";
 import { Description } from "./Description.tsx";
 import { GradesCard } from "./GradesCard.tsx";
-import { SectionsCard } from "./SectionsCard.tsx";
+import { SectionsCard, usualSections } from "./SectionsCard.tsx";
 import { TaughtBy } from "./TaughtBy.tsx";
 
 const text = defineText({
@@ -49,7 +50,13 @@ export function CoursePage() {
     value: course,
     failed,
     retry,
-  } = useLoaded(code, async (data) => (await data.anyCourse(code)) ?? null);
+  } = useLoaded(code, async (data, isFirst) => {
+    const course = await data.anyCourse(code);
+    // The whole page can take the place of its skeleton.
+    if (course && isFirst)
+      await together([data.detail(code), data.requires(), usualSections(data, course)]);
+    return course ?? null;
+  });
   if (failed) return <Failed retry={retry} />;
   if (course === null) return <NotFound />;
   // The code of the address is right nearly always, so it can already be shown.
@@ -62,9 +69,24 @@ function Loading({ code }: { code: string }) {
   return (
     <Page title={code}>
       <BackLink to="/explore">{t.courses}</BackLink>
-      <h1 className={css.title}>{code}</h1>
-      <Skeleton width={480} height={58} />
-      <Skeleton height={420} />
+      <div className={css.head}>
+        <div className={css.about}>
+          <h1 className={css.title}>{code}</h1>
+          <Skeleton width="min(100%, 420px)" height={24} />
+          <Skeleton width="min(100%, 560px)" height="var(--line-height)" />
+          <Skeleton width="min(100%, 340px)" height={32} />
+        </div>
+      </div>
+      <div className={css.columns}>
+        <div>
+          <Skeleton height={376} />
+          <Skeleton height={261} />
+        </div>
+        <div>
+          <SideTimetable isFirst />
+          <Skeleton height={220} />
+        </div>
+      </div>
     </Page>
   );
 }
@@ -86,7 +108,7 @@ function Loaded({ course }: { course: Course }) {
           </h1>
           <Facts course={course} />
           {detail?.description && <Description>{detail.description}</Description>}
-          {!detail && !failed && <Skeleton width="min(100%, 560px)" height={44} />}
+          {!detail && !failed && <Skeleton width="min(100%, 560px)" height="var(--line-height)" />}
           <div className={css.links}>
             <Link
               to="/explore/compare/$what"

@@ -3,7 +3,7 @@
 import { loadSchool, StaleDataError } from "@uoplan/data";
 import type { SchoolData } from "@uoplan/data";
 import { schoolOf } from "@uoplan/data/school";
-import { arrive } from "./motion.ts";
+import { AT_ONCE, awaitArrival } from "./motion.ts";
 import { useCallback, useEffect, useState } from "react";
 
 /** Changing school is a new page load, so this never changes. */
@@ -32,21 +32,30 @@ export function reloadOnce(): void {
 
 /**
  * Loads something for a component, again whenever `key` changes.
- * The value of an earlier key is never returned.
+ * The value of an earlier key is never returned. `load` is told whether the course list had
+ * to load first, so that skeletons are in view already.
  */
-export function useLoaded<T>(key: string, load: (data: SchoolData) => T | Promise<T>): Loaded<T> {
+export function useLoaded<T>(
+  key: string,
+  load: (data: SchoolData, isFirst: boolean) => T | Promise<T>,
+): Loaded<T> {
   const [state, setState] = useState<{ key: string; value?: T; failed?: boolean }>({ key });
   const [tries, setTries] = useState(0);
   useEffect(() => {
     let current = true;
+    const arrive = awaitArrival();
+    const start = performance.now();
     const run = async () => {
+      let next: { key: string; value?: T; failed?: boolean };
       try {
-        const value = await load(await loadData());
-        arrive(() => current && setState({ key, value }));
+        const data = await loadData();
+        const value = await load(data, performance.now() - start > AT_ONCE);
+        next = { key, value };
       } catch (error) {
         if (error instanceof StaleDataError) reloadOnce();
-        arrive(() => current && setState({ key, failed: true }));
+        next = { key, failed: true };
       }
+      arrive(() => current && setState(next));
     };
     void run();
     return () => {

@@ -1,7 +1,7 @@
 import { useKept } from "../../app/useKept.ts";
 import { Link } from "@tanstack/react-router";
-import type { Course } from "@uoplan/data";
-import type { People, Section, Term } from "@uoplan/data/schema";
+import type { Course, SchoolData } from "@uoplan/data";
+import type { People, Section, Term, TermId } from "@uoplan/data/schema";
 import { termOf } from "@uoplan/data/term";
 import { patternOf } from "@uoplan/planner";
 import { useState } from "react";
@@ -10,7 +10,7 @@ import { useData, useLoaded } from "../../app/data.ts";
 import { Failed } from "../../app/Failed.tsx";
 import { rating, termName } from "../../app/format.ts";
 import { listOf, patternText } from "../../app/patterns.ts";
-import { usePlanner } from "../../app/planner.ts";
+import { planner, usePlanner } from "../../app/planner.ts";
 import { personSlug } from "../../app/professors.ts";
 import { sectionTimes } from "../../app/sections.ts";
 import { defineText, useLanguage, useText } from "../../app/text.ts";
@@ -51,6 +51,13 @@ const text = defineText({
   },
 });
 
+const usualTerm = ({ terms }: Course, planned: TermId | null | undefined): TermId =>
+  planned && terms.includes(planned) ? planned : terms[0];
+
+/** Loads what the card shows at first. */
+export const usualSections = (data: SchoolData, course: Course) =>
+  data.sections(usualTerm(course, planner.store.getState().term), course.subject);
+
 /** The sections of a term the course is given in, first the term being planned. */
 export function SectionsCard({ course }: { course: Course }) {
   const t = useText(text);
@@ -58,8 +65,7 @@ export function SectionsCard({ course }: { course: Course }) {
   const data = useData();
   const planned = usePlanner((s) => s.term);
   const [chosen, setChosen] = useState<string>();
-  const usual = planned && course.terms.includes(planned) ? planned : course.terms[0];
-  const id = chosen ?? usual;
+  const id = chosen ?? usualTerm(course, planned);
   const terms = course.terms.flatMap((option) => data?.term(option) ?? []);
   const { value, failed, retry } = useLoaded(`${course.code} ${id}`, async (d) => ({
     ...(await d.sections(id, course.subject)),

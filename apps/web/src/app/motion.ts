@@ -155,10 +155,59 @@ export function resize(element: HTMLElement | null, change: () => void): void {
   scroller.scrollTo({ top: at, behavior: "instant" });
 }
 
-/** Shows something that was loaded, fading over from its skeleton if there is one. */
-export function arrive(change: () => void): void {
-  if (document.querySelector("[data-skeleton]")) animate("load", change);
-  else change();
+/** What was there before anyone could see its skeleton. */
+export const AT_ONCE = 50;
+
+/** For how long what is there waits for the rest. */
+const TOGETHER = 400;
+
+/** Until all of these are there, or have failed, but not for long. */
+export const together = (parts: readonly Promise<unknown>[]): Promise<unknown> =>
+  Promise.race([
+    Promise.allSettled(parts),
+    new Promise((resolve) => {
+      setTimeout(resolve, TOGETHER);
+    }),
+  ]);
+
+let loading = 0;
+let arrived: (() => void)[] = [];
+let patience: ReturnType<typeof setTimeout> | undefined;
+
+function showArrived(): void {
+  clearTimeout(patience);
+  patience = undefined;
+  if (arrived.length === 0) return;
+  // In the middle of another transition it would jump into place.
+  const { activeViewTransition } = document as { activeViewTransition?: ViewTransition | null };
+  if (activeViewTransition) {
+    void activeViewTransition.finished.catch(() => {}).then(showArrived);
+    return;
+  }
+  const changes = arrived;
+  arrived = [];
+  animate("load", () => {
+    for (const change of changes) change();
+  });
+}
+
+/**
+ * Call it when something begins to load, and what it returns to show that. What takes the
+ * place of skeletons does so together, or each part would push the others around.
+ */
+export function awaitArrival(): (change: () => void) => void {
+  const start = performance.now();
+  loading += 1;
+  return (change) => {
+    loading -= 1;
+    if (performance.now() - start < AT_ONCE || !document.querySelector("[data-skeleton]")) {
+      change();
+    } else {
+      arrived.push(change);
+      patience ??= setTimeout(showArrived, TOGETHER);
+    }
+    if (loading === 0) showArrived();
+  };
 }
 
 export interface Shown<T> {
