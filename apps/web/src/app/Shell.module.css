@@ -116,6 +116,10 @@
   .tabs {
     display: grid !important;
   }
+  /* It keeps its place, so that the page does not jump. */
+  :global([data-typing]) .tabs {
+    visibility: hidden;
+  }
   :global([data-tabs="float"]) .tabs {
     bottom: var(--lift);
     margin: 0 12px var(--lift);

@@ -107,3 +107,51 @@ test("a course below the week can be removed", async ({ page }) => {
   await page.getByRole("button", { name: "Remove: PSY 1101" }).tap();
   await expect(course).toBeHidden();
 });
+
+for (const how of ["covers", "shortens"]) {
+  test(`the tabs go away while the keyboard ${how} the page`, async ({ page }) => {
+    await page.goto("/");
+    const tabs = page.getByRole("navigation", { name: "Main" });
+    const { height } = page.viewportSize()!;
+    // What a browser reports as the keyboard opens and closes.
+    const resize = (to: number) =>
+      page.evaluate(
+        ([to, isShorter]) => {
+          const view = window.visualViewport!;
+          Object.defineProperty(view, "height", { value: to, configurable: true });
+          if (isShorter)
+            Object.defineProperty(window, "innerHeight", { value: to, configurable: true });
+          view.dispatchEvent(new Event("resize"));
+        },
+        [to, how === "shortens"] as const,
+      );
+    await expect(tabs).toBeVisible();
+    await page.getByRole("combobox", { name: /course/i }).tap();
+    await expect(tabs).toBeVisible();
+    await resize(height - 330);
+    await expect(tabs).toBeHidden();
+    await resize(height);
+    await expect(tabs).toBeVisible();
+    // A browser bar that comes back is no keyboard.
+    await resize(height - 90);
+    await expect(tabs).toBeVisible();
+  });
+}
+
+test("matches stay when the keyboard is put away, until a tap elsewhere", async ({ page }) => {
+  await page.goto("/");
+  const field = page.getByRole("combobox", { name: /course/i });
+  const option = page.getByRole("option", { name: /^PSY 1101/ });
+  await field.tap();
+  await field.fill("psy 1101");
+  await field.blur();
+  await page.waitForTimeout(300);
+  await expect(option).toBeVisible();
+  await page.getByRole("heading", { level: 1 }).tap();
+  await expect(option).toBeHidden();
+  await field.tap();
+  await expect(option).toBeVisible();
+  await field.blur();
+  await option.tap();
+  await expect(page).toHaveURL(/\/explore\/course\/psy1101$/);
+});
