@@ -43,6 +43,9 @@ how to undo it.
 (`packages/exchange/src/share.ts`). Links of the site before the 2026 rewrite lead to an empty
 timetable.
 
+A link preview (in a chat or on social media) shows a picture of the timetable: the Worker puts it
+in the tags of the page (`apps/worker/src/share.ts`) and draws it (`apps/worker/src/preview`).
+
 ## Loading data
 
 `loadData()` fetches one index with the code, title and average of every course, which is enough to

@@ -26,14 +26,16 @@ Cloudflare accepts 20,000 files of up to 25 MB each. The build fails before that
 
 ## The Worker
 
-`run_worker_first` in `wrangler.json` sends only `/api/*` to the Worker (`apps/worker`):
+`run_worker_first` in `wrangler.json` sends these to the Worker (`apps/worker`), and all else to the static files:
 
-| Path                                                   | Purpose                                      |
-| ------------------------------------------------------ | -------------------------------------------- |
-| `GET /api/donations`                                   | Donation total and goal                      |
-| `POST /api/subscribe`, `/api/unsubscribe`, `/api/send` | [Notifications](./notifications.md)          |
-| `/api/share/*`                                         | Old share links: `301` to `/schedule`        |
-| `/api/og-image/*`                                      | Old preview images: `301` to `/og-image.png` |
+| Path                                                   | Purpose                                          |
+| ------------------------------------------------------ | ------------------------------------------------ |
+| `GET /api/donations`                                   | Donation total and goal                          |
+| `POST /api/subscribe`, `/api/unsubscribe`, `/api/send` | [Notifications](./notifications.md)              |
+| `/schedule?t=…`, `/carleton/schedule?t=…`              | The page, with the preview tags of its timetable |
+| `GET /api/preview/<code>.png`                          | Picture of a shared timetable, for link previews |
+| `/api/share/*`                                         | Old share links: `301` to `/schedule`            |
+| `/api/og-image/*`                                      | Old preview images: `301` to `/og-image.png`     |
 
 There is one exception: when a client that does not send `Sec-Fetch-Mode: navigate` (a crawler
 or link preview, not a browser) asks for a path that is not a file, Cloudflare calls the Worker,

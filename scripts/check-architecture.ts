@@ -22,7 +22,7 @@ const MAY_USE: Record<string, string[]> = {
   "packages/exchange": ["data"],
   "packages/planner": ["data", "engine"],
   "apps/scraper": ["data"],
-  "apps/worker": [],
+  "apps/worker": ["data", "exchange", "planner"],
   "apps/web": ["data", "degree", "engine", "exchange", "planner"],
   "apps/native": ["data", "degree", "engine", "exchange", "planner"],
 };

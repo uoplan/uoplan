@@ -93,7 +93,9 @@ export default function SaveDialog({ onClose }: { onClose: () => void }) {
   const link = () => {
     const { timetable } = plan;
     const code = encodeShare({ school: school.id, term: term.id, timetable });
-    return `${location.origin}${school.base}/schedule?t=${code}`;
+    // Only for the picture in link previews: the page itself is in the reader’s language.
+    const inFrench = language === "fr" ? "&l=fr" : "";
+    return `${location.origin}${school.base}/schedule?t=${code}${inFrench}`;
   };
   return (
     <Dialog

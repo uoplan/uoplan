@@ -8,6 +8,10 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@resvg/resvg-wasm": "^2.6.2",
+    "@uoplan/data": "workspace:*",
+    "@uoplan/exchange": "workspace:*",
+    "@uoplan/planner": "workspace:*",
     "postal-mime": "^4.2.1"
   },
   "devDependencies": {

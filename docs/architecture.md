@@ -13,18 +13,18 @@ school websites ─► apps/scraper ─► `data` branch ─► packed files ─
                                packages/exchange  imports, exports and share links
 ```
 
-| Part                | What it does                                                              | May use          |
-| ------------------- | ------------------------------------------------------------------------- | ---------------- |
-| `packages/data`     | The format of the packed files, reading them, search, facts about schools | nothing          |
-| `packages/engine`   | Finds and ranks timetables. Rust; WASM on the web, native in the app      | nothing          |
-| `packages/planner`  | The plan and everything a person can do to it                             | `data`, `engine` |
-| `packages/degree`   | Which requirements are met, and which courses help                        | `data`           |
-| `packages/exchange` | Calendar files, transcripts, uoZone, uEnroll, share links                 | `data`           |
-| `apps/web`          | The site                                                                  | all packages     |
-| `apps/native`       | The iOS and Android app                                                   | all packages     |
-| `apps/scraper`      | Collects the data and packs it                                            | `data`           |
-| `apps/worker`       | Donations and notifications                                               | nothing          |
-| `apps/cli`          | Enrols you from a terminal. Rust, released on its own                     | nothing          |
+| Part                | What it does                                                              | May use                       |
+| ------------------- | ------------------------------------------------------------------------- | ----------------------------- |
+| `packages/data`     | The format of the packed files, reading them, search, facts about schools | nothing                       |
+| `packages/engine`   | Finds and ranks timetables. Rust; WASM on the web, native in the app      | nothing                       |
+| `packages/planner`  | The plan and everything a person can do to it                             | `data`, `engine`              |
+| `packages/degree`   | Which requirements are met, and which courses help                        | `data`                        |
+| `packages/exchange` | Calendar files, transcripts, uoZone, uEnroll, share links                 | `data`                        |
+| `apps/web`          | The site                                                                  | all packages                  |
+| `apps/native`       | The iOS and Android app                                                   | all packages                  |
+| `apps/scraper`      | Collects the data and packs it                                            | `data`                        |
+| `apps/worker`       | Donations, notifications and previews of shared timetables                | `data`, `exchange`, `planner` |
+| `apps/cli`          | Enrols you from a terminal. Rust, released on its own                     | nothing                       |
 
 `pnpm check:arch` enforces the last column.
 

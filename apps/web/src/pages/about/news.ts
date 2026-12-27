@@ -73,13 +73,28 @@ export const NEWS: NewsEntry[] = [
     month: "2026-12-01",
     en: {
       title: "Your degree in one step",
-      body: ["Upload a transcript or choose your program, and see what you still need."],
+      body: [
+        "Upload a transcript or choose your program, and see what you still need.",
+        "Fill my term then adds courses that count for your degree and fit together.",
+      ],
     },
     fr: {
       title: "Votre diplôme en une étape",
       body: [
         "Importez un relevé de notes ou choisissez votre programme, et voyez ce qu’il vous reste à faire.",
+        "« Remplir ma session » ajoute ensuite des cours qui comptent pour votre diplôme et qui vont ensemble.",
       ],
+    },
+  },
+  {
+    month: "2026-12-01",
+    en: {
+      title: "Share a picture of your week",
+      body: ["Send a link to your timetable, and the message shows a picture of it."],
+    },
+    fr: {
+      title: "Partagez une image de votre semaine",
+      body: ["Envoyez un lien vers votre horaire, et le message en montre une image."],
     },
   },
   {
