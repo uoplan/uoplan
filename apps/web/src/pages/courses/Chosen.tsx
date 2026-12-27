@@ -1,11 +1,12 @@
+import { Link } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 import { termName } from "../../app/format.ts";
 import { usePlan, useTerm } from "../../app/planner.ts";
 import { defineText, useLanguage, useText } from "../../app/text.ts";
-import { LinkButton } from "../../ui/Button.tsx";
 import { Fold } from "../../ui/Fold.tsx";
+import { Icon } from "../../ui/Icon.tsx";
 import { SmallWeek } from "../../ui/SmallWeek.tsx";
-import { ChosenCourses, CourseCount } from "../timetable/Sidebar.tsx";
+import { ChosenCourses } from "../timetable/Sidebar.tsx";
 import css from "./Chosen.module.css";
 
 const text = defineText({
@@ -30,9 +31,10 @@ export function Chosen({ isCard = false }: Props) {
       <div className={css.head}>
         <h2>{termName(language, term)}</h2>
         {courses.length > 0 && (
-          <span className="mute small">
-            <CourseCount />
-          </span>
+          <Link to="/schedule" className={css.open}>
+            {t.open}
+            <Icon name="right" size={16} />
+          </Link>
         )}
       </div>
       {/* A card without courses is on its way out. */}
@@ -40,9 +42,6 @@ export function Chosen({ isCard = false }: Props) {
         <>
           <SmallWeek className={css.week} />
           <ChosenCourses swap={false} />
-          <LinkButton to="/schedule" look={isCard ? "plain" : "primary"} className={css.open}>
-            {t.open}
-          </LinkButton>
         </>
       ) : (
         <div className={css.empty}>
