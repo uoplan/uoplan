@@ -9,10 +9,10 @@
   padding: 30px 24px 40px;
 }
 
-/* The left edge stays where it is on every other page. */
 .narrow > * {
   width: 100%;
   max-width: 760px;
+  margin-inline: auto;
 }
 
 @media (max-width: 760px) {

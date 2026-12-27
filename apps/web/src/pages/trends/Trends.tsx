@@ -79,7 +79,7 @@ export function Trends() {
   }));
   if (!school.has.grades) {
     return (
-      <Page title={t.title} narrow>
+      <Page title={t.title}>
         <h1>{t.title}</h1>
         <p>{t.none(school.shortName)}</p>
         <div>
