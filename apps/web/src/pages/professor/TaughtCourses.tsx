@@ -7,10 +7,10 @@ import { sectionTimes } from "../../app/sections.ts";
 import { defineText, plural, useLanguage, useText } from "../../app/text.ts";
 import { Histogram } from "../../ui/Histogram.tsx";
 import { ShowMore } from "../../ui/ShowMore.tsx";
+import { TermStrip } from "../../ui/TermStrip.tsx";
 import { CourseCard } from "./CourseCard.tsx";
 import css from "./Professor.module.css";
 import type { Taught, TaughtCourse } from "./taught.ts";
-import { TermStrip } from "./TermStrip.tsx";
 
 const text = defineText({
   en: {
@@ -117,12 +117,10 @@ function Card({ course, counts: all, terms: past, teaching }: CardProps) {
           </span>
         </span>
       )}
-      {past.length > 1 && (
+      {past.length > 0 && (
         <TermStrip terms={past} chosen={chosen} onChoose={setChosen} onPoint={setPointed} />
       )}
-      {students > 0 && (
-        <Histogram series={[{ counts }]} within={all} height={84} brief fill={past.length === 1} />
-      )}
+      {students > 0 && <Histogram series={[{ counts }]} within={all} height={84} brief />}
     </CourseCard>
   );
 }

@@ -102,15 +102,13 @@ export const NEWS: NewsEntry[] = [
     en: {
       title: "Grades and ratings, term by term",
       body: [
-        "Pick a term on a course or a professor’s page to see how students answered the survey that term.",
-        "Professor pages also show the grades they gave in each term.",
+        "Pick a term on a course or a professor’s page to see the grades of that term, and how students answered the survey.",
       ],
     },
     fr: {
       title: "Notes et évaluations, session par session",
       body: [
-        "Choisissez une session sur la page d’un cours ou d’un professeur pour voir les réponses des étudiants au sondage de cette session.",
-        "Les pages des professeurs montrent aussi les notes données à chaque session.",
+        "Choisissez une session sur la page d’un cours ou d’un professeur pour voir les notes de cette session et les réponses des étudiants au sondage.",
       ],
     },
   },

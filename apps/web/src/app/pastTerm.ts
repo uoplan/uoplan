@@ -12,3 +12,16 @@ export function termPosition(id: TermId): number {
   const { season, year } = pastTerm(id);
   return year + PART[season];
 }
+
+/** The first with grades and surveys, which only uOttawa publishes. */
+const FIRST: TermId = "2175";
+
+/** Every term from the first with grades to the one of this day, so that all charts line up. */
+export function timeline(today = new Date()): TermId[] {
+  const now = today.getFullYear() + today.getMonth() / 12;
+  const terms: TermId[] = [];
+  for (let year = 2017; year <= now; year++) {
+    for (const season of [1, 5, 9]) terms.push(`2${year % 100}${season}`);
+  }
+  return terms.filter((id) => id >= FIRST && termPosition(id) <= now);
+}

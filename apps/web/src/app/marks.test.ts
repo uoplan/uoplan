@@ -1,7 +1,7 @@
 import type { SurveyRow } from "@uoplan/data/schema";
 import { expect, test } from "vitest";
 import { byTerm, surveyAverage, topicAverages, weighted } from "./marks.ts";
-import { pastTerm, termPosition } from "./pastTerm.ts";
+import { pastTerm, termPosition, timeline } from "./pastTerm.ts";
 
 test("larger groups count for more in an average", () => {
   expect(
@@ -36,4 +36,10 @@ test("reads the terms of both schools", () => {
   expect(pastTerm("2189")).toEqual({ season: "fall", year: 2018 });
   expect(pastTerm("202710")).toEqual({ season: "winter", year: 2027 });
   expect(termPosition("2181")).toBe(2018);
+});
+
+test("the timeline has every term from the first with grades to today", () => {
+  const terms = timeline(new Date(2019, 4, 1));
+  expect(terms).toEqual(["2175", "2179", "2181", "2185", "2189", "2191", "2195"]);
+  expect(timeline(new Date(2019, 3, 30)).at(-1)).toBe("2191");
 });

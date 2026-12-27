@@ -1,7 +1,7 @@
 /** Averages of grades and of student surveys. */
 
 import { LETTER_POINTS, SURVEY_TOPICS } from "@uoplan/data/schema";
-import type { Centi, GradeRow, SurveyRow, SurveyTopic } from "@uoplan/data/schema";
+import type { Centi, GradeRow, SurveyRow, SurveyTopic, TermId } from "@uoplan/data/schema";
 
 /** Adds up letter counts, each in the order of `LETTERS`. */
 export function addCounts(rows: readonly (readonly number[])[]): number[] {
@@ -52,3 +52,15 @@ export function byTerm<Row extends GradeRow | SurveyRow>(rows: readonly Row[]): 
   for (const row of rows) terms.set(row[0], [...(terms.get(row[0]) ?? []), row]);
   return [...terms].sort(([a], [b]) => (a < b ? -1 : 1));
 }
+
+export interface TermGrades {
+  term: TermId;
+  /** In the order of `LETTERS`. */
+  counts: number[];
+}
+
+/** One entry for each term with grades, oldest first. */
+export const termGrades = (rows: readonly GradeRow[]): TermGrades[] =>
+  byTerm(rows)
+    .map(([term, list]) => ({ term, counts: addCounts(list.map((row) => row[2])) }))
+    .filter(({ counts }) => studentsIn(counts) > 0);

@@ -2,12 +2,10 @@ import type { SurveyRow, SurveyTopic, TermId } from "@uoplan/data/schema";
 import { useMemo, useRef, useState } from "react";
 import { number, rating, shortTerm, termName } from "../app/format.ts";
 import { byTerm, topicAverages } from "../app/marks.ts";
-import { pastTerm } from "../app/pastTerm.ts";
+import { pastTerm, timeline } from "../app/pastTerm.ts";
 import { surveyTopics } from "../app/surveyTopics.ts";
 import { defineText, useLanguage, useText } from "../app/text.ts";
 import { useClickAway } from "../app/useClickAway.ts";
-import { useWidth } from "../app/useWidth.ts";
-import { Bar } from "./Bar.tsx";
 import css from "./Surveys.module.css";
 
 const text = defineText({
@@ -41,7 +39,6 @@ const SHOWN: SurveyTopic[] = [
 /** A card with the average answers of a course's surveys. Nothing when there are none. */
 export function Surveys({ rows }: { rows: readonly SurveyRow[] }) {
   const t = useText(text);
-  const names = useText(surveyTopics);
   const language = useLanguage();
   const [chosen, setChosen] = useState<TermId | null>(null);
   const [pointed, setPointed] = useState<TermId | null>(null);
@@ -54,37 +51,25 @@ export function Surveys({ rows }: { rows: readonly SurveyRow[] }) {
   const averages = term?.averages ?? all;
   const answered = term?.answered ?? rows.reduce((sum, row) => sum + row[2], 0);
   const value = (average = 0) => (average > 0 ? rating(language, Math.round(average / 10)) : "–");
-  const many = terms.length > 1;
+  // Said also when there is just one, as it may be long ago.
+  const only = terms.length === 1 ? terms[0] : term;
   return (
     <section className="card stack">
       <div className={css.head}>
         <h2>{t.title}</h2>
-        {many && (
-          <span className="mute small">
-            {term ? termName(language, pastTerm(term.id)) : t.allTerms}
-          </span>
-        )}
+        <span className="mute small">
+          {only ? termName(language, pastTerm(only.id)) : t.allTerms}
+        </span>
       </div>
-      {many ? (
-        <Terms
-          topics={topics}
-          terms={terms}
-          shown={term?.id}
-          chosen={chosen}
-          onChoose={setChosen}
-          onPoint={setPointed}
-          value={(topic) => value(averages.get(topic))}
-        />
-      ) : (
-        topics.map((topic) => (
-          <Bar
-            key={topic}
-            label={names[topic]}
-            value={value(all.get(topic))}
-            share={(all.get(topic) ?? 0) / 500}
-          />
-        ))
-      )}
+      <Terms
+        topics={topics}
+        terms={terms}
+        shown={term?.id}
+        chosen={chosen}
+        onChoose={setChosen}
+        onPoint={setPointed}
+        value={(topic) => value(averages.get(topic))}
+      />
       <p className="mute small">
         {t.note(number(language, answered))} {topics.includes("workload") && t.workload}
       </p>
@@ -119,25 +104,19 @@ interface TermsProps {
   value: (topic: SurveyTopic) => string;
 }
 
-/** Below this width in pixels, a term has no room for its name. */
-const NAMED = 32;
-
 /** Every question with a column for each term, above each other so that a term is one line down. */
 function Terms({ topics, terms, shown, chosen, onChoose, onPoint, value }: TermsProps) {
   const t = useText(text);
   const names = useText(surveyTopics);
   const language = useLanguage();
-  const [ref, width] = useWidth<HTMLDivElement>();
   const buttons = useRef<HTMLDivElement>(null);
   useClickAway(buttons, chosen !== null, () => onChoose(null));
+  const slots = timeline().map((id) => ({
+    id,
+    averages: terms.find((one) => one.id === id)?.averages,
+  }));
   return (
-    <div
-      ref={ref}
-      className={css.terms}
-      data-many={width / terms.length < NAMED || undefined}
-      data-picked={shown && ""}
-      onPointerLeave={() => onPoint(null)}
-    >
+    <div className={css.terms} data-picked={shown && ""} onPointerLeave={() => onPoint(null)}>
       {topics.map((topic) => (
         <div key={topic}>
           <div className={css.words}>
@@ -145,23 +124,33 @@ function Terms({ topics, terms, shown, chosen, onChoose, onPoint, value }: Terms
             <b>{value(topic)}</b>
           </div>
           <div aria-hidden="true" className={css.columns}>
-            {terms.map(({ id, averages }) => (
-              <span key={id} data-shown={id === shown || undefined}>
-                <i style={{ height: `${heightOf(averages.get(topic))}%` }} />
-              </span>
-            ))}
+            {slots.map(({ id, averages }) => {
+              const average = averages?.get(topic);
+              return (
+                <span
+                  key={id}
+                  data-shown={id === shown || undefined}
+                  data-none={!average || undefined}
+                >
+                  {average && <i style={{ height: `${heightOf(average)}%` }} />}
+                </span>
+              );
+            })}
           </div>
         </div>
       ))}
       <div ref={buttons} role="group" aria-label={t.byTerm} className={css.buttons}>
-        {terms.map(({ id }) => (
+        {slots.map(({ id, averages }) => (
           <button
             key={id}
             type="button"
+            disabled={!averages}
             aria-label={`${termName(language, pastTerm(id))}, ${shortTerm(language, pastTerm(id))}`}
             aria-pressed={id === chosen}
             data-shown={id === shown || undefined}
-            onPointerEnter={(event) => event.pointerType === "mouse" && onPoint(id)}
+            onPointerEnter={(event) =>
+              event.pointerType === "mouse" && onPoint(averages ? id : null)
+            }
             onClick={() => onChoose(id === chosen ? null : id)}
           >
             <span>{shortTerm(language, pastTerm(id))}</span>
@@ -173,4 +162,4 @@ function Terms({ topics, terms, shown, chosen, onChoose, onPoint, value }: Terms
 }
 
 /** Answers go from 1 to 5, here times 100. */
-const heightOf = (average = 0): number => Math.max(0, (average - 100) / 4);
+const heightOf = (average: number): number => Math.max(0, (average - 100) / 4);

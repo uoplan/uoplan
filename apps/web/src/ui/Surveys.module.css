@@ -51,6 +51,11 @@
   background: var(--series-1);
 }
 
+/* Grey all the way up in a term when it was not asked. */
+.columns span[data-none] {
+  background: var(--soft);
+}
+
 .terms[data-picked] .columns span:not([data-shown]) {
   opacity: 0.35;
 }
@@ -71,6 +76,7 @@
   border: 0;
   background: transparent;
   color: var(--mute);
+  opacity: 1;
   font-size: 0.75rem;
   font-variant-numeric: tabular-nums;
   line-height: 16px;
@@ -86,14 +92,14 @@
 }
 
 /* Only the first and the last have room for a name, which grows into the card. */
-.terms[data-many] button:not(:first-child, :last-child) span {
+.buttons button:not(:first-child, :last-child) span {
   visibility: hidden;
 }
 
-.terms[data-many] button:first-child {
+.buttons button:first-child {
   justify-content: flex-start;
 }
 
-.terms[data-many] button:last-child {
+.buttons button:last-child {
   justify-content: flex-end;
 }

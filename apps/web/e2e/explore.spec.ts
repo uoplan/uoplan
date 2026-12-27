@@ -127,6 +127,27 @@ test("a professor's grades in a course can be seen term by term", async ({ page 
   await expect(page).toHaveURL(/\/explore\/course\/psy-?1101/);
 });
 
+test("the grades of a course can be seen term by term", async ({ page }) => {
+  await page.goto("/explore/course/psy1101");
+  const terms = page.getByRole("group", { name: "Grades by term" });
+  const card = page.locator("section").filter({ has: terms });
+  await expect(card.getByText("All terms")).toBeVisible();
+  const chart = card.getByRole("img");
+  const all = await chart.getAttribute("aria-label");
+  const { height } = (await card.boundingBox())!;
+  // The same terms for every course, also those without grades.
+  await expect(terms.getByRole("button").first()).toHaveAccessibleName(/^Summer 2017, /);
+  const term = terms.getByRole("button", { disabled: false }).first();
+  const [name] = (await term.getAttribute("aria-label"))!.split(",");
+  await term.click();
+  await page.mouse.move(0, 0);
+  await expect(card.getByText(name, { exact: true })).toBeVisible();
+  await expect(chart).not.toHaveAttribute("aria-label", all!);
+  expect((await card.boundingBox())!.height).toBe(height);
+  await page.getByRole("heading", { level: 1 }).click();
+  await expect(card.getByText("All terms")).toBeVisible();
+});
+
 test("shows only courses that can be taken online", async ({ page }) => {
   await page.goto("/explore");
   await page.getByRole("button", { name: /^More filters/ }).click();
@@ -140,7 +161,7 @@ test("the answers of students can be seen term by term", async ({ page }) => {
   await expect(terms).toBeVisible();
   const card = page.locator("section").filter({ has: terms });
   await expect(card.getByText("All terms")).toBeVisible();
-  const first = terms.getByRole("button").first();
+  const first = terms.getByRole("button", { disabled: false }).first();
   const [name] = (await first.getAttribute("aria-label"))!.split(",");
   await first.click();
   await expect(card.getByText(name, { exact: true })).toBeVisible();

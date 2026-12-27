@@ -1,54 +1,40 @@
 .strip {
   display: flex;
-  /* The outer columns end where the bars below do. The same however wide they are, as the width
-     decides how they look. */
-  margin: 0 -2px;
+  /* The outer columns end where the bars below do. */
+  margin: 0 -1px;
 }
 
 .strip button {
   /* The space between columns belongs to them, so the pointer never falls between. */
   flex: 1;
   min-width: 0;
-  padding: 0 2px;
+  padding: 0 1px;
   border: 0;
   background: transparent;
   color: var(--mute);
+  opacity: 1;
   transition: color 0.15s;
 }
 
+/* Grey all the way up in a term without grades. */
 .column {
   display: flex;
   flex-direction: column;
   gap: 1px;
   height: 40px;
   overflow: hidden;
-  border-radius: 6px;
+  border-radius: 4px;
+  background: var(--soft);
   transition: opacity 0.15s;
 }
 
-.strip[data-many] .column {
-  border-radius: 4px;
+.strip button:enabled .column {
+  background: none;
 }
 
 .column i {
   flex-basis: 0;
   min-height: 2px;
-}
-
-/* A small chart for each. */
-.strip[data-charts] {
-  gap: 12px;
-}
-
-.strip[data-charts] .column {
-  flex-direction: row;
-  align-items: flex-end;
-  border-radius: 0;
-}
-
-.strip[data-charts] .column i {
-  flex: 1;
-  border-radius: 2px;
 }
 
 .column [data-band="a"] {
@@ -67,31 +53,21 @@
   background: var(--grade-failed);
 }
 
+/* Only the first and the last have room for a name, which grows into the card. */
 .name {
-  display: block;
+  display: flex;
   padding-top: 5px;
   font-size: 0.75rem;
   font-variant-numeric: tabular-nums;
   line-height: 16px;
-}
-
-.strip[data-many] .name {
-  visibility: hidden;
   white-space: nowrap;
 }
 
-.strip[data-many] button:first-child .name,
-.strip[data-many] button:last-child .name {
-  visibility: visible;
+.strip button:not(:first-child, :last-child) .name {
+  visibility: hidden;
 }
 
-/* Their names are wider than the columns, and grow into the card. */
-.strip[data-many] button:first-child .name {
-  text-align: left;
-}
-
-.strip[data-many] button:last-child .name {
-  display: flex;
+.strip button:last-child .name {
   justify-content: flex-end;
 }
 
@@ -106,13 +82,13 @@
 }
 
 @media (hover: hover) {
-  .strip:hover button:not(:hover) .column {
+  .strip:has(button:enabled:hover) button:not(:hover) .column {
     opacity: 0.35;
   }
-  .strip button:hover .column {
+  .strip button:enabled:hover .column {
     opacity: 1;
   }
-  .strip button:hover {
+  .strip button:enabled:hover {
     color: var(--ink);
   }
 }

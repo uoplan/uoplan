@@ -1,6 +1,7 @@
 import type { ProfessorRow } from "@uoplan/data/schema";
 import { expect, test } from "vitest";
-import { colleagues, subjectsOf, termGrades } from "./taught.ts";
+import { termGrades } from "../../app/marks.ts";
+import { colleagues, subjectsOf } from "./taught.ts";
 
 const row = (name: string, students: number, courses: string[]): ProfessorRow => [
   name,

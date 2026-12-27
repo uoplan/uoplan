@@ -35,6 +35,16 @@
   gap: 18px;
 }
 
+/* The words change with the term under the pointer, and nothing below may move. */
+.grades > .cardHead {
+  flex-wrap: nowrap;
+  align-items: baseline;
+}
+
+.grades > .cardHead > span {
+  flex: none;
+}
+
 .cardHead {
   display: flex;
   flex-wrap: wrap;

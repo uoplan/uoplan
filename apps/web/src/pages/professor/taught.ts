@@ -3,21 +3,14 @@
 import type { Course, SchoolData } from "@uoplan/data";
 import type {
   CourseCode,
-  GradeRow,
   ProfessorRef,
   ProfessorRow,
   Section,
   SurveyRow,
   Term,
-  TermId,
 } from "@uoplan/data/schema";
-import { addCounts, byTerm, studentsIn } from "../../app/marks.ts";
-
-export interface TermGrades {
-  term: TermId;
-  /** In the order of `LETTERS`. */
-  counts: number[];
-}
+import { addCounts, studentsIn, termGrades } from "../../app/marks.ts";
+import type { TermGrades } from "../../app/marks.ts";
 
 export interface TaughtCourse {
   course: Course;
@@ -77,12 +70,6 @@ export async function loadTaught(
     listed: new Set(teaching.flatMap((t) => t.courses.map(({ course }) => course.code))),
   };
 }
-
-/** One entry for each term with grades, oldest first. */
-export const termGrades = (rows: readonly GradeRow[]): TermGrades[] =>
-  byTerm(rows)
-    .map(([term, list]) => ({ term, counts: addCounts(list.map((row) => row[2])) }))
-    .filter(({ counts }) => studentsIn(counts) > 0);
 
 async function sectionsOf(
   data: SchoolData,

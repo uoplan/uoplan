@@ -79,7 +79,7 @@ function Loading({ code }: { code: string }) {
       </div>
       <div className={css.columns}>
         <div>
-          <Skeleton height={376} />
+          <Skeleton height={456} />
           <Skeleton height={261} />
         </div>
         <div>
@@ -130,7 +130,7 @@ function Loaded({ course }: { course: Course }) {
           {value ? (
             <GradesCard course={course} rows={value.detail.grades} surveys={value.detail.surveys} />
           ) : (
-            course.average > 0 && !failed && <Skeleton height={376} />
+            course.average > 0 && !failed && <Skeleton height={456} />
           )}
           {course.terms.length > 0 && <SectionsCard course={course} />}
           {value && <TaughtBy rows={value.detail.grades} people={value.people} />}
