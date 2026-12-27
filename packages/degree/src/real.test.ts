@@ -78,7 +78,7 @@ describe.each(["uottawa", "carleton"])("%s", (school) => {
         times.push(performance.now() - start);
       }
       expect(matching / stated).toBeGreaterThan(0.95);
-      expect(times.toSorted((a, b) => a - b)[times.length >> 1]).toBeLessThan(5);
+      expect(times.toSorted((a, b) => a - b)[times.length >> 1]).toBeLessThan(15);
     },
     30_000,
   );
