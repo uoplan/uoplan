@@ -150,16 +150,19 @@ export function Combobox({
         onKeyDown={onKeyDown}
       />
       {lists.map(({ key, leaving }) => (
+        // oxlint-disable-next-line jsx-a11y/interactive-supports-focus -- the field keeps it
         <div
           key={key}
           id={id}
           data-leaving={leaving || undefined}
           inert={leaving}
           role="listbox"
+          // Not `pointerdown`: on an iPhone the focus would still move.
+          onMouseDown={(event) => event.preventDefault()}
           className={`${css.list} ${above ? css.above : ""} ${toLeft ? css.toLeft : ""}`}
         >
           {listed.map((option, i) => (
-            // The field keeps the focus; the keyboard works through it.
+            // The keyboard works through the field.
             // oxlint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/interactive-supports-focus
             <div
               key={option.key}
@@ -169,7 +172,6 @@ export function Combobox({
               aria-disabled={option.problem !== undefined}
               aria-busy={option.key === picked || undefined}
               className={css.option}
-              onPointerDown={(event) => event.preventDefault()}
               onPointerEnter={() => setAt(i)}
               onClick={() => pick(option)}
             >

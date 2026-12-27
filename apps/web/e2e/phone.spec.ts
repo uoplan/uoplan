@@ -155,3 +155,32 @@ test("matches stay when the keyboard is put away, until a tap elsewhere", async 
   await option.tap();
   await expect(page).toHaveURL(/\/explore\/course\/psy1101$/);
 });
+
+test("a tap picks a match where a tap is also a press of the mouse", async ({ page }) => {
+  // As if nothing could keep a press from moving the focus, like on an iPhone.
+  await page.addInitScript(() => {
+    const { preventDefault } = Event.prototype;
+    Event.prototype.preventDefault = function () {
+      if (!["pointerdown", "mousedown"].includes(this.type)) preventDefault.call(this);
+    };
+  });
+  await page.goto("/");
+  const field = page.getByRole("combobox", { name: /course/i });
+  await field.tap();
+  await field.fill("psy 1101");
+  await page.getByRole("option", { name: /^PSY 1101/ }).tap();
+  await expect(page).toHaveURL(/\/explore\/course\/psy1101$/);
+});
+
+test("a press on a match leaves the focus in the field", async ({ page }) => {
+  await page.addInitScript(() => {
+    PointerEvent.prototype.preventDefault = () => {};
+  });
+  await page.goto("/");
+  const field = page.getByRole("combobox", { name: /course/i });
+  await field.tap();
+  await field.fill("psy 1101");
+  await page.getByRole("option", { name: /^PSY 1101/ }).hover();
+  await page.mouse.down();
+  await expect(field).toBeFocused();
+});

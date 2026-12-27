@@ -22,6 +22,7 @@ export function useClickAway(ref: RefObject<Element | null>, on: boolean, away: 
  * Calls back when someone goes on to something else; use what it returns as `onBlur`.
  * Without a mouse, a field that only loses the focus does not count: Firefox on iPhones puts
  * the keyboard away as soon as a finger moves, and the list must still be there for the tap.
+ * Nor does the page around it, which a tap on anything without a focus of its own gives it to.
  */
 export function useLeave(
   ref: RefObject<Element | null>,
@@ -30,7 +31,9 @@ export function useLeave(
 ): (event: FocusEvent) => void {
   useClickAway(ref, on && !hasMouse, leave);
   return ({ relatedTarget }) => {
-    const isGone = relatedTarget ? !ref.current?.contains(relatedTarget as Node) : hasMouse;
-    if (isGone) leave();
+    const box = ref.current;
+    const next = relatedTarget as Node | null;
+    if (box?.contains(next)) return;
+    if (hasMouse || (next && !next.contains(box))) leave();
   };
 }
