@@ -184,6 +184,27 @@ describe("Planner", () => {
     expect(fits.map((f) => f.course).toSorted()).toEqual(["CSI 2110", "MAT 1348"]);
   });
 
+  it("fills a term as one step, moving what is there when it has to", async () => {
+    const p = await started("CSI 2110");
+    expect(p.plan.timetable["CSI 2110"]).toBeDefined();
+    const wanted = ["CSI 2132", "MAT 1348", "ENG 1100"];
+    const added = await p.fill(async (courses) => wanted.filter((c) => !courses.includes(c)));
+    expect(added).toEqual(["CSI 2132", "MAT 1348"]);
+    // The only times of both others are taken by its first two sections.
+    expect(p.plan.timetable["CSI 2110"]).toEqual({ LEC: "C00" });
+    expect(Object.keys(p.plan.timetable)).toHaveLength(3);
+    await p.undo();
+    expect(p.plan.courses).toEqual(["CSI 2110"]);
+  });
+
+  it("drops what it was filling when the student does something else", async () => {
+    const p = await started("CSI 2110");
+    const filling = p.fill(async (courses) => (courses.length < 2 ? ["CSI 2132"] : []));
+    await p.remove("CSI 2110");
+    expect(await filling).toEqual([]);
+    expect(p.plan.courses).toEqual([]);
+  });
+
   it("only keeps the answer to the last question", async () => {
     const p = await started();
     await Promise.all([p.add("CSI 2110"), p.add("MAT 1348"), p.remove("CSI 2110")]);

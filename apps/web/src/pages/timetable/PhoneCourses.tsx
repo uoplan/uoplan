@@ -4,7 +4,7 @@ import { CourseSearch } from "../../ui/CourseSearch.tsx";
 import { QuickToggles } from "./Board.tsx";
 import css from "./PhoneCourses.module.css";
 import { openSide } from "./side.ts";
-import { Suggestions } from "./Sidebar.tsx";
+import { FillButton, Suggestions } from "./Sidebar.tsx";
 
 const text = defineText({ en: { add: "Add a course" }, fr: { add: "Ajouter un cours" } });
 
@@ -36,6 +36,9 @@ export function PhoneCourses() {
         onPick={(course) => void planner.add(course.code)}
       />
       <Suggestions count={3} />
+      <div className={css.fill}>
+        <FillButton />
+      </div>
     </section>
   );
 }

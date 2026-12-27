@@ -455,6 +455,41 @@ export class Planner {
     return null;
   }
 
+  /**
+   * Adds courses until `choose` names none, or none of those fits: all of it is one step.
+   * `choose` gets the courses there are by then, and names the best ones to add first.
+   */
+  async fill(
+    choose: (courses: CourseCode[]) => Promise<CourseCode[]>,
+    pace = 12,
+  ): Promise<CourseCode[]> {
+    const { turn } = this;
+    const before = this.plan;
+    let plan = before;
+    const next = async (): Promise<Addition | undefined> => {
+      const codes = await choose(plan.courses);
+      for (let i = 0; i < codes.length; i += pace) {
+        const some = codes.slice(i, i + pace);
+        const { arranger } = await this.loaded([...plan.courses, ...some]);
+        const options = { allowMoves: true, limit: 1 };
+        const [found] = arranger.additions(this.wishes(plan), plan.timetable, some, options);
+        if (found) return found;
+      }
+      return undefined;
+    };
+    for (let found = await next(); found; found = await next()) {
+      const { course, timetable } = found;
+      plan = { ...plan, courses: [...plan.courses, course], timetable };
+    }
+    const added = plan.courses.slice(before.courses.length);
+    // The student did something else in the meantime.
+    if (added.length === 0 || turn !== this.turn) return [];
+    this.remember("added", added.join(", "));
+    this.change({ courses: plan.courses });
+    await this.arrange();
+    return added;
+  }
+
   // --- Working it out --------------------------------------------------------
 
   wishes(plan = this.plan): Wishes {

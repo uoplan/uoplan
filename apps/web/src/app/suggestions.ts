@@ -1,9 +1,10 @@
 /** Courses to propose: those the degree still needs, or well-known ones. */
 
 import type { Course, SchoolData } from "@uoplan/data";
+import { planOf } from "@uoplan/planner";
 import type { PlannerState } from "@uoplan/planner";
 import { isOffered, popularCourses, taughtIn } from "./courses.ts";
-import { loadData, useLoaded } from "./data.ts";
+import { loadData, school, useLoaded } from "./data.ts";
 import { planner, usePlan, usePlanner } from "./planner.ts";
 import { studiedCourses } from "./studied.ts";
 import { useLanguage } from "./text.ts";
@@ -82,9 +83,42 @@ async function fitting(courses: Course[]): Promise<Course[]> {
 /** Adds a well-liked course that fits. Returns its code, or null when none does. */
 export async function pickElective(): Promise<string | null> {
   const data = await loadData();
+  return planner.addFirstFitting(await electives(data, planner.store.getState()));
+}
+
+/** Courses a term has when a student takes no more and no fewer than most. */
+const FULL_TERM = 5;
+
+/** Whether one more course would still not be more than a full term. */
+export const hasRoom = (credits: number): boolean =>
+  credits + school.courseCredits <= school.courseCredits * FULL_TERM;
+
+/**
+ * Fills the term with what the degree still needs, and with electives once it needs
+ * nothing else. Returns the courses added.
+ */
+export async function fillTerm(): Promise<string[]> {
+  const [data, { neededCourses }] = await Promise.all([loadData(), import("./degree.ts")]);
   const state = planner.store.getState();
+  const { term, degree } = state;
+  if (!term || !degree) return [];
+  return planner.fill(async (courses) => {
+    const credits = courses.reduce((sum, code) => sum + (data.course(code)?.credits ?? 0), 0);
+    if (!hasRoom(credits)) return [];
+    // As if those chosen so far were in the timetable, so that no requirement is met twice.
+    const plans = { ...state.plans, [term]: { ...planner.plan, courses } };
+    const then = { ...state, degree, plans };
+    const needed = await neededCourses(data, then, useLanguage.getState());
+    return [...needed, ...(await electives(data, then))]
+      .filter((c) => c.credits > 0)
+      .map((c) => c.code);
+  });
+}
+
+/** Well-liked first-year and second-year courses, those that count for the degree if any do. */
+async function electives(data: SchoolData, state: PlannerState): Promise<Course[]> {
   const { term, preferences, degree } = state;
-  const { courses } = planner.plan;
+  const { courses } = planOf(state);
   const wanted = preferences.language ?? useLanguage.getState();
   const mine = new Set(courses.map((code) => code.split(" ")[0]));
   const counts =
@@ -103,11 +137,12 @@ export async function pickElective(): Promise<string | null> {
     .sort((a, b) => b.average + b.survey - (a.average + a.survey));
   // When the degree has room for electives, only courses that would count.
   const useful = counts ? liked.filter(counts) : [];
-  const candidates = (useful.length > 0 ? useful : liked)
-    .slice(0, 80)
-    // Another order each time, so that undoing and asking again gives a new one.
-    .map((course) => ({ course, at: Math.random() }))
-    .sort((a, b) => a.at - b.at)
-    .map(({ course }) => course);
-  return planner.addFirstFitting(candidates);
+  return (
+    (useful.length > 0 ? useful : liked)
+      .slice(0, 80)
+      // Another order each time, so that undoing and asking again gives a new one.
+      .map((course) => ({ course, at: Math.random() }))
+      .sort((a, b) => a.at - b.at)
+      .map(({ course }) => course)
+  );
 }

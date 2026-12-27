@@ -373,3 +373,21 @@ test("says what is in the way when nothing fits, and removes it", async ({ page 
   await expect(note).toHaveCount(0);
   await expect(classes(page, COURSES[0]).first()).toBeVisible();
 });
+
+test("fills the term with what the degree needs, in one step", async ({ page }) => {
+  await page.goto("/schedule");
+  const fill = page.getByRole("button", { name: "Fill my term" });
+  await expect(page.getByRole("button", { name: "Pick an elective" })).toBeVisible();
+  await expect(fill).toHaveCount(0);
+
+  await page.goto("/degree");
+  await page.getByRole("combobox", { name: /Search programs/ }).fill("Computer Science");
+  await page.getByRole("option", { name: "Honours BSc Computer Science", exact: true }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("0 of 120 credits done");
+  await page.goto("/schedule");
+  await fill.click();
+  await expect(page.getByText("5 courses · 15 credits")).toBeVisible();
+  await expect(fill).toHaveCount(0);
+  await page.getByRole("button", { name: "Undo" }).click();
+  await expect(fill).toBeEnabled();
+});

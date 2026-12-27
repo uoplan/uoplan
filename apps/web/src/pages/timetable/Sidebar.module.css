@@ -190,6 +190,12 @@
   }
 }
 
+.pick {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
 .suggestions {
   display: flex;
   flex-direction: column;

@@ -37,3 +37,8 @@
     display: flex !important;
   }
 }
+
+/* As wide as its words. */
+.fill {
+  display: flex;
+}

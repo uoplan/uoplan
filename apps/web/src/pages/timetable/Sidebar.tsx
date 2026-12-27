@@ -1,4 +1,5 @@
 import type { Course } from "@uoplan/data";
+import type { Plan } from "@uoplan/planner";
 import { useMemo, useState } from "react";
 import { courseCredits } from "../../app/credits.ts";
 import { number, titleIn } from "../../app/format.ts";
@@ -7,7 +8,13 @@ import { say } from "../../app/overlay.ts";
 import { hasMouse } from "../../app/media.ts";
 import { planner, usePlan, usePlanner } from "../../app/planner.ts";
 import { courseTimes } from "../../app/sections.ts";
-import { addSuggested, pickElective, useSuggestions } from "../../app/suggestions.ts";
+import {
+  addSuggested,
+  fillTerm,
+  hasRoom,
+  pickElective,
+  useSuggestions,
+} from "../../app/suggestions.ts";
 import { defineText, plural, useLanguage, useText } from "../../app/text.ts";
 import { Button } from "../../ui/Button.tsx";
 import { CourseSearch } from "../../ui/CourseSearch.tsx";
@@ -35,7 +42,9 @@ const text = defineText({
     close: "Close",
     needed: "Next for your degree",
     popular: "Popular courses",
-    elective: "Pick an elective for me",
+    fill: "Fill my term",
+    noFill: "Nothing else for your degree fits around these classes",
+    elective: "Pick an elective",
     noElective: "No elective fits around these classes",
     changed: "Its section changed, please check",
     checking: "Checking for section changes",
@@ -51,7 +60,9 @@ const text = defineText({
     close: "Fermer",
     needed: "À suivre pour votre diplôme",
     popular: "Cours populaires",
-    elective: "Choisir un cours au choix pour moi",
+    fill: "Remplir ma session",
+    noFill: "Rien d’autre pour votre diplôme n’entre dans cet horaire",
+    elective: "Un cours au choix",
     noElective: "Aucun cours au choix n’entre dans cet horaire",
     changed: "Sa section a changé, vérifiez-la",
     checking: "Vérification des sections",
@@ -96,18 +107,24 @@ export function Sidebar({ open }: { open: CourseSide | null }) {
           )}
         </div>
         <Suggestions count={Math.max(2, Math.min(5, 8 - courses.length))} />
-        <ElectiveButton />
+        <div className={css.pick}>
+          <FillButton />
+          <ElectiveButton />
+        </div>
       </div>
     </>
   );
 }
+
+const creditsIn = (plan: Plan): number =>
+  plan.courses.reduce((sum, code) => sum + courseCredits(plan, code), 0);
 
 /** "4 courses · 12 credits" */
 export function CourseCount() {
   const t = useText(text);
   const language = useLanguage();
   const plan = usePlan();
-  const credits = plan.courses.reduce((sum, code) => sum + courseCredits(plan, code), 0);
+  const credits = creditsIn(plan);
   const { length } = plan.courses;
   return (
     <>
@@ -262,21 +279,42 @@ export function Suggestions({ count }: { count: number }) {
   );
 }
 
-function ElectiveButton() {
+/** Runs what a button does, and says so when it came to nothing. */
+function usePick(pick: () => Promise<unknown>, nothing: string): [boolean, () => void] {
   const t = useText(text);
   const [busy, setBusy] = useState(false);
-  const pick = async () => {
+  const run = async () => {
     setBusy(true);
     try {
-      if (!(await pickElective())) say(t.noElective);
+      if (!(await pick())) say(nothing);
     } catch {
       say(t.offline);
     } finally {
       setBusy(false);
     }
   };
+  return [busy, () => void run()];
+}
+
+/** Adds what the degree still needs, up to a full term. */
+export function FillButton() {
+  const t = useText(text);
+  const hasDegree = usePlanner((s) => (s.degree?.programs.length ?? 0) > 0);
+  const credits = creditsIn(usePlan());
+  const [busy, fill] = usePick(async () => (await fillTerm()).length > 0, t.noFill);
+  if (!hasDegree || !(hasRoom(credits) || busy)) return null;
   return (
-    <Button icon="plus" disabled={busy} onClick={() => void pick()}>
+    <Button icon="degree" disabled={busy} onClick={fill}>
+      {t.fill}
+    </Button>
+  );
+}
+
+function ElectiveButton() {
+  const t = useText(text);
+  const [busy, pick] = usePick(pickElective, t.noElective);
+  return (
+    <Button icon="plus" disabled={busy} onClick={pick}>
       {t.elective}
     </Button>
   );
