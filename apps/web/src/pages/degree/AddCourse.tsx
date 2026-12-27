@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
+import { useLeave } from "../../app/useClickAway.ts";
 import { usePlanner } from "../../app/planner.ts";
 import { planLater } from "../../app/studied.ts";
 import type { TermKey } from "../../app/termKeys.ts";
@@ -18,6 +19,8 @@ export function AddCourse({ term }: { term: TermKey }) {
   const t = useText(text);
   const codes = usePlanner((s) => s.degree?.later[term]) ?? [];
   const [open, setOpen] = useState(false);
+  const box = useRef<HTMLDivElement>(null);
+  const onBlur = useLeave(box, open, () => setOpen(false));
   if (!open) {
     return (
       <Slot icon="plus" onClick={() => setOpen(true)}>
@@ -27,8 +30,9 @@ export function AddCourse({ term }: { term: TermKey }) {
   }
   return (
     <div
+      ref={box}
       className={slot.search}
-      onBlur={() => setOpen(false)}
+      onBlur={onBlur}
       onKeyDown={(event) => {
         // The first Escape only empties the field.
         if (event.key === "Escape" && !event.defaultPrevented) setOpen(false);

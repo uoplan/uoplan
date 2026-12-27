@@ -1,6 +1,8 @@
 import { useId, useRef, useState } from "react";
 import type { ReactNode } from "react";
+import { hasMouse } from "../app/media.ts";
 import { useLeaving } from "../app/motion.ts";
+import { useLeave } from "../app/useClickAway.ts";
 import { useKept } from "../app/useKept.ts";
 import css from "./Combobox.module.css";
 import { Icon } from "./Icon.tsx";
@@ -44,8 +46,6 @@ interface Props {
 /** As wide as a list at least is, with some space beside it. */
 const LIST = 360;
 
-const hasMouse = matchMedia("(hover: hover)").matches;
-
 /** Puts a field at the top of the screen, so that its list is not under the keyboard. */
 const makeRoom = (field: HTMLElement | null) =>
   requestAnimationFrame(() => field?.scrollIntoView({ block: "start", behavior: "smooth" }));
@@ -74,6 +74,7 @@ export function Combobox({
   const [picked, setPicked] = useState<string>();
   const input = useRef<HTMLInputElement>(null);
   const box = useRef<HTMLDivElement>(null);
+  const onBlur = useLeave(box, open, () => setOpen(false));
   const [toLeft, setToLeft] = useState(false);
   const shown = (open || picked !== undefined) && (openAtOnce || query.trim() !== "");
 
@@ -111,7 +112,7 @@ export function Combobox({
       className={css.search}
       data-large={large || undefined}
       data-before={before !== undefined || undefined}
-      onBlur={() => setOpen(false)}
+      onBlur={onBlur}
     >
       {before ?? <Icon name="search" size={large ? 24 : undefined} />}
       <input
