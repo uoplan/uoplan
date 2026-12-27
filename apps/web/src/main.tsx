@@ -21,13 +21,9 @@ createRoot(document.querySelector("#root")!).render(
 // A page of an older release asks for a script that is gone. The browser may keep the
 // home page under its name, which is what the site answers, so that is fetched again too.
 addEventListener("vite:preloadError", (event) => {
-  event.preventDefault();
-  const refresh = async () => {
-    const file = /https?:\S+\.js/.exec(event.payload.message)?.[0];
-    if (file) await fetch(file, { cache: "reload" }).catch(() => {});
-    reloadOnce();
-  };
-  void refresh();
+  const file = /https?:\S+\.js/.exec(event.payload.message)?.[0];
+  // Otherwise the page says that a part of it did not load.
+  if (reloadOnce(async () => file && fetch(file, { cache: "reload" }))) event.preventDefault();
 });
 
 void planner.start();

@@ -42,6 +42,8 @@ interface Props {
   before?: ReactNode;
   /** What picking a course does. */
   icon?: IconName;
+  /** Picking a course goes to another page. */
+  leaves?: boolean;
 }
 
 /** A field that finds courses as you type. */
@@ -55,6 +57,7 @@ export function CourseSearch({
   large,
   before,
   icon,
+  leaves,
 }: Props) {
   const t = useText(text);
   const language = useLanguage();
@@ -97,6 +100,7 @@ export function CourseSearch({
       large={large}
       before={before}
       icon={icon}
+      leaves={leaves}
     />
   );
 }

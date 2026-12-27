@@ -37,6 +37,8 @@ interface Props {
   before?: ReactNode;
   /** What picking an option does. */
   icon?: IconName;
+  /** Picking goes to another page. Until that is there, the option shows it. */
+  leaves?: boolean;
 }
 
 /** As wide as a list at least is, with some space beside it. */
@@ -63,15 +65,17 @@ export function Combobox({
   large,
   before,
   icon = "plus",
+  leaves,
 }: Props) {
   const id = useId();
   const [chosen, setAt] = useState(0);
   const at = Math.min(chosen, options.length - 1);
   const [open, setOpen] = useState(false);
+  const [picked, setPicked] = useState<string>();
   const input = useRef<HTMLInputElement>(null);
   const box = useRef<HTMLDivElement>(null);
   const [toLeft, setToLeft] = useState(false);
-  const shown = open && (openAtOnce || query.trim() !== "");
+  const shown = (open || picked !== undefined) && (openAtOnce || query.trim() !== "");
 
   const lists = useLeaving(shown ? [true] : [], String);
   // What was in it is still seen while it goes.
@@ -80,6 +84,10 @@ export function Combobox({
   const pick = (option: ComboboxOption | undefined) => {
     if (!option || option.problem) return;
     onPick(option.key);
+    if (leaves) {
+      setPicked(option.key);
+      return;
+    }
     onQuery("");
     if (openAtOnce) setOpen(false);
     input.current?.focus();
@@ -126,6 +134,7 @@ export function Combobox({
         onChange={(event) => {
           onQuery(event.target.value);
           setAt(0);
+          setPicked(undefined);
           setOpen(true);
           if (!shown && !above && !hasMouse) makeRoom(box.current);
         }}
@@ -157,6 +166,7 @@ export function Combobox({
               role="option"
               aria-selected={i === at}
               aria-disabled={option.problem !== undefined}
+              aria-busy={option.key === picked || undefined}
               className={css.option}
               onPointerDown={(event) => event.preventDefault()}
               onPointerEnter={() => setAt(i)}

@@ -108,6 +108,16 @@
   background: var(--hover);
 }
 
+.option[aria-busy="true"] {
+  animation: wait 0.7s 0.15s infinite alternate ease-in-out;
+}
+
+@keyframes wait {
+  to {
+    opacity: 0.4;
+  }
+}
+
 .option[aria-disabled="true"] {
   opacity: 0.6;
   cursor: default;

@@ -1,7 +1,6 @@
-import { useNavigate } from "@tanstack/react-router";
+import { useNavigate, useRouter } from "@tanstack/react-router";
 import { courseSlug } from "@uoplan/data/words";
-import { useState } from "react";
-import { usePlan } from "../../app/planner.ts";
+import { useEffect, useState } from "react";
 import { defineText, useText } from "../../app/text.ts";
 import { CourseSearch } from "../../ui/CourseSearch.tsx";
 import { Icon } from "../../ui/Icon.tsx";
@@ -27,16 +26,23 @@ const text = defineText({
   },
 });
 
+interface Props {
+  /** Those in the timetable, not offered again. */
+  courses: readonly string[];
+  onAdd: (course: { code: string }) => void;
+}
+
 /** Opens the course that is picked, or adds it to the timetable: the pill says which. */
-export function HomeSearch({ onAdd }: { onAdd: (course: { code: string }) => void }) {
+export function HomeSearch({ courses, onAdd }: Props) {
   const t = useText(text);
   const navigate = useNavigate();
-  const { courses } = usePlan();
+  usePagesReady();
   const [isAdding, setAdding] = useState(false);
   const label = isAdding ? t.toSearch : t.toAdd;
   return (
     <CourseSearch
       large
+      leaves
       autoFocus={hasMouse}
       placeholder={t.placeholder}
       anyTerm={!isAdding}
@@ -67,4 +73,15 @@ export function HomeSearch({ onAdd }: { onAdd: (course: { code: string }) => voi
       }}
     />
   );
+}
+
+/** Loads the code of both pages it leads to, so that they open at once. */
+function usePagesReady(): void {
+  const router = useRouter();
+  useEffect(() => {
+    for (const path of ["/explore/course/$course", "/schedule"] as const) {
+      // It is tried again when the page opens, which also says so when it fails.
+      router.loadRouteChunk(router.routesByPath[path])?.catch(() => {});
+    }
+  }, [router]);
 }

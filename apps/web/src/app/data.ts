@@ -19,15 +19,25 @@ export interface Loaded<T> {
 
 const RELOADED = "uoplan.reloaded";
 
-/** After a new release the old file names are gone; a fresh page has the new ones. */
-export function reloadOnce(): void {
+/** A page that was just reloaded and still fails would do so forever. */
+const PATIENCE = 60_000;
+
+/**
+ * After a new release the old file names are gone; a fresh page has the new ones.
+ * Returns whether the page reloads, which it does after `before`.
+ */
+export function reloadOnce(before?: () => Promise<unknown>): boolean {
   try {
-    if (sessionStorage.getItem(RELOADED)) return;
-    sessionStorage.setItem(RELOADED, "1");
-    location.reload();
+    if (Date.now() - Number(sessionStorage.getItem(RELOADED)) < PATIENCE) return false;
+    sessionStorage.setItem(RELOADED, String(Date.now()));
   } catch {
-    // Without storage it might reload forever, so leave the page as it is.
+    // Without storage there is no telling, so leave the page as it is.
+    return false;
   }
+  const reload = () => location.reload();
+  if (before) void before().then(reload, reload);
+  else reload();
+  return true;
 }
 
 /**

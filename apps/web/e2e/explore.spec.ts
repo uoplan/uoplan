@@ -188,5 +188,44 @@ test("the main search opens a course", async ({ page }) => {
     .getByRole("link", { name: "Timetable", exact: true })
     .first()
     .click();
-  await expect(page.getByRole("button", { name: /^PSY 1101/ })).toHaveCount(0);
+  // It may still be suggested there.
+  await expect(page.getByRole("button", { name: /^PSY 1102/ })).toBeVisible();
+  await expect(page.getByRole("button", { name: "PSY 1101, sections and options" })).toHaveCount(0);
+});
+
+test("a course picked on a slow connection says so until its page is there", async ({ page }) => {
+  let arrive = () => {};
+  const slow = new Promise<void>((resolve) => {
+    arrive = resolve;
+  });
+  await page.route(/assets\/CoursePage[^/]*\.js/, async (route) => {
+    await slow;
+    await route.continue();
+  });
+  await page.goto("/");
+  await page.getByRole("combobox", { name: /course/i }).fill("PSY 1101");
+  const option = page.getByRole("option", { name: /^PSY 1101/ });
+  await option.click();
+  await expect(option).toHaveAttribute("aria-busy", "true");
+  arrive();
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("PSY 1101");
+});
+
+test("a page opened before two new releases still goes on", async ({ page }) => {
+  await page.goto("/explore");
+  // It was reloaded for the first of them a while ago.
+  await page.evaluate(() => sessionStorage.setItem("uoplan.reloaded", "1"));
+  let isOld = true;
+  await page.route(/assets\/Degree[^/]*\.js/, (route) =>
+    isOld ? route.fulfill({ contentType: "text/html", body: "<!doctype html>" }) : route.continue(),
+  );
+  page.on("load", () => {
+    isOld = false;
+  });
+  await page
+    .getByRole("navigation")
+    .getByRole("link", { name: "Degree", exact: true })
+    .first()
+    .click();
+  await expect(page.getByRole("heading", { level: 1 })).toContainText(/degree/i);
 });

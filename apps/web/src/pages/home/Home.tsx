@@ -68,7 +68,7 @@ export function Home() {
   return (
     <main className={css.start}>
       <h1>{term ? t.title(termName(language, term)) : t.noTerm}</h1>
-      <HomeSearch onAdd={add} />
+      <HomeSearch courses={courses} onAdd={add} />
       {courses.length > 0 && term && (
         <Link to="/schedule" className={css.yours}>
           <span className={css.head}>
