@@ -24,10 +24,10 @@
   --soft: #e6e9ee;
   --series-1: #4a5566;
   --series-2: #d9600e;
-  --grade-a: #0f9a6c;
-  --grade-b: #2456e6;
-  --grade-low: #c98500;
-  --grade-failed: #cf3d45;
+  --grade-a: #35b586;
+  --grade-b: #5b86f5;
+  --grade-low: #f5bf45;
+  --grade-failed: #e8636a;
   --shade: rgb(10 12 16 / 55%);
   /* Stronger ones of the same hues, and how much of them stays: at night they would glow. */
   --tone-part: 100%;
