@@ -1,5 +1,27 @@
 # Changelog
 
+## [1.0.0-beta.47](https://github.com/uoplan/uoplan/compare/uoplan-monorepo-v1.0.0-beta.46...uoplan-monorepo-v1.0.0-beta.47) (2026-12-28)
+
+
+### Features
+
+* **web:** hide the tabs while the keyboard is open ([42c3387](https://github.com/uoplan/uoplan/commit/42c338715f5aa4d511975c661e2f045a82f17047))
+* **web:** let the main search open or add courses, drop the search tab ([5c0eba3](https://github.com/uoplan/uoplan/commit/5c0eba3fe6292b839da2b95be8eaee7163fa0594))
+* **web:** search from any page and remove courses easily on phones ([112b740](https://github.com/uoplan/uoplan/commit/112b7401ce4c9bd551475b056a38fea1dcefd78b))
+* **web:** serve every first page from the Worker with its own search tags ([9a46714](https://github.com/uoplan/uoplan/commit/9a467147d17e9e61eeb39bf24e6fac4f3357c3bb))
+* **web:** show a course's grades term by term, on one timeline for every chart ([005083f](https://github.com/uoplan/uoplan/commit/005083f47fb1419c03cc7dfd00906eb6fdf12818))
+* **web:** stop counting visits and remove PostHog ([195e145](https://github.com/uoplan/uoplan/commit/195e145ae3721fe273983d1c94d48c371bff558c))
+
+
+### Bug Fixes
+
+* **web:** fill a professor's card with the grades instead of a gap ([a417441](https://github.com/uoplan/uoplan/commit/a417441a3a4f367f2a28f4547def3b0607e7a48f))
+* **web:** float the tabs in Firefox on iPhones, where they cannot reach the edge ([01fc915](https://github.com/uoplan/uoplan/commit/01fc915016bc1113cee867f2500f8928cda9feda))
+* **web:** keep search matches open when a phone puts its keyboard away ([24b6455](https://github.com/uoplan/uoplan/commit/24b6455102d8e4bb024e60d4d92173cfe7307283))
+* **web:** open picked courses at once and recover pages left open across releases ([c350381](https://github.com/uoplan/uoplan/commit/c350381bf16bd19c96838c55be7acc73a0512f74))
+* **web:** pick a search match with a tap on iPhones ([65024fa](https://github.com/uoplan/uoplan/commit/65024fa621fdf8a01bc7164b9d6cd25f0ffd5ed4))
+* **web:** show all terms again after a click elsewhere ([bdfadf3](https://github.com/uoplan/uoplan/commit/bdfadf3efd8ad3e46fe8335be69da7027230e0f2))
+
 ## [1.0.0-beta.46](https://github.com/uoplan/uoplan/compare/uoplan-monorepo-v1.0.0-beta.45...uoplan-monorepo-v1.0.0-beta.46) (2026-12-27)
 
 
