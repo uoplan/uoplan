@@ -11,18 +11,12 @@ import type {
   RetiredFile,
   SubjectFile,
 } from "@uoplan/data/schema";
+import { slugify } from "@uoplan/data/words";
 import { letter, number, rating } from "../../src/app/format.ts";
 import { professorSlug } from "../../src/app/professors.ts";
 import type { SchoolFiles } from "./data.ts";
 import { heading, link, list, paragraph, shorten } from "./html.ts";
 import type { Page } from "./html.ts";
-
-/** A page that is only written when there is room, those with a high weight first. */
-export interface Candidate {
-  path: string;
-  weight: number;
-  make: () => Page;
-}
 
 const courseLink = (base: string, code: string, name = code): string =>
   link(`${base}/explore/course/${code.replace(" ", "").toLowerCase()}`, name);
@@ -32,19 +26,14 @@ const averageOf = (average: number, students: number): string =>
     ? `The average grade is ${letter(average)}, from ${number("en", students)} students.`
     : "";
 
-export function courses(files: SchoolFiles): Candidate[] {
+export function courses(files: SchoolFiles): Page[] {
   const { index, read } = files;
   const retired = read<RetiredFile>(index.files.retired);
   const current = index.subjects.flatMap((s) => s.courses.map((row) => ({ subject: s.code, row })));
   const old = Object.entries(retired).flatMap(([subject, rows]) =>
     rows.map((row) => ({ subject, row })),
   );
-  return [...current, ...old].map(({ subject, row }) => ({
-    path: `${files.school.base}/explore/course/${subject}${row[0]}`.toLowerCase(),
-    // Courses with classes now, then those with the most grades.
-    weight: (row[3] ? 200 : 0) + (row[5] ?? 0),
-    make: () => coursePage(files, subject, row),
-  }));
+  return [...current, ...old].map(({ subject, row }) => coursePage(files, subject, row));
 }
 
 function coursePage(files: SchoolFiles, subject: string, row: CourseRow): Page {
@@ -82,18 +71,14 @@ function coursePage(files: SchoolFiles, subject: string, row: CourseRow): Page {
   };
 }
 
-export function professors(files: SchoolFiles): Candidate[] {
+export function professors(files: SchoolFiles): Page[] {
   const { professors: rows } = files.read<ProfessorsFile>(files.index.files.professors);
-  return rows.map((row) => ({
-    path: `${files.school.base}/explore/professor/${professorSlug(row)}`,
-    // A rating is worth many grades: fewer students write one.
-    weight: row[2] * 20 + row[4],
-    make: () => professorPage(files, row),
-  }));
+  return rows.map((row) => professorPage(files, row));
 }
 
 function professorPage({ school, index, path }: SchoolFiles, row: ProfessorRow): Page {
-  const [name, rated, ratings, average, students, taught] = row;
+  const [name, rated, ratings, average, students, taught, aliases = [], profiles = []] = row;
+  const address = (slug: string | number) => `${school.base}/explore/professor/${slug}`;
   const about = [
     `${name} teaches at ${school.name}.`,
     ratings > 0 && `Rated ${rating("en", rated)} out of 5 by ${ratings} students.`,
@@ -101,7 +86,9 @@ function professorPage({ school, index, path }: SchoolFiles, row: ProfessorRow):
   ];
   const text = about.filter(Boolean).join(" ");
   return {
-    path: `${school.base}/explore/professor/${professorSlug(row)}`,
+    path: address(professorSlug(row)),
+    // The same ones as `findProfessor` knows.
+    also: [...aliases.map(slugify), ...profiles].map(address),
     title: `${name}, professor at ${school.shortName}`,
     description: shorten(text),
     body:
@@ -155,18 +142,26 @@ const programPath = (base: string, slug: string): string =>
 const codesIn = (rules: ProgramRule[]): string[] =>
   rules.flatMap((rule) => [...(rule.code ? [rule.code] : []), ...codesIn(rule.options ?? [])]);
 
-/** The programs of the newest year get a page; `older` are only addresses. */
-export function programs(files: SchoolFiles): { pages: Page[]; older: string[] } {
-  const { school, index, read } = files;
-  const [newest, ...others] = index.programYears.map((year) => read<ProgramsFile>(year.file));
-  const pages = newest.map((program) => programPage(files, program));
-  const known = new Set(pages.map((page) => page.path));
-  const all = others.flat().map(({ slug }) => programPath(school.base, slug));
-  return { pages, older: [...new Set(all)].filter((path) => !known.has(path)) };
+/** Every program, as it was in the newest year that has it. */
+export function programs(files: SchoolFiles): Page[] {
+  const { index, read } = files;
+  const newest = new Map<string, Page>();
+  for (const year of index.programYears) {
+    for (const program of read<ProgramsFile>(year.file)) {
+      if (!newest.has(program.slug)) {
+        newest.set(program.slug, programPage(files, program, year.file));
+      }
+    }
+  }
+  return [...newest.values()];
 }
 
-function programPage(files: SchoolFiles, { slug, title, file }: ProgramSummary): Page {
-  const { school, index, path, read } = files;
+function programPage(
+  files: SchoolFiles,
+  { slug, title, file }: ProgramSummary,
+  yearFile: string,
+): Page {
+  const { school, path, read } = files;
   const codes = new Set(codesIn(read<ProgramFile>(file)));
   return {
     path: programPath(school.base, slug),
@@ -175,6 +170,6 @@ function programPage(files: SchoolFiles, { slug, title, file }: ProgramSummary):
     body: heading(title) + list([...codes].map((code) => courseLink(school.base, code))),
     trail: [["Courses", `${school.base}/explore`]],
     component: "Program",
-    data: [path(index.programYears[0].file)],
+    data: [path(yearFile)],
   };
 }

@@ -1,6 +1,6 @@
 # Deployment
 
-Cloudflare builds the site from GitHub on every push and serves it as static files.
+Cloudflare builds the site from GitHub on every push.
 
 ## Cloudflare settings
 
@@ -26,20 +26,25 @@ Cloudflare accepts 20,000 files of up to 25 MB each. The build fails before that
 
 ## The Worker
 
-`run_worker_first` in `wrangler.json` sends these to the Worker (`apps/worker`), and all else to the static files:
+`run_worker_first` in `wrangler.json` sends everything to the Worker (`apps/worker`), apart from the
+static files it lists. A file added to `apps/web/public` should be listed there too.
 
 | Path                                                   | Purpose                                          |
 | ------------------------------------------------------ | ------------------------------------------------ |
+| Any page                                               | The page, with its own title, tags and text      |
+| `/schedule?t=…`, `/carleton/schedule?t=…`              | The same, with the preview tags of its timetable |
 | `GET /api/donations`                                   | Donation total and goal                          |
 | `POST /api/subscribe`, `/api/unsubscribe`, `/api/send` | [Notifications](./notifications.md)              |
-| `/schedule?t=…`, `/carleton/schedule?t=…`              | The page, with the preview tags of its timetable |
 | `GET /api/preview/<code>.png`                          | Picture of a shared timetable, for link previews |
 | `/api/share/*`                                         | Old share links: `301` to `/schedule`            |
 | `/api/og-image/*`                                      | Old preview images: `301` to `/og-image.png`     |
 
-There is one exception: when a client that does not send `Sec-Fetch-Mode: navigate` (a crawler
-or link preview, not a browser) asks for a path that is not a file, Cloudflare calls the Worker,
-which hands the request back to the static files.
+The Worker only answers the page a visit starts on. Going to another page inside the site loads
+static files at most. `apps/web/scripts/pages.ts` writes the texts of all pages to `/pages/*.json`,
+about 35 pages in each file, and `apps/worker/src/page.ts` puts the right one in `index.html`. A page
+of its own for each would be more files than Cloudflare takes.
+
+Cloudflare's free plan stops at 100,000 Worker requests a day, and pages count towards that.
 
 The Worker also receives mail for `donate@uoplan.party`. It records Interac e-Transfer notices in
 the D1 table `donations` and forwards every message to `FORWARD_EMAIL`. The KV namespace

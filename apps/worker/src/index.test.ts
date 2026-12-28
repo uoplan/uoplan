@@ -15,13 +15,6 @@ describe("routing", () => {
     expect(response.headers.get("Location")).toBe(target);
   });
 
-  it("leaves everything outside /api/ to the static assets", async () => {
-    const { env } = createTestEnv();
-    const response = await call(env, "GET", "/courses/CSI2110");
-    expect(await response.text()).toBe("page");
-    expect(env.ASSETS.fetch).toHaveBeenCalledOnce();
-  });
-
   it.each(["/api/", "/api/nope", "/api/send/", "/api/shared", "/api/__proto__"])(
     "answers 404 for %s",
     async (path) => {

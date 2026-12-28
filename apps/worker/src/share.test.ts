@@ -14,7 +14,11 @@ const PAGE = `<head><meta property="og:image" content="https://uoplan.party/og-i
 function pageEnv() {
   const { env } = createTestEnv();
   const headers = { ETag: "x", "Content-Security-Policy": "default-src 'self'" };
-  env.ASSETS.fetch = vi.fn(async () => new Response(PAGE, { headers }));
+  env.ASSETS.fetch = vi.fn(async (url) =>
+    String(url).includes("/pages/")
+      ? Response.json({})
+      : new Response(PAGE, { headers: { ...headers, "Content-Type": "text/html" } }),
+  );
   return env;
 }
 

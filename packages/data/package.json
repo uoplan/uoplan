@@ -10,6 +10,7 @@
     "./generated": "./src/generated.ts",
     "./school": "./src/school.ts",
     "./term": "./src/term.ts",
+    "./pages": "./src/pages.ts",
     "./search": "./src/search.ts",
     "./words": "./src/words.ts"
   },

@@ -1,10 +1,16 @@
-/** Turns pages into HTML files and lists them for search engines. */
+/** Writes the HTML of pages and lists them for search engines. */
+
+import type { PageText } from "@uoplan/data/pages";
 
 export const ORIGIN = "https://uoplan.party";
 
 export interface Page {
   /** "/explore/course/csi2110" */
   path: string;
+  /** Other addresses of the same page. */
+  also?: string[];
+  /** Not worth finding in a search engine. */
+  unlisted?: boolean;
   title: string;
   description: string;
   /** The same content as the app shows, as plain HTML. */
@@ -60,24 +66,16 @@ function breadcrumb(page: Page): string {
  * Until then the text stays invisible, so that it does not flash; it is there
  * for slow connections, and for readers without JavaScript.
  */
-const STYLE = `<style>.static{width:100%;max-width:1240px;margin:0 auto;padding:93px 24px 40px;animation:static .2s 1s both}.static>*+*{margin-top:12px}@keyframes static{from{opacity:0}}</style>`;
+export const STYLE = `<style>.static{width:100%;max-width:1240px;margin:0 auto;padding:93px 24px 40px;animation:static .2s 1s both}.static>*+*{margin-top:12px}@keyframes static{from{opacity:0}}</style>`;
 
-export interface Template {
-  /** The built `index.html`. */
-  html: string;
-  /** Tags that load a component's own code, given its file name. */
-  code: (component: string) => string;
-}
-
-export function render(page: Page, { html, code }: Template): string {
+/** `code` gives the tags that load a component, given its file name. */
+export function textOf(page: Page, code: (component: string) => string): PageText {
   const title = escape(page.title.startsWith("uoPlan") ? page.title : `${page.title} | uoPlan`);
   const description = escape(page.description);
   const address = escape(ORIGIN + page.path);
   const head = [
-    // The host answers unknown addresses with the home page. Without an address
-    // here, search engines do not take all of those for copies of it.
-    page.path === "/" ? "" : `<link rel="canonical" href="${address}">`,
-    page.path === "/" ? "" : `<meta property="og:url" content="${address}">`,
+    `<link rel="canonical" href="${address}">`,
+    `<meta property="og:url" content="${address}">`,
     `<meta property="og:title" content="${title}">`,
     `<meta property="og:description" content="${description}">`,
     ...(page.data ?? []).map(
@@ -85,24 +83,9 @@ export function render(page: Page, { html, code }: Template): string {
     ),
     page.component ? code(page.component) : "",
     breadcrumb(page),
-    STYLE,
   ];
-  // Functions, because "$" has a meaning in a replacement text.
-  return html
-    .replace(/<title>.*?<\/title>/s, () => `<title>${title}</title>`)
-    .replace(
-      /(<meta\s+name="description"\s+content=")[^"]*/,
-      (_, start: string) => start + description,
-    )
-    .replace("</head>", () => `${head.filter(Boolean).join("\n    ")}\n  </head>`)
-    .replace(
-      '<div id="root"></div>',
-      () => `<div id="root"><main class="static">${page.body}</main></div>`,
-    );
+  return { title, description, head: head.filter(Boolean).join("\n    "), body: page.body };
 }
-
-/** "/carleton" → "carleton.html" */
-export const fileOf = (path: string): string => `${path === "/" ? "/index" : path}.html`.slice(1);
 
 export const sitemap = (paths: string[]): string =>
   `<?xml version="1.0" encoding="UTF-8"?>

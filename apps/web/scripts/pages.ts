@@ -1,8 +1,6 @@
 /**
- * Runs after `vite build`. Gives pages an HTML file of their own, with the
- * title, description and text that search engines and link previews read, and
- * writes the sitemaps. Every page works without one: the host then answers
- * with the home page's file, and the app does the rest.
+ * Runs after `vite build`. Writes the title, description and text of every page, which the
+ * Worker puts in the page someone asks for (`packages/data/src/pages.ts`), and the sitemaps.
  *
  *     node scripts/pages.ts [folder of the built site]
  */
@@ -11,21 +9,21 @@ import { createHash } from "node:crypto";
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { INDEX_FILES } from "@uoplan/data/generated";
+import { pageFile, pageKey } from "@uoplan/data/pages";
+import type { PageText } from "@uoplan/data/pages";
 import { SCHOOLS } from "@uoplan/data/school";
 import { courses, faculties, professors, programs, subjects } from "./pages/catalogue.ts";
 import { filesOf } from "./pages/data.ts";
-import { fileOf, render, sitemap, sitemapIndex } from "./pages/html.ts";
-import type { Page } from "./pages/html.ts";
+import { sitemap, sitemapIndex, STYLE, textOf } from "./pages/html.ts";
 import { mainPages } from "./pages/main.ts";
 
-/** The host takes 20,000 files. The data grows a little every term. */
-const ROOM = 17_000;
+/** The host takes 20,000 files. */
 const LIMIT = 19_000;
 
 const site = process.argv[2] ?? join(import.meta.dirname, "../dist/client");
 const assets = readdirSync(join(site, "assets"));
 const html = readFileSync(join(site, "index.html"), "utf8");
-if (html.includes('class="static"')) throw new Error("Run `vite build` first");
+if (html.includes(STYLE)) throw new Error("Run `vite build` first");
 
 function write(file: string, content: string): void {
   const path = join(site, file);
@@ -52,27 +50,18 @@ for (const [school, index] of Object.entries(INDEX_FILES)) {
 }
 
 const schools = Object.values(SCHOOLS).map(filesOf);
-const main = schools.flatMap((files) => [
-  ...mainPages(files),
-  ...faculties(files),
-  ...subjects(files),
-]);
-const programLists = schools.map(programs);
-const programPages = programLists.flatMap(({ pages }) => pages);
-const courseList = schools.flatMap(courses);
-const professorList = schools.flatMap(professors);
-
-const sitemaps = {
-  "sitemap/courses.xml": courseList.map(({ path }) => path),
-  "sitemap/professors.xml": professorList.map(({ path }) => path),
-  "sitemap/programs.xml": [
-    ...programPages.map(({ path }) => path),
-    ...programLists.flatMap(({ older }) => older),
-  ],
-  "sitemap/misc.xml": main.map(({ path }) => path),
+const lists = {
+  courses: schools.flatMap(courses),
+  professors: schools.flatMap(professors),
+  programs: schools.flatMap(programs),
+  misc: schools.flatMap((files) => [...mainPages(files), ...faculties(files), ...subjects(files)]),
 };
-for (const [file, paths] of Object.entries(sitemaps)) write(file, sitemap(paths));
-write("sitemap.xml", sitemapIndex(Object.keys(sitemaps)));
+const sitemaps = Object.entries(lists).map(([name, pages]) => {
+  const file = `sitemap/${name}.xml`;
+  write(file, sitemap(pages.filter((page) => !page.unlisted).map(({ path }) => path)));
+  return file;
+});
+write("sitemap.xml", sitemapIndex(sitemaps));
 
 // Only the scripts written in the page itself need naming in the security policy.
 const hashes = [...html.matchAll(/<script>(.*?)<\/script>/gs)].map(
@@ -81,23 +70,30 @@ const hashes = [...html.matchAll(/<script>(.*?)<\/script>/gs)].map(
 const headers = readFileSync(join(site, "_headers"), "utf8");
 write("_headers", headers.replace("INLINE_SCRIPTS", hashes.join(" ")));
 
-const countFiles = (): number =>
-  readdirSync(site, { recursive: true, withFileTypes: true }).filter((entry) => entry.isFile())
-    .length;
-
-const template = { html, code };
-// `decodeURI` leaves "%23" alone, but the file is named with the "#" itself.
-const save = (page: Page): void =>
-  write(decodeURIComponent(fileOf(page.path)), render(page, template));
-
-const always = [...main, ...programPages];
-for (const page of always) save(page);
-const room = Math.max(0, ROOM - countFiles());
-const others = [...courseList, ...professorList].sort((a, b) => b.weight - a.weight);
-for (const { make } of others.slice(0, room)) save(make());
-
-const total = countFiles();
-console.log(
-  `pages: wrote ${always.length + Math.min(room, others.length)} of ${always.length + others.length} pages, ${total} files in all`,
+write(
+  "index.html",
+  html.replace("</head>", () => `${STYLE}\n  </head>`),
 );
+
+const files = new Map<string, Record<string, PageText>>();
+const taken = new Set<string>();
+function save(address: string, text: PageText): void {
+  const key = pageKey(address);
+  if (taken.has(key)) return;
+  taken.add(key);
+  const file = pageFile(key);
+  files.set(file, { ...files.get(file), [key]: text });
+}
+
+const pages = Object.values(lists).flat();
+const made = pages.map((page) => ({ page, text: textOf(page, code) }));
+for (const { page, text } of made) save(page.path, text);
+// Last, so that another address never takes the place of a page's own.
+for (const { page, text } of made) for (const address of page.also ?? []) save(address, text);
+for (const [file, texts] of files) write(file, JSON.stringify(texts));
+
+const total = readdirSync(site, { recursive: true, withFileTypes: true }).filter((entry) =>
+  entry.isFile(),
+).length;
+console.log(`pages: wrote ${pages.length} pages, ${total} files in all`);
 if (total > LIMIT) throw new Error(`${total} files are too many for the host`);

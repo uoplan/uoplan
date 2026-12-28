@@ -3,8 +3,8 @@ import { handleDonationEmail } from "./donationEmail.js";
 import { getDonations } from "./donations.js";
 import type { Env } from "./env.js";
 import { errorResponse } from "./http.js";
+import { getPage } from "./page.js";
 import { getPreview, PREVIEWS } from "./preview/preview.js";
-import { sharedPage } from "./share.js";
 import { subscribe, unsubscribe } from "./subscriptions.js";
 
 type Handler = (request: Request, env: Env, ctx: ExecutionContext) => Promise<Response>;
@@ -16,9 +16,6 @@ const ROUTES: Record<string, { methods: string[]; handle: Handler }> = {
   "/api/send": { methods: ["POST"], handle: broadcast },
 };
 
-/** Pages that say more to a link preview when there is a timetable in the address. */
-const SHARED_PAGES = ["/schedule", "/carleton/schedule"];
-
 /** Share links and preview images of the old site that are still posted around. */
 const OLD_ADDRESSES = [
   { prefix: "/api/share/", target: "/schedule" },
@@ -28,11 +25,7 @@ const OLD_ADDRESSES = [
 async function handleFetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
   const { pathname } = new URL(request.url);
 
-  if (SHARED_PAGES.includes(pathname)) return sharedPage(request, env);
-
-  // Cloudflare serves other pages without the worker, except when a client that is not
-  // a browser (a crawler, a link preview) asks for a path that is not a file.
-  if (!pathname.startsWith("/api/")) return env.ASSETS.fetch(request);
+  if (!pathname.startsWith("/api/")) return getPage(request, env);
 
   const old = OLD_ADDRESSES.find(({ prefix }) => pathname.startsWith(prefix));
   if (old) return Response.redirect(new URL(old.target, request.url).href, 301);

@@ -6,6 +6,7 @@ import { NEWS } from "../../src/pages/about/news.ts";
 import type { LegalText } from "../../src/pages/about/legal.ts";
 import { privacy } from "../../src/pages/about/privacy.ts";
 import { terms } from "../../src/pages/about/terms.ts";
+import { WHATS } from "../../src/pages/compare/what.ts";
 import { termName } from "../../src/app/format.ts";
 import type { SchoolFiles } from "./data.ts";
 import { escape, facts, heading, link, list, ORIGIN, paragraph } from "./html.ts";
@@ -55,6 +56,7 @@ interface Draft {
   component?: string;
   body?: string;
   data?: string[];
+  unlisted?: boolean;
 }
 
 export function mainPages({ school, index, path, read }: SchoolFiles): Page[] {
@@ -134,6 +136,14 @@ export function mainPages({ school, index, path, read }: SchoolFiles): Page[] {
       body: legal(terms(school).en),
     },
   };
+  for (const what of WHATS) {
+    pages[`/explore/compare/${what}`] = {
+      title: `Compare ${shortName} ${what}`,
+      description: `Put ${name} ${what} side by side.`,
+      component: "Compare",
+      unlisted: true,
+    };
+  }
   if (has.grades && files.trends) {
     pages["/trends"] = {
       title: `${shortName} grade trends`,

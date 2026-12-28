@@ -7,7 +7,24 @@
     "binding": "ASSETS",
     "html_handling": "drop-trailing-slash",
     "not_found_handling": "single-page-application",
-    "run_worker_first": ["/api/*", "/schedule", "/carleton/schedule"]
+    "run_worker_first": [
+      "/*",
+      "!/assets/*",
+      "!/data/*",
+      "!/latest/*",
+      "!/pages/*",
+      "!/sitemap/*",
+      "!/sitemap.xml",
+      "!/robots.txt",
+      "!/manifest.json",
+      "!/sw.js",
+      "!/favicon.svg",
+      "!/favicon.ico",
+      "!/apple-touch-icon.png",
+      "!/og-image.png",
+      "!/install.ps1",
+      "!/install.sh"
+    ]
   },
   "kv_namespaces": [
     {

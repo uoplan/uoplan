@@ -4,7 +4,6 @@
  */
 
 import { decodeShare } from "@uoplan/exchange/share";
-import type { Env } from "./env.js";
 import { describe, languageOf } from "./preview/text.js";
 
 const ESCAPES: Record<string, string> = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" };
@@ -19,25 +18,20 @@ export function withTags(page: string, tags: Record<string, string>): string {
   );
 }
 
-/** The timetable's page. The site itself never asks for it: only a fresh visit gets here. */
-export async function sharedPage(request: Request, env: Env): Promise<Response> {
-  const url = new URL(request.url);
-  const code = url.searchParams.get("t") ?? "";
-  const shared = decodeShare(code);
-  if (!shared || !["GET", "HEAD"].includes(request.method)) return env.ASSETS.fetch(request);
+/** Pages that say more to a link preview when there is a timetable in the address. */
+const SHARED_PAGES = ["/schedule", "/carleton/schedule"];
 
-  const response = await env.ASSETS.fetch(new URL(url.pathname, url));
-  if (!response.ok) return response;
+/** The tags of a shared timetable; none for any other page. */
+export function previewTags(url: URL): Record<string, string> {
+  const code = url.searchParams.get("t") ?? "";
+  const shared = SHARED_PAGES.includes(url.pathname) && decodeShare(code);
+  if (!shared) return {};
   const language = languageOf(url);
   const { title, description } = describe(shared, language);
-  const page = withTags(await response.text(), {
+  return {
     "og:title": title,
     "og:description": description,
     "og:image": `${url.origin}/api/preview/${code}.png${language === "fr" ? "?l=fr" : ""}`,
     "og:url": url.href,
-  });
-  const headers = new Headers(response.headers);
-  headers.delete("ETag");
-  headers.delete("Content-Length");
-  return new Response(page, { headers });
+  };
 }

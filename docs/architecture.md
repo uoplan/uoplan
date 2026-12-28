@@ -1,8 +1,9 @@
 # Architecture
 
-uoplan is a site of static files. All of the work is done in the browser: it downloads the
-course data it needs, finds timetables with a small engine, and saves the plan on the device.
-A Cloudflare Worker exists only for donations and notifications.
+All of the work is done in the browser: it downloads the course data it needs, finds timetables
+with a small engine, and saves the plan on the device. A Cloudflare Worker answers the first page
+of a visit, so that its title and text are in the HTML, and takes care of donations and
+notifications. Everything after that first page is static files.
 
 ```
 school websites ─► apps/scraper ─► `data` branch ─► packed files ─► browser
@@ -23,7 +24,7 @@ school websites ─► apps/scraper ─► `data` branch ─► packed files ─
 | `apps/web`          | The site                                                                  | all packages                  |
 | `apps/native`       | The iOS and Android app                                                   | all packages                  |
 | `apps/scraper`      | Collects the data and packs it                                            | `data`                        |
-| `apps/worker`       | Donations, notifications and previews of shared timetables                | `data`, `exchange`, `planner` |
+| `apps/worker`       | First pages, donations, notifications, previews of shared timetables      | `data`, `exchange`, `planner` |
 | `apps/cli`          | Enrols you from a terminal. Rust, released on its own                     | nothing                       |
 
 `pnpm check:arch` enforces the last column.
