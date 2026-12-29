@@ -60,7 +60,6 @@ export function createTestEnv({ pageSize = 100 } = {}) {
     NOTIFY_SECRET: "notify-secret",
     DONATION_GOAL_CENTS: "100000",
     DONATION_CURRENCY: "CAD",
-    DONATION_REASON: "Hosting",
     FORWARD_EMAIL: "owner@example.com",
   } as unknown as Env;
   return { env, kv, subscriptions, totals, database };

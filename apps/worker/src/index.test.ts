@@ -60,7 +60,6 @@ describe("GET /api/donations", () => {
       goalCents: 100000,
       totalCents: 2500,
       currency: "CAD",
-      reason: "Hosting",
       updatedAt: expect.any(String),
     });
   });
@@ -79,13 +78,6 @@ describe("GET /api/donations", () => {
     const { env, kv } = createTestEnv();
     kv.totals.put.mockRejectedValue(new Error("KV is down"));
     expect((await call(env, "GET", "/api/donations")).status).toBe(200);
-  });
-
-  it("omits a blank reason", async () => {
-    const { env } = createTestEnv();
-    env.DONATION_REASON = "  ";
-    const response = await call(env, "GET", "/api/donations");
-    expect(await response.json()).not.toHaveProperty("reason");
   });
 
   it("answers with a JSON 500 when storage is down", async () => {

@@ -9,7 +9,6 @@ export interface Env {
   VAPID_SUBJECT: string;
   DONATION_GOAL_CENTS: string;
   DONATION_CURRENCY: string;
-  DONATION_REASON?: string;
 
   // Secrets
   VAPID_PRIVATE_KEY: string;

@@ -7,13 +7,11 @@ const TOTAL_TTL_SECONDS = 60 * 60;
 
 /** `GET /api/donations`: progress towards the donation goal. */
 export async function getDonations(_request: Request, env: Env): Promise<Response> {
-  const reason = env.DONATION_REASON?.trim();
   const summary = {
     goalCents: Number.parseInt(env.DONATION_GOAL_CENTS, 10) || 0,
     totalCents: await getTotalCents(env),
     currency: env.DONATION_CURRENCY,
     updatedAt: new Date().toISOString(),
-    ...(reason ? { reason } : {}),
   };
   return Response.json(summary, { headers: { "Cache-Control": "public, max-age=60" } });
 }
