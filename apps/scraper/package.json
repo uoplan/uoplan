@@ -13,10 +13,10 @@
     "cheerio": "^1.2.0",
     "csv-parse": "^7.0.3",
     "exceljs": "^4.4.0",
-    "got": "^16.3.0",
+    "got": "^16.3.2",
     "p-limit": "^7.3.3",
-    "playwright": "^1.65.2",
-    "tough-cookie": "^6.1.0",
+    "playwright": "^1.66.1",
+    "tough-cookie": "^6.1.1",
     "zod": "^4.6.7"
   },
   "devDependencies": {
