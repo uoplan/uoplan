@@ -1,5 +1,17 @@
 # Changelog
 
+## [1.0.0-beta.48](https://github.com/uoplan/uoplan/compare/uoplan-monorepo-v1.0.0-beta.47...uoplan-monorepo-v1.0.0-beta.48) (2027-01-01)
+
+
+### Features
+
+* **web:** float the bottom bar on every phone and tidy the footer ([a0427b5](https://github.com/uoplan/uoplan/commit/a0427b5ecf3160940a7f469265761fef5921aa6a))
+
+
+### Bug Fixes
+
+* **worker:** remove the old donation reason ([cf3b7a9](https://github.com/uoplan/uoplan/commit/cf3b7a9b040d5a5f005a43e1adec6ecb08e9cc2e))
+
 ## [1.0.0-beta.47](https://github.com/uoplan/uoplan/compare/uoplan-monorepo-v1.0.0-beta.46...uoplan-monorepo-v1.0.0-beta.47) (2026-12-28)
 
 
