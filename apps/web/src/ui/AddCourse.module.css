@@ -17,7 +17,7 @@
   .large {
     position: fixed;
     z-index: 10;
-    bottom: calc(82px + var(--lift, 0px) + env(safe-area-inset-bottom));
+    bottom: calc(14px + var(--under-tabs));
     left: 50%;
     border-radius: 25px;
     box-shadow: 0 8px 24px rgb(0 0 0 / 22%);
@@ -29,14 +29,9 @@
     transform: translateX(-50%) scale(0.97);
   }
 
-  /* Messages show above it. */
+  /* Messages show above it, and the end of the page can be scrolled clear of it. */
   :global(#root):has(.large) {
     --above: 64px;
-  }
-
-  /* The end of the page can be scrolled clear of it. */
-  :global(#page):has(.large) {
-    padding-bottom: 70px;
   }
 
   .chosen {

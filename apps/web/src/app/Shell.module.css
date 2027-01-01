@@ -76,25 +76,40 @@
   outline: 0;
 }
 
+/*
+ * It floats over the page, which leaves room for it at the end (`--under-tabs`). It cannot touch
+ * the edge: Firefox on iPhones shows the page below the lowest place where anything can be fixed.
+ */
 .tabs {
-  position: sticky;
+  position: fixed;
   z-index: 20;
-  bottom: 0;
+  right: 16px;
+  bottom: var(--lift);
+  left: 16px;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  padding: 6px 12px calc(8px + env(safe-area-inset-bottom));
-  border-top: 1px solid var(--line);
-  background: var(--panel);
+  gap: 4px;
+  max-width: 420px;
+  margin-inline: auto;
+  padding: 5px;
+  border-radius: 28px;
+  background: var(--float);
+  box-shadow:
+    0 0 0 1px var(--float-line),
+    0 8px 24px rgb(0 0 0 / 20%);
 }
 
 .tab {
   display: flex;
-  flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 2px;
-  min-height: 50px;
+  gap: 7px;
+  min-height: 44px;
+  border-radius: 22px;
   color: var(--mute);
-  font-size: 0.8125rem;
+  font-size: 0.875rem;
+  transition:
+    background-color 0.15s,
+    color 0.15s;
 }
 
 .tab:hover {
@@ -102,6 +117,7 @@
 }
 
 .tab[aria-current] {
+  background: var(--float-on);
   color: var(--accent);
 }
 
@@ -116,16 +132,17 @@
   .tabs {
     display: grid !important;
   }
-  /* It keeps its place, so that the page does not jump. */
   :global([data-typing]) .tabs {
     visibility: hidden;
   }
-  :global([data-tabs="float"]) .tabs {
-    bottom: var(--lift);
-    margin: 0 12px var(--lift);
-    padding-block: 4px;
-    border: 1px solid var(--line);
-    border-radius: 30px;
-    box-shadow: 0 8px 24px rgb(0 0 0 / 18%);
+  .page:not(:has(> footer)) {
+    padding-bottom: calc(var(--under-tabs) + var(--above, 0px));
+  }
+}
+
+@media (max-width: 350px) {
+  .tab {
+    gap: 4px;
+    font-size: 0.8125rem;
   }
 }

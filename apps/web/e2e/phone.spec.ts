@@ -67,30 +67,37 @@ test("a long list of matches does not go under the bar at the bottom", async ({ 
   await page.evaluate(() => scrollTo(0, 1e5));
   const bottoms = () =>
     page.evaluate(() => [
-      document.querySelector("#tabs")!.getBoundingClientRect().bottom - innerHeight,
+      innerHeight - document.querySelector("#tabs")!.getBoundingClientRect().bottom,
       document.querySelector("[role=listbox]")!.getBoundingClientRect().bottom <=
         document.querySelector("#tabs")!.getBoundingClientRect().top,
     ]);
-  await expect.poll(bottoms).toEqual([0, true]);
+  await expect.poll(bottoms).toEqual([10, true]);
 });
 
-test.describe("in Firefox on an iPhone", () => {
-  test.use({
-    userAgent:
-      "Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) FxiOS/146.0 Mobile/15E148 Safari/605.1.15",
-  });
+test("the tabs float above the edge of the screen", async ({ page }) => {
+  await page.goto("/explore/course/psy1101");
+  const box = (await page.locator("#tabs").boundingBox())!;
+  const { width, height } = page.viewportSize()!;
+  expect(box.x).toBeGreaterThan(0);
+  expect(box.x + box.width).toBeLessThan(width);
+  expect(box.y + box.height).toBeLessThan(height);
+  const add = page.getByRole("button", { name: "Add to timetable" }).last();
+  const above = (await add.boundingBox())!;
+  expect(above.y + above.height).toBeLessThan(box.y);
+});
 
-  test("the tabs float above the edge of the screen", async ({ page }) => {
-    await page.goto("/explore/course/psy1101");
-    const box = (await page.locator("#tabs").boundingBox())!;
-    const { width, height } = page.viewportSize()!;
-    expect(box.x).toBeGreaterThan(0);
-    expect(box.x + box.width).toBeLessThan(width);
-    expect(box.y + box.height).toBeLessThan(height);
-    const add = page.getByRole("button", { name: "Add to timetable" }).last();
-    const above = (await add.boundingBox())!;
-    expect(above.y + above.height).toBeLessThan(box.y);
-  });
+test("nothing shows under the footer", async ({ page }) => {
+  await page.goto("/features");
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  await page.evaluate(() => scrollTo(0, 1e6));
+  const ends = () =>
+    page.evaluate(() => {
+      const { bottom } = document.querySelector("footer")!.getBoundingClientRect();
+      const last = document.querySelector('footer a[href="/terms"]')!.getBoundingClientRect();
+      const tabs = document.querySelector("#tabs")!.getBoundingClientRect();
+      return [Math.abs(bottom - innerHeight) < 1, last.bottom <= tabs.top];
+    });
+  await expect.poll(ends).toEqual([true, true]);
 });
 
 test("a course below the week can be removed", async ({ page }) => {

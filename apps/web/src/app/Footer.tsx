@@ -7,7 +7,6 @@ import { defineText, useText } from "./text.ts";
 const text = defineText({
   en: {
     about: (name: string) => `A free course planner for ${name} students.`,
-    by: "Made by Matthew Polak",
     plan: "Plan",
     timetable: "Timetable",
     degree: "Degree",
@@ -29,7 +28,6 @@ const text = defineText({
   },
   fr: {
     about: (name) => `Un planificateur de cours gratuit pour les étudiants de ${name}.`,
-    by: "Créé par Matthew Polak",
     plan: "Planifier",
     timetable: "Horaire",
     degree: "Diplôme",
@@ -62,7 +60,6 @@ export function Footer() {
             uoPlan
           </p>
           <p>{t.about(school.shortName)}</p>
-          <p>{t.by}</p>
         </div>
         <nav aria-label={t.plan}>
           <h2>{t.plan}</h2>

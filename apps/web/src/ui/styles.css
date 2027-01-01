@@ -22,6 +22,10 @@
   --accent: #20262f;
   --on-accent: #fff;
   --soft: #e6e9ee;
+  /* The bar that floats at the bottom of a phone, and the page it is on. */
+  --float: #fff;
+  --float-line: rgb(20 24 31 / 7%);
+  --float-on: #e6e9ee;
   --series-1: #4a5566;
   --series-2: #d9600e;
   --grade-a: #35b586;
@@ -82,6 +86,9 @@
   --accent: #e4e8ee;
   --on-accent: #14181f;
   --soft: #2e353f;
+  --float: #2a303a;
+  --float-line: rgb(255 255 255 / 8%);
+  --float-on: #434c5a;
   --series-1: #a9b3c1;
   --series-2: #d9702b;
   --grade-a: #35b07c;
@@ -120,6 +127,9 @@
     --accent: #e4e8ee;
     --on-accent: #14181f;
     --soft: #2e353f;
+    --float: #2a303a;
+    --float-line: rgb(255 255 255 / 8%);
+    --float-on: #434c5a;
     --series-1: #a9b3c1;
     --series-2: #d9702b;
     --grade-a: #35b07c;
@@ -458,8 +468,9 @@ a.card {
 }
 
 @media (max-width: 760px) {
-  :root[data-tabs="float"] {
-    --lift: 8px;
+  :root {
+    --lift: max(10px, env(safe-area-inset-bottom));
+    --under-tabs: calc(54px + var(--lift));
   }
   .phone-only {
     display: revert !important;

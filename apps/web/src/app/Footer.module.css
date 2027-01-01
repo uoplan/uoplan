@@ -74,7 +74,7 @@
   .inner {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 24px 16px;
-    padding: 28px 24px 20px;
+    padding: 28px 24px calc(20px + var(--under-tabs) + var(--above, 0px));
   }
 
   .about {
@@ -91,6 +91,18 @@
 
   .inner nav {
     gap: 0;
+  }
+
+  /* The longest list, in the same two columns as the ones above it. */
+  .inner nav:last-of-type {
+    display: grid;
+    grid-template-columns: subgrid;
+    column-gap: 16px;
+    grid-column: 1 / -1;
+  }
+
+  .inner nav:last-of-type h2 {
+    grid-column: 1 / -1;
   }
 
   .end p {
