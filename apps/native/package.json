@@ -48,7 +48,7 @@
     "react-native-svg": "15.15.4",
     "react-native-web": "~0.21.0",
     "react-native-worklets": "0.8.3",
-    "unpdf": "^1.6.2",
+    "unpdf": "^3.1.0",
     "zustand": "^5.1.0"
   },
   "devDependencies": {
