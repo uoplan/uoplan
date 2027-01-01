@@ -21,7 +21,7 @@
     "@uoplan/engine": "workspace:*",
     "@uoplan/exchange": "workspace:*",
     "@uoplan/planner": "workspace:*",
-    "expo": "~56.0.11",
+    "expo": "~59.0.4",
     "expo-asset": "~56.0.17",
     "expo-build-properties": "~56.0.19",
     "expo-calendar": "~56.0.8",
